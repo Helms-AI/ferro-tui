@@ -14,19 +14,20 @@ import (
 // Each provider has one side conversation for this workspace session. Only
 // the primary Chat can create actionable proposals.
 type agentThread struct {
-	activity agent.Activity
-	started  time.Time
-	details  agent.Details
-	shared   comparisonSnapshot
-	start    int // first turn of the current comparison in the visible history
-	draft    editor
-	history  []turn
-	live     strings.Builder
-	cancel   context.CancelFunc
-	stopped  bool
-	request  sideRequest
-	failed   *sideRequest
-	retry    *sideRequest
+	contextBudget historyBudget
+	activity      agent.Activity
+	started       time.Time
+	details       agent.Details
+	shared        comparisonSnapshot
+	start         int // first turn of the current comparison in the visible history
+	draft         editor
+	history       []turn
+	live          strings.Builder
+	cancel        context.CancelFunc
+	stopped       bool
+	request       sideRequest
+	failed        *sideRequest
+	retry         *sideRequest
 }
 type agentEvent struct {
 	progress *agentProgress
@@ -37,6 +38,7 @@ type agentEvent struct {
 }
 type agentStream func(context.Context, agent.Request, func(string)) error
 type agentPanes struct {
+	limits  rateWindows
 	prior   *comparisonCheckpoint
 	handoff chatHandoff
 	form    comparisonForm
@@ -82,7 +84,11 @@ func (a *agentPanes) receive(e agentEvent) {
 	if !e.done {
 		if !s.stopped {
 			if next := e.progress; next != nil {
+				if next.details.ProviderID != "" && next.details.ProviderID != e.id {
+					return
+				}
 				s.details, s.activity = next.details, next.phase
+				a.limits.observe(next.details, time.Now())
 			} else {
 				s.live.WriteString(e.chunk)
 			}
@@ -114,10 +120,13 @@ func (a *agentPanes) receive(e agentEvent) {
 	} else {
 		s.shared = comparisonSnapshot{}
 	}
-	s.history = append(s.history, turn{who: "You", body: request.text, incomplete: interrupted}, turn{who: agentLabel(e.id), body: answer, incomplete: interrupted})
+	report := closedReport(s.details, s.started, true, s.stopped, interrupted, e.err)
+	s.history = append(s.history, turn{who: "You", body: request.text, incomplete: interrupted}, turn{who: agentLabel(e.id), body: answer, incomplete: interrupted, report: report})
 	if len(s.history) > 30 {
-		s.start = max(0, s.start-(len(s.history)-30))
-		s.history = slices.Clone(s.history[len(s.history)-30:])
+		drop := len(s.history) - 30
+		s.contextBudget.trim(s.history[:drop], s.start)
+		s.start = max(0, s.start-drop)
+		s.history = slices.Clone(s.history[drop:])
 	}
 }
 func agentLabel(id string) string {
@@ -231,7 +240,7 @@ func (w *workspace) agentKey(k *tcell.EventKey) {
 }
 func (w *workspace) sendToAgent(id string, s *agentThread) {
 	text := strings.TrimSpace(s.draft.text())
-	if text == "" {
+	if text == "" || w.sideCommand(id, &s.draft, text) {
 		return
 	}
 	if s.cancel != nil {
@@ -242,6 +251,7 @@ func (w *workspace) sendToAgent(id string, s *agentThread) {
 		s.details = agent.Details{}
 		s.history = nil
 		s.start = 0
+		s.contextBudget = historyBudget{}
 		s.shared = comparisonSnapshot{}
 		s.failed, s.retry = nil, nil
 		s.draft.set("")
@@ -333,13 +343,13 @@ func (w *workspace) launchSide(provider agent.Provider, request sideRequest) {
 		// Older replies remain readable but cannot enter this comparison, even
 		// on a follow-up or when a previous retry was staged in this pane.
 		s.start = len(s.history)
+		s.contextBudget = historyBudget{removed: s.contextBudget.removed}
 		s.shared = comparisonSnapshot{}
 		s.retry = nil
 	}
+	s.contextBudget.sending = s.contextBudget.preview(s.history[s.start:])
 	req := agent.Request{Provider: provider, Dir: w.dir, Prompt: request.prompt(s.history[s.start:]), Model: w.prefs.Models[id]}
-	if id != "ollama" && w.prefs.Effort != "Default" {
-		req.Effort = strings.ToLower(w.prefs.Effort)
-	}
+	req.Effort = w.prefs.requestEffort(id)
 	s.request = request
 	s.stopped = false
 	ctx, cancel := context.WithCancel(context.Background())
@@ -368,6 +378,7 @@ func (w *workspace) launchSide(provider agent.Provider, request sideRequest) {
 func (w *workspace) drawAgent(p painter, r rect, n *node, focused bool) {
 	s := w.parallel.session(n.Agent)
 	r.h -= p.composer(r, &s.draft, "Ask "+agentLabel(n.Agent)+"…", focused)
+	r = w.rateHint(p, r, n.Agent)
 	if r.h > 2 {
 		r.h--
 	}
@@ -388,5 +399,7 @@ func (w *workspace) drawAgent(p painter, r rect, n *node, focused bool) {
 	if s.live.Len() > 0 {
 		pending = append(pending, turn{who: agentLabel(n.Agent), body: s.live.String()})
 	}
+	r = p.historyHint(r, s.contextBudget, s.history[s.start:], s.cancel != nil)
+	n.local().reading.rebase(s.contextBudget.removed)
 	p.transcript(r, n.local(), s.history, pending, nil)
 }

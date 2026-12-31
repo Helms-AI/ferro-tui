@@ -5,6 +5,10 @@ import "sort"
 // A pane stays at the same logical point in the conversation until the user
 // scrolls back to the end. Other panes following this stream are independent.
 type textAnchor struct {
+	removed            int
+	breaks             []turnBreak
+	received           int
+	more               bool
 	line, cell, offset int
 	live               *messageRows
 }
@@ -62,9 +66,12 @@ func (p painter) transcript(r rect, state *paneState, history, pending []turn, s
 	}
 	f := textFlow{cols: r.w - 4}
 	receipts = f.modReceipts(receipts, 0)
+	received := 0
+	state.reading.breaks = state.reading.breaks[:0]
 	for batch, turns := range [][]turn{history, pending} {
 		for i := range turns {
 			t := &turns[i]
+			received += len(t.body)
 			label := heading
 			if t.who == "You" || t.incomplete {
 				label = strong | muted
@@ -77,19 +84,22 @@ func (p painter) transcript(r rect, state *paneState, history, pending []turn, s
 			f.line = f.rows[len(f.rows)-1].line + 1
 			if t.incomplete && t.who != "You" {
 				f.write("", "", spans{{"Incomplete", warning | strong}})
+			} else if summary := t.report.summary(f.cols); summary != "" {
+				f.write("", "", spans{{summary, muted}})
 			}
 			f.blank()
 			if batch == 0 {
 				receipts = f.modReceipts(receipts, i+1)
+				if state.scroll > 0 {
+					state.reading.breaks = append(state.reading.breaks, turnBreak{f.line, received})
+				}
 			}
 		}
 	}
 	if len(f.rows) == 0 {
 		return
 	}
-	start := p.formatted(r, f.rows, state.reading.start(f.rows, state.scroll, r.h))
-	state.scroll = max(0, len(f.rows)-r.h-start)
-	state.reading = textAnchor{line: f.rows[start].line, cell: f.rows[start].cell, offset: state.scroll}
+	p.readRows(r, state, f.rows, received)
 	if live != nil {
 		state.reading.live = live.rendered
 	}

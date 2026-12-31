@@ -34,6 +34,7 @@ func Run(dir, configDir, binDir string, extra []runner.Command) error {
 		return e
 	}
 	defer s.Fini()
+	w.clipboard = systemClipboard(s)
 	defer w.parallel.stop()
 	defer w.mods.stop()
 	defer func() { w.mods.wizard.design.stop() }()

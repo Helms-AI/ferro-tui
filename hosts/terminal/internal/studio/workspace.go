@@ -15,6 +15,7 @@ import (
 )
 
 type turn struct {
+	report     *requestReport
 	rendered   *messageRows
 	who, body  string
 	incomplete bool
@@ -62,6 +63,9 @@ const (
 )
 
 type workspace struct {
+	choiceProvider                                         providerPicker
+	clipboard                                              clipWriter
+	copyBlocks                                             []replyBlock
 	inspector                                              providerView
 	completion                                             completionState
 	activity                                               agent.Activity
@@ -347,8 +351,12 @@ func (w *workspace) receive(u update) {
 		return
 	}
 	if next := u.providerProgress; next != nil {
+		if next.details.ProviderID != "" && next.details.ProviderID != w.prefs.Agent {
+			return
+		}
 		if w.chat.ctx != nil && w.chat.ctx.Err() == nil {
 			w.details, w.activity = next.details, next.phase
+			w.inspector.limits.observe(next.details, time.Now())
 		}
 		return
 	}

@@ -12,6 +12,7 @@ func (w *workspace) conversation(p painter, r rect, focused bool, state *paneSta
 		hint = "Offline · Try /check"
 	}
 	r.h -= p.composer(r, &w.draft, hint, focused)
+	r = w.rateHint(p, r, w.provider().ID)
 	if s := w.queuedHint(); s != "" && r.h > 1 {
 		p.line(r, r.h-1, fit(s, r.w-4), p.Muted, p.Canvas, false)
 		r.h--
@@ -53,6 +54,8 @@ func (w *workspace) conversation(p painter, r rect, focused bool, state *paneSta
 	if w.live.Len() != 0 {
 		pending = []turn{{who: w.agentName(), body: w.live.String()}}
 	}
+	r = p.historyHint(r, w.chat.contextBudget, w.history, w.chat.inFlight != nil)
+	state.reading.rebase(w.chat.contextBudget.removed)
 	p.transcript(r, state, w.history, pending, w.summarizeOperations, w.chat.receipts...)
 }
 func (w *workspace) summarizeOperations(body string) string {

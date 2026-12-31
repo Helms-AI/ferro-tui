@@ -64,12 +64,16 @@ Enter              Send message
 Ctrl+N / Alt+Enter Insert a newline
 ↑ ↓                Move within the message
 PgUp / PgDn        Scroll chat history
+Ctrl+End           Jump to the latest reply
 /new               Clear conversation
 /check /test       Check project or run tests
 /brief             Read a memory briefing
 /source /output    Attach once to next prompt
 /agent             Select an installed agent
 /details           Inspect provider settings and usage
+/model · /effort   Configure the current provider
+/copy              Copy the last completed reply
+/copy code         Choose a code block to copy
 /history           Find an earlier prompt
 /queue             Edit a follow-up
 /save-chat NAME    Save this Chat locally

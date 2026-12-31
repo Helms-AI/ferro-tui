@@ -21,17 +21,19 @@ type providerView struct {
 	id       string
 	page     int
 	versions map[string]string
-	previous map[string]agent.Details
+	previous map[string]*requestReport
+	selected *requestReport
+	limits   rateWindows
 }
 
-func (v *providerView) remember(d agent.Details) {
-	if d.ProviderID == "" {
+func (v *providerView) remember(d *requestReport) {
+	if d == nil || d.details.ProviderID == "" {
 		return
 	}
 	if v.previous == nil {
-		v.previous = make(map[string]agent.Details)
+		v.previous = make(map[string]*requestReport)
 	}
-	v.previous[d.ProviderID] = d
+	v.previous[d.details.ProviderID] = d
 }
 
 func (w *workspace) providerDetails(id string) {
@@ -51,6 +53,7 @@ func (w *workspace) providerDetails(id string) {
 	for _, p := range w.agents {
 		if strings.EqualFold(id, p.ID) || strings.EqualFold(id, p.Name) {
 			w.inspector.id = p.ID
+			w.inspector.selected = nil
 			w.menuAt(detailsMenu)
 			return
 		}
@@ -59,6 +62,15 @@ func (w *workspace) providerDetails(id string) {
 }
 
 func (w *workspace) providerHint(cols int) string {
+	if len(w.reports(w.inspector.id).older) > 0 {
+		if cols >= 82 {
+			return "←→ Provider   [ Older   ] Newer   ↑↓ Scroll   v CLI version   Esc Back"
+		}
+		if len(w.agents) > 1 {
+			return "←→ Agent  [] Turn  ↑↓  v CLI  Esc"
+		}
+		return "[] Turn  ↑↓ Scroll  v CLI  Esc"
+	}
 	hint := "↑↓ Scroll  v CLI  Esc Back"
 	if len(w.agents) > 1 {
 		hint = "←→ Agent  " + hint
@@ -102,6 +114,12 @@ func (w *workspace) providerKey(k *tcell.EventKey) {
 	case tcell.KeyEnd:
 		w.scroll = 1 << 20
 	case tcell.KeyRune:
+		switch k.Rune() {
+		case '[':
+			w.browseReport(1)
+		case ']':
+			w.browseReport(-1)
+		}
 		if k.Rune() == 'v' {
 			w.checkVersion(w.agents[i])
 		}
@@ -224,22 +242,24 @@ func reportLabel(raw string) string {
 }
 func (r *providerRows) number(label string, n *int64) {
 	if n != nil {
-		r.field(label, strconv.FormatInt(*n, 10))
+		r.field(label, tokenCount(*n))
 	}
 }
-func (r *providerRows) usage(input, output, cached, written, contextLimit, maxOutput *int64, cost *float64) {
+func (r *providerRows) usage(id string, input, output, cached, written, contextLimit, maxOutput *int64, cost *float64) {
 	r.number("Input tokens", input)
 	r.number("Output tokens", output)
-	r.number("Cached tokens", cached)
+	cache := "Cached tokens"
+	if id == "codex" {
+		cache = "Cached in input"
+	} else if id == "claude" {
+		cache = "Cache reads"
+	}
+	r.number(cache, cached)
 	r.number("Cache writes", written)
 	r.number("Context limit", contextLimit)
 	r.number("Max output", maxOutput)
 	if cost != nil {
-		value := strconv.FormatFloat(*cost, 'f', -1, 64)
-		if *cost >= 1e-9 {
-			value = strings.TrimRight(strings.TrimRight(strconv.FormatFloat(*cost, 'f', 10, 64), "0"), ".")
-		}
-		r.field("Cost (USD)", value)
+		r.field("Cost (USD)", costLabel(*cost))
 	}
 }
 
@@ -255,13 +275,36 @@ func includedModel(m agent.ModelUsage, d agent.Details) bool {
 		includedMetric(m.CostUSD, d.CostUSD)
 }
 
-func (r *providerRows) report(role string, d agent.Details) {
-	r.section(role)
+func (r *providerRows) report(request *requestReport, older string) {
+	d := request.details
+	role := "Main Chat"
+	if request.side {
+		role = "Side pane"
+	}
+	r.section(role + " · " + string(request.state))
+	r.field("Turn", older)
 	model := d.Model
 	if model == "" {
 		model = "Not reported"
 	}
 	r.field("Reported model", model)
+	if d.MessageUsage {
+		r.field("Scope", "Message usage")
+	}
+	if d.InputTokens == nil && d.OutputTokens == nil && d.CachedTokens == nil && d.CacheWriteTokens == nil && d.ReasoningTokens == nil && d.CostUSD == nil && len(d.Models) == 0 {
+		r.field("Usage", "Not reported")
+	}
+	r.usage(d.ProviderID, d.InputTokens, d.OutputTokens, d.CachedTokens, d.CacheWriteTokens, d.ContextLimit, d.MaxOutputTokens, d.CostUSD)
+	r.number("Reasoning tokens", d.ReasoningTokens)
+	if d.DurationMS != nil {
+		r.field("Duration", elapsedLabel(*d.DurationMS))
+	}
+	if d.APIDurationMS != nil {
+		r.field("API time", elapsedLabel(*d.APIDurationMS))
+	}
+	if !request.started.IsZero() {
+		r.field("Started", request.started.Format("2 Jan 15:04:05 MST"))
+	}
 	r.field("Reported version", d.Version)
 	r.field("Permission mode", reportLabel(d.PermissionMode))
 	r.field("Reported effort", reportLabel(d.Effort))
@@ -270,14 +313,7 @@ func (r *providerRows) report(role string, d agent.Details) {
 	r.field("Parameters", d.Parameters)
 	r.field("Quantization", d.Quantization)
 	r.number("Embedding size", d.EmbeddingLength)
-	if d.InputTokens == nil && d.OutputTokens == nil && d.CostUSD == nil && len(d.Models) == 0 {
-		r.field("Usage", "Not reported")
-	}
-	r.usage(d.InputTokens, d.OutputTokens, d.CachedTokens, d.CacheWriteTokens, d.ContextLimit, d.MaxOutputTokens, d.CostUSD)
-	r.number("Reasoning tokens", d.ReasoningTokens)
 	r.number("Turns", d.Turns)
-	r.number("Duration (ms)", d.DurationMS)
-	r.number("API time (ms)", d.APIDurationMS)
 	if d.ToolCalls > 0 {
 		r.field("Tool calls", strconv.Itoa(d.ToolCalls))
 	}
@@ -289,13 +325,16 @@ func (r *providerRows) report(role string, d agent.Details) {
 		}
 		r.section(role + " · Model usage")
 		r.field("Model", model.Model)
-		r.usage(model.InputTokens, model.OutputTokens, model.CachedTokens, model.CacheWriteTokens, model.ContextLimit, model.MaxOutputTokens, model.CostUSD)
+		r.usage(d.ProviderID, model.InputTokens, model.OutputTokens, model.CachedTokens, model.CacheWriteTokens, model.ContextLimit, model.MaxOutputTokens, model.CostUSD)
 		r.number("Web searches", model.WebSearches)
 	}
 	for _, limit := range d.RateLimits {
 		r.section(role + " · Rate limit")
 		r.field("Window", reportLabel(limit.Type))
 		r.field("Status", reportLabel(limit.Status))
+		if !limit.ObservedAt.IsZero() {
+			r.field("Reported", limit.ObservedAt.Format("2 Jan 15:04 MST"))
+		}
 		if limit.Utilization != nil {
 			r.field("Used", strings.TrimRight(strings.TrimRight(fmt.Sprintf("%.2f", *limit.Utilization*100), "0"), ".")+"%")
 		}
@@ -331,7 +370,7 @@ func (w *workspace) providerConfig(r *providerRows, p agent.Provider) {
 	r.section(label)
 	r.field("Configured model", model)
 	if p.ID != "ollama" {
-		r.field("Reasoning effort", w.prefs.Effort)
+		r.field("Reasoning effort", w.prefs.effort(p.ID))
 	}
 	r.field("Chat edit policy", w.prefs.Mode)
 	switch p.ID {
@@ -384,21 +423,8 @@ func (w *workspace) drawProviderDetails(p painter, box rect) {
 		cell = (box.w - 1) / 2
 	}
 	r := providerRows{palette: p.palette, cols: cell - 4}
+	r.requests(w.reports(a.ID), w.inspector.selected)
 	w.providerConfig(&r, a)
-	d := w.inspector.previous[a.ID]
-	if a.ID == w.provider().ID {
-		d = w.details
-	}
-	side := w.parallel.threads[a.ID]
-	if d.ProviderID == a.ID {
-		r.report("Main Chat", d)
-	}
-	if side != nil && side.details.ProviderID == a.ID {
-		r.report("Side pane", side.details)
-	} else if d.ProviderID != a.ID {
-		r.section("Latest request")
-		r.field("Usage", "Not reported")
-	}
 	content := rect{box.x, box.y + 2, cell, box.h - 2}
 	w.inspector.page = max(1, content.h-1)
 	left, right := r.columns(wide)

@@ -212,3 +212,29 @@ wait
 		t.Fatal("orphan subprocess survived cancellation")
 	}
 }
+
+func TestDiscoveryOmitsUnusableCloudOllama(t *testing.T) {
+	dir := t.TempDir()
+	fake(t, dir, "ollama", "exit 1")
+	t.Setenv("PATH", dir)
+	t.Setenv("FERRO_TUI_OLLAMA_MODEL", "model:CLOUD")
+	if got := agent.Discover(); len(got) != 0 {
+		t.Fatal("offered a cloud model to the local-only adapter", got)
+	}
+}
+
+func TestValidModelAgreesWithAdapter(t *testing.T) {
+	for _, tc := range []struct {
+		id, model string
+		valid     bool
+	}{
+		{"codex", "", true}, {"claude", "", true}, {"ollama", "", true},
+		{"codex", "gpt-5.4", true}, {"claude", "claude-haiku", true}, {"ollama", "my/lab:7b", true},
+		{"ollama", "model:CLOUD", false}, {"claude", "--version", false}, {"codex", "new model", false},
+		{"claude", strings.Repeat("m", 161), false}, {"unknown", "", false},
+	} {
+		if agent.ValidModel(tc.id, tc.model) != tc.valid {
+			t.Errorf("%s %q: expected valid=%t", tc.id, tc.model, tc.valid)
+		}
+	}
+}

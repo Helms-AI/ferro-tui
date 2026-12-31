@@ -12,11 +12,33 @@ Open **F2** and try `Compare @basket.ferro and @shipping.ferro` with filenames f
 - A cancellation, error, pending decision, newer draft, open menu or changed provider settings can pause the queue. Restore a paused message to review and send it yourself.
 - Ask the assistant to use a [Chat-enabled Mod](CHAT-MODS.md). **F6** opens review. The local result appears in Chat. Full check results remain in **F7**.
 
+## Read and copy answers
+
+A muted line under a completed answer shows the reported model, input and output tokens, duration and cost as space permits. Missing figures stay hidden. **Message** marks a provider report covering one message within a request. Only the provider's final totals count as request-wide usage. Canceled and failed turns stay incomplete. Reports are local and excluded from prompts, saved conversations and copied replies.
+
+Scroll with **PgUp** and **PgDn**. The view holds your reading position while more text arrives. Use **Ctrl+End** or **Ctrl+P → Jump to latest** to follow the stream again. Sending a new message returns to the latest turn.
+
+When previous messages exceed the history budget, a line above the composer indicates how many are omitted or shortened. The TUI keeps up to 30 messages per thread and sends up to 32,000 bytes of recent complete history. An oversized latest reply contributes a marked excerpt from its beginning and end. The transcript keeps the full reply while it remains in history.
+
+Use `/copy` to copy the last completed reply from the current pane with its original Markdown. Use `/copy code` for just the code. It opens a numbered list if there are several blocks. Use `/copy code 2` to select the second directly. Only an explicit command or menu selection writes to the clipboard. macOS uses the system clipboard. On Linux the terminal must allow clipboard requests and may ignore them.
+
+## Configure a provider
+
+Use `/model` for the CLI default, your configured model, recently reported models and custom input. Use `/model NAME` to set a name or `/model default` to reset it. The TUI checks the name before saving. The CLI determines whether that model is available to your account.
+
+Use `/effort` to see choices for Codex or Claude Code, or set one directly with `/effort low`. Each provider remembers its own choice. The previous shared setting remains a fallback until changed. Ollama has no effort control. The active model may support only some settings.
+
+In an agent pane, `/model`, `/effort`, `/details`, `/copy`, `/help` and `/new` run locally. An unknown slash command stays in the editor for correction.
+
 ## Inspect an agent
 
 Use **F5 → Provider details**, **Ctrl+P → Provider details** or `/details` in Chat. For a particular provider use `/details codex`, `/details claude` or `/details ollama`. Arrow left and right or Tab browses detected providers without changing the recipient. Scroll with ↑ and ↓, Page Up, Page Down, Home or End. **v** checks the displayed executable with `--version`. **Esc** closes the view.
 
-Settings show the configured model, reasoning effort when applicable, Chat edit policy, CLI access, reply format, eligible Mods and CLI path. **Main Chat** and **Side pane** each show their own most recent request. A CLI default is a setting. A reported model comes from an event. A missing value is unknown. Zero means the provider supplied zero. Tool calls are counted from observed starts.
+The current request appears first. Use **[** for older turns and **]** for newer ones. At the newest position, **Main Chat** and **Side pane** show their most recent requests separately. The inspector marks running, complete, failed and canceled turns. Counts on unfinished turns can be partial. Codex labels cached tokens included in its input. Claude Code shows cache reads and writes separately.
+
+A reported limit warning appears above the composer with its reset time when provided. An updated normal status or elapsed reset clears the warning. Without a reset time the warning expires after one hour. A provider error gives the next step when the CLI identifies sign-in, throttling, a model problem or a timeout.
+
+Settings show the configured model, reasoning effort when applicable, Chat edit policy, CLI access, reply format, eligible Mods and CLI path. A CLI default is a setting. A reported model comes from an event. A missing value is unknown. Zero means the provider supplied zero. Tool calls are counted from observed starts.
 
 | Provider | What may appear during and after a turn |
 | --- | --- |

@@ -22,6 +22,9 @@ var chatCommands = []option{
 	{label: "/tools", detail: "Open tools"},
 	{label: "/agent", detail: "Choose an assistant"},
 	{label: "/details", detail: "Show agent details"},
+	{label: "/model", detail: "Choose a model"},
+	{label: "/effort", detail: "Choose reasoning effort"},
+	{label: "/copy", detail: "Copy the last reply or code"},
 	{label: "/new", detail: "Clear this conversation"},
 	{label: "/queue", detail: "Manage follow-ups"},
 	{label: "/source", detail: "Attach selected source"},
@@ -42,7 +45,11 @@ func (w *workspace) commandChoices(query string) []option {
 			rows = append(rows, row)
 		}
 	}
+	id := w.provider().ID
 	for _, row := range chatCommands {
+		if row.label == "/model" && id == "" || row.label == "/effort" && len(effortChoices(id)) == 0 {
+			continue
+		}
 		add(row)
 	}
 	for _, c := range w.commands {
