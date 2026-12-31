@@ -9,7 +9,7 @@ Inspect a Ferro project, run the compiler and ask a coding assistant about the r
 On Apple Silicon or Linux arm64 and amd64, download and run the [installer](install.sh).
 
 ```sh
-curl -fsSL https://github.com/Helms-AI/ferro-tui/releases/download/v0.3.0/install.sh -o install-ferro-tui.sh
+curl -fsSL https://github.com/Helms-AI/ferro-tui/releases/download/v0.4.0/install.sh -o install-ferro-tui.sh
 sh install-ferro-tui.sh
 ~/.local/bin/ferro-tui doctor
 ~/.local/bin/ferro-tui .
@@ -35,6 +35,8 @@ The TUI uses the agent CLIs you already have. The first launch offers Codex firs
 | F1 · Ctrl+P | Show shortcuts · find actions, tools and layouts |
 | F2 · F3 · F4 | Open Chat · Project · Tools |
 | F5 · F6 | Settings · review the pending proposal |
+| F7 · F8 | Recent runs · independent agent panes |
+| ← and → · Space · p in diff review | Select a hunk · include or exclude · preview the result |
 | Tab · Shift+Tab | Focus the next or previous pane, including panes hidden at narrow widths |
 | Ctrl+B · Ctrl+J | Split side by side · stack vertically |
 | Ctrl+O · Ctrl+R | Change the pane type · swap with the next pane |
@@ -53,7 +55,8 @@ Use **Ctrl+P** for layout actions if a terminal multiplexer intercepts a shortcu
 
 ## Agents and permissions
 
-- **Read only** disables assistant edits. **Review** shows a diff first. **Auto edit** is an explicit, persistent opt-in across projects. Each accepted edit can modify one existing, writable, non-hidden `.ferro` file with exact matching hunks. Keep changes in version control. There is no automatic rollback.
+- **Read only** disables assistant edits. **Review** lets you choose hunks and preview the result. **Auto edit** is a persistent opt-in across projects and applies all validated hunks immediately. Each edit can modify one existing, writable, non-hidden `.ferro` file. In Chat, `/undo` offers one restore point in the current session and refuses to overwrite later changes.
+- **F8 Agents** opens installed providers in separate read-only conversations. Each gets its own draft and history. Only the main Chat can propose actions, layouts or edits for approval. See [agent panes and review controls](docs/WORKSPACE.md#agent-panes).
 - The adapters invoke Codex in a read-only sandbox and Claude Code in restricted plan mode. Authenticate in your agent CLI separately. For Ollama, install a local model and set `FERRO_TUI_OLLAMA_MODEL` to its name. Ollama receives the prompt and attached context, with no filesystem tools.
 - Agents can read project data according to their own permissions and may send it to their providers. The TUI keeps conversation history in memory. A source or tool attachment goes into the next prompt. The provider may retain its own records. Switch agents or use `/new` to clear the local conversation.
 - Tests execute project code. Builds write `ferro-app`. Both require confirmation. Private tools also require approval every time, including in Auto edit. Only use trusted projects, tools and agent installations.

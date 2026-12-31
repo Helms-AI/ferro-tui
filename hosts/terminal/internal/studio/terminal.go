@@ -34,6 +34,7 @@ func Run(dir, configDir, binDir string, extra []runner.Command) error {
 		return e
 	}
 	defer s.Fini()
+	defer w.parallel.stop()
 	s.EnableMouse(tcell.MouseDragEvents)
 	s.EnableFocus()
 	s.EnablePaste()
@@ -43,6 +44,8 @@ func Run(dir, configDir, binDir string, extra []runner.Command) error {
 	go s.ChannelEvents(events, stop)
 	tick := time.NewTicker(120 * time.Millisecond)
 	defer tick.Stop()
+	dashboardTick := time.NewTicker(30 * time.Second)
+	defer dashboardTick.Stop()
 	signals := make(chan os.Signal, 1)
 	signal.Notify(signals, syscall.SIGINT, syscall.SIGTERM, syscall.SIGHUP)
 	defer signal.Stop(signals)
@@ -58,11 +61,18 @@ func Run(dir, configDir, binDir string, extra []runner.Command) error {
 		var progress <-chan time.Time
 		if w.busy != "" {
 			progress = tick.C
+		} else if w.hasDashboard() {
+			progress = dashboardTick.C
 		}
 		select {
 		case <-signals:
 			return nil
 		case <-progress:
+		case e := <-w.parallel.events:
+			w.parallel.receive(e)
+			for len(w.parallel.events) > 0 {
+				w.parallel.receive(<-w.parallel.events)
+			}
 		case u := <-w.updates:
 			w.receive(u)
 			for len(w.updates) > 0 {

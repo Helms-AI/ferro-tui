@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0]
+
+- Follow tool output as it arrives. Press F7 to inspect the last five runs and request a rerun with fresh permission checks.
+- Preview generated workspaces at the current terminal size, then apply, discard or undo. Panels can show timestamped file counts, tool availability and check, test or build outcomes.
+- Select individual diff hunks in F6 and preview the resulting file. Use `/undo` to restore the last edit if the file is unchanged.
+- Open F8 to run independent, read-only Codex, Claude Code and Ollama conversations alongside the primary Chat.
+
 ## [0.3.0]
 
 - Drag a title to dock or swap panes. Keyboard users can choose a destination from Ctrl+P.

@@ -25,6 +25,7 @@ func (w *workspace) pick(id string) {
 	if w.prefs.Agent != id {
 		w.history = nil
 		w.proposal = proposal{}
+		w.edits.pending = nil
 		w.attachment = ""
 		w.attachmentName = ""
 	}
@@ -37,6 +38,17 @@ func (w *workspace) options() []option {
 	add := func(name, value string, fn func()) { rows = append(rows, option{name, value, fn}) }
 	next := func(list []string, v string) string { return list[(slices.Index(list, v)+1)%len(list)] }
 	switch w.menu {
+	case "Runs":
+		for _, item := range w.runs.latest {
+			add(item.label, item.summary(), func() { w.showRun(item) })
+		}
+	case "Agents":
+		if len(w.agents) > 1 {
+			add("Compare installed agents", "New view", w.compareAgents)
+		}
+		for _, provider := range w.agents {
+			add(provider.Name, w.agentAction(provider.ID), func() { w.openAgent(provider) })
+		}
 	case "Welcome", "Agent":
 		for _, a := range w.agents {
 			detail := "Installed"
@@ -71,7 +83,12 @@ func (w *workspace) options() []option {
 				return
 			}
 			m := next(modes, w.prefs.Mode)
-			set := func() { w.prefs.Mode = m; w.proposal = proposal{}; w.persist() }
+			set := func() {
+				w.prefs.Mode = m
+				w.proposal = proposal{}
+				w.edits.pending = nil
+				w.persist()
+			}
 			if m == "Auto edit" {
 				w.ask("Auto-apply exact edits to existing .ferro files in all projects?", set)
 			} else {
@@ -99,6 +116,9 @@ func (w *workspace) options() []option {
 	case "Layout", "Commands":
 		for _, name := range slices.Sorted(maps.Keys(w.prefs.Layouts)) {
 			add("Open "+name, "Layout", func() { w.open(name) })
+		}
+		if w.priorLayout != nil {
+			add("Undo generated layout", "", w.undoDashboard)
 		}
 		add("Save layout as", "", func() { w.field("Layout name", w.saveAs) })
 		add("Reset current preset", "", func() {
@@ -140,10 +160,19 @@ func (w *workspace) options() []option {
 		add("Generate a layout", "AI", func() { w.show("chat"); w.draft.set("Design a ferro-ui layout for ") })
 		if w.menu == "Commands" {
 			add("Settings", "F5", func() { w.menuAt("Settings") })
+			add("Recent runs", "F7", func() { w.menuAt("Runs") })
+			add("Open agent panes", "F8", w.chooseAgents)
 			add("Start a new conversation", "", w.clear)
 			add("Attach selected source", "", func() { w.attach("source") })
 			add("Attach last result", "", func() { w.attach("output") })
-			add("Review proposal", "F6", func() { w.menuAt("Review") })
+			review := "Review proposal"
+			if w.proposal.kind == "ferro-ui" {
+				review = "Preview generated layout"
+			}
+			add(review, "F6", func() { w.menuAt("Review") })
+			if w.edits.undo != nil && w.prefs.Mode != "Read only" && w.busy == "" {
+				add("Undo last source edit", w.edits.undo.Path(), w.undoSource)
+			}
 			for _, c := range w.commands {
 				add(c.Label, c.ID, func() { w.menu = ""; w.request(c) })
 			}
@@ -251,6 +280,7 @@ func (w *workspace) clear() {
 	}
 	w.history = nil
 	w.proposal = proposal{}
+	w.edits.pending = nil
 	w.attachment = ""
 	w.attachmentName = ""
 	w.draft.set("")
@@ -293,6 +323,8 @@ func (w *workspace) submit() {
 		w.attach(name)
 	case "review":
 		w.menuAt("Review")
+	case "undo":
+		w.undoSource()
 	default:
 		if c, ok := w.lookup(name); ok {
 			w.request(c)

@@ -3,7 +3,9 @@ package runner
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
 	"regexp"
 	"slices"
 	"strings"
@@ -79,12 +81,30 @@ func displayName(key string) string {
 	return string(unicode.ToUpper(r)) + strings.NewReplacer("-", " ", "_", " ").Replace(key[n:])
 }
 
+// A canceled or truncated command can leave the stream in the middle of an
+// env object. Never treat an incomplete document as unstructured log text.
+// Ordinary progress prefixes such as "[1/2]" are not JSON.
+func logText(raw []byte) (text string, complete bool) {
+	data := bytes.TrimSpace(raw)
+	if len(data) > 0 && (data[0] == '{' || data[0] == '[') {
+		if json.Valid(data) {
+			return pretty(data), true
+		}
+		var value json.RawMessage
+		if err := json.NewDecoder(bytes.NewReader(data)).Decode(&value); errors.Is(err, io.ErrUnexpectedEOF) {
+			return "[incomplete JSON withheld]", false
+		}
+	}
+	return string(data), true
+}
+
 func format(cmd Command, raw []byte) Result {
 	if !json.Valid(raw) {
 		if cmd.ID == "usage" && cmd.Risk != "private" {
 			return Result{Text: "Disk service did not return a valid response.", Failed: true}
 		}
-		return Result{Text: string(raw)}
+		text, _ := logText(raw)
+		return Result{Text: text}
 	}
 	var state status
 	_ = json.Unmarshal(raw, &state)
