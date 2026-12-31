@@ -10,8 +10,8 @@ import (
 	"github.com/gdamore/tcell/v2"
 )
 
-// This immutable snapshot belongs to one request. No later selection or
-// file change can add text to a send, a retry, or a staged handoff.
+// This immutable snapshot belongs to one comparison. No later selection
+// or file change can add text to a follow-up, retry or staged handoff.
 type diagnosticContext struct {
 	item    runner.Diagnostic
 	excerpt contextItem
@@ -43,6 +43,18 @@ func (w *workspace) sourceExcerpt(d runner.Diagnostic) contextItem {
 
 func isAgentAttachment(label string) bool {
 	return strings.HasSuffix(label, " answer") || strings.HasSuffix(label, " review context")
+}
+
+func snapshotLabel(name string, cols int) string {
+	const action = "Esc to detach"
+	label := "Snapshot · " + name + " · " + action
+	if width(label) <= cols {
+		return label
+	}
+	if room := cols - width(" · "+action); room >= 10 {
+		return fit(name, room) + " · " + action
+	}
+	return action
 }
 
 type handoffPart struct {
@@ -151,10 +163,11 @@ func (w *workspace) stageReply(item contextItem, target *runner.Diagnostic) {
 	stage := func() {
 		w.attachText(item.label, item.body)
 		w.chat.attached = target
+		w.chat.staged = true
 		w.notice = item.label + " staged in Chat · " + w.agentName() + " · Esc to remove"
 	}
-	if w.attachment != "" {
-		w.ask("Replace "+w.attachmentName+" with the "+item.label+" in Chat?", stage)
+	if existing := w.nextChatAttempt().item; existing.body != "" {
+		w.ask("Replace "+existing.label+" with the "+item.label+" in Chat?", stage)
 		return
 	}
 	stage()

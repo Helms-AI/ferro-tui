@@ -4,10 +4,14 @@ package studio
 // which one to keep. Reopening a patch here could bless an intervening edit.
 type chatProposal struct {
 	proposal
+	action  *chatModReview
 	pending *hunkReview
 }
 
 func (w *workspace) proposalLabel(p proposal, pending *hunkReview) string {
+	if p.kind == "ferro-mod" {
+		return w.modSummary(p.body)
+	}
 	if pending != nil {
 		return "edit to " + pending.review.Path()
 	}
@@ -21,6 +25,7 @@ func (w *workspace) proposalLabel(p proposal, pending *hunkReview) string {
 
 func (w *workspace) offerProposal(next *chatProposal, allowAuto bool) {
 	install := func() {
+		w.chat.action = next.action
 		w.proposal, w.edits.pending = next.proposal, next.pending
 		if w.menu == "Review" {
 			w.menuAt("Review")

@@ -12,6 +12,8 @@ F2  Chat       F3  Project       F4  Tools
 F5  Settings   F6  Review        Esc  Back
 F7  Recent runs        F8  Agent panes
 F9  Mods               /mod new in Chat
+F9  Manage a Mod → Enable in Chat
+F6  Edit suggested inputs and approve once
 Ctrl+P  Find an action or open a saved layout
 
 Mods
@@ -99,6 +101,10 @@ func (w *workspace) menuBox(p painter) rect {
 	return rect{(p.w - width) / 2, y, width, p.h - y - 3}
 }
 func (w *workspace) drawMenu(p painter) {
+	if w.reviewingMod() {
+		w.drawChatMod(p, w.menuBox(p))
+		return
+	}
 	if w.layoutReview() {
 		w.drawDashboardPreview(p)
 		return
@@ -247,6 +253,12 @@ func (w *workspace) footer(width int) string {
 			return "Tab Move  Space Mark  Enter Preview"
 		}
 		return "Tab Move   Space Toggle   Enter Preview   Esc Back"
+	}
+	if w.reviewingMod() {
+		if width < 68 {
+			return "Tab Move  Enter Review  Ctrl+D Drop"
+		}
+		return "Tab Move   ← → Change   Enter Review   Ctrl+D Discard   Esc Back"
 	}
 	if w.menu == "Review" && w.proposal.kind == "diff" && w.edits.pending != nil {
 		return w.edits.pending.footer(width)
@@ -494,6 +506,11 @@ func (w *workspace) paint(s tcell.Screen) {
 			keys = "y Send    n Back"
 			if len(lines) > area.h {
 				keys += "    PgUp/PgDn Scroll"
+			}
+		} else if w.approval == modAccessApproval {
+			keys = "y Enable in Chat    n Cancel"
+			if len(lines) > area.h {
+				keys = "y Enable in Chat  n Cancel  PgDn More"
 			}
 		} else if w.approval == policyApproval {
 			keys = "y Allow this session    n Cancel"

@@ -26,9 +26,10 @@ func (w *workspace) prompt(text string) string {
 			fmt.Fprintf(&b, "%s — %s\n", c.ID, c.Label)
 		}
 	}
+	w.describeChatMods(&b)
 	appendHistory(&b, w.history)
-	if w.attachment != "" {
-		fmt.Fprintf(&b, "\nAttached %s (data):\n%s\n", w.attachmentName, w.attachment)
+	if item := w.nextChatAttempt().item; item.body != "" {
+		fmt.Fprintf(&b, "\nAttached %s (data):\n%s\n", item.label, item.body)
 	}
 	fmt.Fprintf(&b, "\nUser:\n%s\n", text)
 	return b.String()
@@ -43,6 +44,9 @@ func (w *workspace) send(text string) {
 		w.notice = "A task is still running"
 		return
 	}
+	if !w.currentAttachment() {
+		return
+	}
 	req := agent.Request{Provider: p, Dir: w.dir, Prompt: w.prompt(text), Model: w.prefs.Models[p.ID]}
 	if w.prefs.Effort != "Default" && p.ID != "ollama" {
 		req.Effort = strings.ToLower(w.prefs.Effort)
@@ -51,12 +55,15 @@ func (w *workspace) send(text string) {
 	if len(w.history) > 30 {
 		w.history = slices.Clone(w.history[len(w.history)-29:])
 	}
-	draft := w.draft.text()
-	if draft == "" {
-		draft = text
+	attempt := w.nextChatAttempt()
+	attempt.draft = w.draft.text()
+	if attempt.draft == "" {
+		attempt.draft = text
 	}
-	w.chat.inFlight = &chatAttempt{draft: draft, attachmentName: w.attachmentName, attachment: w.attachment, target: w.chat.attached}
+	w.chat.inFlight = &attempt
+	w.chat.local = localContext{}
 	w.chat.attached = nil
+	w.chat.staged = false
 	w.draft.set("")
 	w.attachment = ""
 	w.attachmentName = ""
@@ -74,7 +81,7 @@ func (w *workspace) send(text string) {
 	}()
 }
 
-var fenced = regexp.MustCompile("(?ms)^\x60\x60\x60(ferro-ui|ferro-action|diff)\\r?\\n(.+?)^\x60\x60\x60[ \\t]*\\r?$")
+var fenced = regexp.MustCompile("(?ms)^\x60\x60\x60(ferro-ui|ferro-action|ferro-mod|diff)\\r?\\n(.+?)^\x60\x60\x60[ \\t]*\\r?$")
 
 func (w *workspace) answer(s string) {
 	hits := fenced.FindAllStringSubmatch(s, 2)
@@ -83,7 +90,15 @@ func (w *workspace) answer(s string) {
 	}
 	p := proposal{hits[0][1], hits[0][2]}
 	var pending *hunkReview
+	var action *chatModReview
 	switch p.kind {
+	case "ferro-mod":
+		var err error
+		action, err = w.proposeMod(p.body)
+		if err != nil {
+			w.notice = "Mod declined · " + err.Error()
+			return
+		}
 	case "ferro-action":
 		p.body = strings.TrimSpace(p.body)
 		c, ok := w.lookup(p.body)
@@ -115,17 +130,19 @@ func (w *workspace) answer(s string) {
 	if p == w.proposal {
 		return
 	}
-	candidate := &chatProposal{proposal: p, pending: pending}
+	candidate := &chatProposal{proposal: p, pending: pending, action: action}
 	if w.confirm != nil {
 		w.chat.deferred = candidate
 		return
 	}
-	handoff := w.chat.inFlight != nil && isAgentAttachment(w.chat.inFlight.attachmentName)
-	w.offerProposal(candidate, !handoff)
+	handoff := w.chat.inFlight != nil && isAgentAttachment(w.chat.inFlight.item.label)
+	w.offerProposal(candidate, !handoff && !w.chat.requireReview)
 }
 func (w *workspace) accept() {
 	p := w.proposal
 	switch p.kind {
+	case "ferro-mod":
+		return // Only the field review can authorize a Mod.
 	case "ferro-ui":
 		n, err := decodeLayout(p.body)
 		if err != nil {

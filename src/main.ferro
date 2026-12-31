@@ -1,6 +1,6 @@
 namespace tui;
 
-pub fn tui_version() -> str { "0.6.0" }
+pub fn tui_version() -> str { "0.7.0" }
 
 // Build-time bridge. Only the closed catalog and released theme tokens cross it.
 priv fn append_action(mut out: str, a: Action) {

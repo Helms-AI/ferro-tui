@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"path/filepath"
 	"slices"
+	"strings"
 
 	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
 	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/runner"
@@ -131,6 +132,10 @@ func (w *workspace) includeMods(rows []option) []option {
 				detail = "Paused"
 			} else if e.Disabled {
 				detail = "Disabled"
+			} else if i := slices.IndexFunc(e.Bindings, func(b mod.Binding) bool { return b.Problem != "" }); i >= 0 {
+				detail = agentLabel(e.Bindings[i].Provider) + " paused"
+			} else if e.ChatEnabled {
+				detail = "Chat enabled"
 			}
 			add("Manage "+name, detail, func() { w.mods.path = e.Path; w.menuAt(modDetailMenu) })
 		}
@@ -186,6 +191,26 @@ func (w *workspace) modActions() []option {
 			})
 		}
 	}
+	if !e.Disabled && e.Problem == "" {
+		if e.ChatEnabled {
+			add("Disable in Chat", "", func() { w.modChanged(w.modCatalog().SetChatEnabled(e.Path, e.Digest, false)) })
+		} else {
+			add("Enable in Chat", "Review first", func() { w.reviewModAccess(*e) })
+		}
+		for _, b := range e.Bindings {
+			if b.Problem == "" {
+				continue
+			}
+			provider := agentLabel(b.Provider)
+			if b.ObservedDigest == "" {
+				add("Retry "+provider, "Binding unavailable", func() { w.modChanged(e.RetryBinding(b.Provider)) })
+				continue
+			}
+			add("Repair "+provider, "Modified binding", func() {
+				w.ask(fmt.Sprintf("Replace the modified %s binding for %q?\n\n%s\n\nFerro will rebuild this file from the registered Mod. Local edits to this binding will be lost.", provider, e.Name, b.Path), func() { w.modChanged(e.RepairBinding(b.Provider)) })
+			})
+		}
+	}
 	toggle := "Disable"
 	if e.Disabled {
 		toggle = "Enable"
@@ -197,6 +222,24 @@ func (w *workspace) modActions() []option {
 	})
 	return rows
 }
+func (w *workspace) reviewModAccess(e mod.Entry) {
+	spec := e.ChatSpec()
+	var text strings.Builder
+	fmt.Fprintf(&text, "Enable %q in Chat?\n\nFerro will share these names, IDs, labels, field types and choices with the selected Chat provider. This permission persists for this version. Each run still requires approval.\n\nMod   %q · %s\n", spec.Name, spec.Name, spec.ID)
+	for _, cmd := range spec.Commands {
+		fmt.Fprintf(&text, "Command   %q · %s\n", cmd.Label, cmd.ID)
+	}
+	for _, field := range spec.Fields {
+		fmt.Fprintf(&text, "Field   %q · %s · %s\n", field.Label, field.ID, field.Kind)
+		for _, choice := range field.Options {
+			fmt.Fprintf(&text, "    %q\n", choice)
+		}
+	}
+	text.WriteString("\nProgram paths, arguments, defaults and current form values stay local.")
+	w.ask(text.String(), func() { w.modChanged(w.modCatalog().SetChatEnabled(e.Path, e.Digest, true)) })
+	w.approval = modAccessApproval
+}
+
 func lenCells(s string) int { return width(s) }
 
 // Keep the user's highlighted item when a watcher inserts rows above it.

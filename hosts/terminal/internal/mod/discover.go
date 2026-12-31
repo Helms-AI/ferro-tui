@@ -112,16 +112,8 @@ func (e *Entry) inspect(prior Entry) error {
 	if e.CLI && !available(companion(e.Path)) {
 		return errors.New("CLI executable unavailable")
 	}
-	for _, cmd := range m.Commands {
-		if cmd.Action == "exec" {
-			program, err := e.program(cmd, prior.checked)
-			if err != nil {
-				return err
-			}
-			e.checked = append(e.checked, program)
-		}
-	}
-	return nil
+	e.checked, err = e.checkedPrograms(prior.checked)
+	return err
 }
 
 func clone(e Entry) Entry {
@@ -199,6 +191,7 @@ func (c *Catalog) Scan(ctx context.Context, providers []string, report func(Prog
 				report(Progress{Step: 2, Total: 5, Message: e.Problem, Path: e.Path})
 			}
 		}
+		e.ChatEnabled = r.chatEnabled(*e)
 		e.revisions(prior)
 		next[e.Path] = clone(*e)
 		e.owner = c

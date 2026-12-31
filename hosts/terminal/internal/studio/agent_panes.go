@@ -13,15 +13,16 @@ import (
 // Each provider has one side conversation for this workspace session. Only
 // the primary Chat can create actionable proposals.
 type agentThread struct {
-	diagnostic *diagnosticContext
-	draft      editor
-	history    []turn
-	live       strings.Builder
-	cancel     context.CancelFunc
-	stopped    bool
-	request    sideRequest
-	failed     *sideRequest
-	retry      *sideRequest
+	shared  comparisonSnapshot
+	start   int // first turn of the current comparison in the visible history
+	draft   editor
+	history []turn
+	live    strings.Builder
+	cancel  context.CancelFunc
+	stopped bool
+	request sideRequest
+	failed  *sideRequest
+	retry   *sideRequest
 }
 type agentEvent struct {
 	id    string
@@ -84,7 +85,6 @@ func (a *agentPanes) receive(e agentEvent) {
 	answer := s.live.String()
 	s.live.Reset()
 	request := s.request
-	s.diagnostic = request.diagnostic
 	s.request = sideRequest{}
 	s.failed = nil
 	interrupted := s.stopped || e.err != nil || strings.TrimSpace(answer) == ""
@@ -97,9 +97,17 @@ func (a *agentPanes) receive(e agentEvent) {
 		}
 		s.failed = &request
 		answer = strings.TrimSpace(answer + "\n" + reason)
+	} else if request.diagnostic != nil {
+		s.shared = request.comparisonSnapshot
+		if request.isolated {
+			s.shared.question = request.text
+		}
+	} else {
+		s.shared = comparisonSnapshot{}
 	}
 	s.history = append(s.history, turn{who: "You", body: request.text, incomplete: interrupted}, turn{who: agentLabel(e.id), body: answer, incomplete: interrupted})
 	if len(s.history) > 30 {
+		s.start = max(0, s.start-(len(s.history)-30))
 		s.history = slices.Clone(s.history[len(s.history)-30:])
 	}
 }
@@ -221,7 +229,8 @@ func (w *workspace) sendToAgent(id string, s *agentThread) {
 	}
 	if text == "/new" {
 		s.history = nil
-		s.diagnostic = nil
+		s.start = 0
+		s.shared = comparisonSnapshot{}
 		s.failed, s.retry = nil, nil
 		s.draft.set("")
 		return
@@ -231,22 +240,48 @@ func (w *workspace) sendToAgent(id string, s *agentThread) {
 		w.notice = "Agent unavailable · F8 to choose another"
 		return
 	}
-	request := sideRequest{text: s.draft.text()}
-	if s.retry != nil {
-		request = *s.retry
-		request.text = s.draft.text()
-	}
+	request := s.nextRequest()
+	request.text = s.draft.text()
 	s.retry = nil
 	s.draft.set("")
 	w.active().local().scroll = 0
 	w.launchSide(w.agents[idx], request)
 }
 
-type sideRequest struct {
+// Only context contains text approved for the reviewer. The full diagnostic
+// snapshot is local to the separate Ctrl+G preview.
+type comparisonSnapshot struct {
 	diagnostic *diagnosticContext
-	text       string
+	question   string
 	context    contextItem
-	isolated   bool
+}
+
+type sideRequest struct {
+	comparisonSnapshot
+	text     string
+	isolated bool
+}
+
+func (s *agentThread) nextRequest() sideRequest {
+	if s.retry != nil {
+		return *s.retry
+	}
+	if s.shared.context.body == "" {
+		return sideRequest{}
+	}
+	return sideRequest{comparisonSnapshot: s.shared}
+}
+
+func (s *agentThread) detach() bool {
+	if s.nextRequest().context.body == "" {
+		return false
+	}
+	// Keep the completed reply's local preview independent of future sends.
+	s.shared.context = contextItem{}
+	if s.retry != nil {
+		s.retry.comparisonSnapshot = comparisonSnapshot{}
+	}
+	return true
 }
 
 func (q sideRequest) prompt(history []turn) string {
@@ -264,7 +299,14 @@ func (q sideRequest) prompt(history []turn) string {
 func (w *workspace) launchSide(provider agent.Provider, request sideRequest) {
 	id := provider.ID
 	s := w.parallel.session(id)
-	req := agent.Request{Provider: provider, Dir: w.dir, Prompt: request.prompt(s.history), Model: w.prefs.Models[id]}
+	if request.isolated {
+		// Older replies remain readable but cannot enter this comparison, even
+		// on a follow-up or when a previous retry was staged in this pane.
+		s.start = len(s.history)
+		s.shared = comparisonSnapshot{}
+		s.retry = nil
+	}
+	req := agent.Request{Provider: provider, Dir: w.dir, Prompt: request.prompt(s.history[s.start:]), Model: w.prefs.Models[id]}
 	if id != "ollama" && w.prefs.Effort != "Default" {
 		req.Effort = strings.ToLower(w.prefs.Effort)
 	}
@@ -292,8 +334,8 @@ func (w *workspace) drawAgent(p painter, r rect, n *node, focused bool) {
 	if r.h > 2 {
 		r.h--
 	}
-	if s.retry != nil && s.retry.context.body != "" {
-		p.line(r, r.h-1, "+ "+s.retry.context.label+" · Esc to detach", p.Warning, p.Canvas, false)
+	if item := s.nextRequest().context; s.cancel == nil && item.body != "" && r.h > 0 {
+		p.line(r, r.h-1, snapshotLabel(item.label, r.w-4), p.Warning, p.Canvas, false)
 		r.h--
 	}
 	if len(s.history) == 0 && s.cancel == nil && s.failed == nil {

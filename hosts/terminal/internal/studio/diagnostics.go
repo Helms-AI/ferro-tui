@@ -138,8 +138,12 @@ func (w *workspace) diagnosticKey(k *tcell.EventKey) bool {
 			w.notice = err.Error()
 			return true
 		}
+		local, ok := w.localContextFor("output")
+		if !ok {
+			return true
+		}
 		name := location(item)
-		w.attachText(name, name+"  "+item.Message)
+		w.attachLocal(name, name+"  "+item.Message, local)
 		w.chat.attached = &item
 		return true
 	default:

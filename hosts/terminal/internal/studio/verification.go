@@ -2,23 +2,43 @@ package studio
 
 import "github.com/Helms-AI/ferro-tui/hosts/terminal/internal/runner"
 
-// Only an accepted source change advances this revision. Report payloads
-// and completion times remain immutable for browsing and comparison.
 func (w *workspace) sourceChanged(target *runner.Diagnostic) {
-	w.runs.revision++
+	before := w.runs.revision
 	w.runs.target = target
+	w.refresh()
+	if before == w.runs.revision {
+		// Even on a coarse filesystem, an accepted edit invalidates results.
+		w.advanceRevision()
+	}
+}
+
+func (w *workspace) advanceRevision() {
+	w.runs.revision++
 	if shown := w.runs.displayed; shown != nil {
 		w.resultName = shown.title(w.runs.revision)
 	}
-	w.refresh()
+}
+
+func (r runEntry) projectResult() bool {
+	return r.risk != "private" && (r.id == "check" || r.id == "test" || r.id == "build" || r.result.Diagnostics != nil)
 }
 
 func (r runEntry) stale(revision uint64) bool {
-	switch r.id {
-	case "check", "test", "build":
-		return r.risk != "private" && r.revision < revision
+	return r.revision < revision && (r.projectResult() || r.modID != "")
+}
+
+func (w *workspace) staleReport(r runEntry) bool {
+	if r.stale(w.runs.revision) {
+		return true
 	}
-	return false
+	if r.modID == "" {
+		return false
+	}
+	e, f := w.modNamed(r.modID), w.mods.forms[r.modID]
+	if e == nil || !e.Supports(w.provider().ID) || f == nil || f.provenance == nil {
+		return true
+	}
+	return f.provenance.at != r.at || f.staleResult(w.runs.revision) != ""
 }
 
 func (r runEntry) title(revision uint64) string {
