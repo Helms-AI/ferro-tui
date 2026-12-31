@@ -17,6 +17,8 @@ type completionState struct {
 var chatCommands = []option{
 	{label: "/help", detail: "Keyboard shortcuts"},
 	{label: "/history", detail: "Search past prompts"},
+	{label: "/find", detail: "Find in conversation"},
+	{label: "/prev", detail: "Previous exchange"},
 	{label: "/mod new", detail: "Create a Mod"},
 	{label: "/mods", detail: "Browse installed Mods"},
 	{label: "/tools", detail: "Open tools"},
@@ -26,9 +28,11 @@ var chatCommands = []option{
 	{label: "/effort", detail: "Choose reasoning effort"},
 	{label: "/copy", detail: "Copy the last reply or code"},
 	{label: "/new", detail: "Clear this conversation"},
+	{label: "/next", detail: "Next exchange"},
 	{label: "/queue", detail: "Manage follow-ups"},
 	{label: "/source", detail: "Attach selected source"},
 	{label: "/output", detail: "Attach latest output"},
+	{label: "/open", detail: "Open cited source"},
 	{label: "/layout", detail: "Arrange this workspace"},
 	{label: "/review", detail: "Review proposed changes"},
 	{label: "/undo", detail: "Undo a source edit"},
@@ -73,7 +77,7 @@ func (w *workspace) commandChoices(query string) []option {
 // prose, punctuation and the rest of a pasted multi-line draft intact.
 func (e editor) completionRange() (int, int) {
 	for _, ref := range fileRefs(e.runes) {
-		if e.pos > ref.start && e.pos <= ref.end {
+		if e.pos > ref.start && e.pos <= ref.end && ref.selector == "" {
 			return ref.start, ref.end
 		}
 	}
@@ -100,14 +104,30 @@ func (e editor) completionRange() (int, int) {
 	return start, end
 }
 
+type completionTarget struct {
+	draft            *editor
+	state            *completionState
+	selected         *map[string]sourceStamp
+	side, hasHistory bool
+}
+
+func (w *workspace) completionTarget() completionTarget {
+	if pane := w.active(); pane.Pane == "agent" {
+		s := w.parallel.session(pane.Agent)
+		return completionTarget{&s.draft, &s.completion, &s.fileStamps, true, len(s.history) > 0}
+	}
+	return completionTarget{&w.draft, &w.completion, &w.chat.files, false, len(w.history) > 0}
+}
+
 func (w *workspace) completions() ([]option, int) {
-	start, end := w.draft.completionRange()
-	if start == end {
-		w.completion = completionState{}
+	target := w.completionTarget()
+	e, c := target.draft, target.state
+	start, end := e.completionRange()
+	if start == end || target.side && e.runes[start] != '@' {
+		*c = completionState{}
 		return nil, 0
 	}
-	query := string(w.draft.runes[start:w.draft.pos])
-	c := &w.completion
+	query := string(e.runes[start:e.pos])
 	if query != c.query || start != c.start {
 		*c = completionState{query: query, start: start}
 	}
@@ -140,21 +160,21 @@ func (w *workspace) completions() ([]option, int) {
 }
 
 func (w *workspace) completeKey(k *tcell.EventKey) bool {
+	target := w.completionTarget()
+	e, c := target.draft, target.state
 	switch k.Key() {
 	case tcell.KeyUp, tcell.KeyDown, tcell.KeyTab, tcell.KeyEscape:
 	default:
-		e := &w.draft
 		if k.Key() == tcell.KeyRune && k.Rune() == '@' && (e.pos == 0 || unicode.IsSpace(e.runes[e.pos-1])) {
 			w.refreshSources()
 		}
-		w.completion = completionState{}
+		*c = completionState{}
 		return false
 	}
 	rows, end := w.completions()
 	if end == 0 {
 		return false
 	}
-	c := &w.completion
 	if k.Key() == tcell.KeyEscape {
 		c.hidden = true
 		return true
@@ -174,7 +194,6 @@ func (w *workspace) completeKey(k *tcell.EventKey) bool {
 		if file {
 			replacement = fileMention(label)
 		}
-		e := &w.draft
 		if end == len(e.runes) {
 			replacement += " "
 		}
@@ -183,9 +202,10 @@ func (w *workspace) completeKey(k *tcell.EventKey) bool {
 			w.notice = "Message limit · 16,384 characters"
 			return true
 		}
-		if file && !w.selectChatFile(label) {
+		if file && !w.selectChatFile(label, target.selected) {
 			return true
 		}
+		e.checkpoint()
 		e.runes = slices.Replace(e.runes, c.start, end, chars...)
 		e.pos, e.goal = c.start+len(chars), 0
 		e.alignCaret()
@@ -206,7 +226,7 @@ func (w *workspace) completionHint() string {
 }
 
 func (w *workspace) drawCompletions(p painter, r rect, focused bool) int {
-	if !focused || w.menu != "" || w.confirm != nil || r.h <= 0 {
+	if !focused || w.menu != "" || w.confirm != nil || r.h <= 0 || w.active().local().finder != nil {
 		return 0
 	}
 	rows, end := w.completions()
@@ -215,17 +235,17 @@ func (w *workspace) drawCompletions(p painter, r rect, focused bool) int {
 	}
 	if len(rows) == 0 {
 		hint := "No matching command"
-		if w.completion.query[0] == '@' {
+		if w.completionTarget().state.query[0] == '@' {
 			hint = "No matching .ferro file"
 		}
 		p.line(r, r.h-1, hint, p.Muted, p.Canvas, false)
 		return 1
 	}
 	used := min(r.h, len(rows))
-	if len(w.history) > 0 {
+	if w.completionTarget().hasHistory {
 		used = min(used, max(3, (r.h+1)/2))
 	}
 	list := rect{r.x, r.y + r.h - used, r.w, used}
-	p.list(list, rows, w.completion.selected, true)
+	p.list(list, rows, w.completionTarget().state.selected, true)
 	return used
 }

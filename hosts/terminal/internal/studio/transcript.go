@@ -33,7 +33,7 @@ type messageRows struct {
 
 type summarizeReply func(string) string
 
-func (t *turn) display(cols int, summary summarizeReply) []formattedRow {
+func (t *turn) display(cols int, summary summarizeReply, streaming bool) []formattedRow {
 	if v := t.rendered; v != nil && v.cols == cols && v.body == t.body {
 		return v.rows
 	}
@@ -48,6 +48,9 @@ func (t *turn) display(cols int, summary summarizeReply) []formattedRow {
 			doc = summary(doc)
 		}
 		rows = renderResponse(doc, cols)
+		if !streaming && !t.incomplete {
+			annotateCitations(rows, doc)
+		}
 	}
 	t.rendered = &messageRows{cols, t.body, rows}
 	return rows
@@ -65,6 +68,8 @@ func (p painter) transcript(r rect, state *paneState, history, pending []turn, s
 		live.rendered = state.reading.live
 	}
 	f := textFlow{cols: r.w - 4}
+	var bodies []rowRange
+	var prompts []int
 	receipts = f.modReceipts(receipts, 0)
 	received := 0
 	state.reading.breaks = state.reading.breaks[:0]
@@ -73,15 +78,22 @@ func (p painter) transcript(r rect, state *paneState, history, pending []turn, s
 			t := &turns[i]
 			received += len(t.body)
 			label := heading
+			if t.who == "You" && (state.jump.step != 0 || state.jump.index > 0) {
+				prompts = append(prompts, len(f.rows))
+			}
 			if t.who == "You" || t.incomplete {
 				label = strong | muted
 			}
 			f.write("", "", spans{{clean(t.who), label}})
-			for _, row := range t.display(f.cols, summary) {
+			first := len(f.rows)
+			for _, row := range t.display(f.cols, summary, batch == 1) {
 				row.line += f.line
 				f.rows = append(f.rows, row)
 			}
 			f.line = f.rows[len(f.rows)-1].line + 1
+			if state.finder != nil {
+				bodies = append(bodies, rowRange{first, len(f.rows)})
+			}
 			if t.incomplete && t.who != "You" {
 				f.write("", "", spans{{"Incomplete", warning | strong}})
 			} else if summary := t.report.summary(f.cols); summary != "" {
@@ -90,7 +102,7 @@ func (p painter) transcript(r rect, state *paneState, history, pending []turn, s
 			f.blank()
 			if batch == 0 {
 				receipts = f.modReceipts(receipts, i+1)
-				if state.scroll > 0 {
+				if state.scroll > 0 || state.jump.step != 0 || state.jump.index > 0 {
 					state.reading.breaks = append(state.reading.breaks, turnBreak{f.line, received})
 				}
 			}
@@ -99,7 +111,16 @@ func (p painter) transcript(r rect, state *paneState, history, pending []turn, s
 	if len(f.rows) == 0 {
 		return
 	}
-	p.readRows(r, state, f.rows, received)
+	if finder := state.finder; finder != nil {
+		start := state.reading.start(f.rows, state.scroll, r.h)
+		if hit, ok := finder.highlight(f.rows, bodies); ok {
+			start = hit - r.h/3
+		}
+		p.formatted(r, f.rows, start)
+	} else {
+		state.jump.position(state, f.rows, prompts, r.h)
+		p.readRows(r, state, f.rows, received)
+	}
 	if live != nil {
 		state.reading.live = live.rendered
 	}

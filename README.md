@@ -9,7 +9,7 @@ Inspect a Ferro project, run the compiler and ask a coding assistant about the r
 On Apple Silicon or Linux arm64 and amd64, download and run the [installer](install.sh).
 
 ```sh
-curl -fsSL https://github.com/Helms-AI/ferro-tui/releases/download/v0.9.0/install.sh -o install-ferro-tui.sh
+curl -fsSL https://github.com/Helms-AI/ferro-tui/releases/download/v0.10.0/install.sh -o install-ferro-tui.sh
 sh install-ferro-tui.sh
 ~/.local/bin/ferro-tui doctor
 ~/.local/bin/ferro-tui .
@@ -49,6 +49,9 @@ Choose **Design with** your active agent to generate a custom form, or start fro
 | Ctrl+T · Ctrl+X | Recheck the project · return from comparison |
 | Ctrl+K | Choose agents, edit one question and preview the shared context |
 | / · @ in Chat | Find commands and Mods · attach project files |
+| Ctrl+S · Alt+↑ or Alt+↓ in Chat | Search questions and replies · jump by exchange |
+| Ctrl+Z · Alt+Y in Chat | Undo or redo a draft edit |
+| @file.ferro:5-12 · /open | Review selected lines to send · preview a cited location |
 | Ctrl+R · Ctrl+Y in Chat | Search prompts · restore an interrupted request or edit the next follow-up |
 | /details · /queue | Browse turn reports with [ and ] · manage queued messages |
 | /model · /effort | Change the current provider's settings |

@@ -34,6 +34,9 @@ var validModel = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$`)
 // ValidModel checks the CLI adapter's model syntax. An empty model selects
 // the provider default, including the configured local default for Ollama.
 func ValidModel(providerID, model string) bool {
+	if privateIdentifier.MatchString(strings.TrimSuffix(model, "[1m]")) {
+		return false
+	}
 	switch providerID {
 	case "codex":
 	case "claude":

@@ -21,6 +21,7 @@ const (
 	warning
 	added
 	removed
+	findHighlight
 )
 
 type span struct {
@@ -38,7 +39,10 @@ func (s spans) width() int {
 }
 
 type formattedRow struct {
-	parts spans
+	refs []citationHit
+	// Continued list lines have a visual indentation outside the message.
+	indent int
+	parts  spans
 	// Logical row and cell offset are independent of the current pane width.
 	line, cell int
 }
@@ -90,6 +94,9 @@ func (f *textFlow) write(prefix, indent string, parts spans) {
 		used = leading
 		line = formattedRow{line: f.line, cell: cell}
 		if label != "" {
+			if cell > 0 {
+				line.indent = 1
+			}
 			line.parts = append(line.parts, span{label, muted})
 		}
 	}
@@ -147,7 +154,7 @@ func (p painter) spanStyle(format ink) tcell.Style {
 	case format&muted != 0:
 		fg = p.Muted
 	}
-	return style(fg, bg, format&(strong|heading) != 0).Italic(format&emphasis != 0).Underline(format&link != 0)
+	return style(fg, bg, format&(strong|heading) != 0).Italic(format&emphasis != 0).Underline(format&link != 0).Reverse(format&findHighlight != 0)
 }
 
 func (p painter) formatted(r rect, rows []formattedRow, start int) int {

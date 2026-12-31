@@ -15,6 +15,9 @@ type option struct {
 }
 
 func (w *workspace) menuAt(name string) {
+	if name != citationMenu && name != citationView {
+		w.links = sourceLinks{}
+	}
 	if name != copyMenu {
 		w.copyBlocks = nil
 	}
@@ -71,6 +74,11 @@ func (w *workspace) options() []option {
 	add := func(name, value string, fn func()) { rows = append(rows, option{name, value, fn}) }
 	next := func(list []string, v string) string { return list[(slices.Index(list, v)+1)%len(list)] }
 	switch w.menu {
+	case citationMenu:
+		for _, l := range w.links.choices {
+			add(l.label(), "", func() { w.previewLocation(l) })
+		}
+		return rows
 	case copyMenu:
 		for i, block := range w.copyBlocks {
 			add(fmt.Sprintf("Block %d", i+1), block.label, func() {
@@ -148,10 +156,7 @@ func (w *workspace) options() []option {
 		})
 		add("Edit policy", w.prefs.Mode, w.chooseEditPolicy)
 		if id := w.provider().ID; id != "" {
-			model := w.prefs.Models[id]
-			if model == "" {
-				model = "Default"
-			}
+			model := w.configuredModel(id)
 			add("Model", model, func() {
 				w.openProviderPicker(providerPicker{id: id, setting: modelSetting, fromSettings: true})
 			})
@@ -214,6 +219,11 @@ func (w *workspace) options() []option {
 		add("Toggle full size", "Ctrl+F", func() { w.menu = ""; w.zoom = !w.zoom })
 		add("Generate a layout", "AI", func() { w.show("chat"); w.draft.set("Design a ferro-ui layout for ") })
 		if w.menu == "Commands" {
+			if w.hasTranscript(w.active()) {
+				add("Find in transcript", "Ctrl+S", func() { w.navigateChat("find", "") })
+				add("Previous exchange", "Alt+↑", func() { w.navigateChat("prev", "") })
+				add("Next exchange", "Alt+↓", func() { w.navigateChat("next", "") })
+			}
 			if n := w.active(); (n.Pane == "chat" || n.Pane == "agent") && n.local().scroll > 0 {
 				add("Jump to latest", "Ctrl+End", w.jumpToLatest)
 			}
@@ -246,6 +256,7 @@ func (w *workspace) options() []option {
 					id = pane.Agent
 				}
 				if w.latestReply(id) != "" {
+					add("Open cited location", "/open", func() { w.menuAt(""); w.openReferences(id, "") })
 					add("Copy last reply", "/copy", func() { w.menuAt(""); w.copyAnswer(id, "") })
 					add("Copy code block", "/copy code", func() { w.menuAt(""); w.copyAnswer(id, "code") })
 				}
@@ -430,7 +441,7 @@ func (w *workspace) submit() {
 		return
 	}
 	if !strings.HasPrefix(text, "/") {
-		w.send(text)
+		w.send(w.draft.text())
 		return
 	}
 	name, arg, _ := strings.Cut(text[1:], " ")

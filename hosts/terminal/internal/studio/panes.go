@@ -11,14 +11,19 @@ func (w *workspace) conversation(p painter, r rect, focused bool, state *paneSta
 	if w.provider().ID == "" {
 		hint = "Offline · Try /check"
 	}
-	r.h -= p.composer(r, &w.draft, hint, focused)
+	if finder := state.finder; finder != nil {
+		defer finder.draw(p, r, focused)
+		r.h--
+	} else {
+		r.h -= p.composer(r, &w.draft, hint, focused)
+	}
+	if state.finder == nil {
+		r = w.composerInfo(p, r, w.provider().ID)
+	}
 	r = w.rateHint(p, r, w.provider().ID)
 	if s := w.queuedHint(); s != "" && r.h > 1 {
 		p.line(r, r.h-1, fit(s, r.w-4), p.Muted, p.Canvas, false)
 		r.h--
-	}
-	if r.h > 2 {
-		r.h-- // keep separation except in the shortest panes
 	}
 	if w.attachmentName != "" && r.h > 0 {
 		label := w.attachmentName
@@ -110,8 +115,8 @@ func (w *workspace) toolbox(p painter, r rect, focus bool) {
 }
 func (w *workspace) stats(p painter, r rect) []line {
 	provider := w.agentName()
-	if model := w.prefs.Models[w.provider().ID]; model != "" {
-		provider += "  ·  " + model
+	if id := w.provider().ID; id != "" && w.prefs.Models[id] != "" {
+		provider += "  ·  " + w.configuredModel(id)
 	}
 	rows := []line{{filepath.Base(w.dir), p.Text, true}, {fmt.Sprintf("%d Ferro files", len(w.files)), p.Muted, false}, {}, {"Assistant", p.Text, true}, {provider, p.Muted, false}, {}}
 	seen := map[string]bool{}
@@ -224,18 +229,13 @@ func (w *workspace) drawTile(p painter, t tile) {
 	r := t.rect
 	focus := t.index == w.focus
 	kind := t.pane.Pane
+	t.pane.local().citations = nil
 	p.fill(r, p.Canvas)
 	h := title(kind)
 	switch kind {
 	case "chat":
-		if provider := w.provider(); provider.ID != "" {
-			label := h + " · " + provider.Name
-			if width(label) <= r.w-4 {
-				h = label
-			}
-			if width(label+"    /details") <= r.w-4 {
-				h = label + "    /details"
-			}
+		if w.provider().ID != "" && width(h+"    /details") <= r.w-4 {
+			h += "    /details"
 		}
 	case "mod":
 		h = w.modTitle(t.pane.Mod)
