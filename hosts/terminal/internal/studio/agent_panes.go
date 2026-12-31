@@ -14,6 +14,8 @@ import (
 // Each provider has one side conversation for this workspace session. Only
 // the primary Chat can create actionable proposals.
 type agentThread struct {
+	completion    completionState
+	fileStamps    map[string]sourceStamp
 	contextBudget historyBudget
 	activity      agent.Activity
 	started       time.Time
@@ -248,6 +250,7 @@ func (w *workspace) sendToAgent(id string, s *agentThread) {
 		return
 	}
 	if text == "/new" {
+		s.fileStamps = nil
 		s.details = agent.Details{}
 		s.history = nil
 		s.start = 0
@@ -266,24 +269,34 @@ func (w *workspace) sendToAgent(id string, s *agentThread) {
 	request.text = s.draft.text()
 	provider := w.agents[idx]
 	send := func() {
+		s.fileStamps = nil
 		s.retry = nil
 		s.draft.set("")
 		w.active().local().scroll = 0
 		w.launchSide(provider, request)
 	}
-	if len(request.files) != 0 {
-		// Retrying a comparison must respect edits to its restored draft.
-		files, ok := w.resolveFiles(request.text, nil)
-		if !ok {
-			return
-		}
-		request.files = files
-		if len(files) != 0 {
-			w.reviewRequest(provider.Name, request.prompt(s.history[s.start:]), files, send)
-			return
-		}
+
+	// Parse the current draft on every send. A retry may have had its
+	// references edited, removed, or replaced with a different range.
+	files, ok := w.resolveFiles(request.text, s.fileStamps)
+	if !ok {
+		return
 	}
-	send()
+	request.files = files
+	if len(files) == 0 {
+		send()
+		return
+	}
+	s.fileStamps = fileStamps(files)
+	prompt := request.prompt(s.history[s.start:])
+	model, effort := w.prefs.Models[id], w.prefs.requestEffort(id)
+	w.reviewRequest(provider.Name, prompt, files, s.fileStamps, func() {
+		if s.cancel != nil || !slices.Contains(w.agents, provider) || s.draft.text() != request.text || request.prompt(s.history[s.start:]) != prompt || model != w.prefs.Models[id] || effort != w.prefs.requestEffort(id) {
+			w.notice = "Agent request changed · Review again"
+			return
+		}
+		send()
+	})
 }
 
 // Only context contains text approved for the reviewer. The full diagnostic
@@ -377,14 +390,24 @@ func (w *workspace) launchSide(provider agent.Provider, request sideRequest) {
 }
 func (w *workspace) drawAgent(p painter, r rect, n *node, focused bool) {
 	s := w.parallel.session(n.Agent)
-	r.h -= p.composer(r, &s.draft, "Ask "+agentLabel(n.Agent)+"…", focused)
-	r = w.rateHint(p, r, n.Agent)
-	if r.h > 2 {
+	if finder := n.local().finder; finder != nil {
+		defer finder.draw(p, r, focused)
 		r.h--
+	} else {
+		r.h -= p.composer(r, &s.draft, "Ask "+agentLabel(n.Agent)+"…", focused)
 	}
+	if n.local().finder == nil {
+		r = w.composerInfo(p, r, n.Agent)
+	}
+	r = w.rateHint(p, r, n.Agent)
 	if item := s.nextRequest().context; s.cancel == nil && item.body != "" && r.h > 0 {
 		p.line(r, r.h-1, snapshotLabel(item.label, r.w-4), p.Warning, p.Canvas, false)
 		r.h--
+	}
+	choices := w.drawCompletions(p, r, focused)
+	r.h -= choices
+	if r.h <= 0 || choices > 0 && len(s.history) == 0 && s.cancel == nil {
+		return
 	}
 	if len(s.history) == 0 && s.cancel == nil && s.failed == nil {
 		p.line(r, 0, "Ask "+agentLabel(n.Agent)+" for another perspective.", p.Text, p.Canvas, true)

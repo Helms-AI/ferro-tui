@@ -32,9 +32,13 @@ func (w *workspace) priorPrompts() []string {
 
 func (w *workspace) recallPrompt(delta int) bool {
 	r := &w.chat.recall
-	if r.picked && delta < 0 {
-		*r = promptRecall{}
-		return false
+	if r.picked {
+		// Picker results keep normal vertical motion. Down past the last
+		// row returns to the draft, including its cursor and edit history.
+		layout := w.draft.layout(w.draft.columns)
+		if delta < 0 || layout.caret+delta < len(layout.rows) {
+			return false
+		}
 	}
 	if len(r.entries) == 0 {
 		if delta > 0 || w.draft.layout(w.draft.columns).caret != 0 {
@@ -246,6 +250,14 @@ func (w *workspace) guardChat(action string, proceed func()) {
 
 func (w *workspace) chatCommand(name, arg string) bool {
 	switch name {
+	case "open":
+		if w.openReferences("", arg) {
+			w.draft.set("")
+		}
+	case "find", "prev", "next":
+		if w.navigateChat(name, arg) {
+			w.draft.set("")
+		}
 	case "copy":
 		if w.copyAnswer("", arg) {
 			w.draft.set("")

@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.10.0]
+
+- Paste indented code, navigate and delete words, and undo or redo draft edits. Come back to your unsent draft after browsing earlier prompts.
+- Search questions and replies in the focused pane. Navigate by exchange with Alt+↑ and Alt+↓.
+- Attach files from an agent pane or share selected lines in any Chat request. Check the excerpt and recipient before sending.
+- See the provider, configured model and supported effort setting at the composer. Use `/details` for provider reports.
+- Click a cited project location or use `/open` to inspect it. Return to the conversation with Esc.
+
 ## [0.9.0]
 
 - Read a compact usage summary beneath each completed reply. Browse individual turn reports in `/details` with **[** and **]**. Request data comes first, including provider-specific cache counts and timing.

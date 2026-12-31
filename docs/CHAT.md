@@ -5,8 +5,10 @@ Open **F2** and try `Compare @basket.ferro and @shipping.ferro` with filenames f
 ## Compose and follow up
 
 - **Enter** sends. **Ctrl+N** or **Alt+Enter** adds a line. The composer expands while leaving room for the conversation.
+- Pasting preserves indentation and tabs. Tabs display as four spaces. Move by word with **Alt+B** and **Alt+F** or **Alt+←** and **Alt+→**. Delete the preceding word with **Alt+Backspace** or the following word with **Alt+D**.
+- **Ctrl+Z** undoes draft changes. **Alt+Y** redoes them. One paste or **Ctrl+U** clear takes one undo step. Each editor remembers up to 32 changes. Use `/undo` for a source edit.
 - Type **/** to find commands and installed Mods. Choose with ↑ and ↓, fill with **Tab** and press **Enter** to run. **Esc** closes suggestions.
-- Press ↑ on the first line for earlier prompts. Press ↓ to return to your draft. **Ctrl+R** searches user prompts in the current Chat. Select one with **Enter** to edit it. **Esc** leaves the original alone.
+- Press ↑ on the first line for earlier prompts. Press ↓ past the last recalled prompt to restore the unsent text and cursor, even if you moved within the recalled message. **Ctrl+R** searches user prompts in the current Chat. Select one with **Enter** to edit it. **Esc** leaves the original alone.
 - Type a plain follow-up while the assistant works and press **Enter** to queue it. Up to eight can wait. Files and actions require a separate review. **Esc** stops the current request.
 - **Ctrl+Y** restores an interrupted request first, otherwise it edits the first queued message. Use `/queue` to retrieve a single message. With several messages, choose with ↑ and ↓, change the order with ← and →, edit with **Enter**, or remove with **Ctrl+D** and confirmation.
 - A cancellation, error, pending decision, newer draft, open menu or changed provider settings can pause the queue. Restore a paused message to review and send it yourself.
@@ -16,6 +18,10 @@ Open **F2** and try `Compare @basket.ferro and @shipping.ferro` with filenames f
 
 A muted line under a completed answer shows the reported model, input and output tokens, duration and cost as space permits. Missing figures stay hidden. **Message** marks a provider report covering one message within a request. Only the provider's final totals count as request-wide usage. Canceled and failed turns stay incomplete. Reports are local and excluded from prompts, saved conversations and copied replies.
 
+Use **Ctrl+S** or `/find shipping` to search questions and replies in the focused pane. Move between matching passages with ↑, ↓ or Enter. **Esc** restores your draft and reading position. Press **Alt+↑** and **Alt+↓** or use `/prev` and `/next` to move between questions.
+
+Click an underlined project location in a completed reply or use `/open` to list citations from that conversation. References such as `lib/cart.ferro:13`, `lib/cart.ferro:13:5` and `lib/cart.ferro#L13` resolve inside the project. You can also enter `/open lib/cart.ferro:13` directly for a cited line. **Esc** returns to the conversation. **Enter** opens Source after checking the file again.
+
 Scroll with **PgUp** and **PgDn**. The view holds your reading position while more text arrives. Use **Ctrl+End** or **Ctrl+P → Jump to latest** to follow the stream again. Sending a new message returns to the latest turn.
 
 When previous messages exceed the history budget, a line above the composer indicates how many are omitted or shortened. The TUI keeps up to 30 messages per thread and sends up to 32,000 bytes of recent complete history. An oversized latest reply contributes a marked excerpt from its beginning and end. The transcript keeps the full reply while it remains in history.
@@ -24,11 +30,13 @@ Use `/copy` to copy the last completed reply from the current pane with its orig
 
 ## Configure a provider
 
+Check the line above your draft for the next request's recipient, model and reasoning effort when supported. **CLI default** leaves model selection to the provider. A reported model under an earlier reply describes that request only. Narrow panes hide effort first. Open `/details` to see the full configuration.
+
 Use `/model` for the CLI default, your configured model, recently reported models and custom input. Use `/model NAME` to set a name or `/model default` to reset it. The TUI checks the name before saving. The CLI determines whether that model is available to your account.
 
 Use `/effort` to see choices for Codex or Claude Code, or set one directly with `/effort low`. Each provider remembers its own choice. The previous shared setting remains a fallback until changed. Ollama has no effort control. The active model may support only some settings.
 
-In an agent pane, `/model`, `/effort`, `/details`, `/copy`, `/help` and `/new` run locally. An unknown slash command stays in the editor for correction.
+In an agent pane, `/find`, `/prev`, `/next`, `/open`, `/model`, `/effort`, `/details`, `/copy`, `/help` and `/new` run locally. An unknown slash command stays in the editor for correction.
 
 ## Inspect an agent
 

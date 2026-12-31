@@ -106,6 +106,7 @@ func Run(dir, configDir, binDir string, extra []runner.Command) error {
 			case *tcell.EventKey:
 				w.key(k)
 			case *tcell.EventPaste:
+				w.pasteTarget = nil
 				w.pasting = k.Start()
 			case *tcell.EventMouse:
 				w.mouse(s, k)

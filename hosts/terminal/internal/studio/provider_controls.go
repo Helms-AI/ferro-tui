@@ -101,8 +101,11 @@ func (w *workspace) providerChoices(c providerPicker) []option {
 		return rows
 	}
 	model := w.prefs.Models[c.id]
+	if !agent.ValidModel(c.id, model) {
+		model = ""
+	}
 	add("CLI default", "", model == "")
-	if model != "" && agent.ValidModel(c.id, model) {
+	if model != "" {
 		add(model, model, true)
 	}
 	for _, name := range c.reported {
@@ -187,6 +190,14 @@ func (w *workspace) sideCommand(id string, draft *editor, text string) bool {
 	switch {
 	case command == "help" && arg == "":
 		w.menuAt("Shortcuts")
+	case command == "open":
+		if !w.openReferences(id, arg) {
+			return true
+		}
+	case command == "find" || command == "prev" || command == "next":
+		if !w.navigateChat(command, arg) {
+			return true
+		}
 	case command == "details":
 		if arg == "" {
 			arg = id

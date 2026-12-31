@@ -3,7 +3,6 @@ package studio
 import (
 	"context"
 	"fmt"
-	"os"
 	"os/exec"
 	"regexp"
 	"slices"
@@ -356,13 +355,7 @@ func (r *providerRows) report(request *requestReport, older string) {
 }
 
 func (w *workspace) providerConfig(r *providerRows, p agent.Provider) {
-	model := w.prefs.Models[p.ID]
-	if model == "" && p.ID == "ollama" {
-		model = os.Getenv("FERRO_TUI_OLLAMA_MODEL")
-	}
-	if model == "" {
-		model = "CLI default"
-	}
+	model := w.configuredModel(p.ID)
 	label := "Settings"
 	if w.provider().ID == p.ID {
 		label += " · Selected for Chat"
