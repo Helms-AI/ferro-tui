@@ -9,13 +9,21 @@ permissions:
   contents: read
 jobs:
   ferro:
-    uses: Helms-AI/ferro-workflows/.github/workflows/ferro-ci-lib.yml@v1.2.0
+    uses: Helms-AI/ferro-workflows/.github/workflows/ferro-ci-lib.yml@v1.4.0
     with:
-      workflows-ref: v1.2.0
-      ferro-version: "0.3.0"
+      workflows-ref: v1.4.0
+      ferro-version: "0.5.2"
       version-file: src/main.ferro
       deps: Helms-AI/ferro-theme@v0.2.0
       atomic-guard: true
       architect-version: "0.5.0"
       build-cmd: make ci
       smoke-cmd: target/ferro-tui actions --json
+  backmerge:
+    needs: [ferro]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: Helms-AI/ferro-workflows/.github/workflows/ferro-backmerge-develop.yml@v1.4.0
+    secrets: inherit
