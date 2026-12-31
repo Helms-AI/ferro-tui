@@ -3,6 +3,7 @@ package studio
 import (
 	"fmt"
 	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/agent"
+	"github.com/gdamore/tcell/v2"
 	"maps"
 	"slices"
 	"strings"
@@ -103,7 +104,9 @@ func (w *workspace) options() []option {
 		add("Reset current preset", "", func() {
 			if slices.Contains(spec.Views, w.name) {
 				w.prefs.Layouts[w.name] = preset(w.name)
-				w.open(w.name)
+				name := w.name
+				w.name = ""
+				w.open(name)
 				w.persist()
 			} else {
 				w.notice = "Choose a built-in view first"
@@ -113,6 +116,23 @@ func (w *workspace) options() []option {
 		add("Split top and bottom", "Ctrl+J", func() { w.split("column") })
 		add("Change pane", "Ctrl+O", func() { w.menuAt("Choose pane") })
 		add("Move pane forward", "Ctrl+R", w.move)
+		if len(w.layout.leaves()) > 1 && !w.zoom {
+			for _, d := range []string{"left", "right", "above", "below", "swap"} {
+				label := "Dock " + d
+				if d == "swap" {
+					label = "Swap with a pane"
+				}
+				add(label, "Choose target", func() { w.dockFocused(d) })
+			}
+		}
+		if w.active().Pane == "source" {
+			for _, a := range []struct {
+				label string
+				key   rune
+			}{{"Pin or unpin source", 'p'}, {"Open file", 'o'}, {"Open beside", 's'}, {"Find in source", '/'}, {"Next match", 'n'}, {"Previous match", 'N'}} {
+				add(a.label, string(a.key), func() { w.menuAt(""); w.sourceKey(tcell.NewEventKey(tcell.KeyRune, a.key, 0)) })
+			}
+		}
 		add("Shrink first pane", "Alt −", func() { w.resize(-5) })
 		add("Grow first pane", "Alt +", func() { w.resize(5) })
 		add("Close pane", "Ctrl+W", w.closePane)
@@ -128,16 +148,23 @@ func (w *workspace) options() []option {
 				add(c.Label, c.ID, func() { w.menu = ""; w.request(c) })
 			}
 		}
+	case "Open file", "Open beside":
+		for _, file := range w.files {
+			add(file, "", func() { w.openFile(file, w.menu == "Open beside") })
+		}
 	case "Choose pane":
 		for _, kind := range panes {
 			add(title(kind), "", func() { *w.active() = node{Pane: kind}; w.menu = ""; w.scroll = 0; w.remember() })
 		}
 	}
-	if w.menu == "Commands" && w.query.text() != "" {
+	if w.filterMenu() && w.query.text() != "" {
 		q := strings.ToLower(w.query.text())
 		rows = slices.DeleteFunc(rows, func(r option) bool { return !strings.Contains(strings.ToLower(r.label+" "+r.detail), q) })
 	}
 	return rows
+}
+func (w *workspace) filterMenu() bool {
+	return w.menu == "Commands" || w.menu == "Open file" || w.menu == "Open beside"
 }
 func (w *workspace) agentName() string {
 	if name := w.provider().Name; name != "" {
@@ -199,10 +226,15 @@ func (w *workspace) attach(kind string) {
 	if kind == "output" {
 		body = w.output
 		name = w.resultName
+	} else if w.active().Pane == "source" {
+		name, body = w.sourceFor(w.active().local())
 	} else if len(w.files) > 0 {
 		body = w.source
 		name = w.files[w.file]
 	}
+	w.attachText(name, body)
+}
+func (w *workspace) attachText(name, body string) {
 	if body == "" {
 		w.notice = "Nothing to attach"
 		return

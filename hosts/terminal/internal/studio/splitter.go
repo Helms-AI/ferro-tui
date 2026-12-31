@@ -77,10 +77,12 @@ type splitClick struct {
 type pointerState struct {
 	down bool
 	drag *splitDrag
+	dock *dockIntent
 	last splitClick
 }
 
 func (p *pointerState) cancel() {
+	p.dock = nil
 	if p.drag != nil {
 		p.drag.owner.Ratio = p.drag.original
 		p.drag = nil
@@ -93,8 +95,23 @@ func (p *pointerState) cancel() {
 func (w *workspace) trackPointer(e *tcell.EventMouse) bool {
 	p := &w.pointer
 	x, y := e.Position()
+	if p.dock != nil && p.dock.keyboard {
+		if e.Buttons()&tcell.Button1 != 0 {
+			p.cancel()
+			p.down = true
+		}
+		if e.Buttons() == tcell.ButtonNone {
+			p.down = false
+		}
+		return true
+	}
 	if e.Buttons() == tcell.ButtonNone {
 		p.down = false
+		if d := p.dock; d != nil {
+			p.dock = nil
+			w.releaseDock(d, x, y)
+			return true
+		}
 		d := p.drag
 		if d == nil {
 			return true
@@ -119,6 +136,9 @@ func (w *workspace) trackPointer(e *tcell.EventMouse) bool {
 		return p.down
 	}
 	if p.down {
+		if p.dock != nil {
+			p.dock.point(w, x, y)
+		}
 		if p.drag != nil {
 			p.drag.move(x, y)
 		}
@@ -126,6 +146,15 @@ func (w *workspace) trackPointer(e *tcell.EventMouse) bool {
 	}
 	p.down = true
 	if w.menu == "" && w.confirm == nil && !w.zoom {
+		if len(w.frame.panes) > 1 {
+			for _, t := range w.frame.panes {
+				if y == t.y && x >= t.x && x < t.x+t.w {
+					p.last = splitClick{}
+					p.dock = &dockIntent{source: t.pane, from: t.index, to: -1}
+					return true
+				}
+			}
+		}
 		for _, d := range w.frame.dividers {
 			if d.contains(x, y) {
 				if d.movable() {

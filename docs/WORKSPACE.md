@@ -4,6 +4,8 @@
 
 ## Layouts
 
+Drag a pane title to the edge of another pane to dock it there. Drop in the center to exchange positions. The destination indicates the result before release. Press Esc to cancel. In Ctrl+P, choose a docking direction or **Swap with a pane**, cycle targets with Tab and press Enter. If the panes cannot fit, enlarge the terminal or pick another target.
+
 Focus a pane with Tab or a mouse click. The mouse wheel scrolls the pane under the pointer. Use Ctrl+P to split, move, replace, resize, close or maximize it. Changes to a named layout save immediately. Use **Save layout as** before editing to keep a copy. **Reset current preset** restores a built-in layout.
 
 Drag anywhere along a divider with a dashed grip. In **Project**, drag the vertical line to widen the file list, or the horizontal line to give Chat more rows. The active divider brightens and the footer shows both sizes. Release to keep the change, press Esc while dragging to cancel, or double-click the line to request an even split. Each gesture affects only that pair of panes or groups. An assistant layout or temporary preview stays unsaved until you use **Save layout as**.
@@ -14,7 +16,17 @@ Every split has two children and a ratio from 15 to 85 percent. A layout may con
 
 Preferences live in `$XDG_CONFIG_HOME/ferro-tui/settings.json` or `~/.config/ferro-tui/settings.json`. They include saved layout definitions, agent selection, model preferences, edit policy and theme. A saved generated panel can include text from a model response. Review that text before saving. The settings file excludes prompts and chat history.
 
+## Compare files and follow errors
+
+In Project, press Enter on a file. In Source, press **p** to pin it or return to following the file list. Press **o** to choose a file or **s** to open a second pinned file beside the first. Type part of a filename to filter either picker. Use Tab to reach a pane hidden at narrow widths. Pinned contents, searches and scroll positions are session state. Ctrl+L rereads files.
+
+Press **/** in Source, type a phrase and press Enter. Press **n** or **N** to cycle through matching lines in that pane. Ctrl+G attaches that pane's preview. Previews are limited to 64 KiB.
+
+In Output, click a compiler diagnostic or select it with the arrow keys and press Enter. The source title shows its line and column. Ctrl+G on a diagnostic attaches only its location and message. Press **r** to switch between diagnostics and the full transcript.
+
 ## Chat commands
+
+Enter sends. Ctrl+N or Alt+Enter inserts a newline. The editor grows to four lines, then scrolls with the cursor. Use the arrow keys within the draft and PgUp or PgDn for history. Pasted text preserves newlines. The editor warns when input exceeds 16,384 Unicode code points.
 
 | Command | Effect |
 | --- | --- |

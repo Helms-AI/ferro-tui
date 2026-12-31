@@ -17,15 +17,11 @@ type status struct {
 	Message string
 	Hint    string
 }
-type diagnostic struct {
-	File      string
-	Line, Col int
-	Message   string
-}
 type inspection struct {
+	Schema      int `json:"schema_version"`
 	OK          *bool
-	Diagnostics []diagnostic
-	Violations  []diagnostic
+	Diagnostics []Diagnostic
+	Violations  []Diagnostic
 	Files       *int `json:"ferro_files"`
 	Lines       int  `json:"total_loc"`
 }
@@ -110,6 +106,9 @@ func format(cmd Command, raw []byte) Result {
 		if cmd.ID == "usage" {
 			return formatDisk(raw)
 		}
+		if cmd.Program == "ferro" || cmd.Program == "ferro-architect" {
+			return inspectResult(cmd, raw, failed)
+		}
 		if message := summary(cmd.Program, raw); message != "" {
 			return Result{Text: message, Failed: failed}
 		}
@@ -120,29 +119,6 @@ func format(cmd Command, raw []byte) Result {
 func summary(program string, raw []byte) string {
 	var lines []string
 	switch program {
-	case "ferro", "ferro-architect":
-		var r inspection
-		if json.Unmarshal(raw, &r) != nil {
-			return ""
-		}
-		if r.Files != nil {
-			return fmt.Sprintf("%d Ferro files · %d lines", *r.Files, r.Lines)
-		}
-		if r.Diagnostics == nil && r.Violations == nil {
-			return ""
-		}
-		for _, d := range append(r.Diagnostics, r.Violations...) {
-			if d.Message == "" {
-				return ""
-			}
-			lines = append(lines, fmt.Sprintf("%s:%d:%d  %s", d.File, d.Line, d.Col, d.Message))
-		}
-		if len(lines) == 0 {
-			if r.OK != nil && !*r.OK {
-				return ""
-			}
-			return "Checks passed."
-		}
 	case "ferro-harness-detect":
 		var r discovery
 		if json.Unmarshal(raw, &r) != nil || (r.Harnesses == nil && r.Ready == nil) {

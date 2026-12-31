@@ -7,6 +7,7 @@ import (
 )
 
 func (e *editor) edit(k *tcell.EventKey) {
+	e.goal = 0
 	switch k.Key() {
 	case tcell.KeyRune:
 		e.insert(k.Rune())
@@ -17,21 +18,26 @@ func (e *editor) edit(k *tcell.EventKey) {
 	case tcell.KeyEnd, tcell.KeyCtrlE:
 		e.pos = len(e.runes)
 	case tcell.KeyLeft:
-		e.pos = max(0, e.pos-1)
+		e.pos = e.neighbor(-1)
 	case tcell.KeyRight:
-		e.pos = min(len(e.runes), e.pos+1)
+		e.pos = e.neighbor(1)
 	case tcell.KeyBackspace, tcell.KeyBackspace2:
 		if e.pos > 0 {
-			e.runes = slices.Delete(e.runes, e.pos-1, e.pos)
-			e.pos--
+			from := e.neighbor(-1)
+			e.runes = slices.Delete(e.runes, from, e.pos)
+			e.pos = from
 		}
 	case tcell.KeyDelete:
 		if e.pos < len(e.runes) {
-			e.runes = slices.Delete(e.runes, e.pos, e.pos+1)
+			e.runes = slices.Delete(e.runes, e.pos, e.neighbor(1))
 		}
 	}
+	e.alignCaret()
 }
 func (w *workspace) key(k *tcell.EventKey) {
+	if w.dockKey(k) {
+		return
+	}
 	key := k.Key()
 	if w.pointer.drag != nil {
 		w.pointer.cancel()
@@ -45,20 +51,26 @@ func (w *workspace) key(k *tcell.EventKey) {
 			return
 		}
 		var e *editor
-		if w.input != nil || w.menu == "Commands" {
+		if w.input != nil || w.filterMenu() {
 			e = &w.query
 		} else if w.menu == "" && w.active().Pane == "chat" {
 			e = &w.draft
 		} else {
 			return
 		}
+		var r rune
 		switch key {
 		case tcell.KeyRune:
-			e.insert(k.Rune())
+			r = k.Rune()
 		case tcell.KeyEnter, tcell.KeyCtrlJ:
-			e.insert('\n')
+			r = '\n'
 		case tcell.KeyTab:
-			e.insert(' ')
+			r = ' '
+		default:
+			return
+		}
+		if !e.insert(r) {
+			w.notice = "Paste truncated · 16,384 limit"
 		}
 		return
 	}
@@ -109,7 +121,7 @@ func (w *workspace) key(k *tcell.EventKey) {
 		case w.zoom:
 			w.zoom = false
 		default:
-			w.scroll = 0
+			w.active().local().scroll = 0
 		}
 		return
 	}
@@ -134,6 +146,9 @@ func (w *workspace) key(k *tcell.EventKey) {
 		w.menuKey(k)
 		return
 	}
+	if w.diagnosticKey(k) {
+		return
+	}
 	if k.Modifiers()&tcell.ModAlt != 0 && key == tcell.KeyRune {
 		switch k.Rune() {
 		case '+', '=':
@@ -152,8 +167,6 @@ func (w *workspace) key(k *tcell.EventKey) {
 			d = -1
 		}
 		w.focus = (w.focus + n + d) % n
-		w.scroll = 0
-		w.panelIndex = 0
 	case tcell.KeyCtrlB:
 		w.split("row")
 	case tcell.KeyCtrlJ:
@@ -184,7 +197,12 @@ func (w *workspace) page(key tcell.Key) {
 	if w.menu == "" && w.active().Pane == "chat" {
 		d = -d
 	}
-	w.scroll = max(0, w.scroll+d)
+	if w.menu == "" {
+		s := w.active().local()
+		s.scroll = max(0, s.scroll+d)
+	} else {
+		w.scroll = max(0, w.scroll+d)
+	}
 }
 func (w *workspace) menuKey(k *tcell.EventKey) {
 	if w.input != nil {
@@ -228,13 +246,16 @@ func (w *workspace) menuKey(k *tcell.EventKey) {
 			rows[w.choice].choose()
 		}
 	default:
-		if w.menu == "Commands" {
+		if w.filterMenu() {
 			w.query.edit(k)
 			w.choice = 0
 		}
 	}
 }
 func (w *workspace) paneKey(k *tcell.EventKey) {
+	if w.diagnosticKey(k) {
+		return
+	}
 	key := k.Key()
 	d := 0
 	if key == tcell.KeyUp {
@@ -245,17 +266,26 @@ func (w *workspace) paneKey(k *tcell.EventKey) {
 	n := w.active()
 	switch n.Pane {
 	case "chat":
-		if key == tcell.KeyEnter {
+		// Legacy terminals send Esc + CR, decoded as Alt+Ctrl+M by tcell.
+		legacyReturn := key == tcell.KeyRune && k.Rune() == 'm' && k.Modifiers() == tcell.ModAlt|tcell.ModCtrl
+		switch {
+		case legacyReturn || key == tcell.KeyCtrlN || key == tcell.KeyEnter && k.Modifiers()&tcell.ModAlt != 0:
+			if !w.draft.insert('\n') {
+				w.notice = "Message limit · 16,384 characters"
+			}
+		case key == tcell.KeyEnter:
 			w.submit()
-		} else if d != 0 {
-			w.scroll = max(0, w.scroll-d)
-		} else {
+		case d != 0:
+			w.draft.vertical(d)
+		case key == tcell.KeyRune && len(w.draft.runes) >= inputLimit:
+			w.notice = "Message limit · 16,384 characters"
+		default:
 			w.draft.edit(k)
 		}
 	case "files":
 		if len(w.files) > 0 {
 			if key == tcell.KeyEnter {
-				w.show("source")
+				w.followFile()
 			} else if d != 0 {
 				w.file = min(len(w.files)-1, max(0, w.file+d))
 				w.preview()
@@ -269,9 +299,10 @@ func (w *workspace) paneKey(k *tcell.EventKey) {
 			w.tool = max(0, min(len(w.commands)-1, w.tool+d))
 		}
 	case "panel":
-		w.panelIndex = max(0, min(len(n.Items)-1, w.panelIndex+d))
+		s := n.local()
+		s.selection = max(0, min(len(n.Items)-1, s.selection+d))
 		if key == tcell.KeyEnter {
-			if c, ok := w.lookup(n.Items[w.panelIndex].Action); ok && c.Risk != "private" {
+			if c, ok := w.lookup(n.Items[s.selection].Action); ok && c.Risk != "private" {
 				w.request(c)
 			}
 		}
@@ -279,9 +310,12 @@ func (w *workspace) paneKey(k *tcell.EventKey) {
 		if key == tcell.KeyEnter {
 			w.menuAt("Review")
 		} else {
-			w.scroll = max(0, w.scroll+d)
+			n.local().scroll = max(0, n.local().scroll+d)
 		}
 	default:
-		w.scroll = max(0, w.scroll+d)
+		if n.Pane == "source" && w.sourceKey(k) {
+			return
+		}
+		n.local().scroll = max(0, n.local().scroll+d)
 	}
 }
