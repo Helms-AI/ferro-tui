@@ -26,7 +26,19 @@ In Chat, enter `/mod new` or ask Ferro to “create a mod called Release Note”
 }
 ```
 
-Open **Quality → Release Note**. Use ↑ and ↓ to move between controls, ← and → to change a choice, and Enter to run the selected command. Enter on a field runs the first command. Change `submit` to `Review note` and save. The open pane picks up the new label. Keep field IDs and kinds stable to retain compatible form values.
+Open **Quality → Release Note**. Use ↑ and ↓ to move between controls, ← and → to change a choice, and Enter to run the selected command. Enter on a field runs the current command, initially the first. Reordering commands keeps that selection. If the command disappears or changes what it runs, use ↑ or ↓ to choose an action again. Change `submit` to `Review note` and save. The open pane picks up the new label. Keep field IDs and kinds stable to retain compatible form values.
+
+## Run a Mod from Chat
+
+Choose **F9 → Manage Release Note → Enable in Chat**. Read the list of names, IDs, command labels, field labels, types and choices that Ferro can send to the selected Chat provider. Press **y** to enable that version. Keep sensitive information out of those labels and choices. The description omits the source path, executable, arguments, template, defaults and current form values.
+
+1. In Chat, ask “Run Release Note for the new Mod wizard and set the status to Ready.”
+2. Open **F6** to check the proposed command and edit the inputs. **Tab** moves between fields. Use **←** or **→** to change a choice.
+3. Press **Enter** for the final preview. Check the inputs and any program and arguments. Press **y** to approve one run or **n** to cancel. **Ctrl+D** discards a proposal from the review screen. Results stay local until you choose to share them.
+
+The agent proposes a registered Mod ID, command ID and string values for declared fields. Ferro resolves the action locally and fills omitted fields from the manifest defaults. Side-by-side reviewers remain read-only.
+
+The setting applies across Chat providers for that exact source, ID and location. Changes to the manifest require a new opt-in for the updated version. Choose **Disable in Chat** to revoke access while keeping the local pane and menus. Disabling or unregistering the Mod also clears its Chat permission.
 
 ## Manifest version 1
 
@@ -55,9 +67,9 @@ Names, captions and labels are single-line strings up to 80 bytes. A `text` fiel
 
 **Load from folder** remembers one canonical location. **Add directory** watches a collection for `mod.json` directly in that folder and one level below it. A collection can also hold CLI companions directly in the watched folder. Opening an arbitrary project does not register its Mods.
 
-Ferro stores paths, watched directories, disabled entries and exclusions in `$XDG_CONFIG_HOME/ferro-tui/mods.json`, falling back to `~/.config/ferro-tui/mods.json`. **Disable** keeps the entry for later. **Unregister** excludes that file from automatic discovery and leaves the source intact. Load it explicitly to register it again. Stopping a directory watch leaves separate registrations in place.
+Ferro stores paths, watched directories, disabled entries, Chat permissions and exclusions in `$XDG_CONFIG_HOME/ferro-tui/mods.json`, falling back to `~/.config/ferro-tui/mods.json`. **Disable** keeps the entry for later. **Unregister** excludes that file from automatic discovery and leaves the source intact. Load it explicitly to register it again. Stopping a directory watch leaves separate registrations in place.
 
-External edits reload on the next scan, including saves that replace a file by renaming it. A broken revision pauses that Mod and retains its last valid layout when available. Fix it in the editor or choose **Restore previous version** when offered. Ferro remembers one previous valid source in the current session. A save or restore checks for newer changes and refuses to replace a changed file, a link or a read-only source. A duplicate ID is reported on the conflicting entry.
+External edits reload on the next scan, including saves that replace a file by renaming it. A broken revision pauses that Mod and retains its last valid layout when available. Fix it in the editor or choose **Restore previous version** when offered. Ferro remembers one previous valid source in the current session. A save or restore checks for newer changes and refuses to replace a changed file, a link or a read-only source. Create, save and restore check for ID conflicts before writing. If another registration already owns that ID, choose a unique ID in your draft. An external edit that duplicates an ID pauses the conflicting entry.
 
 ## Connecting a CLI plugin
 
@@ -82,6 +94,8 @@ Discovery reads metadata and verifies declared executable digests without launch
 
 ### What each provider loads
 
-Ferro generates a versioned JSON binding for every loaded provider under `ferro-tui/mod-bindings/<mod-id>/<source-sha256>/<provider>.json` in your configuration directory. Each binding records the source fingerprint, provider, route, typed inputs, command IDs, actions and expected output kinds. Ferro checks the file before activating a mapping and again on invocation. Unchanged bindings are reused. A changed binding pauses the Mod. Review the reported file and restore it, or move it aside and rescan to regenerate a missing binding.
+Ferro generates a versioned JSON binding for every loaded provider under `ferro-tui/mod-bindings/<mod-id>/<source-sha256>/<provider>.json` in your configuration directory. Each binding records the source fingerprint, provider, route, typed inputs, command IDs, actions and expected output kinds. Ferro checks the file before activating a mapping and again on invocation. Unchanged bindings are reused. A broken binding pauses only its provider. Other providers and the offline pane remain usable. A broken manifest or failed executable digest check pauses the Mod everywhere.
+
+**F9 → Mod activity** names the affected provider. Press **d** to inspect paths and errors. For example, if the Claude Code file has changed, choose **F9 → Manage Release Note → Repair Claude Code**. Confirm with **y** to replace only the modified file. Ferro refuses to overwrite edits made after the review opened. For an unreadable file, fix access or move the file aside and choose **Retry Claude Code**. A missing binding is regenerated automatically.
 
 The **Ferro** route keeps dispatch and approval in the TUI. This works with restricted Codex and Claude Code sessions and text-only providers. Discovery leaves provider settings and third-party plugin files intact. These bindings do not install native tools into an agent's own process or permit background execution.

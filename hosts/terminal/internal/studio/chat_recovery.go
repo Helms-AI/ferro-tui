@@ -8,6 +8,13 @@ import (
 )
 
 type chatRecovery struct {
+	offered          map[string]modOffer
+	action           *chatModReview
+	local            localContext
+	handoff          contextItem
+	target           *runner.Diagnostic
+	staged           bool
+	requireReview    bool
 	attached         *runner.Diagnostic
 	ctx              context.Context
 	inFlight, failed *chatAttempt
@@ -15,8 +22,34 @@ type chatRecovery struct {
 }
 
 type chatAttempt struct {
-	target                            *runner.Diagnostic
-	draft, attachmentName, attachment string
+	local  localContext
+	target *runner.Diagnostic
+	item   contextItem
+	staged bool
+	draft  string
+}
+
+// A newly staged attachment takes precedence over a prior handoff. Only
+// successful exchanges enter the conversation, just like the transcript.
+func (w *workspace) nextChatAttempt() chatAttempt {
+	if w.attachment != "" {
+		item := contextItem{label: w.attachmentName, body: w.attachment}
+		return chatAttempt{local: w.chat.local, target: w.chat.attached, item: item, staged: w.chat.staged}
+	}
+	return chatAttempt{target: w.chat.target, item: w.chat.handoff, staged: w.chat.handoff.body != ""}
+}
+
+func (c *chatRecovery) rememberContext() {
+	if c.inFlight == nil {
+		return
+	}
+	c.target = c.inFlight.target
+	c.handoff = contextItem{}
+	if c.inFlight.staged {
+		c.handoff = c.inFlight.item
+		// Earlier advice remains in history even after detaching the snapshot.
+		c.requireReview = true
+	}
 }
 
 // Keep interrupted exchanges on screen. Neither half belongs in a future
@@ -38,6 +71,7 @@ func (w *workspace) finishChat(err error) {
 			w.notice = "Canceled"
 		}
 	} else {
+		w.chat.rememberContext()
 		w.answer(answer)
 	}
 	w.chat.inFlight = nil
@@ -55,14 +89,16 @@ func (w *workspace) retryChat() {
 	restore := func() {
 		w.show("chat")
 		w.draft.set(request.draft)
+		w.chat.local = request.local
 		w.chat.attached = request.target
-		w.attachmentName, w.attachment = request.attachmentName, request.attachment
+		w.chat.staged = request.staged
+		w.attachmentName, w.attachment = request.item.label, request.item.body
 		w.chat.failed = nil
 		w.notice = "Draft restored · Enter to send"
 	}
 	draft := w.draft.text()
 	newDraft := draft != "" && draft != request.draft
-	newAttachment := w.attachment != "" && (w.attachment != request.attachment || w.attachmentName != request.attachmentName)
+	newAttachment := w.attachment != "" && w.nextChatAttempt().item != request.item
 	if newDraft || newAttachment {
 		w.ask("Replace the current Chat draft and attachment with the interrupted request?", restore)
 		return

@@ -1,6 +1,7 @@
 package studio
 
 import (
+	"crypto/sha256"
 	"encoding/json"
 	"fmt"
 	"strconv"
@@ -13,6 +14,33 @@ import (
 )
 
 const modEditor = "Edit Mod"
+
+type savedMod struct{ path, digest string }
+
+func (s *savedMod) matches(e *mod.Entry) bool {
+	return s != nil && s.path == e.Path && s.digest == e.Digest
+}
+
+// Only an exact editor save may move a live form between IDs. A different
+// registration or an external replacement must never inherit typed values.
+func (w *workspace) followModRename(previous string, e mod.Entry) {
+	f := w.mods.forms[previous]
+	if previous == e.ID || f == nil || f.path != e.Path || !w.mods.openTarget.matches(&e) {
+		return
+	}
+	w.mods.forms[e.ID] = f
+	delete(w.mods.forms, previous)
+	for _, pane := range w.layout.leaves() {
+		if pane.Mod == previous {
+			pane.Mod = e.ID
+		}
+	}
+}
+
+func (w *workspace) reloadSavedMod(id, path, source string) {
+	w.beginModScan(id, true)
+	w.mods.openTarget = &savedMod{path, fmt.Sprintf("%x", sha256.Sum256([]byte(source)))}
+}
 
 func (w *workspace) editMod(e mod.Entry) {
 	if e.Digest == "" || !utf8.ValidString(e.Source) {
@@ -38,7 +66,7 @@ func (w *workspace) saveMod(d *modDocument) {
 		return
 	}
 	w.mods.edit = nil
-	w.beginModScan(manifest.ID, true)
+	w.reloadSavedMod(manifest.ID, d.entry.Path, source)
 }
 
 // Use a display copy for tab widths and CRLF. Rune offsets still index the

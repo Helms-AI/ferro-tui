@@ -42,12 +42,12 @@ func (w *workspace) backToWorkspace() {
 	}
 	w.parallel.prior = nil
 	w.restoreLayout(saved.layout)
+	w.refreshSources()
 	if i := slices.Index(w.files, saved.file); i >= 0 {
 		w.file = i
+		w.preview()
 	}
 	w.tool = min(saved.tool, max(0, len(w.commands)-1))
-	w.preview()
-	w.reloadPinned()
 	if r := saved.report; r != nil {
 		w.resultName, w.output, w.diagnostics = r.name, r.body, r.diagnostics
 		w.runs.displayed = r.displayed

@@ -42,4 +42,14 @@ The workspace controls shipped in [0.3.0](https://github.com/Helms-AI/ferro-tui/
 | [Verification](VERIFICATION.md) | Apply a fix, check with Ctrl+T, undo and check again. |
 | [Handoff and return](VERIFICATION.md) | Compare a diagnostic. Preview what to stage with Ctrl+G and restore the workspace with Ctrl+X. |
 
+## Chat actions and review in 0.7.0
+
+| Component | How to try it |
+| --- | --- |
+| [Conversation review](VERIFICATION.md) | Follow up on a staged answer and inspect the second-turn edit in F6. |
+| [Result freshness](RESULTS.md) | Edit a file outside Ferro and refresh. Compare the stale F7 report with a Ctrl+T recheck. |
+| [Provider repair](MODS-FORMAT.md) | Inspect or repair one provider binding from F9 while other providers remain available. |
+| [Live forms](MODS.md) | Reorder two actions while typing and check the Enter label. |
+| [Chat actions](CHAT-MODS.md) | Enable a Mod in F9, ask Chat to run it and review the inputs in F6. |
+
 See the [implementation plan](PLAN.md#next-milestones) for longer-term platform work.

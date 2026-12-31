@@ -11,12 +11,14 @@ In **F2 Chat**, type `Create a mod called Project Checks. Put it in a new Qualit
 
 ## Use the pane
 
+To [invoke a command from Chat](CHAT-MODS.md), enable that Mod in **F9**. You can still use its pane with Chat disabled.
+
 Ferro opens a temporary split. Drag its title to dock it elsewhere. **Ctrl+P → Save layout as** saves the pane reference. Typed values and results stay in memory. **Ctrl+O** replaces the focused pane instead. Reopen a Mod by name or ID with `/mod project-checks`.
 
-- **↑ ↓** selects a field or an action. **← →** changes a choice. **Space** flips a toggle. **Enter** runs the selected action, or the first action from a field.
+- **↑ ↓** selects a field or an action. **← →** changes a choice. **Space** flips a toggle. **Enter** runs the selected action. From a field, the first command is the initial choice. Selecting a different action changes that choice. Reordering keeps the same action. If it disappears or changes behavior, select an action again.
 - Try typing part of an error message in **Filter diagnostics**, then press Enter. Select a matching diagnostic in Output and use [Ctrl+K to compare suggestions](VERIFICATION.md). The Mod filters the result, while **F7** keeps the complete report. **Failures only** suppresses successful results in the Mod.
 - From the Mod itself, use **Ctrl+G** to stage the result in Chat or **Ctrl+K** to preview sharing it with selected agents. Changing the provider in **F5 → Agent** keeps the form. Each provider gets a [Ferro-managed binding](MODS-FORMAT.md#what-each-provider-loads).
-- **Ctrl+E** opens the local manifest. Change a label or template and press **Ctrl+S**. A conflicting edit or validation error keeps the buffer open. **Ctrl+U** clears the document for pasting a replacement. **Esc** offers to discard unsaved edits.
+- **Ctrl+E** opens the local manifest. Change a label or template and press **Ctrl+S**. A conflicting edit, duplicate Mod ID or validation error keeps the draft open. Ferro reopens a saved file only when its path and revision match. **Ctrl+U** clears the document for pasting a replacement. **Esc** offers to discard unsaved edits.
 
 ## Load and recover
 

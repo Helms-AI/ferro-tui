@@ -12,6 +12,7 @@ import (
 // beyond what the tool returned. Dashboard facts live independently.
 type runEntry struct {
 	id, label, risk string
+	modID           string
 	revision        uint64
 	verification    string
 	result          runner.Result
@@ -23,23 +24,34 @@ type runObservation struct {
 	at       time.Time
 }
 type runBook struct {
-	revision         uint64
-	target           *runner.Diagnostic
-	displayed        *runEntry
-	latest           []runEntry
-	facts            map[string]runObservation
-	active, browsing bool
-	progress         string
-	held             *runEntry
+	sources           map[string]sourceStamp
+	startedAtRevision uint64
+	revision          uint64
+	target            *runner.Diagnostic
+	displayed         *runEntry
+	latest            []runEntry
+	facts             map[string]runObservation
+	active, browsing  bool
+	progress          string
+	held              *runEntry
 }
 
 func (w *workspace) recordRun(cmd runner.Command, result runner.Result, at time.Time) {
 	const retained = 5
 	result.Diagnostics = slices.Clone(result.Diagnostics)
 	item := runEntry{id: cmd.ID, label: cmd.Label, risk: cmd.Risk, result: result, at: at}
+	// Project reports in F7 are unfiltered. Other Mod results are tied to
+	// the form that supplied their arguments, without retaining argv here.
+	if req := w.mods.running; req != nil && !item.projectResult() {
+		item.modID = req.source.ID
+	}
+	w.refreshSources()
 	runs := &w.runs
 	item.revision = runs.revision
-	if cmd.ID == "check" && cmd.Risk != "private" && runs.target != nil {
+	if runs.active {
+		item.revision = runs.startedAtRevision
+	}
+	if cmd.ID == "check" && cmd.Risk != "private" && runs.target != nil && !item.stale(runs.revision) {
 		item.verification = w.verifyCheck(result)
 	}
 	// The completed report replaces the live row in place. Keep an evicted
@@ -58,7 +70,7 @@ func (w *workspace) recordRun(cmd runner.Command, result runner.Result, at time.
 	if runs.facts == nil {
 		runs.facts = make(map[string]runObservation)
 	}
-	runs.facts[cmd.ID] = runObservation{outcome: result.Outcome(), at: at, revision: runs.revision}
+	runs.facts[cmd.ID] = runObservation{outcome: result.Outcome(), at: at, revision: item.revision}
 }
 
 func (w *workspace) lastRun(id string) (outcome string, at time.Time, ok bool) {
@@ -102,10 +114,11 @@ func (w *workspace) showRun(item runEntry) {
 }
 
 func (w *workspace) finishTool(cmd runner.Command, result runner.Result, at time.Time) {
+	w.recordRun(cmd, result, at)
 	w.runs.active = false
 	w.runs.progress = ""
-	w.recordRun(cmd, result, at)
 	item := w.runs.latest[0]
+	w.updateModChecks(item)
 	if w.runs.browsing {
 		w.runs.browsing = false
 		w.notice = item.status(w.runs.revision) + " · F7 Runs"

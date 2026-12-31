@@ -149,7 +149,7 @@ func TestSafetyChecks(t *testing.T) {
 		t.Fatal("bad adapter allowed to run")
 	}
 	old := one(t, c)
-	if old.Problem == "" || old.Supports("claude") {
+	if old.Bindings[0].Problem == "" || old.Supports(e.Bindings[0].Provider) || !old.Supports("claude") {
 		t.Fatal("bad adapter active")
 	}
 }

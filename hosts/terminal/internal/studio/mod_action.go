@@ -3,7 +3,6 @@ package studio
 import (
 	"errors"
 	"slices"
-	"strings"
 
 	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
 	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/runner"
@@ -28,37 +27,49 @@ func (r modRequest) verify(w *workspace) error {
 
 func (w *workspace) runMod(e mod.Entry, id string, v mod.Invocation, fields map[string]string) {
 	req := modRequest{e, id, w.provider().ID, fields}
-	c := v.Command
-	if v.Action != "exec" {
-		var ok bool
-		c, ok = w.lookup(v.Action)
-		if !ok || c.Risk == "private" || c.Risk == "mod" {
-			w.notice = "Unknown Ferro action"
-			return
-		}
+	c, ok := w.modTool(v)
+	if !ok {
+		return
 	}
 	w.requestTool(c, func(cmd runner.Command) {
 		if err := req.verify(w); err != nil {
 			w.notice = err.Error()
 			return
 		}
-		if w.busy != "" {
-			w.notice = "Finish the active task first"
+		w.startModTool(req, cmd)
+	})
+}
+
+func (w *workspace) modTool(v mod.Invocation) (runner.Command, bool) {
+	c := v.Command
+	if v.Action != "exec" {
+		var ok bool
+		c, ok = w.lookup(v.Action)
+		if !ok || c.Risk == "private" || c.Risk == "mod" {
+			w.notice = "Unknown Ferro action"
+			return runner.Command{}, false
+		}
+	}
+	return c, true
+}
+
+func (w *workspace) startModTool(req modRequest, cmd runner.Command) {
+	if w.busy != "" {
+		w.notice = "Finish the active task first"
+		return
+	}
+	if w.active().Mod == req.source.ID && !slices.ContainsFunc(w.layout.leaves(), func(n *node) bool { return n.Pane == "output" }) {
+		n := w.active()
+		before := *n
+		n.divide("column", "output")
+		if w.layout.validate(0) != nil {
+			*n = before
+			w.notice = "No room for Output · close a pane or use Ctrl+O to add Output"
 			return
 		}
-		if w.active().Mod == e.ID && !slices.ContainsFunc(w.layout.leaves(), func(n *node) bool { return n.Pane == "output" }) {
-			n := w.active()
-			before := *n
-			n.divide("column", "output")
-			if w.layout.validate(0) != nil {
-				*n = before
-				w.notice = "No room for Output · close a pane or use Ctrl+O to add Output"
-				return
-			}
-		}
-		w.mods.running = &req
-		w.startTool(cmd)
-	})
+	}
+	w.mods.running = &req
+	w.startTool(cmd)
 }
 
 func (w *workspace) finishModTool(result runner.Result, browsing bool) {
@@ -68,51 +79,25 @@ func (w *workspace) finishModTool(result runner.Result, browsing bool) {
 		return
 	}
 	id := req.source.ID
-	f := w.mods.forms[id]
-	e := w.modNamed(id)
-	if e == nil || e.Disabled || e.Digest != req.source.Digest || e.Path != req.source.Path || f == nil {
+	f, e := w.mods.forms[id], w.modNamed(id)
+	if e == nil || e.Disabled || e.Problem != "" || e.Digest != req.source.Digest || e.Path != req.source.Path || f == nil {
 		return
 	}
-	f.renderID = ""
-	f.result = result.Text
-	if !slices.ContainsFunc(req.source.Commands, func(c mod.Command) bool {
-		return c.ID == req.command && (c.Action == "check" || c.Action == "test" || c.Action == "build")
-	}) {
+	var run runEntry
+	if len(w.runs.latest) > 0 {
+		run = w.runs.latest[0]
+	}
+	run.result = result
+	matches, filtered := f.setToolResult(req.command, req.fields, run)
+	// Only the initiating form may filter the live Output pane. F7 and any
+	// selected historical report always retain the original diagnostics.
+	if browsing || !filtered {
 		return
 	}
-	if req.fields["failures"] == "true" && !result.Failed {
-		f.result = "No failures"
-		return
-	}
-	query := strings.ToLower(strings.TrimSpace(req.fields["filter"]))
-	if query == "" {
-		return
-	}
-	var lines []string
 	if result.Diagnostics != nil {
-		var matches []runner.Diagnostic
-		for _, d := range result.Diagnostics {
-			line := location(d) + " · " + d.Message
-			if strings.Contains(strings.ToLower(line), query) {
-				matches = append(matches, d)
-				lines = append(lines, line)
-			}
-		}
-		if !browsing {
-			w.setDiagnostics(matches)
-		}
-	} else {
-		for _, line := range strings.Split(result.Text, "\n") {
-			if strings.Contains(strings.ToLower(line), query) {
-				lines = append(lines, line)
-			}
-		}
+		w.setDiagnostics(matches)
 	}
-	f.result = strings.Join(lines, "\n")
-	if len(lines) == 0 {
-		f.result = "No matching results"
-		if !browsing {
-			w.output = f.result + " · F7 for full report"
-		}
+	if f.result == noMatches {
+		w.output = f.result + " · F7 for full report"
 	}
 }

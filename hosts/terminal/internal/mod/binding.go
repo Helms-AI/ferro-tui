@@ -54,28 +54,66 @@ func (e Entry) profile(provider string) profile {
 
 // Re-read the generated file. The source fingerprint and the exact schema
 // must match. Never silently replace a modified adapter.
-func (b Binding) load() (profile, error) {
+func (b *Binding) load() (profile, error) {
 	var p profile
 	data, err := read(b.Path, maxRegistry)
 	if err != nil {
 		return p, err
 	}
-	if digest(data) != b.Digest {
-		return p, errors.New("adapter changed · review or restore " + b.Path)
+	if observed := digest(data); observed != b.Digest {
+		b.ObservedDigest = observed
+		return p, errors.New("Provider binding modified")
 	}
 	if err = decode(data, &p); err != nil {
 		return p, err
 	}
 	return p, nil
 }
+
+type routeProgress func(step int, writing bool, path, provider, text string)
+
+func (e Entry) prepare(ctx context.Context, dir, provider string, tell routeProgress) (Binding, error) {
+	b := Binding{Provider: provider}
+	if !validID.MatchString(provider) {
+		return b, errors.New("invalid provider ID")
+	}
+	p := e.profile(provider)
+	data, err := json.MarshalIndent(p, "", "  ")
+	if err != nil {
+		return b, err
+	}
+	b.Path = filepath.Join(dir, "mod-bindings", e.ID, e.Digest, provider+".json")
+	b.Digest, b.Route = digest(data), p.Route
+	if _, err = os.Lstat(b.Path); errors.Is(err, os.ErrNotExist) {
+		tell(3, true, b.Path, provider, "Writing provider binding")
+		if err = ctx.Err(); err != nil {
+			return b, err
+		}
+		if err = bindingFolder(dir, e.ID, e.Digest); err != nil {
+			return b, err
+		}
+		if err = publish(b.Path, data, ""); err != nil && !errors.Is(err, os.ErrExist) {
+			return b, err
+		}
+	} else {
+		tell(3, false, b.Path, provider, "Checking provider binding")
+	}
+	tell(4, false, b.Path, provider, "Validating command mappings")
+	loaded, err := b.load()
+	if err != nil {
+		return b, err
+	}
+	for _, op := range loaded.Commands {
+		b.Commands = append(b.Commands, op.ID)
+	}
+	return b, nil
+}
+
 func (e *Entry) connect(ctx context.Context, dir string, providers []string, prior Entry, report func(Progress)) error {
 	var ids []string
 	for _, id := range providers {
 		if id == "" || id == "offline" {
 			continue
-		}
-		if !validID.MatchString(id) {
-			return errors.New("invalid provider ID")
 		}
 		ids = add(ids, id)
 	}
@@ -89,7 +127,7 @@ func (e *Entry) connect(ctx context.Context, dir string, providers []string, pri
 		}
 	}
 	tell := func(step int, writing bool, path, provider, text string) {
-		if report != nil && changed {
+		if report != nil && (changed || writing) {
 			report(Progress{Step: step, Total: 5, Message: text, Provider: provider, Path: path, Writing: writing})
 		}
 	}
@@ -99,35 +137,12 @@ func (e *Entry) connect(ctx context.Context, dir string, providers []string, pri
 		if err := ctx.Err(); err != nil {
 			return err
 		}
-		p := e.profile(provider)
-		data, err := json.MarshalIndent(p, "", "  ")
+		b, err := e.prepare(ctx, dir, provider, tell)
 		if err != nil {
-			return err
-		}
-		path := filepath.Join(dir, "mod-bindings", e.ID, e.Digest, provider+".json")
-		b := Binding{Provider: provider, Route: p.Route, Path: path, Digest: digest(data)}
-		if _, err = os.Lstat(path); errors.Is(err, os.ErrNotExist) {
-			changed = true
-			tell(3, true, path, provider, "Writing provider binding")
-			if err = ctx.Err(); err != nil {
-				return err
+			if ctx.Err() != nil {
+				return ctx.Err()
 			}
-			if err = bindingFolder(dir, e.ID, e.Digest); err != nil {
-				return err
-			}
-			if err = publish(path, data, ""); err != nil && !errors.Is(err, os.ErrExist) {
-				return err
-			}
-		} else {
-			tell(3, false, path, provider, "Checking provider binding")
-		}
-		tell(4, false, path, provider, "Validating command mappings")
-		loaded, err := b.load()
-		if err != nil {
-			return err
-		}
-		for _, op := range loaded.Commands {
-			b.Commands = append(b.Commands, op.ID)
+			b.Problem = err.Error()
 		}
 		e.Bindings = append(e.Bindings, b)
 	}
@@ -141,16 +156,30 @@ func (e Entry) Supports(providerID string) bool {
 	if e.Disabled || e.Problem != "" || e.ID == "" {
 		return false
 	}
-	return providerID == "" || providerID == "offline" || slices.ContainsFunc(e.Bindings, func(b Binding) bool { return b.Provider == providerID })
+	return providerID == "" || providerID == "offline" || slices.ContainsFunc(e.Bindings, func(b Binding) bool { return b.Provider == providerID && b.Problem == "" })
 }
 
-// The watcher may reuse a digest only for the same open file and change
-// time. Invoke never consults this cache.
+// Discovery and readiness checks reuse a digest only for the same open file
+// and change time. Executing a command always requires a fresh digest.
 type checkedProgram struct {
 	path, sha256  string
 	device, inode uint64
 	changed       unix.Timespec
 	size          int64
+}
+
+func (e Entry) checkedPrograms(cache []checkedProgram) ([]checkedProgram, error) {
+	var programs []checkedProgram
+	for _, cmd := range e.Commands {
+		if cmd.Action == "exec" {
+			verified, err := e.program(cmd, cache)
+			if err != nil {
+				return nil, err
+			}
+			programs = append(programs, verified)
+		}
+	}
+	return programs, nil
 }
 
 func (e Entry) program(cmd Command, cache []checkedProgram) (checkedProgram, error) {
@@ -192,7 +221,7 @@ func (m Manifest) substitute(values map[string]string) (func(string) string, err
 	for _, f := range m.Fields {
 		v, ok := values[f.ID]
 		if !ok || v == "" && f.Kind != "text" {
-			v = f.initial()
+			v = f.Initial()
 		}
 		if !f.allows(v) {
 			return nil, fmt.Errorf("invalid value for %s", f.Label)
@@ -212,51 +241,73 @@ func (m Manifest) substitute(values map[string]string) (func(string) string, err
 // Invoke validates one request against the current, provider-specific
 // mapping. The caller must route an exec result through normal approval.
 func (e Entry) Invoke(providerID, commandID string, values map[string]string) (Invocation, error) {
-	var result Invocation
+	return e.invoke(providerID, commandID, values, false)
+}
+
+// InvokeChat also requires live opt-in for the current source. The caller
+// must obtain approval even if the action needs no external process.
+func (e Entry) InvokeChat(providerID, commandID string, values map[string]string) (Invocation, error) {
+	return e.invoke(providerID, commandID, values, true)
+}
+
+func (e Entry) checkedRoute(providerID string, chat bool) (Entry, profile, error) {
 	if e.owner == nil {
-		return result, errors.New("open a registered Mod before running")
+		return Entry{}, profile{}, errors.New("open a registered Mod before running")
 	}
 	owner := e.owner
 	owner.mu.Lock()
 	current, err := owner.current(e.Path, e.Digest, false)
 	owner.mu.Unlock()
 	if err != nil {
-		return result, err
+		return Entry{}, profile{}, err
 	}
 	e = current
+	if chat && (!e.ChatEnabled || providerID == "" || providerID == "offline") {
+		return Entry{}, profile{}, errors.New("Mod not enabled in Chat")
+	}
 	if !e.Supports(providerID) {
-		return result, errors.New("Mod unavailable · check provider bindings")
+		return Entry{}, profile{}, errors.New("Mod unavailable · check provider bindings")
 	}
 	raw, err := read(e.Path, sourceLimit)
 	if err != nil || digest(raw) != e.Digest {
-		return result, errors.New("Mod changed · reload before running")
+		return Entry{}, profile{}, errors.New("Mod changed · reload before running")
 	}
-	m := e.Manifest
+	if _, err = e.checkedPrograms(e.checked); err != nil {
+		return Entry{}, profile{}, err
+	}
 	route := e.profile(providerID)
 	if providerID != "" && providerID != "offline" {
 		i := slices.IndexFunc(e.Bindings, func(b Binding) bool { return b.Provider == providerID })
-		route, err = e.Bindings[i].load()
+		binding := e.Bindings[i]
+		route, err = binding.load()
 		if err != nil {
-			return result, err
+			return Entry{}, profile{}, err
 		}
 	}
+	return e, route, nil
+}
+
+func (e Entry) invoke(providerID, commandID string, values map[string]string, chat bool) (Invocation, error) {
+	var result Invocation
+	e, route, err := e.checkedRoute(providerID, chat)
+	if err != nil {
+		return result, err
+	}
+	m := e.Manifest
 	i := slices.IndexFunc(route.Commands, func(cmd operation) bool { return cmd.ID == commandID })
 	if route.Source != e.Digest || route.Provider != providerID || i < 0 || i >= len(m.Commands) || m.Commands[i].ID != commandID || m.Commands[i].Action != route.Commands[i].Action {
 		return result, errors.New("unknown Mod command")
+	}
+	cmd := m.Commands[i]
+	if cmd.Action == "render" {
+		return m.PreviewTemplate(values)
 	}
 	replace, err := m.substitute(values)
 	if err != nil {
 		return result, err
 	}
-	cmd := m.Commands[i]
-	result.Action = route.Commands[i].Action
-	switch result.Action {
-	case "render":
-		result.Template = replace(m.Template)
-		if len(result.Template) > 128<<10 {
-			return Invocation{}, errors.New("Mod output exceeds 128 KiB")
-		}
-	case "exec":
+	result.Action = cmd.Action
+	if cmd.Action == "exec" {
 		verified, err := e.program(cmd, nil)
 		if err != nil {
 			return Invocation{}, err
@@ -271,4 +322,18 @@ func (e Entry) Invoke(providerID, commandID string, values map[string]string) (I
 		result.Command = runner.Command{ID: "mod." + e.ID + "." + cmd.ID, Label: cmd.Label, Program: verified.path, Risk: "private", Args: args, ExpectedSHA256: cmd.SHA256}
 	}
 	return result, nil
+}
+
+// PreviewTemplate updates a previously approved local template in memory.
+// It validates field values without resolving an executable or a provider.
+func (m Manifest) PreviewTemplate(values map[string]string) (Invocation, error) {
+	replace, err := m.substitute(values)
+	if err != nil {
+		return Invocation{}, err
+	}
+	body := replace(m.Template)
+	if len(body) > 128<<10 {
+		return Invocation{}, errors.New("Mod output exceeds 128 KiB")
+	}
+	return Invocation{Action: "render", Template: body}, nil
 }

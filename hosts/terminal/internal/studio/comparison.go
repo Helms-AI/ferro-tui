@@ -9,6 +9,7 @@ import (
 
 type contextItem struct{ label, body string }
 type comparisonForm struct {
+	local      localContext
 	selected   map[string]bool
 	context    contextItem
 	include    bool
@@ -43,7 +44,11 @@ func (w *workspace) askAgents() {
 		w.notice = "No installed agents · Check PATH or Ollama model"
 		return
 	}
-	f := comparisonForm{selected: make(map[string]bool), context: w.comparisonContext()}
+	local, ok := w.localContextFor(w.active().Pane)
+	if !ok {
+		return
+	}
+	f := comparisonForm{local: local, selected: make(map[string]bool), context: w.comparisonContext()}
 	for _, p := range w.agents {
 		f.selected[p.ID] = w.parallel.session(p.ID).cancel == nil
 	}
@@ -180,6 +185,9 @@ func (w *workspace) previewQuestion() {
 		return
 	}
 	w.ask("To "+strings.Join(names, ", ")+"\n\n"+prompt, func() {
+		if f.include && !w.currentLocal(f.local) {
+			return
+		}
 		w.compareProviders(selected)
 		for _, p := range selected {
 			w.launchSide(p, q)
@@ -196,8 +204,8 @@ func (w *workspace) stageAgentReply() {
 		return
 	}
 	body := s.history[len(s.history)-1].body
-	if s.diagnostic != nil && len(s.history) >= 2 {
-		w.previewHandoff(id, body, s.history[len(s.history)-2].body, s.diagnostic)
+	if s.shared.diagnostic != nil {
+		w.previewHandoff(id, body, s.shared.question, s.shared.diagnostic)
 		return
 	}
 	w.stageReply(contextItem{label: agentLabel(id) + " answer", body: body}, nil)
