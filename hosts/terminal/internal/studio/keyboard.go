@@ -33,6 +33,13 @@ func (e *editor) edit(k *tcell.EventKey) {
 }
 func (w *workspace) key(k *tcell.EventKey) {
 	key := k.Key()
+	if w.pointer.drag != nil {
+		w.pointer.cancel()
+		if key == tcell.KeyEscape {
+			return
+		}
+	}
+	w.pointer.last = splitClick{}
 	if w.pasting {
 		if w.confirm != nil {
 			return

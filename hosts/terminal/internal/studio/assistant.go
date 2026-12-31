@@ -123,7 +123,7 @@ func (w *workspace) accept() {
 			return
 		}
 		w.layout = n
-		w.name = "Generated"
+		w.name = ""
 		w.focus = 0
 		w.zoom = false
 		w.menu = ""

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0]
+
+- Drag horizontal and vertical dividers, including nested splits. See live sizes, release to keep the change or press Esc to cancel.
+- Double-click a divider to balance its two sides within the available space.
+- Keep saved layouts independent. Resizing a temporary preview or generated layout no longer overwrites a saved layout with the same name.
+- Match click targets to the visible tabs, panes and dividers in compact terminals and when notices wrap.
+
 ## [0.1.0]
 
 - Open a Ferro project in Chat, Project or Tools and arrange the panes with keyboard shortcuts.

@@ -9,7 +9,7 @@ Inspect a Ferro project, run the compiler and ask a coding assistant about the r
 On Apple Silicon or Linux arm64 and amd64, download and run the [installer](install.sh).
 
 ```sh
-curl -fsSL https://github.com/Helms-AI/ferro-tui/releases/download/v0.1.0/install.sh -o install-ferro-tui.sh
+curl -fsSL https://github.com/Helms-AI/ferro-tui/releases/download/v0.2.0/install.sh -o install-ferro-tui.sh
 sh install-ferro-tui.sh
 ~/.local/bin/ferro-tui doctor
 ~/.local/bin/ferro-tui .
@@ -30,7 +30,7 @@ The TUI uses the agent CLIs you already have. The first launch offers Codex firs
 
 ## Controls
 
-| Key | Action |
+| Control | Action |
 | --- | --- |
 | F1 · Ctrl+P | Show shortcuts · find actions, tools and layouts |
 | F2 · F3 · F4 | Open Chat · Project · Tools |
@@ -38,6 +38,8 @@ The TUI uses the agent CLIs you already have. The first launch offers Codex firs
 | Tab · Shift+Tab | Focus the next or previous pane, including panes hidden at narrow widths |
 | Ctrl+B · Ctrl+J | Split side by side · stack vertically |
 | Ctrl+O · Ctrl+R | Change the pane type · swap with the next pane |
+| Drag a divider | Resize either side live. Release to save in a named layout or press Esc to cancel |
+| Double-click a divider | Balance the two sides within their minimum sizes |
 | Alt + or − | Adjust the nearest divider by five percentage points |
 | Ctrl+W · Ctrl+F | Close the pane · toggle full size |
 | Ctrl+L · Ctrl+G | Refresh files and tools · attach selected file or output |
@@ -58,5 +60,6 @@ Use **Ctrl+P** for layout actions if a terminal multiplexer intercepts a shortcu
 - [Public tools and platform matrix](docs/TOOLS.md)
 - [Private tools and GitHub registry](docs/ADDONS.md)
 - [Architecture, source build and roadmap](docs/PLAN.md)
+- [Component roadmap](docs/COMPONENTS.md)
 
 Ferro TUI is [MIT licensed](LICENSE). Installed tools retain their own licenses.

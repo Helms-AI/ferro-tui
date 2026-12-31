@@ -2,7 +2,6 @@ package studio
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"io"
 	"io/fs"
@@ -39,6 +38,8 @@ func (e *editor) insert(r rune) {
 func (e editor) text() string { return string(e.runes) }
 
 type workspace struct {
+	frame                                                  layoutFrame
+	pointer                                                pointerState
 	dir, config, bin                                       string
 	name, menu, notice, question, busy                     string
 	output, resultName, source, attachment, attachmentName string
@@ -85,7 +86,11 @@ func (w *workspace) persist() {
 	}
 }
 func (w *workspace) remember() {
-	w.prefs.Layouts[w.name] = w.layout
+	if w.name == "" {
+		w.notice = "Unsaved layout · Ctrl+P to save"
+		return
+	}
+	w.prefs.Layouts[w.name] = w.layout.clone()
 	w.persist()
 }
 func (w *workspace) open(name string) {
@@ -94,12 +99,7 @@ func (w *workspace) open(name string) {
 		w.notice = "Unknown layout"
 		return
 	}
-	// Deep-copy the tree so unsaved edits never leak into another preset.
-	b, _ := json.Marshal(n)
-	w.layout = node{}
-	if json.Unmarshal(b, &w.layout) != nil {
-		return
-	}
+	w.layout = n.clone()
 	w.focus = 0
 	w.zoom = false
 	w.scroll = 0
@@ -126,7 +126,7 @@ func (w *workspace) show(pane string) {
 	default:
 		w.layout = node{Pane: pane}
 		w.focus = 0
-		w.name = "Preview"
+		w.name = ""
 		w.zoom = false
 		return
 	}
@@ -138,7 +138,7 @@ func (w *workspace) show(pane string) {
 	}
 	w.layout = node{Pane: pane}
 	w.focus = 0
-	w.name = "Preview"
+	w.name = ""
 }
 func (w *workspace) refresh() {
 	w.files = nil

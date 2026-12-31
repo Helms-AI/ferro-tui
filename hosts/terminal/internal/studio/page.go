@@ -18,6 +18,8 @@ Ctrl+B / Ctrl+J    Split right / below
 Ctrl+O             Change the focused pane
 Ctrl+R             Swap with the next pane
 Alt + / −          Move the nearest divider
+Drag divider       Resize · Esc cancels
+Double-click       Balance that split
 Ctrl+W / Ctrl+F    Close / maximize pane
 /save NAME         Save this arrangement
 /load NAME         Open a saved layout
@@ -44,12 +46,6 @@ Your selected agent can read the workspace.
 Only use trusted folders. Chat lives in memory.
 Auto edit applies verified .ferro changes on receipt.`
 
-func (w *workspace) tiles(r rect) []tile {
-	if w.zoom {
-		return []tile{{r, w.focus, w.active()}}
-	}
-	return w.layout.tiles(r, w.focus)
-}
 func (w *workspace) menuBox(p painter) rect {
 	width := min(68, p.w-4)
 	if w.menu == "Review" {
@@ -123,6 +119,9 @@ func (w *workspace) drawMenu(p painter) {
 	}
 }
 func (w *workspace) footer(width int) string {
+	if d := w.pointer.drag; d != nil {
+		return d.hint(width, w.name != "")
+	}
 	if w.confirm != nil {
 		return "y Approve once   n Cancel   PgDn More"
 	}
@@ -169,6 +168,29 @@ func (w *workspace) footer(width int) string {
 	}
 	return hint
 }
+
+type headerTab struct {
+	x           int
+	key         tcell.Key
+	name, label string
+}
+
+func headerTabs(width int) []headerTab {
+	names := []string{"Chat", "Project", "Tools", "Settings"}
+	x, gap := 12, 3
+	if width < 72 {
+		names = names[:3]
+		x, gap = 10, 2
+	}
+	tabs := make([]headerTab, len(names))
+	for i, name := range names {
+		label := fmt.Sprintf("F%d %s", i+2, name)
+		tabs[i] = headerTab{x, tcell.KeyF2 + tcell.Key(i), name, label}
+		x += len(label) + gap
+	}
+	return tabs
+}
+
 func (w *workspace) paint(s tcell.Screen) {
 	width, height := s.Size()
 	p := painter{s, w.prefs.palette(), width, height}
@@ -176,35 +198,34 @@ func (w *workspace) paint(s tcell.Screen) {
 	s.SetStyle(style(p.Text, p.Canvas, false))
 	s.Fill(' ', style(p.Text, p.Canvas, false))
 	if width < 40 || height < 14 {
+		w.pointer.cancel()
+		w.frame = layoutFrame{}
 		p.text(0, 0, width, "Resize to 40 × 14", p.Text, p.Canvas, false)
 		s.Show()
 		return
 	}
 	p.text(1, 0, 9, "› Ferro", p.Text, p.Canvas, true)
-	if width >= 72 {
-		x := 12
-		for i, name := range []string{"Chat", "Project", "Tools", "Settings"} {
-			label := fmt.Sprintf("F%d %s", i+2, name)
-			fg := p.Muted
-			active := w.menu == name || w.menu == "" && w.name == name
-			if active {
-				fg = p.Text
+	end := 0
+	for _, tab := range headerTabs(width) {
+		fg := p.Muted
+		active := w.menu == tab.name || w.menu == "" && w.name == tab.name
+		if active {
+			fg = p.Text
+			if width >= 72 {
+				p.text(tab.x, 1, len(tab.label), strings.Repeat("━", len(tab.label)), p.Accent, p.Canvas, true)
 			}
-			p.text(x, 0, len(label), label, fg, p.Canvas, active)
-			if active {
-				p.text(x, 1, len(label), strings.Repeat("━", len(label)), p.Accent, p.Canvas, true)
-			}
-			x += len(label) + 3
 		}
+		p.text(tab.x, 0, len(tab.label), tab.label, fg, p.Canvas, active)
+		end = tab.x + len(tab.label)
+	}
+	if width >= 72 {
 		mode := w.prefs.Mode
 		if w.provider().ID == "" {
 			mode = "Offline"
 		}
-		if width-x > len(mode)+1 {
+		if width-end > len(mode)+4 {
 			p.text(width-len(mode)-2, 0, len(mode), mode, p.Muted, p.Canvas, false)
 		}
-	} else {
-		p.text(10, 0, width-10, "F2 Chat  F3 Project  F4 Tools", p.Muted, p.Canvas, false)
 	}
 	msg := w.notice
 	tone := p.Muted
@@ -213,6 +234,8 @@ func (w *workspace) paint(s tcell.Screen) {
 		tone = p.Warning
 	}
 	if w.confirm != nil {
+		w.pointer.cancel()
+		w.frame = layoutFrame{}
 		area := rect{0, 4, width, height - 6}
 		p.line(rect{0, 2, width, 1}, 0, "Confirm action", p.Warning, p.Canvas, true)
 		var lines []line
@@ -234,24 +257,28 @@ func (w *workspace) paint(s tcell.Screen) {
 		messages = messages[:height-11]
 	}
 	r := rect{0, 2, width, height - 3 - len(messages)}
+	if w.frame.area != r || w.zoom || w.menu != "" {
+		w.pointer.cancel()
+	}
+	w.frame = layoutFrame{area: r}
 	if w.menu != "" {
 		w.drawMenu(p)
 	} else {
 		p.fill(r, p.Canvas)
-		tiles := w.tiles(r)
+		if w.zoom {
+			w.frame.panes = []tile{{r, w.focus, w.active()}}
+		} else {
+			w.frame.place(&w.layout, r, w.focus, 0)
+		}
+		tiles := w.frame.panes
 		if total := len(w.layout.leaves()); len(tiles) < total {
 			indicator := fmt.Sprintf("%d / %d", w.focus+1, total)
 			p.text(width-len(indicator)-2, 1, len(indicator), indicator, p.Muted, p.Canvas, false)
 		}
+		for _, d := range w.frame.dividers {
+			p.drawDivider(d, w.pointer.drag != nil && w.pointer.drag.owner == d.owner)
+		}
 		for _, t := range tiles {
-			if t.x > 0 {
-				for y := t.y; y < t.y+t.h; y++ {
-					p.text(t.x-1, y, 1, "│", p.Edge, p.Canvas, false)
-				}
-			}
-			if t.y > r.y {
-				p.text(t.x, t.y-1, t.w, strings.Repeat("─", t.w), p.Edge, p.Canvas, false)
-			}
 			w.drawTile(p, t)
 		}
 	}
@@ -264,7 +291,7 @@ func (w *workspace) paint(s tcell.Screen) {
 	s.Show()
 }
 func (w *workspace) mouse(s tcell.Screen, e *tcell.EventMouse) {
-	if w.confirm != nil {
+	if w.trackPointer(e) || w.confirm != nil {
 		return
 	}
 	x, y := e.Position()
@@ -294,23 +321,15 @@ func (w *workspace) mouse(s tcell.Screen, e *tcell.EventMouse) {
 		return
 	}
 	if y == 0 && click {
-		left := 12
-		if width < 72 {
-			left = 10
-		}
-		for i, n := range []int{7, 10, 8, 11} {
-			if x >= left && x < left+n {
-				w.key(tcell.NewEventKey(tcell.KeyF2+tcell.Key(i), 0, 0))
+		for _, tab := range headerTabs(width) {
+			if x >= tab.x && x < tab.x+len(tab.label) {
+				w.key(tcell.NewEventKey(tab.key, 0, 0))
 				return
-			}
-			left += n + 3
-			if width < 72 {
-				left--
 			}
 		}
 		return
 	}
-	for _, t := range w.tiles(rect{0, 2, width, height - 4}) {
+	for _, t := range w.frame.panes {
 		if x < t.x || y < t.y || x >= t.x+t.w || y >= t.y+t.h {
 			continue
 		}

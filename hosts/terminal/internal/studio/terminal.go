@@ -34,7 +34,8 @@ func Run(dir, configDir, binDir string, extra []runner.Command) error {
 		return e
 	}
 	defer s.Fini()
-	s.EnableMouse(tcell.MouseButtonEvents)
+	s.EnableMouse(tcell.MouseDragEvents)
+	s.EnableFocus()
 	s.EnablePaste()
 	events := make(chan tcell.Event, 32)
 	stop := make(chan struct{})
@@ -71,7 +72,13 @@ func Run(dir, configDir, binDir string, extra []runner.Command) error {
 			}
 			switch k := evt.(type) {
 			case *tcell.EventResize:
+				w.pointer.cancel()
 				s.Sync()
+			case *tcell.EventFocus:
+				if !k.Focused {
+					w.pointer.cancel()
+					w.pointer.down = false
+				}
 			case *tcell.EventKey:
 				w.key(k)
 			case *tcell.EventPaste:
