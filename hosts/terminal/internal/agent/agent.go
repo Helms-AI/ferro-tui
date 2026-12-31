@@ -23,6 +23,8 @@ type Provider struct{ ID, Name, Path string }
 type Request struct {
 	Provider                   Provider
 	Dir, Prompt, Model, Effort string
+	OnActivity                 ActivityObserver
+	OnDetails                  DetailsObserver
 }
 
 const ollamaModel = "FERRO_TUI_OLLAMA_MODEL"
@@ -132,9 +134,14 @@ func Stream(ctx context.Context, req Request, emit func(string)) error {
 	}
 	ctx, cancel := context.WithTimeout(ctx, 10*time.Minute)
 	defer cancel()
+	var table localModelTable
 	if req.Provider.ID == "ollama" {
 		// 'run' otherwise downloads a missing model without confirmation.
-		if err := command(ctx, req, "show", args[1]).Run(); err != nil {
+		check := command(ctx, req, "show", args[1])
+		if req.OnDetails != nil {
+			check.Stdout = &table
+		}
+		if err := check.Run(); err != nil {
 			if ctx.Err() != nil {
 				return ctx.Err()
 			}
@@ -155,7 +162,19 @@ func Stream(ctx context.Context, req Request, emit func(string)) error {
 		return errors.New("cannot launch agent in this folder")
 	}
 	stop := context.AfterFunc(ctx, func() { _ = out.Close() })
-	answer := response{emit: emit}
+	answer := response{
+		emit: emit,
+		activity: activityStream{
+			details:    Details{ProviderID: req.Provider.ID},
+			onActivity: req.OnActivity,
+			onDetails:  req.OnDetails,
+		},
+	}
+	if req.Provider.ID == "ollama" {
+		answer.activity.details.Model = args[1]
+		table.describe(&answer.activity.details)
+		answer.activity.publish()
+	}
 	limit := &io.LimitedReader{R: out, N: 16 << 20}
 	readErr := answer.read(req.Provider.ID, limit)
 	stop()

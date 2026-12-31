@@ -30,6 +30,22 @@ func (w *workspace) menuAt(name string) {
 }
 func (w *workspace) pick(id string) {
 	if w.prefs.Agent != id {
+		if w.busy != "" {
+			w.notice = "Finish the task first"
+			return
+		}
+		w.guardChat("Switch to "+agentLabel(id), func() { w.selectProvider(id) })
+		return
+	}
+	w.selectProvider(id)
+}
+
+func (w *workspace) selectProvider(id string) {
+	if w.prefs.Agent != id {
+		w.draft.set("")
+		w.inspector.remember(w.details)
+		w.details = w.inspector.previous[id]
+		delete(w.inspector.previous, id)
 		w.history = nil
 		w.chat = chatRecovery{}
 		w.proposal = proposal{}
@@ -46,6 +62,15 @@ func (w *workspace) options() []option {
 	add := func(name, value string, fn func()) { rows = append(rows, option{name, value, fn}) }
 	next := func(list []string, v string) string { return list[(slices.Index(list, v)+1)%len(list)] }
 	switch w.menu {
+	case savedChats:
+		for _, name := range w.chat.savedNames {
+			add(name, w.agentName(), func() { w.resumeConversation(name) })
+		}
+		return rows
+	case promptMenu:
+		rows = w.promptOptions()
+	case queueMenu:
+		return w.queueOptions()
 	case "Mods":
 		add("Create Mod", "Chat", func() { w.createMod("") })
 	case "Runs":
@@ -123,6 +148,9 @@ func (w *workspace) options() []option {
 		}
 		add("Manage layout", layoutName, func() { w.menuAt("Layout") })
 		add("Refresh tools", "Scan again", func() { w.refresh(); w.notice = "Tool paths refreshed" })
+		if len(w.agents) > 0 {
+			add(detailsMenu, "/details", func() { w.providerDetails("") })
+		}
 	case "Layout", "Commands":
 		for _, name := range slices.Sorted(maps.Keys(w.prefs.Layouts)) {
 			add("Open "+name, "Layout", func() { w.open(name) })
@@ -145,7 +173,7 @@ func (w *workspace) options() []option {
 		add("Split side by side", "Ctrl+B", func() { w.split("row") })
 		add("Split top and bottom", "Ctrl+J", func() { w.split("column") })
 		add("Change pane", "Ctrl+O", func() { w.menuAt("Choose pane") })
-		add("Move pane forward", "Ctrl+R", w.move)
+		add("Move pane forward", "", w.move)
 		if len(w.layout.leaves()) > 1 && !w.zoom {
 			for _, d := range []string{"left", "right", "above", "below", "swap"} {
 				label := "Dock " + d
@@ -191,7 +219,16 @@ func (w *workspace) options() []option {
 			} else if w.chatRetryAvailable() {
 				add("Restore interrupted request", "Ctrl+Y", func() { w.menuAt(""); w.retryChat() })
 			}
-			add("Start a new conversation", "", w.clear)
+			add("Search prompt history", "Ctrl+R", func() { w.menuAt(promptMenu) })
+			if len(w.agents) > 0 {
+				add(detailsMenu, "/details", func() { w.providerDetails("") })
+			}
+			add("Save Chat locally", "/save-chat", func() { w.saveConversation("") })
+			add("Resume saved Chat", "/resume", func() { w.resumeConversation("") })
+			if len(w.chat.queue) > 0 {
+				add("Queued follow-ups", "/queue", func() { w.menuAt(queueMenu) })
+			}
+			add("Start a new conversation", "", func() { w.guardChat("Start over", w.clear) })
 			add("Attach selected source", "", func() { w.attach("source") })
 			add("Attach last result", "", func() { w.attach("output") })
 			review := "Review proposal"
@@ -223,7 +260,7 @@ func (w *workspace) options() []option {
 	return rows
 }
 func (w *workspace) filterMenu() bool {
-	return w.menu == "Commands" || w.menu == "Open file" || w.menu == "Open beside"
+	return w.menu == "Commands" || w.menu == "Open file" || w.menu == "Open beside" || w.menu == promptMenu
 }
 func (w *workspace) agentName() string {
 	if name := w.provider().Name; name != "" {
@@ -343,6 +380,7 @@ func (w *workspace) clear() {
 		w.notice = "Finish the active task first"
 		return
 	}
+	w.details = agent.Details{}
 	w.history = nil
 	w.chat = chatRecovery{}
 	w.proposal = proposal{}
@@ -366,10 +404,14 @@ func (w *workspace) submit() {
 	}
 	name, arg, _ := strings.Cut(text[1:], " ")
 	arg = strings.TrimSpace(arg)
+	if w.chatCommand(name, arg) {
+		return
+	}
 	if name == "layout" && arg != "" {
 		w.send("Design a ferro-ui layout for " + arg)
 		return
 	}
+	original := w.draft
 	w.draft.set("")
 	switch name {
 	case "save":
@@ -377,7 +419,7 @@ func (w *workspace) submit() {
 	case "load":
 		w.open(arg)
 	case "new":
-		w.clear()
+		w.newChat()
 	case "help":
 		w.menuAt("Shortcuts")
 	case "agent":
@@ -398,6 +440,7 @@ func (w *workspace) submit() {
 		if c, ok := w.lookup(name); ok {
 			w.request(c)
 		} else {
+			w.draft = original
 			w.notice = fmt.Sprintf("Unknown command /%s · Ctrl+P for actions", name)
 		}
 	}

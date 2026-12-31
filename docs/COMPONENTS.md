@@ -52,4 +52,14 @@ The workspace controls shipped in [0.3.0](https://github.com/Helms-AI/ferro-tui/
 | [Live forms](MODS.md) | Reorder two actions while typing and check the Enter label. |
 | [Chat actions](CHAT-MODS.md) | Enable a Mod in F9, ask Chat to run it and review the inputs in F6. |
 
+## Chat in 0.8.0
+
+| Component | How to try it |
+| --- | --- |
+| [Composer](CHAT.md) | Type a multiline prompt, use / or @ and search prompts with Ctrl+R. |
+| [Provider details](CHAT.md#inspect-an-agent) | Run Ctrl+K with two agents, then inspect both from Ctrl+P. |
+| [Follow-ups](CHAT.md#compose-and-follow-up) | Queue a question while the assistant works and edit with Ctrl+Y. |
+| [Local history](CHAT.md#save-a-conversation-on-this-device) | Save a Chat, restart and resume in the same project. |
+| [Mod review](CHAT-MODS.md) | Correct a field and inspect the local verdict after the run. |
+
 See the [implementation plan](PLAN.md#next-milestones) for longer-term platform work.

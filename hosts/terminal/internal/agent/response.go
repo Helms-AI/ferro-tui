@@ -11,9 +11,11 @@ import (
 )
 
 type response struct {
-	emit    func(string)
-	bytes   int
-	visible bool
+	activity activityStream
+	claude   *claudeParagraphs
+	emit     func(string)
+	bytes    int
+	visible  bool
 }
 
 func (r *response) append(s string) error {
@@ -26,11 +28,15 @@ func (r *response) append(s string) error {
 	if s == "" {
 		return nil
 	}
+	if r.claude != nil {
+		s = r.claude.join(s)
+	}
 	r.bytes += len(s)
 	if r.bytes > 1<<20 {
 		return errors.New("agent reply exceeded 1 MiB")
 	}
 	r.visible = r.visible || strings.TrimSpace(s) != ""
+	r.activity.change(Responding)
 	r.emit(s)
 	return nil
 }
@@ -58,6 +64,9 @@ func (r *response) read(id string, input io.Reader) error {
 	if id == "ollama" {
 		return r.readText(bufio.NewReader(input))
 	}
+	if id == "claude" {
+		r.claude = &claudeParagraphs{}
+	}
 	scanner := bufio.NewScanner(input)
 	scanner.Buffer(make([]byte, 8192), 1<<20)
 	for scanner.Scan() {
@@ -67,6 +76,10 @@ func (r *response) read(id string, input io.Reader) error {
 		var e event
 		if !utf8.Valid(scanner.Bytes()) || json.Unmarshal(scanner.Bytes(), &e) != nil || e.Type == "" {
 			return errors.New("invalid event from agent")
+		}
+		r.activity.observe(e, scanner.Bytes())
+		if r.claude != nil && r.visible && claudeBoundary(e) {
+			r.claude.pending = true
 		}
 		if e.IsError || e.Type == "error" || e.Type == "turn.failed" || (e.Type == "result" && e.Subtype != "" && e.Subtype != "success") {
 			return errors.New("agent reported an error, check sign-in and selected model")

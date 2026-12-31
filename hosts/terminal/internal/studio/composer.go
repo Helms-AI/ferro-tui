@@ -108,7 +108,13 @@ func (p painter) composer(r rect, e *editor, hint string, focused bool) int {
 	}
 	columns := r.w - len(label) - 6
 	layout := e.layout(columns)
-	height := min(4, len(layout.rows), r.h)
+	// Keep compact panes usable. Tall panes lend up to half their rows
+	// to the message without pushing the entire conversation off screen.
+	limit := 4
+	if r.h >= 18 {
+		limit = r.h / 2
+	}
+	height := min(limit, len(layout.rows), r.h)
 	first := min(e.firstRow, layout.caret, len(layout.rows)-height)
 	first = max(first, layout.caret-height+1)
 	r.y += r.h - height

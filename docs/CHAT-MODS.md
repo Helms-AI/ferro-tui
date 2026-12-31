@@ -6,9 +6,17 @@
 2. Open **F2 Chat** and ask `Run the Project Checks Mod and show only errors containing "shipping".`
 3. Look for **Suggested Mod · Project Checks → Check project**. Press **F6**. Verify the provider and action. Edit **Filter diagnostics** as needed. Use **Tab** or **↑ ↓** to move, **← →** to change a choice and **Space** to flip a toggle.
 4. **Enter** shows the final values and the resolved command. **y** runs it once. **n** cancels that run. **Esc** leaves a review pending and **Ctrl+D** in the Mod review discards it. Even Auto edit requires approval.
-5. Read the result in the Mod pane. For a check, **F7** retains the full report. To share a result, focus the Mod and use **Ctrl+G** to stage it or **Ctrl+K** to preview a comparison. [How stale results are handled](RESULTS.md).
+5. Look for **Ferro · Local** in Chat. It shows the Mod, action and outcome. A local template includes a short preview. Executable output stays in the Mod and Output panes. These local entries stay out of agent prompts and disappear with their conversation history.
 
-For a local shortcut, `/mod project-checks` opens the pane. Offline use needs no Chat permission. The read-only conversation panes in **F8** cannot run Mods. To change the provider for main Chat, use **F5 → Agent**. Switching clears the current conversation and pending review.
+For a filtered check, **Failed · 0 of 2 diagnostics matched** means the compiler found two errors outside the filter. **F7** keeps the full report. Focus the Mod and use **Ctrl+G** to stage its filtered result or **Ctrl+K** to preview a comparison. Both include the outcome and match count even when nothing matched. [How stale results are handled](RESULTS.md).
+
+For a local shortcut, `/mod project-checks` opens the pane. Offline use needs no Chat permission. The read-only conversation panes in **F8** cannot run Mods. To change the provider for main Chat, use **F5 → Agent**. Switching starts a new conversation.
+
+## Correct a proposal
+
+- **Invalid field.** F6 keeps your edits and focuses the field that needs correction. Text fields accept up to 2048 UTF-8 bytes. Shorten the input if the resulting argument or template would be too large. Press **Enter** to review again.
+- **No room for a pane.** Press **Esc**, close an unneeded pane with **Ctrl+W**, then return with **F6**. Ferro checks room for the Mod and any required Output pane before asking for approval. A failed attempt leaves the current form unchanged.
+- **Changed inputs.** If the pane changes while the agent is replying or during review, request a fresh proposal. When the provider repeats the same action against a new snapshot, confirm the replacement and review the new values before running it.
 
 ## What crosses the provider boundary
 

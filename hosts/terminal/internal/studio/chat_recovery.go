@@ -8,6 +8,13 @@ import (
 )
 
 type chatRecovery struct {
+	savedNames       []string
+	files            map[string]sourceStamp
+	receipts         []*modReceipt
+	recall           promptRecall
+	queue            []followUp
+	requeueAt        int // One-based position of a follow-up being edited during a reply.
+	held             bool
 	offered          map[string]modOffer
 	action           *chatModReview
 	local            localContext
@@ -22,6 +29,7 @@ type chatRecovery struct {
 }
 
 type chatAttempt struct {
+	files  []chatFile
 	local  localContext
 	target *runner.Diagnostic
 	item   contextItem
@@ -75,6 +83,7 @@ func (w *workspace) finishChat(err error) {
 		w.answer(answer)
 	}
 	w.chat.inFlight = nil
+	w.advanceQueue(!interrupted)
 }
 
 func (w *workspace) chatRetryAvailable() bool {
@@ -89,6 +98,7 @@ func (w *workspace) retryChat() {
 	restore := func() {
 		w.show("chat")
 		w.draft.set(request.draft)
+		w.rememberFiles(request.files)
 		w.chat.local = request.local
 		w.chat.attached = request.target
 		w.chat.staged = request.staged

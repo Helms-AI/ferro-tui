@@ -1,0 +1,415 @@
+package studio
+
+import (
+	"context"
+	"fmt"
+	"os"
+	"os/exec"
+	"regexp"
+	"slices"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/agent"
+	"github.com/gdamore/tcell/v2"
+)
+
+const detailsMenu = "Provider details"
+
+type providerView struct {
+	id       string
+	page     int
+	versions map[string]string
+	previous map[string]agent.Details
+}
+
+func (v *providerView) remember(d agent.Details) {
+	if d.ProviderID == "" {
+		return
+	}
+	if v.previous == nil {
+		v.previous = make(map[string]agent.Details)
+	}
+	v.previous[d.ProviderID] = d
+}
+
+func (w *workspace) providerDetails(id string) {
+	if len(w.agents) == 0 {
+		w.notice = "No providers found · F5 to refresh"
+		return
+	}
+	if id == "" {
+		id = w.provider().ID
+		if n := w.active(); n.Pane == "agent" {
+			id = n.Agent
+		}
+		if id == "" {
+			id = w.agents[0].ID
+		}
+	}
+	for _, p := range w.agents {
+		if strings.EqualFold(id, p.ID) || strings.EqualFold(id, p.Name) {
+			w.inspector.id = p.ID
+			w.menuAt(detailsMenu)
+			return
+		}
+	}
+	w.notice = "Provider unavailable · /details to browse"
+}
+
+func (w *workspace) providerHint(cols int) string {
+	hint := "↑↓ Scroll  v CLI  Esc Back"
+	if len(w.agents) > 1 {
+		hint = "←→ Agent  " + hint
+	}
+	if cols > 72 {
+		hint = "↑↓ Scroll    v Check CLI version    Esc Back"
+		if len(w.agents) > 1 {
+			hint = "← → Change view    " + hint
+		}
+	}
+	return hint
+}
+
+func (w *workspace) inspected() int {
+	return slices.IndexFunc(w.agents, func(p agent.Provider) bool { return p.ID == w.inspector.id })
+}
+
+func (w *workspace) providerKey(k *tcell.EventKey) {
+	i := w.inspected()
+	if i < 0 {
+		w.menuAt("")
+		return
+	}
+	switch k.Key() {
+	case tcell.KeyLeft, tcell.KeyBacktab, tcell.KeyTab, tcell.KeyRight:
+		delta := 1
+		if k.Key() == tcell.KeyLeft || k.Key() == tcell.KeyBacktab {
+			delta = -1
+		}
+		w.providerDetails(w.agents[(i+delta+len(w.agents))%len(w.agents)].ID)
+	case tcell.KeyUp:
+		w.scroll = max(0, w.scroll-1)
+	case tcell.KeyDown:
+		w.scroll++
+	case tcell.KeyPgUp:
+		w.scroll = max(0, w.scroll-max(1, w.inspector.page))
+	case tcell.KeyPgDn:
+		w.scroll += max(1, w.inspector.page)
+	case tcell.KeyHome:
+		w.scroll = 0
+	case tcell.KeyEnd:
+		w.scroll = 1 << 20
+	case tcell.KeyRune:
+		if k.Rune() == 'v' {
+			w.checkVersion(w.agents[i])
+		}
+	}
+}
+
+type cliVersion struct{ path, version string }
+type versionOutput []byte
+
+func (b *versionOutput) Write(data []byte) (int, error) {
+	*b = append(*b, data[:min(len(data), 1024-len(*b))]...)
+	return len(data), nil
+}
+
+var versionPattern = regexp.MustCompile(`(?m)^(?:codex-cli |ollama version is |v)?([0-9]+\.[0-9]+\.[0-9]+(?:[-.][0-9A-Za-z.-]+)?)(?: \(Claude Code\))?\r?$`)
+
+func (w *workspace) checkVersion(p agent.Provider) {
+	const loading = "Checking…"
+	v := &w.inspector
+	if v.versions == nil {
+		v.versions = make(map[string]string)
+	}
+	if p.Path == "" || v.versions[p.Path] == loading {
+		return
+	}
+	v.versions[p.Path] = loading
+	post := w.updates
+	go func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+		defer cancel()
+		cmd := exec.CommandContext(ctx, p.Path, "--version")
+		var out versionOutput
+		cmd.Stdout, cmd.Stderr = &out, &out
+		cmd.WaitDelay = 100 * time.Millisecond
+		result := cliVersion{p.Path, "Unavailable"}
+		if err := cmd.Run(); err == nil {
+			if parts := versionPattern.FindSubmatch(out); len(parts) == 2 && len(parts[1]) <= 48 {
+				result.version = string(parts[1])
+			}
+		}
+		post <- update{version: &result}
+	}()
+}
+
+type providerRow struct {
+	line
+	value string
+}
+
+type providerRows struct {
+	palette
+	cols int
+	rows []providerRow
+}
+
+func (r *providerRows) section(title string) {
+	if len(r.rows) > 0 {
+		r.rows = append(r.rows, providerRow{})
+	}
+	r.rows = append(r.rows, providerRow{line: line{title, r.Text, true}})
+}
+func (r *providerRows) field(label, value string) {
+	if value == "" {
+		return
+	}
+	if 20+width(value) > r.cols {
+		r.rows = append(r.rows, providerRow{line: line{label, r.Muted, false}})
+		for _, row := range wrap(value, r.cols-2) {
+			r.rows = append(r.rows, providerRow{line: line{"  " + row, r.Text, false}})
+		}
+		return
+	}
+	r.rows = append(r.rows, providerRow{line: line{label, r.Muted, false}, value: value})
+}
+func (r *providerRows) draw(p painter, box rect, offset int) {
+	for i, row := range r.rows[min(offset, len(r.rows)):] {
+		if i >= box.h {
+			break
+		}
+		p.line(box, i, row.s, row.color, p.Canvas, row.strong)
+		if row.value != "" {
+			p.text(box.x+22, box.y+i, box.w-24, row.value, r.Text, p.Canvas, false)
+		}
+	}
+}
+
+// Place each complete group in the shorter column. On small terminals
+// the same groups run in reading order in a single scrolling view.
+func (r *providerRows) columns(wide bool) (providerRows, providerRows) {
+	if !wide {
+		return *r, providerRows{}
+	}
+	left, right := providerRows{palette: r.palette}, providerRows{palette: r.palette}
+	for groups := r.rows; len(groups) > 0; {
+		end := 1
+		for end < len(groups) && !groups[end].strong {
+			end++
+		}
+		column := &left
+		if len(right.rows) < len(left.rows) {
+			column = &right
+		}
+		column.rows = append(column.rows, groups[:end]...)
+		groups = groups[end:]
+	}
+	return left, right
+}
+
+func reportLabel(raw string) string {
+	switch raw {
+	case "":
+		return ""
+	case "seven_day":
+		return "Seven days"
+	case "five_hour":
+		return "Five hours"
+	}
+	label := strings.ReplaceAll(raw, "_", " ")
+	return strings.ToUpper(label[:1]) + label[1:]
+}
+func (r *providerRows) number(label string, n *int64) {
+	if n != nil {
+		r.field(label, strconv.FormatInt(*n, 10))
+	}
+}
+func (r *providerRows) usage(input, output, cached, written, contextLimit, maxOutput *int64, cost *float64) {
+	r.number("Input tokens", input)
+	r.number("Output tokens", output)
+	r.number("Cached tokens", cached)
+	r.number("Cache writes", written)
+	r.number("Context limit", contextLimit)
+	r.number("Max output", maxOutput)
+	if cost != nil {
+		value := strconv.FormatFloat(*cost, 'f', -1, 64)
+		if *cost >= 1e-9 {
+			value = strings.TrimRight(strings.TrimRight(strconv.FormatFloat(*cost, 'f', 10, 64), "0"), ".")
+		}
+		r.field("Cost (USD)", value)
+	}
+}
+
+func includedMetric[T comparable](part, total *T) bool {
+	return part == nil || total != nil && *part == *total
+}
+
+func includedModel(m agent.ModelUsage, d agent.Details) bool {
+	return len(d.Models) == 1 && d.Model == m.Model &&
+		includedMetric(m.InputTokens, d.InputTokens) && includedMetric(m.OutputTokens, d.OutputTokens) &&
+		includedMetric(m.CachedTokens, d.CachedTokens) && includedMetric(m.CacheWriteTokens, d.CacheWriteTokens) &&
+		includedMetric(m.ContextLimit, d.ContextLimit) && includedMetric(m.MaxOutputTokens, d.MaxOutputTokens) &&
+		includedMetric(m.CostUSD, d.CostUSD)
+}
+
+func (r *providerRows) report(role string, d agent.Details) {
+	r.section(role)
+	model := d.Model
+	if model == "" {
+		model = "Not reported"
+	}
+	r.field("Reported model", model)
+	r.field("Reported version", d.Version)
+	r.field("Permission mode", reportLabel(d.PermissionMode))
+	r.field("Reported effort", reportLabel(d.Effort))
+	r.field("Service tier", reportLabel(d.ServiceTier))
+	r.field("Architecture", d.Architecture)
+	r.field("Parameters", d.Parameters)
+	r.field("Quantization", d.Quantization)
+	r.number("Embedding size", d.EmbeddingLength)
+	if d.InputTokens == nil && d.OutputTokens == nil && d.CostUSD == nil && len(d.Models) == 0 {
+		r.field("Usage", "Not reported")
+	}
+	r.usage(d.InputTokens, d.OutputTokens, d.CachedTokens, d.CacheWriteTokens, d.ContextLimit, d.MaxOutputTokens, d.CostUSD)
+	r.number("Reasoning tokens", d.ReasoningTokens)
+	r.number("Turns", d.Turns)
+	r.number("Duration (ms)", d.DurationMS)
+	r.number("API time (ms)", d.APIDurationMS)
+	if d.ToolCalls > 0 {
+		r.field("Tool calls", strconv.Itoa(d.ToolCalls))
+	}
+	r.field("Reported tools", strings.Join(d.Tools, ", "))
+	for _, model := range d.Models {
+		if includedModel(model, d) {
+			r.number("Web searches", model.WebSearches)
+			continue
+		}
+		r.section(role + " · Model usage")
+		r.field("Model", model.Model)
+		r.usage(model.InputTokens, model.OutputTokens, model.CachedTokens, model.CacheWriteTokens, model.ContextLimit, model.MaxOutputTokens, model.CostUSD)
+		r.number("Web searches", model.WebSearches)
+	}
+	for _, limit := range d.RateLimits {
+		r.section(role + " · Rate limit")
+		r.field("Window", reportLabel(limit.Type))
+		r.field("Status", reportLabel(limit.Status))
+		if limit.Utilization != nil {
+			r.field("Used", strings.TrimRight(strings.TrimRight(fmt.Sprintf("%.2f", *limit.Utilization*100), "0"), ".")+"%")
+		}
+		if limit.ResetsAt != nil {
+			r.field("Resets", time.Unix(*limit.ResetsAt, 0).Format("2 Jan 15:04 MST"))
+		}
+		if limit.UsingOverage != nil {
+			label := "No"
+			if *limit.UsingOverage {
+				label = "Yes"
+			}
+			r.field("Overage", label)
+		}
+		r.field("Overage status", reportLabel(limit.OverageStatus))
+		if limit.OverageResetsAt != nil {
+			r.field("Overage resets", time.Unix(*limit.OverageResetsAt, 0).Format("2 Jan 15:04 MST"))
+		}
+	}
+}
+
+func (w *workspace) providerConfig(r *providerRows, p agent.Provider) {
+	model := w.prefs.Models[p.ID]
+	if model == "" && p.ID == "ollama" {
+		model = os.Getenv("FERRO_TUI_OLLAMA_MODEL")
+	}
+	if model == "" {
+		model = "CLI default"
+	}
+	label := "Settings"
+	if w.provider().ID == p.ID {
+		label += " · Selected for Chat"
+	}
+	r.section(label)
+	r.field("Configured model", model)
+	if p.ID != "ollama" {
+		r.field("Reasoning effort", w.prefs.Effort)
+	}
+	r.field("Chat edit policy", w.prefs.Mode)
+	switch p.ID {
+	case "codex":
+		r.field("CLI access", "Read-only sandbox · web, plugins and MCP off")
+		r.field("Replies", "JSON events · completed messages")
+	case "claude":
+		r.field("CLI access", "Read-only plan · Read, Glob, Grep")
+		r.field("Replies", "Streaming JSON · partial messages")
+	case "ollama":
+		r.field("CLI access", "Local model · supplied context only")
+		r.field("Replies", "Streaming text")
+	}
+	r.field("Session", "Fresh CLI process per request")
+	var mods []string
+	for _, e := range w.mods.entries {
+		if w.mods.forms[e.ID] != nil && e.CanShare(p.ID) {
+			mods = append(mods, e.Name)
+		}
+	}
+	if len(mods) == 0 {
+		mods = append(mods, "None enabled")
+	}
+	r.field("Eligible Chat Mods", strings.Join(mods, ", "))
+	r.field("CLI path", p.Path)
+	version := w.inspector.versions[p.Path]
+	if version == "" {
+		version = "Not checked"
+	}
+	r.field("CLI version", version)
+}
+
+func (w *workspace) drawProviderDetails(p painter, box rect) {
+	p.fill(box, p.Canvas)
+	i := w.inspected()
+	if i < 0 {
+		return
+	}
+	a := w.agents[i]
+	header := rect{box.x, box.y, box.w, 1}
+	p.fill(header, p.Rail)
+	heading := detailsMenu + " · " + a.Name
+	if width(heading) > box.w-4 {
+		heading = a.Name
+	}
+	p.line(header, 0, heading, p.Text, p.Rail, true)
+	wide := box.w >= 106
+	cell := box.w
+	if wide {
+		cell = (box.w - 1) / 2
+	}
+	r := providerRows{palette: p.palette, cols: cell - 4}
+	w.providerConfig(&r, a)
+	d := w.inspector.previous[a.ID]
+	if a.ID == w.provider().ID {
+		d = w.details
+	}
+	side := w.parallel.threads[a.ID]
+	if d.ProviderID == a.ID {
+		r.report("Main Chat", d)
+	}
+	if side != nil && side.details.ProviderID == a.ID {
+		r.report("Side pane", side.details)
+	} else if d.ProviderID != a.ID {
+		r.section("Latest request")
+		r.field("Usage", "Not reported")
+	}
+	content := rect{box.x, box.y + 2, cell, box.h - 2}
+	w.inspector.page = max(1, content.h-1)
+	left, right := r.columns(wide)
+	overflow := max(0, max(len(left.rows), len(right.rows))-content.h)
+	w.scroll = min(w.scroll, overflow)
+	left.draw(p, content, w.scroll)
+	if wide {
+		content.x += cell + 1
+		right.draw(p, content, w.scroll)
+	}
+	if overflow > 0 {
+		p.text(box.x+box.w-1, content.y+w.scroll*(content.h-1)/overflow, 1, "┃", p.Muted, p.Canvas, false)
+	}
+}

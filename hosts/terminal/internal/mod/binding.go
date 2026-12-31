@@ -216,6 +216,16 @@ func (e Entry) program(cmd Command, cache []checkedProgram) (checkedProgram, err
 	return verified, nil
 }
 
+// InputError marks a correctable form value. Approval and source errors
+// remain separate so an invalidated request can never be retried as a draft.
+type InputError struct {
+	FieldID string
+	Hint    string
+	message string
+}
+
+func (e *InputError) Error() string { return e.message }
+
 func (m Manifest) substitute(values map[string]string) (func(string) string, error) {
 	fields := make(map[string]string, len(m.Fields))
 	for _, f := range m.Fields {
@@ -224,7 +234,14 @@ func (m Manifest) substitute(values map[string]string) (func(string) string, err
 			v = f.Initial()
 		}
 		if !f.allows(v) {
-			return nil, fmt.Errorf("invalid value for %s", f.Label)
+			hint := "Choose a listed value"
+			if f.Kind == "text" {
+				hint = "Remove control characters"
+				if len(v) > 2048 {
+					hint = "Use at most 2048 bytes"
+				}
+			}
+			return nil, &InputError{FieldID: f.ID, Hint: hint, message: fmt.Sprintf("invalid value for %s", f.Label)}
 		}
 		fields[f.ID] = v
 	}
@@ -316,7 +333,7 @@ func (e Entry) invoke(providerID, commandID string, values map[string]string, ch
 		for i, arg := range cmd.Args {
 			args[i] = replace(arg)
 			if len(args[i]) > 8192 {
-				return Invocation{}, errors.New("Mod argument too large")
+				return Invocation{}, &InputError{Hint: "Shorten inputs · argument limit", message: "Mod argument too large"}
 			}
 		}
 		result.Command = runner.Command{ID: "mod." + e.ID + "." + cmd.ID, Label: cmd.Label, Program: verified.path, Risk: "private", Args: args, ExpectedSHA256: cmd.SHA256}
@@ -333,7 +350,7 @@ func (m Manifest) PreviewTemplate(values map[string]string) (Invocation, error) 
 	}
 	body := replace(m.Template)
 	if len(body) > 128<<10 {
-		return Invocation{}, errors.New("Mod output exceeds 128 KiB")
+		return Invocation{}, &InputError{Hint: "Shorten inputs · 128 KiB limit", message: "Mod output exceeds 128 KiB"}
 	}
 	return Invocation{Action: "render", Template: body}, nil
 }

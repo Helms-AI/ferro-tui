@@ -16,6 +16,10 @@ const instructions = `You are the coding assistant in Ferro TUI. Work in the sel
 `
 
 func (w *workspace) prompt(text string) string {
+	return w.promptWithFiles(text, nil)
+}
+
+func (w *workspace) promptWithFiles(text string, files []chatFile) string {
 	var b strings.Builder
 	b.WriteString(instructions)
 	if w.prefs.Mode != "Read only" {
@@ -31,6 +35,7 @@ func (w *workspace) prompt(text string) string {
 	if item := w.nextChatAttempt().item; item.body != "" {
 		fmt.Fprintf(&b, "\nAttached %s (data):\n%s\n", item.label, item.body)
 	}
+	appendChatFiles(&b, files)
 	fmt.Fprintf(&b, "\nUser:\n%s\n", text)
 	return b.String()
 }
@@ -41,21 +46,38 @@ func (w *workspace) send(text string) {
 		return
 	}
 	if w.busy != "" {
-		w.notice = "A task is still running"
+		w.queueFollowup(text)
 		return
 	}
 	if !w.currentAttachment() {
 		return
 	}
-	req := agent.Request{Provider: p, Dir: w.dir, Prompt: w.prompt(text), Model: w.prefs.Models[p.ID]}
+	files, ok := w.resolveFiles(text, w.chat.files)
+	if !ok {
+		return
+	}
+	prompt := w.promptWithFiles(text, files)
+	if len(files) != 0 {
+		w.reviewFiles(text, prompt, files)
+		return
+	}
+	w.sendReviewed(text, prompt, nil)
+}
+
+func (w *workspace) sendReviewed(text, prompt string, files []chatFile) {
+	p := w.provider()
+	req := agent.Request{Provider: p, Dir: w.dir, Prompt: prompt, Model: w.prefs.Models[p.ID]}
 	if w.prefs.Effort != "Default" && p.ID != "ollama" {
 		req.Effort = strings.ToLower(w.prefs.Effort)
 	}
 	w.history = append(w.history, turn{who: "You", body: text})
 	if len(w.history) > 30 {
+		w.trimModReceipts(len(w.history) - 29)
 		w.history = slices.Clone(w.history[len(w.history)-29:])
 	}
 	attempt := w.nextChatAttempt()
+	attempt.files = files
+	w.chat.files = nil
 	attempt.draft = w.draft.text()
 	if attempt.draft == "" {
 		attempt.draft = text
@@ -69,6 +91,13 @@ func (w *workspace) send(text string) {
 	w.attachmentName = ""
 	ctx := w.begin(p.Name)
 	w.chat.ctx = ctx
+	w.details, w.activity = agent.Details{ProviderID: p.ID}, agent.Working
+	observeProvider(&req, func(value agentProgress) {
+		select {
+		case w.updates <- update{providerProgress: &value}:
+		case <-ctx.Done():
+		}
+	})
 	w.live.Reset()
 	go func() {
 		err := agent.Stream(ctx, req, func(chunk string) {
@@ -127,7 +156,7 @@ func (w *workspace) answer(s string) {
 		}
 		pending = &hunkReview{review: review, target: w.reviewTarget(review.Path())}
 	}
-	if p == w.proposal {
+	if p == w.proposal && (action == nil || w.chat.action.sameOffer(action)) {
 		return
 	}
 	candidate := &chatProposal{proposal: p, pending: pending, action: action}
