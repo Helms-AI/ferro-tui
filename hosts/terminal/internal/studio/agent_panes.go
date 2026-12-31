@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/agent"
 	"github.com/gdamore/tcell/v2"
@@ -13,22 +14,26 @@ import (
 // Each provider has one side conversation for this workspace session. Only
 // the primary Chat can create actionable proposals.
 type agentThread struct {
-	shared  comparisonSnapshot
-	start   int // first turn of the current comparison in the visible history
-	draft   editor
-	history []turn
-	live    strings.Builder
-	cancel  context.CancelFunc
-	stopped bool
-	request sideRequest
-	failed  *sideRequest
-	retry   *sideRequest
+	activity agent.Activity
+	started  time.Time
+	details  agent.Details
+	shared   comparisonSnapshot
+	start    int // first turn of the current comparison in the visible history
+	draft    editor
+	history  []turn
+	live     strings.Builder
+	cancel   context.CancelFunc
+	stopped  bool
+	request  sideRequest
+	failed   *sideRequest
+	retry    *sideRequest
 }
 type agentEvent struct {
-	id    string
-	chunk string
-	done  bool
-	err   error
+	progress *agentProgress
+	id       string
+	chunk    string
+	done     bool
+	err      error
 }
 type agentStream func(context.Context, agent.Request, func(string)) error
 type agentPanes struct {
@@ -76,7 +81,11 @@ func (a *agentPanes) receive(e agentEvent) {
 	}
 	if !e.done {
 		if !s.stopped {
-			s.live.WriteString(e.chunk)
+			if next := e.progress; next != nil {
+				s.details, s.activity = next.details, next.phase
+			} else {
+				s.live.WriteString(e.chunk)
+			}
 		}
 		return
 	}
@@ -113,6 +122,8 @@ func (a *agentPanes) receive(e agentEvent) {
 }
 func agentLabel(id string) string {
 	switch id {
+	case "offline", "":
+		return "Offline"
 	case "claude":
 		return "Claude Code"
 	case "codex":
@@ -121,10 +132,10 @@ func agentLabel(id string) string {
 		return "Ollama"
 	}
 }
-func (w *workspace) parallelTitle(id string) string {
+func (w *workspace) parallelTitle(id string, room int) string {
 	name := agentLabel(id)
 	if s := w.parallel.threads[id]; s != nil && s.cancel != nil {
-		return name + " · Working"
+		return progressLabel(name, s.activity, s.stopped, s.started, room)
 	}
 	return name + " · Read only"
 }
@@ -228,6 +239,7 @@ func (w *workspace) sendToAgent(id string, s *agentThread) {
 		return
 	}
 	if text == "/new" {
+		s.details = agent.Details{}
 		s.history = nil
 		s.start = 0
 		s.shared = comparisonSnapshot{}
@@ -242,10 +254,26 @@ func (w *workspace) sendToAgent(id string, s *agentThread) {
 	}
 	request := s.nextRequest()
 	request.text = s.draft.text()
-	s.retry = nil
-	s.draft.set("")
-	w.active().local().scroll = 0
-	w.launchSide(w.agents[idx], request)
+	provider := w.agents[idx]
+	send := func() {
+		s.retry = nil
+		s.draft.set("")
+		w.active().local().scroll = 0
+		w.launchSide(provider, request)
+	}
+	if len(request.files) != 0 {
+		// Retrying a comparison must respect edits to its restored draft.
+		files, ok := w.resolveFiles(request.text, nil)
+		if !ok {
+			return
+		}
+		request.files = files
+		if len(files) != 0 {
+			w.reviewRequest(provider.Name, request.prompt(s.history[s.start:]), files, send)
+			return
+		}
+	}
+	send()
 }
 
 // Only context contains text approved for the reviewer. The full diagnostic
@@ -258,6 +286,7 @@ type comparisonSnapshot struct {
 
 type sideRequest struct {
 	comparisonSnapshot
+	files    []chatFile
 	text     string
 	isolated bool
 }
@@ -293,6 +322,7 @@ func (q sideRequest) prompt(history []turn) string {
 	if q.context.body != "" {
 		fmt.Fprintf(&prompt, "Attached %s (data):\n%s\n", q.context.label, q.context.body)
 	}
+	appendChatFiles(&prompt, q.files)
 	fmt.Fprintf(&prompt, "User:\n%s\n", q.text)
 	return prompt.String()
 }
@@ -315,6 +345,13 @@ func (w *workspace) launchSide(provider agent.Provider, request sideRequest) {
 	ctx, cancel := context.WithCancel(context.Background())
 	s.cancel = cancel
 	stream, events := w.parallel.stream, w.parallel.events
+	s.started, s.details, s.activity = time.Now(), agent.Details{ProviderID: id}, agent.Working
+	observeProvider(&req, func(value agentProgress) {
+		select {
+		case events <- agentEvent{id: id, progress: &value}:
+		case <-ctx.Done():
+		}
+	})
 	if stream == nil {
 		stream = agent.Stream
 	}

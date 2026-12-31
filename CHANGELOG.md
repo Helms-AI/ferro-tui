@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.8.0]
+
+- Compose longer messages, find commands and Mods with `/`, preview multiple `@` files, and recall prompts with ↑ or **Ctrl+R**.
+- Watch live activity, queue and reorder follow-ups, and review unsent work before changing providers or quitting.
+- Open `/details` or **F5 → Provider details** for each provider's CLI settings and reported usage. Main Chat and side panes keep separate reports.
+- Recover edited Mod fields when validation or pane placement fails. See local results and failed checks in Chat even when a filter hides every diagnostic.
+- Save completed conversations on request with `/save-chat`. Use `/resume` with the same project and provider.
+
 ## [0.7.0]
 
 - Ask Chat to run an installed Mod. Enable a specific version in **F9**, edit the proposed fields in **F6** and approve one run. Results stay local until shared.

@@ -49,7 +49,7 @@ func (t *turn) display(cols int, summary summarizeReply) []formattedRow {
 	return rows
 }
 
-func (p painter) transcript(r rect, state *paneState, history, pending []turn, summary summarizeReply) {
+func (p painter) transcript(r rect, state *paneState, history, pending []turn, summary summarizeReply, receipts ...*modReceipt) {
 	if r.h <= 0 || r.w < 6 {
 		return
 	}
@@ -61,7 +61,8 @@ func (p painter) transcript(r rect, state *paneState, history, pending []turn, s
 		live.rendered = state.reading.live
 	}
 	f := textFlow{cols: r.w - 4}
-	for _, turns := range [][]turn{history, pending} {
+	receipts = f.modReceipts(receipts, 0)
+	for batch, turns := range [][]turn{history, pending} {
 		for i := range turns {
 			t := &turns[i]
 			label := heading
@@ -78,6 +79,9 @@ func (p painter) transcript(r rect, state *paneState, history, pending []turn, s
 				f.write("", "", spans{{"Incomplete", warning | strong}})
 			}
 			f.blank()
+			if batch == 0 {
+				receipts = f.modReceipts(receipts, i+1)
+			}
 		}
 	}
 	if len(f.rows) == 0 {

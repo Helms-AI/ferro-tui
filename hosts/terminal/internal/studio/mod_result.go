@@ -1,6 +1,7 @@
 package studio
 
 import (
+	"fmt"
 	"strings"
 	"time"
 
@@ -11,6 +12,8 @@ import (
 // The form owns the input snapshot. It is never added to the F7 transcript
 // or shared alongside the result. A new result replaces the whole snapshot.
 type modResult struct {
+	filterSummary string
+	noMatches     bool
 	command, tool string
 	revision      uint64
 	at            time.Time
@@ -96,6 +99,7 @@ func (f *modForm) setToolResult(id string, fields map[string]string, run runEntr
 	}
 	var matches []runner.Diagnostic
 	var lines []string
+	unit, total := "diagnostics", len(result.Diagnostics)
 	if result.Diagnostics != nil {
 		for _, d := range result.Diagnostics {
 			line := location(d) + " · " + d.Message
@@ -105,15 +109,27 @@ func (f *modForm) setToolResult(id string, fields map[string]string, run runEntr
 			}
 		}
 	} else {
-		for _, line := range strings.Split(result.Text, "\n") {
+		unit = "lines"
+		for line := range strings.SplitSeq(result.Text, "\n") {
+			if strings.TrimSpace(line) == "" {
+				continue
+			}
+			total++
 			if strings.Contains(strings.ToLower(line), query) {
 				lines = append(lines, line)
 			}
 		}
 	}
-	f.result = strings.Join(lines, "\n")
-	if len(lines) == 0 {
-		f.result = noMatches
+	if total == 1 {
+		unit = strings.TrimSuffix(unit, "s")
+	}
+	f.provenance.filterSummary = fmt.Sprintf("%d of %d %s matched", len(lines), total, unit)
+	f.result = result.Outcome() + " · " + f.provenance.filterSummary + "\n"
+	f.provenance.noMatches = len(lines) == 0
+	if f.provenance.noMatches {
+		f.result += noMatches
+	} else {
+		f.result += strings.Join(lines, "\n")
 	}
 	return matches, true
 }

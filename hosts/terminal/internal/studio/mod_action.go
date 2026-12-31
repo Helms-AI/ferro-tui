@@ -9,6 +9,7 @@ import (
 )
 
 type modRequest struct {
+	receipt           *modReceipt
 	source            mod.Entry
 	command, provider string
 	fields            map[string]string
@@ -26,7 +27,7 @@ func (r modRequest) verify(w *workspace) error {
 }
 
 func (w *workspace) runMod(e mod.Entry, id string, v mod.Invocation, fields map[string]string) {
-	req := modRequest{e, id, w.provider().ID, fields}
+	req := modRequest{source: e, command: id, provider: w.provider().ID, fields: fields}
 	c, ok := w.modTool(v)
 	if !ok {
 		return
@@ -78,6 +79,9 @@ func (w *workspace) finishModTool(result runner.Result, browsing bool) {
 	if req == nil {
 		return
 	}
+	if req.receipt != nil {
+		req.receipt.outcome = result.Outcome()
+	}
 	id := req.source.ID
 	f, e := w.mods.forms[id], w.modNamed(id)
 	if e == nil || e.Disabled || e.Problem != "" || e.Digest != req.source.Digest || e.Path != req.source.Path || f == nil {
@@ -89,6 +93,9 @@ func (w *workspace) finishModTool(result runner.Result, browsing bool) {
 	}
 	run.result = result
 	matches, filtered := f.setToolResult(req.command, req.fields, run)
+	if req.receipt != nil {
+		req.receipt.preview = f.provenance.filterSummary
+	}
 	// Only the initiating form may filter the live Output pane. F7 and any
 	// selected historical report always retain the original diagnostics.
 	if browsing || !filtered {
@@ -97,7 +104,7 @@ func (w *workspace) finishModTool(result runner.Result, browsing bool) {
 	if result.Diagnostics != nil {
 		w.setDiagnostics(matches)
 	}
-	if f.result == noMatches {
+	if f.provenance.noMatches {
 		w.output = f.result + " · F7 for full report"
 	}
 }

@@ -35,7 +35,12 @@ func (w *workspace) reviewModKey(k *tcell.EventKey) {
 	default:
 		if len(r.entry.Fields) > 0 {
 			field := r.entry.Fields[r.index]
-			editModField(field, r.inputs[field.ID], k)
+			buf := r.inputs[field.ID]
+			prior := buf.text()
+			editModField(field, buf, k)
+			if prior != buf.text() {
+				r.issue = ""
+			}
 		}
 	}
 }
@@ -54,6 +59,9 @@ func (w *workspace) drawChatMod(p painter, box rect) {
 		effect = "Run the pinned local program"
 	}
 	p.line(box, 2, effect, p.Focus, p.Canvas, false)
+	if r.issue != "" {
+		p.line(box, 3, r.issue, p.Warning, p.Canvas, true)
+	}
 	size := len(r.entry.Fields)
 	room := min(size, max(1, box.h-5))
 	start := rangeStart(size, r.index, room)
