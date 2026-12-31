@@ -126,3 +126,27 @@ func TestPanelBoundariesAndPolicy(t *testing.T) {
 		t.Error("column separation")
 	}
 }
+
+func TestChatSummarizesGeneratedLayout(t *testing.T) {
+	w := fixture(t)
+	s := tcell.NewSimulationScreen("UTF-8")
+	if err := s.Init(); err != nil {
+		t.Fatal(err)
+	}
+	defer s.Fini()
+	s.SetSize(100, 24)
+	text := "Try this.\n```ferro-ui\n{\"pane\":\"panel\",\"title\":\"Project\",\"items\":[{\"label\":\"Build\",\"action\":\"build\"}]}\n```"
+	w.history = append(w.history, turn{"Codex", text})
+	w.answer(text)
+	w.paint(s)
+	shown := screenText(s)
+	if strings.Contains(shown, "{\"pane\"") || !strings.Contains(shown, "Workspace layout") || !strings.Contains(shown, "Try this.") {
+		t.Fatal("raw generated document or missing summary")
+	}
+	if !strings.Contains(w.history[0].body, "ferro-ui") {
+		t.Fatal("agent context lost")
+	}
+	if strings.Count(shown, "F6 Review") != 1 {
+		t.Fatal("duplicate approval cues")
+	}
+}

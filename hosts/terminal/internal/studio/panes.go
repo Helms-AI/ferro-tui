@@ -35,6 +35,28 @@ func (w *workspace) conversation(p painter, r rect, focused bool) {
 		fg := p.Muted
 		if h.who != "You" {
 			fg = p.Good
+			h.body = fenced.ReplaceAllStringFunc(h.body, func(doc string) string {
+				block := fenced.FindStringSubmatch(doc)
+				switch block[1] {
+				case "ferro-ui":
+					if n, err := decodeLayout(block[2]); err == nil {
+						var names []string
+						for _, part := range n.leaves() {
+							if part.Pane == "panel" {
+								names = append(names, part.Title)
+							} else {
+								names = append(names, title(part.Pane))
+							}
+						}
+						return "Workspace layout · " + strings.Join(names, " / ")
+					}
+				case "ferro-action":
+					if c, ok := w.lookup(strings.TrimSpace(block[2])); ok && c.Risk != "private" {
+						return "Suggested action · " + c.Label
+					}
+				}
+				return doc
+			})
 		}
 		lines = append(lines, line{h.who, fg, true})
 		for _, s := range wrap(h.body, r.w-4) {

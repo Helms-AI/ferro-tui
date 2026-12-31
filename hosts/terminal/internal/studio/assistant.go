@@ -111,7 +111,7 @@ func (w *workspace) answer(s string) {
 		w.accept()
 		return
 	}
-	w.notice = "Proposal ready · F6 Review"
+	w.notice = ""
 }
 func (w *workspace) accept() {
 	p := w.proposal
