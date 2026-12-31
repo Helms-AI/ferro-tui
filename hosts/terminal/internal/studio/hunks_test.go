@@ -139,6 +139,8 @@ func TestHunksAutoEditAndUndoGuards(t *testing.T) {
 
 func TestHunksSingleChangeControls(t *testing.T) {
 	w, path := hunkFixture(t, "Review")
+	keyboard(w, tcell.KeyF6)
+	typeText(w, "d")
 	w.answer("```diff\n--- a/main.ferro\n+++ b/main.ferro\n@@ -3 +3 @@\n-old\n+new\n```")
 	keyboard(w, tcell.KeyF6)
 	if hint := w.footer(40); strings.Contains(hint, "←") || !strings.Contains(hint, "Preview") || width(hint) > 38 {

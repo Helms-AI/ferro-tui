@@ -26,7 +26,7 @@ In Output, click a compiler diagnostic or select it with the arrow keys and pres
 
 ## Recent runs
 
-F7 opens the last five completed, failed, canceled or timed-out runs in this session. Select a report with Enter or a click. Press **r** in the list to run the command again. Ferro TUI requests fresh inputs and repeats the original permission checks. Ctrl+C cancels an active tool and its child processes.
+F7 opens the last five completed, failed, canceled or timed-out runs in this session. Select a report with Enter or a click. During a run, select any older report and browse its diagnostics. New output and completion leave that report in place. Choose the **Live** row in F7 to return to the running command. After it finishes, the latest report is first. Press **r** in the list when idle to run the selected command again. Ferro TUI requests fresh inputs and repeats the original permission checks. Ctrl+C cancels an active tool and its child processes.
 
 Output updates as complete lines arrive. Structured responses wait for a complete document. Short commands can finish before the first refresh. The terminal captures up to 128 KiB each of standard output and standard error. Private results stay out of generated panel bindings.
 
@@ -37,6 +37,17 @@ Use F8 and select **Compare installed agents** when two or more providers are av
 Each installed provider has one separate read-only thread in memory. Enter sends only the focused draft. Switch panes and send another while it runs. Esc stops the focused request. Use `/new` within a pane to clear that thread. A pane can remain active when hidden. Reopen it with F8. Saving the layout saves provider choices, never messages or drafts.
 
 The main Chat handles attachments, commands and edit proposals. Side conversations cannot approve changes or execute suggested actions. Codex and Claude Code can inspect the trusted workspace with their configured read permissions. Ollama receives text and requires a local model.
+
+### Ask several agents
+
+1. In Output, highlight one diagnostic and press **Ctrl+K**. You can also start from **F8 → Ask selected agents** or Ctrl+P. In Source, the optional context is that pane’s file preview. In full Output it is the displayed transcript. In Chat, the form copies your draft and offers its attachment.
+2. Type your question. **Tab** and **Shift+Tab** cycle through the editor, recipients and optional context. Press **Space** on a row or click it to change the selection. Idle agents start checked. Deselect any provider that should not see the request.
+3. **Enter** previews the recipients and the entire request, including the read-only instructions. Use **PgUp** and **PgDn** to inspect it. Press **n** to revise or **y** to send. Each selected agent receives the same request without prior messages. Existing drafts stay in their original panes.
+4. Press **Tab** to focus a response. **Ctrl+G** stages the latest completed response in Chat and labels both providers. Confirm before replacing an existing attachment. Type your instructions and press Enter to send, or Esc to detach. You can return to the conversations with F8. Attached text cannot directly run a command or apply an edit. Proposals based on a staged answer require review even with Auto edit enabled.
+
+### Recover an interrupted conversation
+
+Esc in a working agent pane stops just that request. A failed or canceled turn stays visible as **Incomplete**. Neither half of that exchange enters future prompts. Incomplete replies cannot create proposals or be forwarded as completed answers. In Chat or the affected agent pane, use **Ctrl+Y** or **Ctrl+P → Restore interrupted request** to recover the most recent interrupted question and attachment. Confirm before replacing newer work. Review the restored text and press Enter to retry. A shared question restored in a single pane goes only to that agent. These transcripts and drafts last until the session ends.
 
 ## Chat commands
 
@@ -88,7 +99,9 @@ The allowed bindings are `workspace.files`, `tools.ready`, `run.check`, `run.tes
 
 ## Reviewing source edits
 
-In **Review** mode, press F6 and use ← or → to choose a hunk. Space toggles inclusion. Press **p** to preview the exact resulting file. All hunks start selected. Enter followed by **y** applies the selection and **d** discards the proposal. **Auto edit** skips selection and applies all hunks. **Read only** disables edits and undo.
+In **Review** mode, press F6 and use ← or → to choose a hunk. Space toggles inclusion. Press **p** to preview the exact resulting file. All hunks start selected. Enter followed by **y** applies the selection and **d** discards the proposal. A follow-up question leaves the pending edit, file snapshot and hunk selections intact. If a new proposal arrives, choose **y** to replace the old one or **n** to keep your current review.
+
+Choose **F5 → Edit policy** to change permissions. **Auto edit** applies eligible edits with all hunks included after you opt in for this session. Replacements and agent handoffs still require review. On restart the saved **Review** or **Read only** setting returns. Older saved Auto edit preferences reset to Review with a notice. **Read only** disables edits and undo.
 
 Use `/undo` in Chat or Ctrl+P → **Undo last source edit** and confirm to restore the last edit. The restore point lives in memory until used, replaced or the app exits. Applying or undoing rechecks the file, including metadata. If it changed since review or application, Ferro TUI stops to protect intervening work.
 

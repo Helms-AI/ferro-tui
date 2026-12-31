@@ -15,6 +15,9 @@ type option struct {
 }
 
 func (w *workspace) menuAt(name string) {
+	if w.menu == "Runs" {
+		w.runs.held = nil
+	}
 	w.menu = name
 	w.choice = 0
 	w.query.set("")
@@ -24,6 +27,7 @@ func (w *workspace) menuAt(name string) {
 func (w *workspace) pick(id string) {
 	if w.prefs.Agent != id {
 		w.history = nil
+		w.chat = chatRecovery{}
 		w.proposal = proposal{}
 		w.edits.pending = nil
 		w.attachment = ""
@@ -39,7 +43,10 @@ func (w *workspace) options() []option {
 	next := func(list []string, v string) string { return list[(slices.Index(list, v)+1)%len(list)] }
 	switch w.menu {
 	case "Runs":
-		for _, item := range w.runs.latest {
+		if w.runs.active {
+			add(w.busy, "Live", w.showLive)
+		}
+		for _, item := range w.runs.reports() {
 			add(item.label, item.summary(), func() { w.showRun(item) })
 		}
 	case "Agents":
@@ -49,6 +56,7 @@ func (w *workspace) options() []option {
 		for _, provider := range w.agents {
 			add(provider.Name, w.agentAction(provider.ID), func() { w.openAgent(provider) })
 		}
+		add("Ask selected agents", "Ctrl+K", w.askAgents)
 	case "Welcome", "Agent":
 		for _, a := range w.agents {
 			detail := "Installed"
@@ -61,6 +69,10 @@ func (w *workspace) options() []option {
 			add(a.Name, detail, func() { w.pick(a.ID) })
 		}
 		add("Offline", "Use tools without AI", func() { w.pick("offline") })
+	case "Edit policy":
+		add("Review", "Ask before writing", func() { w.setEditPolicy("Review") })
+		add("Read only", "No source edits", func() { w.setEditPolicy("Read only") })
+		add("Auto edit", "Session only", func() { w.setEditPolicy("Auto edit") })
 	case "Settings":
 		names := slices.Sorted(maps.Keys(w.prefs.Layouts))
 		add("Startup view", w.prefs.Start, func() { w.prefs.Start = next(names, w.prefs.Start); w.persist() })
@@ -77,24 +89,7 @@ func (w *workspace) options() []option {
 				w.notice = "Finish the task first"
 			}
 		})
-		add("Edit policy", w.prefs.Mode, func() {
-			if w.busy != "" {
-				w.notice = "Finish the task first"
-				return
-			}
-			m := next(modes, w.prefs.Mode)
-			set := func() {
-				w.prefs.Mode = m
-				w.proposal = proposal{}
-				w.edits.pending = nil
-				w.persist()
-			}
-			if m == "Auto edit" {
-				w.ask("Auto-apply exact edits to existing .ferro files in all projects?", set)
-			} else {
-				set()
-			}
-		})
+		add("Edit policy", w.prefs.Mode, w.chooseEditPolicy)
 		if id := w.provider().ID; id != "" {
 			model := w.prefs.Models[id]
 			if model == "" {
@@ -162,6 +157,20 @@ func (w *workspace) options() []option {
 			add("Settings", "F5", func() { w.menuAt("Settings") })
 			add("Recent runs", "F7", func() { w.menuAt("Runs") })
 			add("Open agent panes", "F8", w.chooseAgents)
+			if len(w.agents) > 0 {
+				add("Ask selected agents", "Ctrl+K", w.askAgents)
+			}
+			if w.active().Pane == "agent" {
+				s := w.parallel.session(w.active().Agent)
+				if s.cancel == nil && s.failed != nil {
+					add("Restore interrupted request", "Ctrl+Y", func() { w.menuAt(""); w.retrySide() })
+				}
+				if s.cancel == nil && s.failed == nil && len(s.history) > 0 && !s.history[len(s.history)-1].incomplete {
+					add("Attach agent answer to Chat", "Ctrl+G", func() { w.menuAt(""); w.stageAgentReply() })
+				}
+			} else if w.chatRetryAvailable() {
+				add("Restore interrupted request", "Ctrl+Y", func() { w.menuAt(""); w.retryChat() })
+			}
 			add("Start a new conversation", "", w.clear)
 			add("Attach selected source", "", func() { w.attach("source") })
 			add("Attach last result", "", func() { w.attach("output") })
@@ -251,6 +260,10 @@ func (w *workspace) saveAs(name string) {
 	}
 }
 func (w *workspace) attach(kind string) {
+	if kind == "agent" {
+		w.stageAgentReply()
+		return
+	}
 	var body, name string
 	if kind == "output" {
 		body = w.output
@@ -279,6 +292,7 @@ func (w *workspace) clear() {
 		return
 	}
 	w.history = nil
+	w.chat = chatRecovery{}
 	w.proposal = proposal{}
 	w.edits.pending = nil
 	w.attachment = ""
@@ -295,9 +309,13 @@ func (w *workspace) submit() {
 		w.send(text)
 		return
 	}
-	w.draft.set("")
 	name, arg, _ := strings.Cut(text[1:], " ")
 	arg = strings.TrimSpace(arg)
+	if name == "layout" && arg != "" {
+		w.send("Design a ferro-ui layout for " + arg)
+		return
+	}
+	w.draft.set("")
 	switch name {
 	case "save":
 		w.saveAs(arg)
@@ -314,11 +332,7 @@ func (w *workspace) submit() {
 	case "tools":
 		w.show("tools")
 	case "layout":
-		if arg == "" {
-			w.menuAt("Layout")
-		} else {
-			w.send("Design a ferro-ui layout for " + arg)
-		}
+		w.menuAt("Layout")
 	case "source", "output":
 		w.attach(name)
 	case "review":

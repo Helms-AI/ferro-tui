@@ -16,7 +16,11 @@ func (w *workspace) conversation(p painter, r rect, focused bool, state *paneSta
 		r.h-- // keep separation except in the shortest panes
 	}
 	if w.attachmentName != "" && r.h > 0 {
-		p.line(r, r.h-1, "+ "+w.attachmentName, p.Warning, p.Canvas, false)
+		label := w.attachmentName
+		if strings.HasSuffix(label, " answer") {
+			label += " → " + w.agentName()
+		}
+		p.line(r, r.h-1, "+ "+label, p.Warning, p.Canvas, false)
 		r.h--
 	}
 	if r.h <= 0 {
@@ -38,7 +42,7 @@ func (w *workspace) conversation(p painter, r rect, focused bool, state *paneSta
 	var lines []line
 	add := func(h turn) {
 		fg := p.Muted
-		if h.who != "You" {
+		if h.who != "You" && !h.incomplete {
 			fg = p.Good
 			h.body = fenced.ReplaceAllStringFunc(h.body, func(doc string) string {
 				block := fenced.FindStringSubmatch(doc)
@@ -67,13 +71,16 @@ func (w *workspace) conversation(p painter, r rect, focused bool, state *paneSta
 		for _, s := range wrap(h.body, r.w-4) {
 			lines = append(lines, line{s, p.Text, false})
 		}
+		if h.incomplete && h.who != "You" {
+			lines = append(lines, line{"Incomplete", p.Warning, true})
+		}
 		lines = append(lines, line{})
 	}
 	for _, h := range w.history {
 		add(h)
 	}
 	if w.live.Len() > 0 {
-		add(turn{w.agentName(), w.live.String()})
+		add(turn{who: w.agentName(), body: w.live.String()})
 	}
 	state.scroll = p.lines(r, lines, state.scroll, true)
 }
