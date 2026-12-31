@@ -235,7 +235,11 @@ func (r *providerRows) usage(input, output, cached, written, contextLimit, maxOu
 	r.number("Context limit", contextLimit)
 	r.number("Max output", maxOutput)
 	if cost != nil {
-		r.field("Cost (USD)", strconv.FormatFloat(*cost, 'f', -1, 64))
+		value := strconv.FormatFloat(*cost, 'f', -1, 64)
+		if *cost >= 1e-9 {
+			value = strings.TrimRight(strings.TrimRight(strconv.FormatFloat(*cost, 'f', 10, 64), "0"), ".")
+		}
+		r.field("Cost (USD)", value)
 	}
 }
 

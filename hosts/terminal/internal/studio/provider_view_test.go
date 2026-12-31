@@ -159,3 +159,23 @@ func TestSingleModelReportAvoidsDuplicateTotals(t *testing.T) {
 		t.Fatal("discarded different model count")
 	}
 }
+
+func TestCostHidesFloatingPointNoiseWithoutRoundingSmallSpendToZero(t *testing.T) {
+	w := fixture(t)
+	w.agents = []agent.Provider{{ID: "claude", Name: "Claude Code"}}
+	w.prefs.Agent = "claude"
+	typeText(w, "/details")
+	keyboard(w, tcell.KeyEnter)
+	screen := composerScreen(t, 128, 36)
+	for _, check := range []struct {
+		cost float64
+		want string
+	}{{0.027147400000000002, "0.0271474"}, {0.000000000054, "0.000000000054"}, {0, "0"}} {
+		w.details = agent.Details{ProviderID: "claude", CostUSD: &check.cost}
+		w.paint(screen)
+		_, rest, ok := strings.Cut(screenText(screen), "Cost (USD)")
+		if !ok || len(strings.Fields(rest)) == 0 || strings.Fields(rest)[0] != check.want {
+			t.Fatal("wrong cost", check.cost)
+		}
+	}
+}
