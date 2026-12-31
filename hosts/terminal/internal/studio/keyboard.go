@@ -55,6 +55,8 @@ func (w *workspace) key(k *tcell.EventKey) {
 			e = &w.query
 		} else if w.menu == "" && w.active().Pane == "chat" {
 			e = &w.draft
+		} else if w.menu == "" && w.active().Pane == "agent" {
+			e = &w.parallel.session(w.active().Agent).draft
 		} else {
 			return
 		}
@@ -92,7 +94,26 @@ func (w *workspace) key(k *tcell.EventKey) {
 		}
 		return
 	}
+	if w.menu == "" && w.active().Pane == "agent" && (key == tcell.KeyEscape || key == tcell.KeyCtrlC) {
+		if s := w.parallel.session(w.active().Agent); s.cancel != nil {
+			s.stop()
+			return
+		}
+		if key == tcell.KeyEscape {
+			if w.zoom {
+				w.zoom = false
+			} else {
+				w.active().local().scroll = 0
+			}
+			return
+		}
+	}
 	if key == tcell.KeyCtrlC || key == tcell.KeyCtrlQ {
+		if w.parallel.busy() && w.cancel == nil {
+			w.parallel.stop()
+			w.notice = "Stopping agent requests"
+			return
+		}
 		if w.cancel != nil {
 			w.cancel()
 			w.notice = "Stopping…"
@@ -137,6 +158,12 @@ func (w *workspace) key(k *tcell.EventKey) {
 		return
 	case tcell.KeyF6:
 		w.menuAt("Review")
+		return
+	case tcell.KeyF7:
+		w.menuAt("Runs")
+		return
+	case tcell.KeyF8:
+		w.chooseAgents()
 		return
 	case tcell.KeyCtrlP:
 		w.menuAt("Commands")
@@ -194,7 +221,7 @@ func (w *workspace) page(key tcell.Key) {
 	if key == tcell.KeyPgUp {
 		d = -d
 	}
-	if w.menu == "" && w.active().Pane == "chat" {
+	if w.menu == "" && (w.active().Pane == "chat" || w.active().Pane == "agent") {
 		d = -d
 	}
 	if w.menu == "" {
@@ -205,6 +232,10 @@ func (w *workspace) page(key tcell.Key) {
 	}
 }
 func (w *workspace) menuKey(k *tcell.EventKey) {
+	if w.menu == "Runs" && k.Key() == tcell.KeyRune && k.Rune() == 'r' {
+		w.rerun()
+		return
+	}
 	if w.input != nil {
 		if k.Key() == tcell.KeyEnter {
 			do, v := w.input, strings.TrimSpace(w.query.text())
@@ -213,6 +244,12 @@ func (w *workspace) menuKey(k *tcell.EventKey) {
 		} else {
 			w.query.edit(k)
 		}
+		return
+	}
+	if w.menu == "Review" && w.proposal.kind == "diff" && w.hunkKey(k) {
+		return
+	}
+	if w.layoutReview() && w.previewKey(k) {
 		return
 	}
 	if w.menu == "Review" || w.menu == "Shortcuts" {
@@ -265,6 +302,8 @@ func (w *workspace) paneKey(k *tcell.EventKey) {
 	}
 	n := w.active()
 	switch n.Pane {
+	case "agent":
+		w.agentKey(k)
 	case "chat":
 		// Legacy terminals send Esc + CR, decoded as Alt+Ctrl+M by tcell.
 		legacyReturn := key == tcell.KeyRune && k.Rune() == 'm' && k.Modifiers() == tcell.ModAlt|tcell.ModCtrl

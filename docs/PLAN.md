@@ -12,6 +12,8 @@ The first release targets a single workflow. Open a trusted folder, run a Ferro 
 | Generated UI | Typed layout proposals with a preview and public action references | Unknown properties, excessive layouts and private actions fail closed |
 | Extensions | User-owned manifests and pinned GitHub registry artifacts | Digest, permission, input validation and cancellation tests |
 
+The [component roadmap](COMPONENTS.md) tracks subsequent workspace, review and multi-agent features through 0.4.0.
+
 ## Architecture
 
 The [Ferro core](../src/) builds a versioned manifest of public actions, permissions, starting views and terminal colors. It consumes [Ferro Theme v0.2.0](https://github.com/Helms-AI/ferro-theme/tree/v0.2.0). The generated JSON is checked in so users can build the terminal host with Go alone. CI rebuilds and compares the manifest.
@@ -36,6 +38,6 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 ## Next milestones
 
 1. **Broader platform coverage.** Add native Linux checks for both architectures and an install matrix for earlier macOS versions. Add each missing tool as its project publishes a compatible CLI.
-2. **Review and recovery.** Add multi-file change sets, individually selectable hunks and recovery checkpoints. Verify that an intervening edit invalidates the entire change set.
-3. **Extensible workspaces.** Add named layout import and export with a preview, plus live read-only data sources for generated panels. Keep private actions outside generated documents.
+2. **Review and recovery.** Extend single-file hunk review and undo to multi-file change sets. Verify that an intervening edit invalidates the entire change set.
+3. **Extensible workspaces.** Add named layout import and export with a preview. Keep private actions outside generated documents.
 4. **Agent interoperability.** Add native ACP sessions after the transport supports negotiated session IDs, cancellation and explicit permission handling. The current ACP tool runs an offline transport check. Live chat uses the individual CLI adapters.

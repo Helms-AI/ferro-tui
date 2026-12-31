@@ -24,6 +24,20 @@ Press **/** in Source, type a phrase and press Enter. Press **n** or **N** to cy
 
 In Output, click a compiler diagnostic or select it with the arrow keys and press Enter. The source title shows its line and column. Ctrl+G on a diagnostic attaches only its location and message. Press **r** to switch between diagnostics and the full transcript.
 
+## Recent runs
+
+F7 opens the last five completed, failed, canceled or timed-out runs in this session. Select a report with Enter or a click. Press **r** in the list to run the command again. Ferro TUI requests fresh inputs and repeats the original permission checks. Ctrl+C cancels an active tool and its child processes.
+
+Output updates as complete lines arrive. Structured responses wait for a complete document. Short commands can finish before the first refresh. The terminal captures up to 128 KiB each of standard output and standard error. Private results stay out of generated panel bindings.
+
+## Agent panes
+
+Use F8 and select **Compare installed agents** when two or more providers are available. Choose a provider by name to add it beside the focused pane or return to its conversation. Wide windows fit providers side by side. Smaller windows stack or collapse them. Tab cycles through every pane.
+
+Each installed provider has one separate read-only thread in memory. Enter sends only the focused draft. Switch panes and send another while it runs. Esc stops the focused request. Use `/new` within a pane to clear that thread. A pane can remain active when hidden. Reopen it with F8. Saving the layout saves provider choices, never messages or drafts.
+
+The main Chat handles attachments, commands and edit proposals. Side conversations cannot approve changes or execute suggested actions. Codex and Claude Code can inspect the trusted workspace with their configured read permissions. Ollama receives text and requires a local model.
+
 ## Chat commands
 
 Enter sends. Ctrl+N or Alt+Enter inserts a newline. The editor grows to four lines, then scrolls with the cursor. Use the arrow keys within the draft and PgUp or PgDn for history. Pasted text preserves newlines. The editor warns when input exceeds 16,384 Unicode code points.
@@ -38,11 +52,14 @@ Enter sends. Ctrl+N or Alt+Enter inserts a newline. The editor grows to four lin
 | `/layout` | Open layout controls |
 | `/layout REQUEST` | Ask the selected agent to propose an arrangement |
 | `/review` | Preview the pending action, diff or workspace |
+| `/undo` | Request restoration of the last accepted source edit |
 | `/save NAME` · `/load NAME` | Name the current layout or load one |
 
 Use `ferro-tui actions` in the shell for every built-in slash command ID. File previews include up to 64 KiB each. Discovery stops at 2,000 Ferro files and skips hidden directories, generated build folders and dependencies. The assistant receives up to 32,000 bytes of recent complete messages in addition to the current prompt and attachment.
 
 ## Generated panels
+
+In Chat, try `/layout show the latest check and test results beside my source`. F6 renders the proposed layout with all actions inactive. Tab or Shift+Tab moves through the preview. Use the arrows to scroll. Press Enter followed by **y** to apply, **d** to discard, or Esc to keep the proposal for later. Ctrl+P → **Undo generated layout** restores the previous arrangement once.
 
 The model can return a single fenced `ferro-ui` document. The example below puts a command panel beside a conversation.
 
@@ -55,6 +72,8 @@ The model can return a single fenced `ferro-ui` document. The example below puts
     "pane": "panel",
     "title": "Before a commit",
     "items": [
+      {"label": "Project files", "binding": "workspace.files"},
+      {"label": "Last check", "binding": "run.check"},
       {"label": "Type safety", "action": "check"},
       {"label": "Components", "action": "audit"},
       {"label": "Tests", "action": "test"}
@@ -63,6 +82,14 @@ The model can return a single fenced `ferro-ui` document. The example below puts
 }
 ```
 
-Use `row` to place panes side by side and `column` to stack them. Standard panes are `chat`, `files`, `source`, `tools`, `output`, `status` and `review`. A `panel` holds up to 24 labeled rows. A row can display a static `value` or reference a public `action` ID. An action uses the built-in command and permission policy. Layout documents cannot supply a program, arguments or a private tool. Text values are model output, not live telemetry.
+Use `row` to place panes side by side and `column` to stack them. Standard panes are `chat`, `files`, `source`, `tools`, `output`, `status` and `review`. A `panel` holds up to 24 labeled rows. Choose one of `value` for an AI note, `action` for a public command or `binding` for a local observation. Actions use the built-in permission policy. Layout documents cannot supply programs, arguments, private tools or agent panes.
+
+The allowed bindings are `workspace.files`, `tools.ready`, `run.check`, `run.test` and `run.build`. Observations show local time and become stale after five minutes. Ctrl+L refreshes files and tool discovery. Running a command updates its outcome. Rendering never launches a tool.
+
+## Reviewing source edits
+
+In **Review** mode, press F6 and use ← or → to choose a hunk. Space toggles inclusion. Press **p** to preview the exact resulting file. All hunks start selected. Enter followed by **y** applies the selection and **d** discards the proposal. **Auto edit** skips selection and applies all hunks. **Read only** disables edits and undo.
+
+Use `/undo` in Chat or Ctrl+P → **Undo last source edit** and confirm to restore the last edit. The restore point lives in memory until used, replaced or the app exits. Applying or undoing rechecks the file, including metadata. If it changed since review or application, Ferro TUI stops to protect intervening work.
 
 One fenced `ferro-action` block can suggest one public action. A fenced `diff` block can propose one file edit using `--- a/path`, `+++ b/path` and numbered unified hunks. Ambiguous responses with multiple operation blocks stay in chat. The patcher rejects path traversal, links, hidden paths, new files, deletions, metadata changes, stale context and non-UTF-8 sources. Only LF-terminated source files up to 1 MiB and diffs up to 256 KiB are supported.

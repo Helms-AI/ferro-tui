@@ -18,10 +18,13 @@ import (
 type turn struct{ who, body string }
 type proposal struct{ kind, body string }
 type update struct {
-	chunk  string
-	result *runner.Result
-	done   bool
-	err    error
+	progress string
+	command  runner.Command
+	at       time.Time
+	chunk    string
+	result   *runner.Result
+	done     bool
+	err      error
 }
 type editor struct {
 	runes                   []rune
@@ -45,6 +48,11 @@ func (e *editor) insert(r rune) bool {
 func (e editor) text() string { return string(e.runes) }
 
 type workspace struct {
+	scanned                                                time.Time
+	priorLayout                                            *layoutCheckpoint
+	edits                                                  sourceEdits
+	parallel                                               agentPanes
+	runs                                                   runBook
 	diagnostics                                            diagnosticList
 	frame                                                  layoutFrame
 	pointer                                                pointerState
@@ -53,7 +61,7 @@ type workspace struct {
 	output, resultName, source, attachment, attachmentName string
 	commands                                               []runner.Command
 	files                                                  []string
-	file, tool, choice, focus, scroll, panelIndex          int
+	file, tool, choice, focus, scroll                      int
 	agents                                                 []agent.Provider
 	prefs                                                  preferences
 	layout                                                 node
@@ -183,6 +191,7 @@ func (w *workspace) refresh() {
 	for _, cmd := range w.commands {
 		w.ready[cmd.ID] = runner.Resolve(w.bin, cmd.Program) != ""
 	}
+	w.scanned = time.Now()
 }
 func (w *workspace) reloadPinned() {
 	for _, n := range w.layout.leaves() {
@@ -279,12 +288,15 @@ func (w *workspace) request(c runner.Command) {
 					}
 					c.Args = slices.Clone(c.Args)
 					c.Args[idx] = v
-					w.startTool(c)
+					w.authorize(c)
 				})
 				return
 			}
 		}
 	}
+	w.authorize(c)
+}
+func (w *workspace) authorize(c runner.Command) {
 	switch c.Risk {
 	case "inspect":
 		w.startTool(c)
@@ -308,13 +320,30 @@ func (w *workspace) startTool(cmd runner.Command) {
 		return
 	}
 	ctx := w.begin(cmd.Label)
+	w.runs.active = true
 	w.show("output")
 	w.resultName = cmd.Label
 	w.output = ""
 	w.setDiagnostics(nil)
-	go func() { result := runner.Run(ctx, w.dir, w.bin, cmd); w.updates <- update{result: &result, done: true} }()
+	w.scrollOutput(0)
+	dir, bin, updates := w.dir, w.bin, w.updates
+	go func() {
+		result := runner.Stream(ctx, dir, bin, cmd, func(p runner.Progress) {
+			// Each frame replaces the last, so a slow screen can skip frames.
+			select {
+			case updates <- update{progress: p.Text}:
+			default:
+			}
+		})
+		updates <- update{command: cmd, at: time.Now(), result: &result, done: true}
+	}()
 }
 func (w *workspace) receive(u update) {
+	if u.progress != "" {
+		w.output = u.progress
+		w.scrollOutput(len(w.output))
+		return
+	}
 	if u.chunk != "" {
 		w.live.WriteString(u.chunk)
 	}
@@ -325,14 +354,9 @@ func (w *workspace) receive(u update) {
 	w.cancel = nil
 	w.busy = ""
 	if u.result != nil {
-		r := u.result
-		w.output = r.Text
-		w.setDiagnostics(r.Diagnostics)
-		state := "Completed"
-		if r.Failed {
-			state = "Failed"
-		}
-		w.notice = fmt.Sprintf("%s · %s · %s", w.resultName, state, r.Duration.Round(time.Millisecond))
+		w.runs.active = false
+		w.recordRun(u.command, *u.result, u.at)
+		w.displayReport(w.runs.latest[0])
 		return
 	}
 	answer := w.live.String()
