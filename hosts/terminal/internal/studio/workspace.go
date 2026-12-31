@@ -1,0 +1,314 @@
+package studio
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"io"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"time"
+
+	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/agent"
+	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/runner"
+)
+
+type turn struct{ who, body string }
+type proposal struct{ kind, body string }
+type update struct {
+	chunk  string
+	result *runner.Result
+	done   bool
+	err    error
+}
+type editor struct {
+	runes []rune
+	pos   int
+}
+
+func (e *editor) set(s string) { e.runes = []rune(s); e.pos = len(e.runes) }
+func (e *editor) insert(r rune) {
+	if len(e.runes) < 16384 {
+		e.runes = slices.Insert(e.runes, e.pos, r)
+		e.pos++
+	}
+}
+func (e editor) text() string { return string(e.runes) }
+
+type workspace struct {
+	dir, config, bin                                       string
+	name, menu, notice, question, busy                     string
+	output, resultName, source, attachment, attachmentName string
+	commands                                               []runner.Command
+	files                                                  []string
+	file, tool, choice, focus, scroll, panelIndex          int
+	agents                                                 []agent.Provider
+	prefs                                                  preferences
+	layout                                                 node
+	proposal                                               proposal
+	history                                                []turn
+	live                                                   strings.Builder
+	draft, query                                           editor
+	confirm                                                func()
+	approvalScroll                                         int
+	input                                                  func(string)
+	updates                                                chan update
+	cancel                                                 context.CancelFunc
+	started                                                time.Time
+	zoom, quit, pasting                                    bool
+	ready                                                  map[string]bool
+}
+
+func newWorkspace(d, c, b string, p preferences, extra []runner.Command) *workspace {
+	w := &workspace{dir: d, config: c, bin: b, prefs: p, agents: agent.Discover(), commands: append(slices.Clone(spec.Actions), extra...), updates: make(chan update, 128), ready: make(map[string]bool)}
+	w.open(p.Start)
+	w.refresh()
+	if p.Agent == "" || w.provider().ID == "" && p.Agent != "offline" {
+		w.menu = "Welcome"
+	}
+	return w
+}
+func (w *workspace) provider() agent.Provider {
+	for _, a := range w.agents {
+		if a.ID == w.prefs.Agent {
+			return a
+		}
+	}
+	return agent.Provider{}
+}
+func (w *workspace) persist() {
+	if e := w.prefs.save(w.config); e != nil {
+		w.notice = "Cannot save preferences · " + e.Error()
+	}
+}
+func (w *workspace) remember() {
+	w.prefs.Layouts[w.name] = w.layout
+	w.persist()
+}
+func (w *workspace) open(name string) {
+	n, ok := w.prefs.Layouts[name]
+	if !ok {
+		w.notice = "Unknown layout"
+		return
+	}
+	// Deep-copy the tree so unsaved edits never leak into another preset.
+	b, _ := json.Marshal(n)
+	w.layout = node{}
+	if json.Unmarshal(b, &w.layout) != nil {
+		return
+	}
+	w.focus = 0
+	w.zoom = false
+	w.scroll = 0
+	w.name = name
+	w.menuAt("")
+}
+func (w *workspace) active() *node { return w.layout.leaves()[w.focus] }
+func (w *workspace) show(pane string) {
+	w.menu = ""
+	w.scroll = 0
+	for i, n := range w.layout.leaves() {
+		if n.Pane == pane {
+			w.focus = i
+			return
+		}
+	}
+	switch pane {
+	case "chat":
+		w.open("Chat")
+	case "files", "source":
+		w.open("Project")
+	case "tools", "output":
+		w.open("Tools")
+	default:
+		w.layout = node{Pane: pane}
+		w.focus = 0
+		w.name = "Preview"
+		w.zoom = false
+		return
+	}
+	for i, n := range w.layout.leaves() {
+		if n.Pane == pane {
+			w.focus = i
+			return
+		}
+	}
+	w.layout = node{Pane: pane}
+	w.focus = 0
+	w.name = "Preview"
+}
+func (w *workspace) refresh() {
+	w.files = nil
+	_ = filepath.WalkDir(w.dir, func(path string, d fs.DirEntry, e error) error {
+		if e != nil {
+			return nil
+		}
+		if len(w.files) >= 2000 {
+			return fs.SkipAll
+		}
+		if path == w.dir {
+			return nil
+		}
+		if d.IsDir() {
+			if strings.HasPrefix(d.Name(), ".") || slices.Contains([]string{"target", "node_modules", "dist", "vendor", "build"}, d.Name()) {
+				return fs.SkipDir
+			}
+			return nil
+		}
+		if d.Type().IsRegular() && !strings.HasPrefix(d.Name(), ".") && strings.HasSuffix(d.Name(), ".ferro") {
+			if rel, err := filepath.Rel(w.dir, path); err == nil {
+				w.files = append(w.files, rel)
+			}
+		}
+		return nil
+	})
+	w.file = max(0, min(len(w.files)-1, w.file))
+	w.preview()
+	for _, cmd := range w.commands {
+		w.ready[cmd.ID] = runner.Resolve(w.bin, cmd.Program) != ""
+	}
+}
+func (w *workspace) preview() {
+	w.source = ""
+	if len(w.files) == 0 {
+		return
+	}
+	f, e := os.OpenInRoot(w.dir, w.files[w.file])
+	if e != nil {
+		return
+	}
+	defer f.Close()
+	stat, e := f.Stat()
+	if e != nil || !stat.Mode().IsRegular() {
+		return
+	}
+	b, e := io.ReadAll(io.LimitReader(f, 65537))
+	if e != nil {
+		return
+	}
+	if len(b) > 65536 {
+		w.source = string(b[:65536]) + "\n… Preview limited to 64 KiB"
+	} else {
+		w.source = string(b)
+	}
+}
+func (w *workspace) lookup(id string) (runner.Command, bool) {
+	for _, c := range w.commands {
+		if c.ID == id {
+			return c, true
+		}
+	}
+	return runner.Command{}, false
+}
+func (w *workspace) ask(label string, do func()) {
+	w.question = label
+	w.confirm = do
+	w.approvalScroll = 0
+}
+func (w *workspace) field(label string, do func(string)) {
+	w.menu = label
+	w.input = do
+	w.query.set("")
+}
+func (w *workspace) request(c runner.Command) {
+	if w.busy != "" {
+		w.notice = "Finish the active task first"
+		return
+	}
+	if runner.Resolve(w.bin, c.Program) == "" {
+		w.notice = "Unavailable · " + filepath.Base(c.Program) + " · Run ferro-tui setup"
+		return
+	}
+	if c.Risk != "private" {
+		for idx, arg := range c.Args {
+			if arg == "@query" || arg == "@image" {
+				label := "Search memories"
+				if arg == "@image" {
+					label = "Project image path"
+				}
+				w.field(label, func(v string) {
+					if v == "" || strings.HasPrefix(v, "-") {
+						w.notice = "Enter a value"
+						return
+					}
+					if arg == "@image" {
+						if !filepath.IsLocal(v) {
+							w.notice = "Choose a project image"
+							return
+						}
+						path, err := filepath.EvalSymlinks(filepath.Join(w.dir, v))
+						rel, e := filepath.Rel(w.dir, path)
+						if err != nil || e != nil || !filepath.IsLocal(rel) {
+							w.notice = "Choose an existing project image"
+							return
+						}
+						v = path
+					}
+					c.Args = slices.Clone(c.Args)
+					c.Args[idx] = v
+					w.startTool(c)
+				})
+				return
+			}
+		}
+	}
+	switch c.Risk {
+	case "inspect":
+		w.startTool(c)
+	case "execute", "write", "private":
+		w.ask(fmt.Sprintf("Run %s %q once?", c.Program, c.Args), func() { w.startTool(c) })
+	default:
+		w.notice = "Unrecognized action policy"
+	}
+}
+func (w *workspace) begin(label string) context.Context {
+	ctx, cancel := context.WithCancel(context.Background())
+	w.cancel = cancel
+	w.started = time.Now()
+	w.busy = label
+	w.notice = ""
+	w.scroll = 0
+	return ctx
+}
+func (w *workspace) startTool(cmd runner.Command) {
+	if w.busy != "" {
+		return
+	}
+	ctx := w.begin(cmd.Label)
+	w.show("output")
+	w.resultName = cmd.Label
+	w.output = ""
+	go func() { result := runner.Run(ctx, w.dir, w.bin, cmd); w.updates <- update{result: &result, done: true} }()
+}
+func (w *workspace) receive(u update) {
+	if u.chunk != "" {
+		w.live.WriteString(u.chunk)
+	}
+	if !u.done {
+		return
+	}
+	w.cancel()
+	w.cancel = nil
+	w.busy = ""
+	if u.result != nil {
+		r := u.result
+		w.output = r.Text
+		state := "Completed"
+		if r.Failed {
+			state = "Failed"
+		}
+		w.notice = fmt.Sprintf("%s · %s · %s", w.resultName, state, r.Duration.Round(time.Millisecond))
+		return
+	}
+	answer := w.live.String()
+	w.live.Reset()
+	if u.err != nil {
+		w.notice = u.err.Error()
+		return
+	}
+	w.history = append(w.history, turn{w.provider().Name, answer})
+	w.answer(answer)
+}

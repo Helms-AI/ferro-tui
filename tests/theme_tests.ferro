@@ -1,0 +1,10 @@
+namespace tui.tests;
+
+test "Ferro themes expose terminal colors and accessible alternatives" {
+    let palettes: str = terminal_themes_json()
+    assert palettes.contains("\"id\":\"ferro\"")
+    assert palettes.contains("\"id\":\"high-contrast\"")
+    assert palettes.contains("\"id\":\"paper\"")
+    assert palettes.contains("\"canvas\":\"#")
+    assert palettes.contains("\"focus\":\"#")
+}

@@ -1,0 +1,41 @@
+# Ferro TUI implementation plan
+
+The first release targets a single workflow. Open a trusted folder, run a Ferro check, bring the result into a conversation and review the suggested change. A tool-only session should work offline after installation.
+
+## Shipped in 0.1.0
+
+| Area | Implementation | Verification |
+| --- | --- | --- |
+| Workspace | Three starting views, keyboard and mouse navigation, saved splits, seven palettes | Simulated terminal tests and real terminal captures at two sizes |
+| Toolchain | Public action catalog, per-platform pins, checksum verification, compiler diagnostics | Archive tests, real compiler check and local tool discovery |
+| AI | Installed agent picker, streaming adapters, explicit attachments, three editing policies | Subprocess fixtures, patch validation and an end-to-end simulated conversation |
+| Generated UI | Typed layout proposals with a preview and public action references | Unknown properties, excessive layouts and private actions fail closed |
+| Extensions | User-owned manifests and pinned GitHub registry artifacts | Digest, permission, input validation and cancellation tests |
+
+## Architecture
+
+The [Ferro core](../src/) builds a versioned manifest of public actions, permissions, starting views and terminal colors. It consumes [Ferro Theme v0.2.0](https://github.com/Helms-AI/ferro-theme/tree/v0.2.0). The generated JSON is checked in so users can build the terminal host with Go alone. CI rebuilds and compares the manifest.
+
+The [Go terminal host](../hosts/terminal/) owns the event loop, responsive layout tree, rendering, preferences and OS subprocesses. The UI reads typed updates on one event loop. Process adapters accept argument arrays and support cancellation. The assistant proposes an operation which the host validates against the action catalog, layout grammar or patch rules. Private executables have a separate storage and permission path.
+
+## Build from source
+
+Go 1.24 or newer is required. Run `make build` for `target/ferro-tui`. Run `make test` for Go vet and the race-enabled suite. Run `make install` to provision the public tools and install to `~/.local/bin`. Set `BIN_DIR` to choose another destination.
+
+For development of the core, install Ferro 0.3.0, ferro-architect 0.5.0 and Clang. Place Ferro Theme v0.2.0 alongside this checkout, using a clean dedicated checkout if needed.
+
+```sh
+git clone --depth 1 --branch v0.2.0 https://github.com/Helms-AI/ferro-theme.git ../ferro-theme
+make check
+```
+
+Set `FERRO_BIN` and `ARCHITECT` to absolute executable paths when the tools are outside PATH. Run `make generate` after modifying the public contract. The full check tests both languages and verifies the generated manifest and atomic component audit.
+
+The initial import seeds `main` and `develop` at the same revision. Future work goes through feature branches into `develop` and a reviewed release branch into `main`. Keep VERSION, CHANGELOG, the installer and the Ferro version function aligned. Run `make release`, verify the host archives and attach the three binaries, SHA256SUMS.txt and install.sh to the matching tag.
+
+## Next milestones
+
+1. **Broader platform coverage.** Add native Linux checks for both architectures and an install matrix for earlier macOS versions. Add each missing tool as its project publishes a compatible CLI.
+2. **Review and recovery.** Add multi-file change sets, individually selectable hunks and recovery checkpoints. Verify that an intervening edit invalidates the entire change set.
+3. **Extensible workspaces.** Add named layout import and export with a preview, plus live read-only data sources for generated panels. Keep private actions outside generated documents.
+4. **Agent interoperability.** Add native ACP sessions after the transport supports negotiated session IDs, cancellation and explicit permission handling. The current ACP tool runs an offline transport check. Live chat uses the individual CLI adapters.

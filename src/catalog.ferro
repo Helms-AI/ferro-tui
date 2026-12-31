@@ -1,0 +1,48 @@
+namespace tui;
+
+pub struct Action {
+    pub id: str,
+    pub label: str,
+    pub program: str,
+    pub detail: str,
+    pub args: Vec<str>,
+    pub risk: str,
+}
+
+// Only literal recipes are split. The host substitutes user input as one argument.
+priv fn action(id: str, label: str, detail: str, program: str, args: str, risk: str) -> Action {
+    Action { id: id, label: label, program: program, args: args.split(" "), detail: detail, risk: risk }
+}
+
+pub fn public_actions() -> Vec<Action> {
+    let a: Vec<Action> = Vec.new()
+    a.push(action("check", "Check project", "Find type errors and show file locations.", "ferro", "check --json .", "inspect"))
+    a.push(action("test", "Run tests", "Compile and execute the project test suite.", "ferro", "test .", "execute"))
+    a.push(action("build", "Build project", "Compile the workspace to ./ferro-app, replacing an existing build.", "ferro", "build . -o ferro-app", "write"))
+    a.push(action("version", "Compiler version", "Show the installed compiler version.", "ferro", "--version", "inspect"))
+    a.push(action("analyze", "Analyze layers", "Inspect the project structure and line counts.", "ferro-architect", "analyze --root . --json", "inspect"))
+    a.push(action("audit", "Audit components", "Check component boundaries and theme usage.", "ferro-architect", "audit-atomic --json .", "inspect"))
+    a.push(action("governance", "Check contracts", "Review provider boundaries and lockfiles.", "ferro-architect", "governance --root . --json", "inspect"))
+    a.push(action("brief", "Memory briefing", "Read a short briefing for this repository.", "ferro-memories", "briefing --budget-tokens 150 --json", "inspect"))
+    a.push(action("recall", "Search memories", "Find saved context by keyword.", "ferro-memories", "search --query @query --budget-tokens 600 --json", "inspect"))
+    a.push(action("agents", "Discover agents", "Scan for locally installed coding assistants.", "ferro-harness-detect", "scan --json", "inspect"))
+    a.push(action("ready", "List ACP agents", "Inspect agent protocol support.", "ferro-harness-detect", "acp-ready --json", "inspect"))
+    a.push(action("transport", "Test ACP offline", "Exercise a scripted transport without sending a live prompt.", "ferro-acp", "prompt --harness opencode --text ping --mode scripted --json", "inspect"))
+    a.push(action("contrast", "Check contrast", "Audit the accessibility of the built-in palettes.", "ferro-designer", "gate-audit --json", "inspect"))
+    a.push(action("design", "Inspect design system", "Show the Ferro design template and token counts.", "ferro-designer", "ds-inspect --json --template ferro-core", "inspect"))
+    a.push(action("desktop", "Desktop permissions", "Check the automation permissions available to Ferro Desktop.", "ferro-desktop", "status", "inspect"))
+    a.push(action("capture", "Capture status", "Inspect local capture capabilities.", "ferro-capture", "status --json", "inspect"))
+    a.push(action("ocr", "Read image text", "Extract text from a project image on this device.", "ferro-capture", "ocr-extract --path @image --json", "inspect"))
+    a.push(action("usage", "Project disk usage", "Measure the largest entries in the workspace.", "ferrodisk-mcp", "serve", "inspect"))
+    a
+}
+
+pub fn action_risk(id: str) -> str {
+    let actions: Vec<Action> = public_actions()
+    let i: u64 = 0u64
+    while i < actions.len() {
+        if actions[i].id == id { return actions[i].risk }
+        i = i + 1u64
+    }
+    "denied"
+}

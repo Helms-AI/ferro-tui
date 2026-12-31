@@ -1,0 +1,347 @@
+package studio
+
+import (
+	"fmt"
+	"github.com/gdamore/tcell/v2"
+	"strings"
+	"time"
+)
+
+const shortcuts = `Views
+F2  Chat       F3  Project       F4  Tools
+F5  Settings   F6  Review        Esc  Back
+Ctrl+P  Find an action or open a saved layout
+
+Layout
+Tab / Shift+Tab    Focus next / previous pane
+Ctrl+B / Ctrl+J    Split right / below
+Ctrl+O             Change the focused pane
+Ctrl+R             Swap with the next pane
+Alt + / −          Move the nearest divider
+Ctrl+W / Ctrl+F    Close / maximize pane
+/save NAME         Save this arrangement
+/load NAME         Open a saved layout
+/layout REQUEST    Ask AI to design a layout
+
+Workspace
+↑ ↓ / Enter        Select / open
+PgUp / PgDn        Scroll content
+Ctrl+G             Attach source or output
+Ctrl+L             Refresh files and tools
+Ctrl+U             Clear input
+Esc                Cancel task or detach
+Ctrl+C             Stop task or quit
+
+Chat
+/new               Clear conversation
+/check /test       Check project or run tests
+/brief             Read a memory briefing
+/source /output    Attach once to next prompt
+/agent             Select an installed agent
+/review            Inspect an AI proposal
+
+Your selected agent can read the workspace.
+Only use trusted folders. Chat lives in memory.
+Auto edit applies verified .ferro changes on receipt.`
+
+func (w *workspace) tiles(r rect) []tile {
+	if w.zoom {
+		return []tile{{r, w.focus, w.active()}}
+	}
+	return w.layout.tiles(r, w.focus)
+}
+func (w *workspace) menuBox(p painter) rect {
+	width := min(68, p.w-4)
+	if w.menu == "Review" {
+		width = min(112, p.w-4)
+	}
+	y := max(1, min((p.h-14)/3, 6))
+	if w.menu == "Review" || w.menu == "Shortcuts" {
+		y = 1
+	}
+	return rect{(p.w - width) / 2, y, width, p.h - y - 3}
+}
+func (w *workspace) drawMenu(p painter) {
+	r := w.menuBox(p)
+	caption := w.menu
+	if caption == "Welcome" {
+		caption = "Choose your assistant"
+	}
+	p.line(r, 0, caption, p.Text, p.Canvas, true)
+	if w.menu == "Shortcuts" || w.menu == "Review" {
+		r.y += 2
+		r.h -= 2
+		var rows []line
+		if w.menu == "Review" {
+			rows = w.content(p, r, "review")
+		} else {
+			for _, s := range wrap(shortcuts, r.w-4) {
+				fg := p.Muted
+				if !strings.Contains(s, " ") {
+					fg = p.Text
+				}
+				rows = append(rows, line{s, fg, fg == p.Text})
+			}
+		}
+		w.scroll = p.lines(r, rows, w.scroll, false)
+		return
+	}
+	if w.input != nil || w.menu == "Commands" {
+		label := "Search"
+		if w.input != nil {
+			label = "Value"
+		}
+		p.entry(rect{r.x, r.y + 2, r.w, 1}, label, w.query, "", true)
+		if w.input != nil {
+			return
+		}
+	} else {
+		detail := "Use ↑ ↓ to select and Enter to change."
+		switch w.menu {
+		case "Welcome", "Agent":
+			detail = "Remember this choice on this device."
+		case "Settings":
+			detail = "Changes save automatically."
+		case "Layout":
+			detail = "Adjust the focused pane or open a layout."
+		}
+		p.line(r, 1, detail, p.Muted, p.Canvas, false)
+	}
+	rows := w.options()
+	if len(rows) == 0 {
+		p.line(r, 4, "No matches", p.Muted, p.Canvas, false)
+		return
+	}
+	r.y += 4
+	r.h -= 4
+	p.list(r, rows, w.choice, true)
+	if w.menu == "Welcome" && len(rows)+3 < r.h {
+		p.line(r, len(rows)+1, "Your agent can read this project.", p.Muted, p.Canvas, false)
+		p.line(r, len(rows)+2, "Change it anytime in Settings.", p.Muted, p.Canvas, false)
+	}
+}
+func (w *workspace) footer(width int) string {
+	if w.confirm != nil {
+		return "y Approve once   n Cancel   PgDn More"
+	}
+	if w.menu == "Review" && w.proposal.kind != "" {
+		return "Enter Apply    d Discard    Esc Back"
+	}
+	if w.menu == "Shortcuts" || w.menu == "Review" {
+		return "↑ ↓ Scroll    Esc Back"
+	}
+	if w.menu != "" {
+		if w.input != nil {
+			return "Enter Save    Esc Cancel"
+		}
+		return "↑ ↓ Select    Enter Choose    Esc Back"
+	}
+	if w.busy != "" {
+		return "Esc Stop task    Tab Switch pane"
+	}
+	if w.proposal.kind != "" {
+		return "F6 Review proposal    Tab Switch pane"
+	}
+	hint := "Tab Next pane"
+	switch w.active().Pane {
+	case "chat":
+		hint = "Enter Send    Tab Next pane"
+		if w.provider().ID == "" {
+			hint = "F5 Agent    Tab Next pane"
+		}
+	case "tools", "files", "panel":
+		hint = "↑ ↓ Select    Enter Open    Tab Next"
+	case "source", "output":
+		hint = "↑ ↓ Scroll   Ctrl+G Attach   Tab Next"
+	}
+	for _, more := range []string{"    Ctrl+P Actions", "    F1 Help", "    Ctrl+C Quit"} {
+		if len(hint+more)+3 <= width {
+			hint += more
+		}
+	}
+	return hint
+}
+func (w *workspace) paint(s tcell.Screen) {
+	width, height := s.Size()
+	p := painter{s, w.prefs.palette(), width, height}
+	s.HideCursor()
+	s.SetStyle(style(p.Text, p.Canvas, false))
+	s.Clear()
+	if width < 40 || height < 14 {
+		p.text(0, 0, width, "Resize to 40 × 14", p.Text, p.Canvas, false)
+		s.Show()
+		return
+	}
+	p.text(1, 0, 9, "› Ferro", p.Text, p.Canvas, true)
+	if width >= 72 {
+		x := 12
+		for i, name := range []string{"Chat", "Project", "Tools", "Settings"} {
+			label := fmt.Sprintf("F%d %s", i+2, name)
+			fg := p.Muted
+			active := w.menu == name || w.menu == "" && w.name == name
+			if active {
+				fg = p.Text
+			}
+			p.text(x, 0, len(label), label, fg, p.Canvas, active)
+			if active {
+				p.text(x, 1, len(label), strings.Repeat("━", len(label)), p.Accent, p.Canvas, true)
+			}
+			x += len(label) + 3
+		}
+		mode := w.prefs.Mode
+		if w.provider().ID == "" {
+			mode = "Offline"
+		}
+		if width-x > len(mode)+1 {
+			p.text(width-len(mode)-2, 0, len(mode), mode, p.Muted, p.Canvas, false)
+		}
+	} else {
+		p.text(10, 0, width-10, "F2 Chat  F3 Project  F4 Tools", p.Muted, p.Canvas, false)
+	}
+	msg := w.notice
+	tone := p.Muted
+	if w.busy != "" {
+		msg = fmt.Sprintf("Working · %s · %s", w.busy, time.Since(w.started).Round(time.Second))
+		tone = p.Warning
+	}
+	if w.confirm != nil {
+		area := rect{0, 4, width, height - 6}
+		p.line(rect{0, 2, width, 1}, 0, "Confirm action", p.Warning, p.Canvas, true)
+		var lines []line
+		for _, text := range wrap(w.question, width-4) {
+			lines = append(lines, line{text, p.Text, false})
+		}
+		w.approvalScroll = p.lines(area, lines, w.approvalScroll, false)
+		keys := "y Approve once    n Cancel"
+		if len(lines) > area.h {
+			keys = w.footer(width)
+		}
+		p.fill(rect{0, height - 1, width, 1}, p.Rail)
+		p.text(1, height-1, width-2, keys, p.Text, p.Rail, false)
+		s.Show()
+		return
+	}
+	messages := wrap(msg, width-4)
+	if len(messages) > height-11 {
+		messages = messages[:height-11]
+	}
+	r := rect{0, 2, width, height - 3 - len(messages)}
+	if w.menu != "" {
+		w.drawMenu(p)
+	} else {
+		p.fill(r, p.Canvas)
+		tiles := w.tiles(r)
+		if total := len(w.layout.leaves()); len(tiles) < total {
+			indicator := fmt.Sprintf("%d / %d", w.focus+1, total)
+			p.text(width-len(indicator)-2, 1, len(indicator), indicator, p.Muted, p.Canvas, false)
+		}
+		for _, t := range tiles {
+			if t.x > 0 {
+				for y := t.y; y < t.y+t.h; y++ {
+					p.text(t.x-1, y, 1, "│", p.Edge, p.Canvas, false)
+				}
+			}
+			if t.y > r.y {
+				p.text(t.x, t.y-1, t.w, strings.Repeat("─", t.w), p.Edge, p.Canvas, false)
+			}
+			w.drawTile(p, t)
+		}
+	}
+	for i, m := range messages {
+		p.fill(rect{0, height - 1 - len(messages) + i, width, 1}, p.Canvas)
+		p.text(2, height-1-len(messages)+i, width-4, m, tone, p.Canvas, false)
+	}
+	p.fill(rect{0, height - 1, width, 1}, p.Rail)
+	p.text(1, height-1, width-2, w.footer(width), p.Muted, p.Rail, false)
+	s.Show()
+}
+func (w *workspace) mouse(s tcell.Screen, e *tcell.EventMouse) {
+	if w.confirm != nil {
+		return
+	}
+	x, y := e.Position()
+	width, height := s.Size()
+	if width < 40 || height < 14 {
+		return
+	}
+	click := e.Buttons()&tcell.Button1 != 0
+	direction := tcell.KeyUp
+	if e.Buttons()&tcell.WheelDown != 0 {
+		direction = tcell.KeyDown
+	} else if !click && e.Buttons()&tcell.WheelUp == 0 {
+		return
+	}
+	if w.menu != "" {
+		if !click {
+			w.menuKey(tcell.NewEventKey(direction, 0, 0))
+			return
+		}
+		r := w.menuBox(painter{s, w.prefs.palette(), width, height})
+		rows := w.options()
+		idx := rangeStart(len(rows), w.choice, r.h-4) + y - r.y - 4
+		if y >= r.y+4 && y < r.y+r.h && x >= r.x && x < r.x+r.w && idx >= 0 && idx < len(rows) {
+			w.choice = idx
+			rows[idx].choose()
+		}
+		return
+	}
+	if y == 0 && click {
+		left := 12
+		if width < 72 {
+			left = 10
+		}
+		for i, n := range []int{7, 10, 8, 11} {
+			if x >= left && x < left+n {
+				w.key(tcell.NewEventKey(tcell.KeyF2+tcell.Key(i), 0, 0))
+				return
+			}
+			left += n + 3
+			if width < 72 {
+				left--
+			}
+		}
+		return
+	}
+	for _, t := range w.tiles(rect{0, 2, width, height - 4}) {
+		if x < t.x || y < t.y || x >= t.x+t.w || y >= t.y+t.h {
+			continue
+		}
+		if w.focus != t.index {
+			w.focus = t.index
+			w.scroll = 0
+		}
+		if !click {
+			w.paneKey(tcell.NewEventKey(direction, 0, 0))
+			return
+		}
+		row := y - t.y - 2
+		if row < 0 {
+			return
+		}
+		switch t.pane.Pane {
+		case "files":
+			i := rangeStart(len(w.files), w.file, t.h-2) + row
+			if i < len(w.files) {
+				w.file = i
+				w.preview()
+			}
+		case "tools":
+			c := w.commands[w.tool]
+			info := c.Detail
+			if !w.ready[c.ID] {
+				info = "Unavailable · Run ferro-tui setup"
+			}
+			room := t.h - 4 - min(len(wrap(info, t.w-4)), max(1, t.h-7))
+			i := rangeStart(len(w.commands), w.tool, room) + row
+			if row < room && i < len(w.commands) {
+				w.tool = i
+			}
+		case "panel":
+			i := rangeStart(len(t.pane.Items), w.panelIndex, t.h-2) + row
+			if i < len(t.pane.Items) {
+				w.panelIndex = i
+			}
+		}
+		return
+	}
+}

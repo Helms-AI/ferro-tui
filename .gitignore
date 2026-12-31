@@ -1,0 +1,4 @@
+target/
+.DS_Store
+hosts/terminal/ferro-tui
+.deps/

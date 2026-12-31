@@ -1,0 +1,195 @@
+// Package runner executes a single resolved tool invocation for the terminal.
+package runner
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"syscall"
+	"time"
+)
+
+// Command contains argv, never source text for a shell. The caller owns approval.
+type Command struct {
+	ID, Label, Program, Detail, Risk string
+	Args                             []string
+	ExpectedSHA256                   string `json:"-"`
+}
+
+// Result is the terminal transcript of a completed tool invocation.
+type Result struct {
+	Text     string
+	Failed   bool
+	Duration time.Duration
+}
+
+const (
+	streamLimit    = 128 << 10
+	commandTimeout = 2 * time.Minute
+)
+
+// Resolve prefers a bundle executable, then the user's PATH. Private add-ons
+// may specify a complete path. Never run a relative path from a workspace.
+func Resolve(binDir, program string) string {
+	if filepath.IsAbs(program) {
+		return executable(program)
+	}
+	if program == "" || program == "." || program == ".." || filepath.Base(program) != program {
+		return ""
+	}
+	if binDir != "" {
+		if dir, err := filepath.Abs(binDir); err == nil {
+			if p := executable(filepath.Join(dir, program)); p != "" {
+				return p
+			}
+		}
+	}
+	return executable(program)
+}
+
+func executable(program string) string {
+	p, err := exec.LookPath(program)
+	if err != nil || !filepath.IsAbs(p) {
+		return ""
+	}
+	info, err := os.Stat(p)
+	if err != nil || !info.Mode().IsRegular() {
+		return ""
+	}
+	return p
+}
+
+// Keep draining after the cap so verbose children can finish without blocking.
+type transcript struct {
+	buf     bytes.Buffer
+	clipped bool
+}
+
+func (out *transcript) Write(p []byte) (int, error) {
+	n := min(len(p), streamLimit-out.buf.Len())
+	_, _ = out.buf.Write(p[:n])
+	out.clipped = out.clipped || n < len(p)
+	return len(p), nil
+}
+
+// Run executes a previously approved command in the selected workspace. The
+// timeout and cancellation apply to the child's process group, including clang.
+func Run(ctx context.Context, dir, binDir string, cmd Command) (result Result) {
+	start := time.Now()
+	defer func() { result.Duration = time.Since(start) }()
+	path := Resolve(binDir, cmd.Program)
+	if path == "" {
+		return Result{Failed: true, Text: clean(filepath.Base(cmd.Program)) + " not found. Check the tool installation and PATH."}
+	}
+	root, err := filepath.Abs(dir)
+	if err != nil {
+		return Result{Failed: true, Text: "Cannot resolve the workspace directory."}
+	}
+	ctx, cancel := context.WithTimeout(ctx, commandTimeout)
+	defer cancel()
+	if cmd.Risk == "private" {
+		path, err = verifiedCopy(cmd.Program, cmd.ExpectedSHA256)
+		if err != nil {
+			return Result{Failed: true, Text: err.Error()}
+		}
+		defer os.Remove(path)
+	}
+	proc := exec.CommandContext(ctx, path, cmd.Args...)
+	proc.Dir = root
+	proc.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	proc.Cancel = func() error {
+		err := syscall.Kill(-proc.Process.Pid, syscall.SIGKILL)
+		if errors.Is(err, syscall.ESRCH) {
+			return os.ErrProcessDone
+		}
+		return err
+	}
+	proc.WaitDelay = time.Second
+	proc.Env = proc.Environ()
+	if binDir != "" {
+		if dir, e := filepath.Abs(binDir); e == nil {
+			search := dir
+			if inherited := os.Getenv("PATH"); inherited != "" {
+				search += string(os.PathListSeparator) + inherited
+			}
+			proc.Env = append(proc.Env, "PATH="+search)
+		}
+	}
+	if cmd.Risk != "private" {
+		if cmd.Program == "ferro-designer" {
+			if core := executable(filepath.Join(filepath.Dir(path), "ferro-designer-core")); core != "" {
+				proc.Env = append(proc.Env, "FERRO_DESIGNER_CORE_BIN="+core)
+			}
+		}
+		if cmd.ID == "usage" {
+			proc.Stdin = diskRequest(root)
+		}
+	}
+	var out, stderr transcript
+	proc.Stdout, proc.Stderr = &out, &stderr
+	err = proc.Run()
+	result = format(cmd, out.buf.Bytes())
+	if stderr.buf.Len() > 0 {
+		result.Text = join(result.Text, stderr.buf.String())
+	}
+	if err != nil {
+		result.Failed = true
+		switch {
+		case errors.Is(ctx.Err(), context.DeadlineExceeded):
+			result.Text = join(result.Text, "Command timed out.")
+		case errors.Is(ctx.Err(), context.Canceled):
+			result.Text = join(result.Text, "Command canceled.")
+		case proc.ProcessState == nil:
+			result.Text = join(result.Text, "Cannot start the command. Check the workspace and executable permissions.")
+		default:
+			result.Text = join(result.Text, fmt.Sprintf("Command failed (%s).", err))
+		}
+	}
+	if out.clipped || stderr.clipped {
+		result.Text = join(result.Text, "[output truncated]")
+	}
+	result.Text = clean(result.Text)
+	if result.Text == "" {
+		if result.Failed {
+			result.Text = "Command failed."
+		} else {
+			result.Text = "Completed."
+		}
+	}
+	return result
+}
+
+func join(first, second string) string {
+	return strings.TrimSpace(strings.TrimSpace(first) + "\n" + strings.TrimSpace(second))
+}
+
+type diskArguments struct {
+	Path       string `json:"path"`
+	MaxEntries int    `json:"max_entries"`
+}
+
+type toolCall[T diskArguments] struct {
+	Name      string `json:"name"`
+	Arguments T      `json:"arguments"`
+}
+
+type rpcRequest[P toolCall[diskArguments]] struct {
+	JSONRPC string `json:"jsonrpc"`
+	ID      int    `json:"id"`
+	Method  string `json:"method"`
+	Params  P      `json:"params"`
+}
+
+func diskRequest(root string) *bytes.Buffer {
+	call := toolCall[diskArguments]{Name: "ferro_drill_directory", Arguments: diskArguments{Path: root, MaxEntries: 15}}
+	req := rpcRequest[toolCall[diskArguments]]{JSONRPC: "2.0", ID: 1, Method: "tools/call", Params: call}
+	var body bytes.Buffer
+	_ = json.NewEncoder(&body).Encode(req)
+	return &body
+}

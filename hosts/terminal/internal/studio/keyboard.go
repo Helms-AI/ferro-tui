@@ -1,0 +1,280 @@
+package studio
+
+import (
+	"github.com/gdamore/tcell/v2"
+	"slices"
+	"strings"
+)
+
+func (e *editor) edit(k *tcell.EventKey) {
+	switch k.Key() {
+	case tcell.KeyRune:
+		e.insert(k.Rune())
+	case tcell.KeyCtrlU:
+		e.set("")
+	case tcell.KeyHome, tcell.KeyCtrlA:
+		e.pos = 0
+	case tcell.KeyEnd, tcell.KeyCtrlE:
+		e.pos = len(e.runes)
+	case tcell.KeyLeft:
+		e.pos = max(0, e.pos-1)
+	case tcell.KeyRight:
+		e.pos = min(len(e.runes), e.pos+1)
+	case tcell.KeyBackspace, tcell.KeyBackspace2:
+		if e.pos > 0 {
+			e.runes = slices.Delete(e.runes, e.pos-1, e.pos)
+			e.pos--
+		}
+	case tcell.KeyDelete:
+		if e.pos < len(e.runes) {
+			e.runes = slices.Delete(e.runes, e.pos, e.pos+1)
+		}
+	}
+}
+func (w *workspace) key(k *tcell.EventKey) {
+	key := k.Key()
+	if w.pasting {
+		if w.confirm != nil {
+			return
+		}
+		var e *editor
+		if w.input != nil || w.menu == "Commands" {
+			e = &w.query
+		} else if w.menu == "" && w.active().Pane == "chat" {
+			e = &w.draft
+		} else {
+			return
+		}
+		switch key {
+		case tcell.KeyRune:
+			e.insert(k.Rune())
+		case tcell.KeyEnter, tcell.KeyCtrlJ:
+			e.insert('\n')
+		case tcell.KeyTab:
+			e.insert(' ')
+		}
+		return
+	}
+	w.notice = ""
+	if w.confirm != nil {
+		switch key {
+		case tcell.KeyPgDn:
+			w.approvalScroll += 6
+		case tcell.KeyPgUp:
+			w.approvalScroll = max(0, w.approvalScroll-6)
+		}
+		if key == tcell.KeyRune && k.Rune() == 'y' {
+			do := w.confirm
+			w.confirm = nil
+			do()
+		} else if key == tcell.KeyEscape || key == tcell.KeyCtrlC || k.Rune() == 'n' {
+			w.confirm = nil
+			w.notice = "Canceled"
+		}
+		return
+	}
+	if key == tcell.KeyCtrlC || key == tcell.KeyCtrlQ {
+		if w.cancel != nil {
+			w.cancel()
+			w.notice = "Stopping…"
+		} else {
+			w.quit = true
+		}
+		return
+	}
+	if w.menu == "Welcome" {
+		if key == tcell.KeyEscape {
+			w.pick("offline")
+		} else {
+			w.menuKey(k)
+		}
+		return
+	}
+	if key == tcell.KeyEscape {
+		switch {
+		case w.menu != "":
+			w.menuAt("")
+		case w.cancel != nil:
+			w.cancel()
+		case w.attachment != "":
+			w.attachment = ""
+			w.attachmentName = ""
+		case w.zoom:
+			w.zoom = false
+		default:
+			w.scroll = 0
+		}
+		return
+	}
+	switch key {
+	case tcell.KeyF1:
+		w.menuAt("Shortcuts")
+		return
+	case tcell.KeyF2, tcell.KeyF3, tcell.KeyF4:
+		w.open(spec.Views[key-tcell.KeyF2])
+		return
+	case tcell.KeyF5:
+		w.menuAt("Settings")
+		return
+	case tcell.KeyF6:
+		w.menuAt("Review")
+		return
+	case tcell.KeyCtrlP:
+		w.menuAt("Commands")
+		return
+	}
+	if w.menu != "" {
+		w.menuKey(k)
+		return
+	}
+	if k.Modifiers()&tcell.ModAlt != 0 && key == tcell.KeyRune {
+		switch k.Rune() {
+		case '+', '=':
+			w.resize(5)
+			return
+		case '-':
+			w.resize(-5)
+			return
+		}
+	}
+	switch key {
+	case tcell.KeyTab, tcell.KeyBacktab:
+		n := len(w.layout.leaves())
+		d := 1
+		if key == tcell.KeyBacktab {
+			d = -1
+		}
+		w.focus = (w.focus + n + d) % n
+		w.scroll = 0
+		w.panelIndex = 0
+	case tcell.KeyCtrlB:
+		w.split("row")
+	case tcell.KeyCtrlJ:
+		w.split("column")
+	case tcell.KeyCtrlW:
+		w.closePane()
+	case tcell.KeyCtrlO:
+		w.menuAt("Choose pane")
+	case tcell.KeyCtrlR:
+		w.move()
+	case tcell.KeyCtrlF:
+		w.zoom = !w.zoom
+	case tcell.KeyCtrlG:
+		w.attach(w.active().Pane)
+	case tcell.KeyCtrlL:
+		w.refresh()
+	case tcell.KeyPgUp, tcell.KeyPgDn:
+		w.page(key)
+	default:
+		w.paneKey(k)
+	}
+}
+func (w *workspace) page(key tcell.Key) {
+	d := 8
+	if key == tcell.KeyPgUp {
+		d = -d
+	}
+	if w.menu == "" && w.active().Pane == "chat" {
+		d = -d
+	}
+	w.scroll = max(0, w.scroll+d)
+}
+func (w *workspace) menuKey(k *tcell.EventKey) {
+	if w.input != nil {
+		if k.Key() == tcell.KeyEnter {
+			do, v := w.input, strings.TrimSpace(w.query.text())
+			w.menuAt("")
+			do(v)
+		} else {
+			w.query.edit(k)
+		}
+		return
+	}
+	if w.menu == "Review" || w.menu == "Shortcuts" {
+		switch k.Key() {
+		case tcell.KeyUp:
+			w.scroll = max(0, w.scroll-1)
+		case tcell.KeyDown:
+			w.scroll++
+		case tcell.KeyPgUp, tcell.KeyPgDn:
+			w.page(k.Key())
+		case tcell.KeyEnter:
+			if w.menu == "Review" && w.proposal.kind != "" {
+				w.ask("Apply this proposal once?", w.accept)
+			}
+		case tcell.KeyRune:
+			if k.Rune() == 'd' && w.menu == "Review" {
+				w.proposal = proposal{}
+				w.menu = ""
+			}
+		}
+		return
+	}
+	rows := w.options()
+	switch k.Key() {
+	case tcell.KeyUp:
+		w.choice = max(0, w.choice-1)
+	case tcell.KeyDown:
+		w.choice = min(max(0, len(rows)-1), w.choice+1)
+	case tcell.KeyEnter:
+		if w.choice < len(rows) {
+			rows[w.choice].choose()
+		}
+	default:
+		if w.menu == "Commands" {
+			w.query.edit(k)
+			w.choice = 0
+		}
+	}
+}
+func (w *workspace) paneKey(k *tcell.EventKey) {
+	key := k.Key()
+	d := 0
+	if key == tcell.KeyUp {
+		d = -1
+	} else if key == tcell.KeyDown {
+		d = 1
+	}
+	n := w.active()
+	switch n.Pane {
+	case "chat":
+		if key == tcell.KeyEnter {
+			w.submit()
+		} else if d != 0 {
+			w.scroll = max(0, w.scroll-d)
+		} else {
+			w.draft.edit(k)
+		}
+	case "files":
+		if len(w.files) > 0 {
+			if key == tcell.KeyEnter {
+				w.show("source")
+			} else if d != 0 {
+				w.file = min(len(w.files)-1, max(0, w.file+d))
+				w.preview()
+				w.scroll = 0
+			}
+		}
+	case "tools":
+		if key == tcell.KeyEnter {
+			w.request(w.commands[w.tool])
+		} else {
+			w.tool = max(0, min(len(w.commands)-1, w.tool+d))
+		}
+	case "panel":
+		w.panelIndex = max(0, min(len(n.Items)-1, w.panelIndex+d))
+		if key == tcell.KeyEnter {
+			if c, ok := w.lookup(n.Items[w.panelIndex].Action); ok && c.Risk != "private" {
+				w.request(c)
+			}
+		}
+	case "review":
+		if key == tcell.KeyEnter {
+			w.menuAt("Review")
+		} else {
+			w.scroll = max(0, w.scroll+d)
+		}
+	default:
+		w.scroll = max(0, w.scroll+d)
+	}
+}

@@ -1,0 +1,39 @@
+// Project terminal colors from the same contract as the native Ferro apps.
+namespace tui;
+
+priv fn terminal_palette_json(t: ThemeTokens) -> str {
+    let id: str = t.id
+    let name: str = t.name
+    let canvas: str = rgb_to_hex(t.terminal.bg)
+    let rail: str = rgb_to_hex(t.bg_rail)
+    let surface: str = rgb_to_hex(t.bg_surface)
+    let edge: str = rgb_to_hex(t.border_strong)
+    let text: str = rgb_to_hex(t.terminal.fg)
+    let muted: str = rgb_to_hex(t.text_secondary)
+    let quiet: str = rgb_to_hex(t.terminal.ansi_muted)
+    let accent: str = rgb_to_hex(t.accent)
+    let focus: str = rgb_to_hex(t.focus_ring)
+    let selected: str = rgb_to_hex(t.accent_soft)
+    let good: str = rgb_to_hex(t.success)
+    let warning: str = rgb_to_hex(t.warning)
+    let danger: str = rgb_to_hex(t.danger)
+    let out: str = "{\"id\":\"${id}\",\"name\":\"${name}\",\"canvas\":\"${canvas}\",\"rail\":\"${rail}\",\"surface\":\"${surface}\",\"edge\":\"${edge}\","
+    out.push("\"text\":\"${text}\",\"muted\":\"${muted}\",\"quiet\":\"${quiet}\",\"accent\":\"${accent}\",\"focus\":\"${focus}\",\"selected\":\"${selected}\",")
+    out.push("\"good\":\"${good}\",\"warning\":\"${warning}\",\"danger\":\"${danger}\"}")
+    out
+}
+
+pub fn terminal_themes_json() -> str {
+    let out: str = "["
+    let ids: Vec<str> = list_official_theme_ids()
+    let i: u64 = 0u64
+    while i < ids.len() {
+        if i > 0u64 { out.push(",") }
+        let t: ThemeTokens = default_theme_tokens()
+        resolve_theme_into(ids[i], mut t)
+        out.push(terminal_palette_json(t))
+        i = i + 1u64
+    }
+    out.push("]")
+    out
+}

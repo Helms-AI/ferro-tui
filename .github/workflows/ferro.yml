@@ -1,0 +1,21 @@
+name: ferro
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ferro:
+    uses: Helms-AI/ferro-workflows/.github/workflows/ferro-ci-lib.yml@v1.2.0
+    with:
+      workflows-ref: v1.2.0
+      ferro-version: "0.3.0"
+      version-file: src/main.ferro
+      deps: Helms-AI/ferro-theme@v0.2.0
+      atomic-guard: true
+      architect-version: "0.5.0"
+      build-cmd: make verify-host build
+      smoke-cmd: target/ferro-tui actions --json

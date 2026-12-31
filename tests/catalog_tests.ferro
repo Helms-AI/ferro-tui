@@ -1,0 +1,38 @@
+namespace tui.tests;
+
+test "catalog has all nine public executables and no duplicate action names" {
+    let actions: Vec<Action> = public_actions()
+    let i: u64 = 0u64
+    let programs: Vec<str> = Vec.new()
+    while i < actions.len() {
+        let a: Action = actions[i]
+        assert a.id.len() > 0u64 && a.label.len() > 0u64
+        assert a.program.starts_with("ferro")
+        let j: u64 = 0u64
+        let first: bool = true
+        while j < i {
+            assert actions[j].id != a.id
+            if actions[j].program == a.program { first = false }
+            j = j + 1u64
+        }
+        if first { programs.push(a.program) }
+        i = i + 1u64
+    }
+    assert programs.len() == 9u64
+}
+
+test "actions running code or changing files require confirmation" {
+    assert action_risk("test") == "execute"
+    assert action_risk("build") == "write"
+    assert action_risk("check") == "inspect"
+    assert action_risk("arbitrary") == "denied"
+}
+
+test "terminal manifest declares the three workspace modes and public actions" {
+    let manifest: str = workspace_manifest()
+    assert manifest.contains("\"schema_version\":1")
+    assert manifest.contains("\"views\":[\"Chat\",\"Project\",\"Tools\"]")
+    assert manifest.contains("\"program\":\"ferro-designer\"")
+    assert manifest.contains("\"program\":\"ferrodisk-mcp\"")
+    assert manifest.contains("\"args\":[\"check\",\"--json\",\".\"]")
+}

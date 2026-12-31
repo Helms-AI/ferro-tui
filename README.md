@@ -1,0 +1,62 @@
+# Ferro TUI
+
+Inspect a Ferro project, run the compiler and ask a coding assistant about the result without leaving the terminal. Pick a starting view, arrange the panes and save the layout for next time.
+
+![Project view with Ferro source and a docked conversation](docs/project.png)
+
+## Install
+
+On Apple Silicon or Linux arm64 and amd64, download and run the [installer](install.sh).
+
+```sh
+curl -fsSL https://github.com/Helms-AI/ferro-tui/releases/download/v0.1.0/install.sh -o install-ferro-tui.sh
+sh install-ferro-tui.sh
+~/.local/bin/ferro-tui doctor
+~/.local/bin/ferro-tui .
+```
+
+The installer verifies the host binary and installs the supported public tools. Apple Silicon gets nine tools, Linux arm64 gets seven and Linux amd64 gets six. Linux requires Clang and Python 3.11 or later. macOS 15 through 26 requires the Xcode Command Line Tools. See [versions and prerequisites](docs/TOOLS.md).
+
+The TUI uses the agent CLIs you already have. The first launch offers Codex first when available, then Claude Code and a locally configured Ollama. Pick **Offline** to work without a model. Change your choice in **F5 Settings**. The app remembers the selection and leaves your shell and agent configuration alone.
+
+## Try it in a trusted project
+
+1. Open **F3 Project**. Move through the Ferro files with the arrow keys. Press **Enter** to focus the source or **Ctrl+G** to attach the file preview to a message.
+2. Open **F4 Tools** and run **Check project**. Use **Ctrl+G** on the output to attach the diagnostics, then ask the assistant for a fix.
+3. Open **F6 Review** to inspect a proposed change. Press **Enter** then **y** to accept, or **d** to discard. The default **Review** policy requires approval for edits.
+4. In **F2 Chat**, try `/layout put chat on the left and a panel with check, test and contrast actions on the right`. Review the proposed panes before applying them. **Ctrl+P → Save layout as** keeps the arrangement. Choose it in **F5 → Startup view**.
+
+![Toolbox with a passing project check](docs/tools.png)
+
+## Controls
+
+| Key | Action |
+| --- | --- |
+| F1 · Ctrl+P | Show shortcuts · find actions, tools and layouts |
+| F2 · F3 · F4 | Open Chat · Project · Tools |
+| F5 · F6 | Settings · review the pending proposal |
+| Tab · Shift+Tab | Focus the next or previous pane, including panes hidden at narrow widths |
+| Ctrl+B · Ctrl+J | Split side by side · stack vertically |
+| Ctrl+O · Ctrl+R | Change the pane type · swap with the next pane |
+| Alt + or − | Adjust the nearest divider by five percentage points |
+| Ctrl+W · Ctrl+F | Close the pane · toggle full size |
+| Ctrl+L · Ctrl+G | Refresh files and tools · attach selected file or output |
+| Esc · Ctrl+C | Back or stop work · cancel a task or quit when idle |
+
+Use **Ctrl+P** for layout actions if a terminal multiplexer intercepts a shortcut. The terminal must be at least 40 columns by 14 rows. **F5** also selects one of seven Ferro themes. Terminals that set `NO_COLOR` request monochrome output.
+
+## Agents and permissions
+
+- **Read only** disables assistant edits. **Review** shows a diff first. **Auto edit** is an explicit, persistent opt-in across projects. Each accepted edit can modify one existing, writable, non-hidden `.ferro` file with exact matching hunks. Keep changes in version control. There is no automatic rollback.
+- The adapters invoke Codex in a read-only sandbox and Claude Code in restricted plan mode. Authenticate in your agent CLI separately. For Ollama, install a local model and set `FERRO_TUI_OLLAMA_MODEL` to its name. Ollama receives the prompt and attached context, with no filesystem tools.
+- Agents can read project data according to their own permissions and may send it to their providers. The TUI keeps conversation history in memory. A source or tool attachment goes into the next prompt. The provider may retain its own records. Switch agents or use `/new` to clear the local conversation.
+- Tests execute project code. Builds write `ferro-app`. Both require confirmation. Private tools also require approval every time, including in Auto edit. Only use trusted projects, tools and agent installations.
+
+## Further reading
+
+- [Workspace, commands and generated panels](docs/WORKSPACE.md)
+- [Public tools and platform matrix](docs/TOOLS.md)
+- [Private tools and GitHub registry](docs/ADDONS.md)
+- [Architecture, source build and roadmap](docs/PLAN.md)
+
+Ferro TUI is [MIT licensed](LICENSE). Installed tools retain their own licenses.

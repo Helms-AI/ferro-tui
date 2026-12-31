@@ -1,0 +1,268 @@
+package studio
+
+import (
+	"encoding/json"
+	"fmt"
+	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/agent"
+	"maps"
+	"slices"
+	"strings"
+)
+
+type option struct {
+	label, detail string
+	choose        func()
+}
+
+func (w *workspace) menuAt(name string) {
+	w.menu = name
+	w.choice = 0
+	w.query.set("")
+	w.input = nil
+	w.scroll = 0
+}
+func (w *workspace) pick(id string) {
+	if w.prefs.Agent != id {
+		w.history = nil
+		w.proposal = proposal{}
+		w.attachment = ""
+		w.attachmentName = ""
+	}
+	w.prefs.Agent = id
+	w.menu = ""
+	w.persist()
+}
+func (w *workspace) options() []option {
+	var rows []option
+	add := func(name, value string, fn func()) { rows = append(rows, option{name, value, fn}) }
+	next := func(list []string, v string) string { return list[(slices.Index(list, v)+1)%len(list)] }
+	switch w.menu {
+	case "Welcome", "Agent":
+		for _, a := range w.agents {
+			detail := "Installed"
+			if a.ID == "codex" {
+				detail = "Recommended"
+			}
+			if a.ID == w.prefs.Agent {
+				detail = "Current"
+			}
+			add(a.Name, detail, func() { w.pick(a.ID) })
+		}
+		add("Offline", "Use tools without AI", func() { w.pick("offline") })
+	case "Settings":
+		names := slices.Sorted(maps.Keys(w.prefs.Layouts))
+		add("Startup view", w.prefs.Start, func() { w.prefs.Start = next(names, w.prefs.Start); w.persist() })
+		add("Theme", w.prefs.palette().Name, func() {
+			i := slices.IndexFunc(spec.Themes, func(t palette) bool { return t.ID == w.prefs.Theme })
+			w.prefs.Theme = spec.Themes[(i+1)%len(spec.Themes)].ID
+			w.persist()
+		})
+		add("Agent", w.agentName(), func() {
+			if w.busy == "" {
+				w.agents = agent.Discover()
+				w.menuAt("Agent")
+			} else {
+				w.notice = "Finish the task first"
+			}
+		})
+		add("Edit policy", w.prefs.Mode, func() {
+			if w.busy != "" {
+				w.notice = "Finish the task first"
+				return
+			}
+			m := next(modes, w.prefs.Mode)
+			set := func() { w.prefs.Mode = m; w.proposal = proposal{}; w.persist() }
+			if m == "Auto edit" {
+				w.ask("Auto-apply exact edits to existing .ferro files in all projects?", set)
+			} else {
+				set()
+			}
+		})
+		if id := w.provider().ID; id != "" {
+			model := w.prefs.Models[id]
+			if model == "" {
+				model = "Default"
+			}
+			add("Model", model, func() {
+				w.field("Model name", func(v string) { w.prefs.Models[id] = v; w.persist(); w.menuAt("Settings") })
+			})
+			if id != "ollama" {
+				add("Reasoning effort", w.prefs.Effort, func() { w.prefs.Effort = next(efforts, w.prefs.Effort); w.persist() })
+			}
+		}
+		add("Manage layout", w.name, func() { w.menuAt("Layout") })
+		add("Refresh tools", "Scan again", func() { w.refresh(); w.notice = "Tool paths refreshed" })
+	case "Layout", "Commands":
+		for _, name := range slices.Sorted(maps.Keys(w.prefs.Layouts)) {
+			add("Open "+name, "Layout", func() { w.open(name) })
+		}
+		add("Save layout as", "", func() { w.field("Layout name", w.saveAs) })
+		add("Reset current preset", "", func() {
+			if slices.Contains(spec.Views, w.name) {
+				w.prefs.Layouts[w.name] = preset(w.name)
+				w.open(w.name)
+				w.persist()
+			} else {
+				w.notice = "Choose a built-in view first"
+			}
+		})
+		add("Split side by side", "Ctrl+B", func() { w.split("row") })
+		add("Split top and bottom", "Ctrl+J", func() { w.split("column") })
+		add("Change pane", "Ctrl+O", func() { w.menuAt("Choose pane") })
+		add("Move pane forward", "Ctrl+R", w.move)
+		add("Shrink first pane", "Alt −", func() { w.resize(-5) })
+		add("Grow first pane", "Alt +", func() { w.resize(5) })
+		add("Close pane", "Ctrl+W", w.closePane)
+		add("Toggle full size", "Ctrl+F", func() { w.menu = ""; w.zoom = !w.zoom })
+		add("Generate a layout", "AI", func() { w.show("chat"); w.draft.set("Design a ferro-ui layout for ") })
+		if w.menu == "Commands" {
+			add("Settings", "F5", func() { w.menuAt("Settings") })
+			add("Start a new conversation", "", w.clear)
+			add("Attach selected source", "", func() { w.attach("source") })
+			add("Attach last result", "", func() { w.attach("output") })
+			add("Review proposal", "F6", func() { w.menuAt("Review") })
+			for _, c := range w.commands {
+				add(c.Label, c.ID, func() { w.menu = ""; w.request(c) })
+			}
+		}
+	case "Choose pane":
+		for _, kind := range panes {
+			add(title(kind), "", func() { *w.active() = node{Pane: kind}; w.menu = ""; w.scroll = 0; w.remember() })
+		}
+	}
+	if w.menu == "Commands" && w.query.text() != "" {
+		q := strings.ToLower(w.query.text())
+		rows = slices.DeleteFunc(rows, func(r option) bool { return !strings.Contains(strings.ToLower(r.label+" "+r.detail), q) })
+	}
+	return rows
+}
+func (w *workspace) agentName() string {
+	if name := w.provider().Name; name != "" {
+		return name
+	}
+	return "Offline"
+}
+func (w *workspace) split(axis string) {
+	w.menu = ""
+	backup, _ := json.Marshal(w.layout)
+	n := w.active()
+	kind := "tools"
+	if n.Pane == "tools" {
+		kind = "chat"
+	}
+	n.divide(axis, kind)
+	if w.layout.validate(0) != nil {
+		w.layout, _ = decodeLayout(string(backup))
+		w.notice = "Layout limit reached"
+		return
+	}
+	w.focus++
+	w.zoom = false
+	w.scroll = 0
+	w.remember()
+}
+func (w *workspace) move() {
+	w.menu = ""
+	nodes := w.layout.leaves()
+	next := (w.focus + 1) % len(nodes)
+	a, b := nodes[w.focus], nodes[next]
+	*a, *b = *b, *a
+	w.focus = next
+	w.remember()
+}
+func (w *workspace) closePane() {
+	w.menu = ""
+	w.layout.close(w.focus)
+	w.focus = min(w.focus, len(w.layout.leaves())-1)
+	w.scroll = 0
+	w.zoom = false
+	w.remember()
+}
+func (w *workspace) resize(d int) { w.menu = ""; w.layout.adjust(w.focus, d); w.remember() }
+func (w *workspace) saveAs(name string) {
+	if !identifier.MatchString(name) {
+		w.notice = "Use a short name without spaces"
+		return
+	}
+	save := func() { w.name = name; w.remember(); w.notice = "Saved layout · " + name }
+	if _, exists := w.prefs.Layouts[name]; exists {
+		w.ask("Replace layout "+name+"?", save)
+	} else {
+		save()
+	}
+}
+func (w *workspace) attach(kind string) {
+	var body, name string
+	if kind == "output" {
+		body = w.output
+		name = w.resultName
+	} else if len(w.files) > 0 {
+		body = w.source
+		name = w.files[w.file]
+	}
+	if body == "" {
+		w.notice = "Nothing to attach"
+		return
+	}
+	w.show("chat")
+	w.attachment = body
+	w.attachmentName = name
+	w.notice = "Attached · " + name + " · Esc to remove"
+}
+func (w *workspace) clear() {
+	if w.busy != "" {
+		w.notice = "Finish the active task first"
+		return
+	}
+	w.history = nil
+	w.proposal = proposal{}
+	w.attachment = ""
+	w.attachmentName = ""
+	w.draft.set("")
+	w.show("chat")
+}
+func (w *workspace) submit() {
+	text := strings.TrimSpace(w.draft.text())
+	if text == "" {
+		return
+	}
+	if !strings.HasPrefix(text, "/") {
+		w.send(text)
+		return
+	}
+	w.draft.set("")
+	name, arg, _ := strings.Cut(text[1:], " ")
+	arg = strings.TrimSpace(arg)
+	switch name {
+	case "save":
+		w.saveAs(arg)
+	case "load":
+		w.open(arg)
+	case "new":
+		w.clear()
+	case "help":
+		w.menuAt("Shortcuts")
+	case "agent":
+		if w.busy == "" {
+			w.menuAt("Agent")
+		}
+	case "tools":
+		w.show("tools")
+	case "layout":
+		if arg == "" {
+			w.menuAt("Layout")
+		} else {
+			w.send("Design a ferro-ui layout for " + arg)
+		}
+	case "source", "output":
+		w.attach(name)
+	case "review":
+		w.menuAt("Review")
+	default:
+		if c, ok := w.lookup(name); ok {
+			w.request(c)
+		} else {
+			w.notice = fmt.Sprintf("Unknown command /%s · Ctrl+P for actions", name)
+		}
+	}
+}

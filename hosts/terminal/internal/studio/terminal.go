@@ -1,0 +1,87 @@
+// Package studio binds the Ferro workspace contract to a terminal event loop.
+package studio
+
+import (
+	"fmt"
+	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/runner"
+	"github.com/gdamore/tcell/v2"
+	"os"
+	"os/signal"
+	"slices"
+	"syscall"
+	"time"
+)
+
+func Version() string { return spec.Version }
+func Catalog() []runner.Command {
+	out := slices.Clone(spec.Actions)
+	for i := range out {
+		out[i].Args = slices.Clone(out[i].Args)
+	}
+	return out
+}
+func Run(dir, configDir, binDir string, extra []runner.Command) error {
+	p, e := loadSettings(configDir)
+	if e != nil {
+		return fmt.Errorf("open settings in %s: %w", configDir, e)
+	}
+	w := newWorkspace(dir, configDir, binDir, p, extra)
+	s, e := tcell.NewScreen()
+	if e != nil {
+		return e
+	}
+	if e = s.Init(); e != nil {
+		return e
+	}
+	defer s.Fini()
+	s.EnableMouse(tcell.MouseButtonEvents)
+	s.EnablePaste()
+	events := make(chan tcell.Event, 32)
+	stop := make(chan struct{})
+	defer close(stop)
+	go s.ChannelEvents(events, stop)
+	tick := time.NewTicker(120 * time.Millisecond)
+	defer tick.Stop()
+	signals := make(chan os.Signal, 1)
+	signal.Notify(signals, syscall.SIGINT, syscall.SIGTERM, syscall.SIGHUP)
+	defer signal.Stop(signals)
+	defer func() {
+		if w.cancel != nil {
+			w.cancel()
+		}
+	}()
+	for !w.quit {
+		w.paint(s)
+		var progress <-chan time.Time
+		if w.busy != "" {
+			progress = tick.C
+		}
+		select {
+		case <-signals:
+			return nil
+		case <-progress:
+		case u := <-w.updates:
+			w.receive(u)
+			for len(w.updates) > 0 {
+				w.receive(<-w.updates)
+			}
+		case evt, ok := <-events:
+			if !ok {
+				return nil
+			}
+			switch k := evt.(type) {
+			case *tcell.EventResize:
+				s.Sync()
+			case *tcell.EventKey:
+				w.key(k)
+			case *tcell.EventPaste:
+				w.pasting = k.Start()
+			case *tcell.EventMouse:
+				w.mouse(s, k)
+			case *tcell.EventError:
+				return k
+			}
+		}
+	}
+	return nil
+}

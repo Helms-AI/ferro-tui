@@ -1,0 +1,43 @@
+namespace tui;
+
+pub fn tui_version() -> str { "0.1.0" }
+
+// Build-time bridge. Only the closed catalog and released theme tokens cross it.
+priv fn append_action(mut out: str, a: Action) {
+    let id: str = a.id
+    let label: str = a.label
+    let detail: str = a.detail
+    let program: str = a.program
+    let risk: str = a.risk
+    out.push("{\"id\":\"${id}\",\"label\":\"${label}\",\"detail\":\"${detail}\",\"program\":\"${program}\",\"risk\":\"${risk}\",\"args\":[")
+    let j: u64 = 0u64
+    while j < a.args.len() {
+        if j > 0u64 { out.push(",") }
+        out.push("\"")
+        out.push(a.args[j])
+        out.push("\"")
+        j = j + 1u64
+    }
+    out.push("]}")
+}
+
+pub fn workspace_manifest() -> str {
+    let v: str = tui_version()
+    let out: str = "{\"schema_version\":1,\"version\":\"${v}\",\"views\":[\"Chat\",\"Project\",\"Tools\"],\"themes\":"
+    out.push(terminal_themes_json())
+    out.push(",\"actions\":[")
+    let actions: Vec<Action> = public_actions()
+    let i: u64 = 0u64
+    while i < actions.len() {
+        if i > 0u64 { out.push(",") }
+        append_action(mut out, actions[i])
+        i = i + 1u64
+    }
+    out.push("]}\n")
+    out
+}
+
+pub fn main() -> u8 {
+    std.sys.Stdio.write_out(workspace_manifest())
+    0u8
+}
