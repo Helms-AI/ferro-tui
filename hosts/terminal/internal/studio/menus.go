@@ -1,7 +1,6 @@
 package studio
 
 import (
-	"encoding/json"
 	"fmt"
 	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/agent"
 	"maps"
@@ -90,7 +89,11 @@ func (w *workspace) options() []option {
 				add("Reasoning effort", w.prefs.Effort, func() { w.prefs.Effort = next(efforts, w.prefs.Effort); w.persist() })
 			}
 		}
-		add("Manage layout", w.name, func() { w.menuAt("Layout") })
+		layoutName := w.name
+		if layoutName == "" {
+			layoutName = "Unsaved"
+		}
+		add("Manage layout", layoutName, func() { w.menuAt("Layout") })
 		add("Refresh tools", "Scan again", func() { w.refresh(); w.notice = "Tool paths refreshed" })
 	case "Layout", "Commands":
 		for _, name := range slices.Sorted(maps.Keys(w.prefs.Layouts)) {
@@ -144,7 +147,7 @@ func (w *workspace) agentName() string {
 }
 func (w *workspace) split(axis string) {
 	w.menu = ""
-	backup, _ := json.Marshal(w.layout)
+	backup := w.layout.clone()
 	n := w.active()
 	kind := "tools"
 	if n.Pane == "tools" {
@@ -152,7 +155,7 @@ func (w *workspace) split(axis string) {
 	}
 	n.divide(axis, kind)
 	if w.layout.validate(0) != nil {
-		w.layout, _ = decodeLayout(string(backup))
+		w.layout = backup
 		w.notice = "Layout limit reached"
 		return
 	}

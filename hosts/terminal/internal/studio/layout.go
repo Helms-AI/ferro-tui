@@ -151,28 +151,79 @@ func (n *node) minWidth() int {
 	}
 }
 
-// When a divider cannot fit, the focused child temporarily gets the entire region.
-func (n *node) tiles(r rect, focus int) []tile { return n.place(r, focus, 0) }
-func (n *node) place(r rect, focus, base int) []tile {
+const paneMinRows = 8
+
+func (n *node) minHeight() int {
+	switch n.Split {
+	case "column":
+		return n.A.minHeight() + n.B.minHeight() + 1
+	case "row":
+		return max(n.A.minHeight(), n.B.minHeight())
+	default:
+		return paneMinRows
+	}
+}
+
+// clone keeps each named layout independent, including nested panels.
+func (n node) clone() node {
+	n.Items = slices.Clone(n.Items)
+	if n.Split != "" {
+		a, b := n.A.clone(), n.B.clone()
+		n.A, n.B = &a, &b
+	}
+	return n
+}
+
+// A frame records exactly the panes and separators that were painted.
+// Pointer targets must use the same inset, collapsed branches and minimum sizes.
+type layoutFrame struct {
+	area     rect
+	panes    []tile
+	dividers []divider
+}
+
+func (n *node) tiles(r rect, focus int) []tile {
+	f := layoutFrame{area: r}
+	f.place(n, r, focus, 0)
+	return f.panes
+}
+
+func (f *layoutFrame) place(n *node, r rect, focus, base int) {
 	if n.Split == "" {
-		return []tile{{r, base, n}}
+		f.panes = append(f.panes, tile{r, base, n})
+		return
 	}
 	k := base + len(n.A.leaves())
-	a, b := r, r
-	if (n.Split == "row" && r.w < n.minWidth()) || (n.Split == "column" && r.h < 17) {
+	row := n.Split == "row"
+	if row && r.w < n.minWidth() || !row && r.h < 2*paneMinRows+1 {
 		if focus >= k {
-			return n.B.place(r, focus, k)
+			f.place(n.B, r, focus, k)
+		} else {
+			f.place(n.A, r, focus, base)
 		}
-		return n.A.place(r, focus, base)
+		return
 	}
-	if n.Split == "row" {
-		a.w = max(n.A.minWidth(), min(r.w*n.Ratio/100, r.w-n.B.minWidth()-1))
-		b.x += a.w + 1
+	a, b := r, r
+	d := divider{owner: n, rect: r}
+	if row {
+		d.origin, d.span, d.low, d.high = r.x, r.w, n.A.minWidth(), r.w-n.B.minWidth()-1
+		a.w = d.size(n.Ratio)
+		d.x, d.w = r.x+a.w, 1
+		b.x = d.x + 1
 		b.w -= a.w + 1
 	} else {
-		a.h = max(8, min(r.h*n.Ratio/100, r.h-9))
-		b.y += a.h + 1
+		d.origin, d.span = r.y, r.h
+		d.low, d.high = n.A.minHeight(), r.h-n.B.minHeight()-1
+		if d.low > d.high {
+			// Let descendants collapse only when the full stack cannot fit.
+			d.low, d.high = paneMinRows, r.h-paneMinRows-1
+		}
+		a.h = d.size(n.Ratio)
+		d.y, d.h = r.y+a.h, 1
+		b.y = d.y + 1
 		b.h -= a.h + 1
 	}
-	return append(n.A.place(a, focus, base), n.B.place(b, focus, k)...)
+	f.dividers = append(f.dividers, d)
+	f.place(n.A, a, focus, base)
+	f.place(n.B, b, focus, k)
 }
