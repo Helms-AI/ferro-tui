@@ -83,7 +83,10 @@ Ctrl+End           Jump to the latest reply
 /copy              Copy the last completed reply
 /copy code         Choose a code block to copy
 /history           Find an earlier prompt
-/queue             Edit a follow-up
+/queue list        Manage follow-ups
+/queue pause       Hold follow-ups
+/queue resume      Continue after checks
+/queue now 2       Confirm sending item 2 now
 /save-chat NAME    Save this Chat locally
 /resume            Open a saved Chat
 /review            Inspect an AI proposal
@@ -211,6 +214,8 @@ func (w *workspace) drawMenu(p painter) {
 	} else {
 		detail := "↑ ↓ Select · Enter Choose"
 		switch w.menu {
+		case queueMenu:
+			detail = w.queueStatus()
 		case "Mods":
 			detail = "Create, load or manage Mods."
 		case modDetailMenu:
@@ -346,6 +351,12 @@ func (w *workspace) footer(width int) string {
 			return "↑↓ Move   ←→ Change   Enter Run   Ctrl+E Edit   Ctrl+K Ask"
 		}
 		return "↑ ↓ Move   ← → Change   Enter Run   Ctrl+E Edit   Ctrl+G Stage result   Ctrl+K Ask agents   F9 Mods"
+	}
+	if w.active().Pane == "chat" && w.chat.editing != nil {
+		if w.chat.inFlight != nil {
+			return "Enter Update   Esc Restore"
+		}
+		return "Enter Send   Esc Restore"
 	}
 	if w.active().Pane == "agent" {
 		if hint := w.completionHint(); hint != "" {

@@ -9,7 +9,7 @@ Inspect a Ferro project, run the compiler and ask a coding assistant about the r
 On Apple Silicon or Linux arm64 and amd64, download and run the [installer](install.sh).
 
 ```sh
-curl -fsSL https://github.com/Helms-AI/ferro-tui/releases/download/v0.10.0/install.sh -o install-ferro-tui.sh
+curl -fsSL https://github.com/Helms-AI/ferro-tui/releases/download/v0.11.0/install.sh -o install-ferro-tui.sh
 sh install-ferro-tui.sh
 ~/.local/bin/ferro-tui doctor
 ~/.local/bin/ferro-tui .
@@ -53,7 +53,8 @@ Choose **Design with** your active agent to generate a custom form, or start fro
 | Ctrl+Z · Alt+Y in Chat | Undo or redo a draft edit |
 | @file.ferro:5-12 · /open | Review selected lines to send · preview a cited location |
 | Ctrl+R · Ctrl+Y in Chat | Search prompts · restore an interrupted request or edit the next follow-up |
-| /details · /queue | Browse turn reports with [ and ] · manage queued messages |
+| /details | Browse turns with [ and ]. Press d for all fields |
+| /queue list | Manage follow-ups. Press p to pause or resume and s to review sending one now |
 | /model · /effort | Change the current provider's settings |
 | /copy · /copy code | Copy a reply · choose a code block |
 | Ctrl+End | Jump to the latest output without stopping a reply |
@@ -77,7 +78,7 @@ Use **Ctrl+P** for layout actions if a terminal multiplexer intercepts a shortcu
 
 ## Agents and permissions
 
-Use **F5 → Provider details** or `/details` to inspect a CLI and its reported model, token usage, costs, tools and limits where available. Browse with ← and → without switching agents. See [Chat and provider details](docs/CHAT.md).
+Use **F5 → Provider details** or `/details` to inspect a CLI and its reported model, token usage, costs, tools and limits where available. Browse with ← and → without switching agents. Compare the requested and reported settings for a turn. Press **d** for provider-specific diagnostics. See [Chat and provider details](docs/CHAT.md).
 
 - **Read only** disables assistant edits. **Review** lets you choose hunks and preview the result. **Auto edit** requires confirmation each session. On restart, the saved Review or Read only policy returns. Older saved Auto edit settings reset to Review. An edit proposed from a staged agent answer always waits for review. Each edit can modify one existing, writable, non-hidden `.ferro` file. In Chat, `/undo` offers one restore point in the current session and refuses to overwrite later changes.
 - **F8 Agents** opens installed providers in separate read-only conversations. Each gets its own draft and history. Only the main Chat can propose actions, layouts or edits for approval. See [agent panes and review controls](docs/WORKSPACE.md#agent-panes).

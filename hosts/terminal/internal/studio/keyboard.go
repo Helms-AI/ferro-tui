@@ -168,6 +168,10 @@ func (w *workspace) key(k *tcell.EventKey) {
 		}
 	}
 	if key == tcell.KeyCtrlC || key == tcell.KeyCtrlQ {
+		if w.chat.priority != nil {
+			w.cancelFollowupAction()
+			return
+		}
 		if w.parallel.busy() && w.cancel == nil {
 			w.parallel.stop()
 			w.notice = "Stopping agent requests"
@@ -189,13 +193,21 @@ func (w *workspace) key(k *tcell.EventKey) {
 		}
 		return
 	}
+	if key == tcell.KeyEscape && w.menu == "" && w.active().Pane == "chat" && w.cancelFollowupAction() {
+		return
+	}
 	if w.menu == "" && w.active().Pane == "chat" && w.active().local().finder == nil && w.completeKey(k) {
 		return
 	}
 	if key == tcell.KeyEscape {
 		switch {
 		case w.menu != "":
+			resume := w.chat.waiting && readingMenu(w.menu)
+			w.chat.waiting = false
 			w.menuAt("")
+			if resume {
+				w.advanceQueue(true)
+			}
 		case w.cancel != nil:
 			w.cancel()
 		case w.attachment != "" || w.active().Pane == "chat" && w.chat.handoff.body != "":
@@ -341,7 +353,7 @@ func (w *workspace) menuKey(k *tcell.EventKey) {
 		w.providerKey(k)
 		return
 	}
-	if w.menu == queueMenu && w.queueKey(k.Key()) {
+	if w.menu == queueMenu && w.queueKey(k) {
 		return
 	}
 	if w.menu == "Stage in Chat" {

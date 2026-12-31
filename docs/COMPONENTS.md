@@ -79,4 +79,12 @@ The workspace controls shipped in [0.3.0](https://github.com/Helms-AI/ferro-tui/
 | [Source references](WORKSPACE.md#chat-commands) | In an agent pane, complete a filename with Tab, add a line range and review the excerpt. Open a cited line with /open. |
 | [Provider settings](CHAT.md#configure-a-provider) | Compare the model and effort above each draft with the provider's actual report under its last reply. |
 
+## Managing follow-ups in 0.11.0
+
+| Component | How to try it |
+| --- | --- |
+| [Queue](CHAT.md#manage-follow-ups) | Send two follow-ups during a reply. Open /queue list and press p to pause. Edit an item and use Esc to restore it. |
+| [Interruption](CHAT.md#manage-follow-ups) | Select a follow-up and press s. Check the recipient and message before confirming the interruption. |
+| [Provider reports](CHAT.md#inspect-an-agent) | With /details open, press [ for a previous turn. Compare requested and reported settings. Press d for all fields. |
+
 See the [implementation plan](PLAN.md#next-milestones) for longer-term platform work.

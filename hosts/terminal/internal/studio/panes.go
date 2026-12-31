@@ -21,8 +21,8 @@ func (w *workspace) conversation(p painter, r rect, focused bool, state *paneSta
 		r = w.composerInfo(p, r, w.provider().ID)
 	}
 	r = w.rateHint(p, r, w.provider().ID)
-	if s := w.queuedHint(); s != "" && r.h > 1 {
-		p.line(r, r.h-1, fit(s, r.w-4), p.Muted, p.Canvas, false)
+	if s := w.queueLine(r.w - 4); s != "" && r.h > 1 {
+		p.line(r, r.h-1, s, p.Muted, p.Canvas, false)
 		r.h--
 	}
 	if w.attachmentName != "" && r.h > 0 {
