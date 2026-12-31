@@ -12,6 +12,10 @@ func (w *workspace) conversation(p painter, r rect, focused bool, state *paneSta
 		hint = "Offline · Try /check"
 	}
 	r.h -= p.composer(r, &w.draft, hint, focused)
+	if s := w.queuedHint(); s != "" && r.h > 1 {
+		p.line(r, r.h-1, fit(s, r.w-4), p.Muted, p.Canvas, false)
+		r.h--
+	}
 	if r.h > 2 {
 		r.h-- // keep separation except in the shortest panes
 	}
@@ -27,10 +31,12 @@ func (w *workspace) conversation(p painter, r rect, focused bool, state *paneSta
 		p.line(r, r.h-1, snapshotLabel(label, r.w-4), p.Warning, p.Canvas, false)
 		r.h--
 	}
-	if r.h <= 0 {
+	choices := w.drawCompletions(p, r, focused)
+	r.h -= choices
+	if r.h <= 0 || choices > 0 && len(w.history) == 0 {
 		return
 	}
-	if len(w.history) == 0 {
+	if len(w.history) == 0 && len(w.chat.receipts) == 0 {
 		y := max(0, (r.h-7)/2)
 		p.line(r, y, "What are you working on?", p.Text, p.Canvas, true)
 		if w.provider().ID == "" {
@@ -47,7 +53,7 @@ func (w *workspace) conversation(p painter, r rect, focused bool, state *paneSta
 	if w.live.Len() != 0 {
 		pending = []turn{{who: w.agentName(), body: w.live.String()}}
 	}
-	p.transcript(r, state, w.history, pending, w.summarizeOperations)
+	p.transcript(r, state, w.history, pending, w.summarizeOperations, w.chat.receipts...)
 }
 func (w *workspace) summarizeOperations(body string) string {
 	return fenced.ReplaceAllStringFunc(body, func(doc string) string {
@@ -218,10 +224,20 @@ func (w *workspace) drawTile(p painter, t tile) {
 	p.fill(r, p.Canvas)
 	h := title(kind)
 	switch kind {
+	case "chat":
+		if provider := w.provider(); provider.ID != "" {
+			label := h + " · " + provider.Name
+			if width(label) <= r.w-4 {
+				h = label
+			}
+			if width(label+"    /details") <= r.w-4 {
+				h = label + "    /details"
+			}
+		}
 	case "mod":
 		h = w.modTitle(t.pane.Mod)
 	case "agent":
-		h = w.parallelTitle(t.pane.Agent)
+		h = w.parallelTitle(t.pane.Agent, r.w-4)
 	case "source":
 		h = w.sourceTitle(t.pane.local())
 	case "output":

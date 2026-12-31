@@ -51,11 +51,20 @@ Esc in a working agent pane stops just that request. A failed or canceled turn s
 
 ## Chat commands
 
-Enter sends. Ctrl+N or Alt+Enter inserts a newline. The editor grows to four lines, then scrolls with the cursor. Use the arrow keys within the draft and PgUp or PgDn for history. Pasted text preserves newlines. The editor warns when input exceeds 16,384 Unicode code points.
+Type `/` at the start of a Chat draft for commands and installed Mods. Use ↑ or ↓ to choose, Tab to fill and Esc to hide suggestions. Enter runs the command you typed. An unknown command stays in the editor. Try `/mod ` followed by part of a Mod name to open its pane.
+
+Type `@` at the start of a word to find project files. Tab inserts a reference. Repeat for more files, or type a question such as `Compare @main.ferro and @"lib/new parser.ferro"`. Delete a reference to remove it. Email addresses and words starting with `@@` stay literal.
+
+With file references, Enter previews the recipient, filenames and full request, including any context already attached. Use **Ctrl+K** to choose several recipients. Scroll with PgUp or PgDn, press **y** to send or **n** to keep editing. Repeated references to a file share one copy. A missing or changed file stops the send so you can review again. References accept UTF-8 text from the project's `.ferro` file list, up to 64 KiB per file and 1 MiB for the full request. Hidden files and links are excluded.
+
+Enter sends. Ctrl+N or Alt+Enter inserts a newline. The editor expands with the draft and scrolls when it reaches its share of the pane. See [Chat controls and provider details](CHAT.md). Use the arrow keys within the draft and PgUp or PgDn for history. Pasted text preserves newlines. The editor warns when input exceeds 16,384 Unicode code points.
 
 | Command | Effect |
 | --- | --- |
 | `/help` · `/tools` · `/agent` | Open shortcuts, tools or the agent picker |
+| `/details` | Browse settings and reported usage by provider |
+| `/history` · `/queue` | Find prompts or edit follow-ups |
+| `/save-chat NAME` · `/resume` | Save completed exchanges locally or resume a saved Chat |
 | `/new` | Clear the in-memory thread |
 | `/source` · `/output` | Attach the selected preview or latest result. Esc detaches it. |
 | `/check` · `/test` · `/build` | Run a compiler action, confirming code execution or writes |

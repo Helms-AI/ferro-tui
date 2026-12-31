@@ -179,12 +179,12 @@ func (w *workspace) previewQuestion() {
 		w.notice = "Select at least one agent"
 		return
 	}
-	prompt := q.prompt(nil)
-	if len(prompt) > 1<<20 {
-		w.notice = "Request over 1 MiB · Remove context"
+	files, ok := w.resolveFiles(q.text, w.chat.files)
+	if !ok {
 		return
 	}
-	w.ask("To "+strings.Join(names, ", ")+"\n\n"+prompt, func() {
+	q.files = files
+	w.reviewRequest(strings.Join(names, ", "), q.prompt(nil), files, func() {
 		if f.include && !w.currentLocal(f.local) {
 			return
 		}
@@ -194,7 +194,6 @@ func (w *workspace) previewQuestion() {
 		}
 		w.notice = "Sent to " + strings.Join(names, ", ") + " · Esc stops the focused agent"
 	})
-	w.approval = sendApproval
 }
 func (w *workspace) stageAgentReply() {
 	id := w.active().Agent

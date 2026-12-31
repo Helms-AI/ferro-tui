@@ -26,7 +26,8 @@ Layout
 Tab / Shift+Tab    Focus next / previous pane
 Ctrl+B / Ctrl+J    Split right / below
 Ctrl+O             Change the focused pane
-Ctrl+R             Swap with the next pane
+Ctrl+R             Search prompts in Chat
+                   Move other panes forward
 Drag title         Dock at an edge or swap in center
 Ctrl+P → Dock      Tab to target, Enter to place
 Alt + / −          Move the nearest divider
@@ -68,6 +69,11 @@ PgUp / PgDn        Scroll chat history
 /brief             Read a memory briefing
 /source /output    Attach once to next prompt
 /agent             Select an installed agent
+/details           Inspect provider settings and usage
+/history           Find an earlier prompt
+/queue             Edit a follow-up
+/save-chat NAME    Save this Chat locally
+/resume            Open a saved Chat
 /review            Inspect an AI proposal
 /undo              Undo the last source edit
 
@@ -91,16 +97,20 @@ Agent handoffs still need review before editing.`
 
 func (w *workspace) menuBox(p painter) rect {
 	width := min(68, p.w-4)
-	if w.menu == "Review" {
+	if w.menu == "Review" || w.menu == detailsMenu {
 		width = min(112, p.w-4)
 	}
 	y := max(1, min((p.h-14)/3, 6))
-	if w.menu == "Review" || w.menu == "Shortcuts" {
+	if w.menu == "Review" || w.menu == "Shortcuts" || w.menu == detailsMenu {
 		y = 1
 	}
 	return rect{(p.w - width) / 2, y, width, p.h - y - 3}
 }
 func (w *workspace) drawMenu(p painter) {
+	if w.menu == detailsMenu {
+		w.drawProviderDetails(p, w.menuBox(p))
+		return
+	}
 	if w.reviewingMod() {
 		w.drawChatMod(p, w.menuBox(p))
 		return
@@ -228,6 +238,9 @@ func (w *workspace) footer(width int) string {
 	if w.confirm != nil {
 		return "y Approve once   n Cancel   PgDn More"
 	}
+	if w.menu == detailsMenu {
+		return w.providerHint(width)
+	}
 	if w.menu == modEditor {
 		return modEditorFooter(width)
 	}
@@ -285,6 +298,12 @@ func (w *workspace) footer(width int) string {
 	if w.menu == "Shortcuts" {
 		return "↑ ↓ Scroll    Esc Back"
 	}
+	if w.menu == queueMenu {
+		if width < 64 {
+			return "←→ Move  Enter Edit  Ctrl+D Remove"
+		}
+		return "↑↓ Select   ←→ Reorder   Enter Edit   Ctrl+D Remove   Esc Back"
+	}
 	if w.menu == "Runs" {
 		return w.runsFooter()
 	}
@@ -325,12 +344,23 @@ func (w *workspace) footer(width int) string {
 		}
 		return "Enter Send   Ctrl+N Line   F8 Agents"
 	}
+	if w.active().Pane == "chat" {
+		if hint := w.completionHint(); hint != "" {
+			return hint
+		}
+	}
 	if w.busy != "" {
 		if w.runs.browsing && w.active().Pane == "output" {
 			if w.hasDiagnostics() {
 				return "F7 Live  Enter Open  Ctrl+G Attach"
 			}
 			return "Past run   F7 Live   Esc Stop task"
+		}
+		if w.active().Pane == "chat" && w.chat.inFlight != nil {
+			if len(w.chat.queue) > 0 {
+				return "Esc Stop   Ctrl+Y Edit   Enter Queue"
+			}
+			return "Esc Stop   Enter Queue follow-up"
 		}
 		return "Esc Stop task    Tab Switch pane"
 	}
@@ -480,9 +510,13 @@ func (w *workspace) paint(s tcell.Screen) {
 	msg := w.notice
 	tone := p.Muted
 	if w.busy != "" && (w.menu != modEditor || msg == "") {
-		msg = fmt.Sprintf("Working · %s · %s", w.busy, time.Since(w.started).Round(time.Second))
+		if ctx := w.chat.ctx; ctx != nil {
+			msg = progressLabel(w.busy, w.activity, ctx.Err() != nil, w.started, width-4)
+		} else {
+			msg = fmt.Sprintf("Working · %s · %s", w.busy, time.Since(w.started).Round(time.Second))
+		}
 		tone = p.Warning
-		if w.runs.browsing && w.notice != "" && w.menu == "" {
+		if (w.runs.browsing || w.chat.ctx != nil) && w.notice != "" && w.menu == "" {
 			msg = fit(msg, width-4) + "\n" + w.notice
 		}
 	}

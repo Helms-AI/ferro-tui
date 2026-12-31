@@ -21,13 +21,15 @@ type turn struct {
 }
 type proposal struct{ kind, body string }
 type update struct {
-	progress string
-	command  runner.Command
-	at       time.Time
-	chunk    string
-	result   *runner.Result
-	done     bool
-	err      error
+	version          *cliVersion
+	providerProgress *agentProgress
+	progress         string
+	command          runner.Command
+	at               time.Time
+	chunk            string
+	result           *runner.Result
+	done             bool
+	err              error
 }
 type editor struct {
 	runes                   []rune
@@ -60,6 +62,10 @@ const (
 )
 
 type workspace struct {
+	inspector                                              providerView
+	completion                                             completionState
+	activity                                               agent.Activity
+	details                                                agent.Details
 	mods                                                   modWorkspace
 	approval                                               approvalKind
 	scanned                                                time.Time
@@ -336,6 +342,16 @@ func (w *workspace) startTool(cmd runner.Command) {
 	}()
 }
 func (w *workspace) receive(u update) {
+	if result := u.version; result != nil {
+		w.inspector.versions[result.path] = result.version
+		return
+	}
+	if next := u.providerProgress; next != nil {
+		if w.chat.ctx != nil && w.chat.ctx.Err() == nil {
+			w.details, w.activity = next.details, next.phase
+		}
+		return
+	}
 	if u.progress != "" {
 		w.runs.progress = u.progress
 		if !w.runs.browsing {

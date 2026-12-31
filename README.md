@@ -9,7 +9,7 @@ Inspect a Ferro project, run the compiler and ask a coding assistant about the r
 On Apple Silicon or Linux arm64 and amd64, download and run the [installer](install.sh).
 
 ```sh
-curl -fsSL https://github.com/Helms-AI/ferro-tui/releases/download/v0.7.0/install.sh -o install-ferro-tui.sh
+curl -fsSL https://github.com/Helms-AI/ferro-tui/releases/download/v0.8.0/install.sh -o install-ferro-tui.sh
 sh install-ferro-tui.sh
 ~/.local/bin/ferro-tui doctor
 ~/.local/bin/ferro-tui .
@@ -48,11 +48,14 @@ Choose **Design with** your active agent to generate a custom form, or start fro
 | Ctrl+E · Ctrl+S in Mods | Edit the manifest · validate, save and reload |
 | Ctrl+T · Ctrl+X | Recheck the project · return from comparison |
 | Ctrl+K | Choose agents, edit one question and preview the shared context |
-| Ctrl+Y | Restore an interrupted message and its attachment for review |
+| / · @ in Chat | Find commands and Mods · attach project files |
+| Ctrl+R · Ctrl+Y in Chat | Search prompts · restore an interrupted request or edit the next follow-up |
+| /details · /queue | Inspect providers · manage queued messages |
+| /save-chat · /resume | Save or resume a local conversation |
 | ← and → · Space · p in diff review | Select a hunk · include or exclude · preview the result |
 | Tab · Shift+Tab | Focus the next or previous pane, including panes hidden at narrow widths |
 | Ctrl+B · Ctrl+J | Split side by side · stack vertically |
-| Ctrl+O · Ctrl+R | Change the pane type · swap with the next pane |
+| Ctrl+O · Ctrl+P → Move pane forward | Change the pane type · swap with the next pane |
 | Drag a pane title | Drop on an edge to dock, or in the center to swap |
 | p · o · s in Source | Pin or unpin · open a file · open another file beside it |
 | / · n · N in Source | Find text · next matching line · previous matching line |
@@ -68,10 +71,12 @@ Use **Ctrl+P** for layout actions if a terminal multiplexer intercepts a shortcu
 
 ## Agents and permissions
 
+Use **F5 → Provider details** or `/details` to inspect a CLI and its reported model, token usage, costs, tools and limits where available. Browse with ← and → without switching agents. See [Chat and provider details](docs/CHAT.md).
+
 - **Read only** disables assistant edits. **Review** lets you choose hunks and preview the result. **Auto edit** requires confirmation each session. On restart, the saved Review or Read only policy returns. Older saved Auto edit settings reset to Review. An edit proposed from a staged agent answer always waits for review. Each edit can modify one existing, writable, non-hidden `.ferro` file. In Chat, `/undo` offers one restore point in the current session and refuses to overwrite later changes.
 - **F8 Agents** opens installed providers in separate read-only conversations. Each gets its own draft and history. Only the main Chat can propose actions, layouts or edits for approval. See [agent panes and review controls](docs/WORKSPACE.md#agent-panes).
 - The adapters invoke Codex in a read-only sandbox and Claude Code in restricted plan mode. Authenticate in your agent CLI separately. For Ollama, install a local model and set `FERRO_TUI_OLLAMA_MODEL` to its name. Ollama receives the prompt and attached context, with no filesystem tools.
-- Agents can read project data according to their own permissions and may send it to their providers. The TUI keeps conversation history in memory. A direct source or tool attachment goes into the next prompt. A shared diagnostic stays with its comparison. A staged agent answer stays with Chat follow-ups. Esc detaches the snapshot. Follow-up edits still require review. The provider may retain its own records. Switch agents or use `/new` to clear the local conversation.
+- Agents can read project data according to their own permissions and may send it to their providers. The TUI keeps conversation history in memory unless you confirm a local plain-text save with `/save-chat`. A direct source or tool attachment goes into the next prompt. A shared diagnostic stays with its comparison. A staged agent answer stays with Chat follow-ups. Esc detaches the snapshot. Follow-up edits still require review. The provider may retain its own records. Switch agents or use `/new` to clear the local conversation.
 - Tests execute project code. Builds write `ferro-app`. Both require confirmation. Private tools also require approval every time, including in Auto edit. Only use trusted projects, tools and agent installations.
 
 ## Further reading

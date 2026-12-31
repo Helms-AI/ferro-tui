@@ -39,6 +39,9 @@ func (w *workspace) key(k *tcell.EventKey) {
 		return
 	}
 	key := k.Key()
+	if key != tcell.KeyUp && key != tcell.KeyDown {
+		w.chat.recall = promptRecall{}
+	}
 	if w.pointer.drag != nil {
 		w.pointer.cancel()
 		if key == tcell.KeyEscape {
@@ -157,7 +160,7 @@ func (w *workspace) key(k *tcell.EventKey) {
 			w.cancel()
 			w.notice = "Stopping…"
 		} else {
-			w.quit = true
+			w.guardChat("Quit", func() { w.quit = true })
 		}
 		return
 	}
@@ -167,6 +170,9 @@ func (w *workspace) key(k *tcell.EventKey) {
 		} else {
 			w.menuKey(k)
 		}
+		return
+	}
+	if w.menu == "" && w.active().Pane == "chat" && w.completeKey(k) {
 		return
 	}
 	if key == tcell.KeyEscape {
@@ -261,7 +267,11 @@ func (w *workspace) key(k *tcell.EventKey) {
 	case tcell.KeyCtrlO:
 		w.menuAt("Choose pane")
 	case tcell.KeyCtrlR:
-		w.move()
+		if w.active().Pane == "chat" {
+			w.menuAt(promptMenu)
+		} else {
+			w.move()
+		}
 	case tcell.KeyCtrlF:
 		w.zoom = !w.zoom
 	case tcell.KeyCtrlG:
@@ -269,6 +279,8 @@ func (w *workspace) key(k *tcell.EventKey) {
 	case tcell.KeyCtrlY:
 		if w.active().Pane == "agent" {
 			w.retrySide()
+		} else if w.active().Pane == "chat" && len(w.chat.queue) > 0 && !w.chatRetryAvailable() {
+			w.editFollowup(0)
 		} else {
 			w.retryChat()
 		}
@@ -300,6 +312,13 @@ func (w *workspace) page(key tcell.Key) {
 	}
 }
 func (w *workspace) menuKey(k *tcell.EventKey) {
+	if w.menu == detailsMenu {
+		w.providerKey(k)
+		return
+	}
+	if w.menu == queueMenu && w.queueKey(k.Key()) {
+		return
+	}
 	if w.menu == "Stage in Chat" {
 		w.handoffKey(k)
 		return
@@ -413,7 +432,9 @@ func (w *workspace) paneKey(k *tcell.EventKey) {
 		case key == tcell.KeyEnter:
 			w.submit()
 		case d != 0:
-			w.draft.vertical(d)
+			if !w.recallPrompt(d) {
+				w.draft.vertical(d)
+			}
 		case key == tcell.KeyRune && len(w.draft.runes) >= inputLimit:
 			w.notice = "Message limit · 16,384 characters"
 		default:

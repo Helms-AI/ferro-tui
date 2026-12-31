@@ -74,6 +74,12 @@ func (w *workspace) reconcileForm(e mod.Entry) {
 	}
 	w.mods.forms[e.ID] = f
 }
+func (n *node) addMod(id string) *node {
+	n.divide("row", "mod")
+	n.B.Mod = id
+	return n.B
+}
+
 func (w *workspace) openMod(id string) {
 	e := w.modNamed(id)
 	if e == nil || e.Disabled || e.Problem != "" {
@@ -91,9 +97,7 @@ func (w *workspace) openMod(id string) {
 		}
 	}
 	old := w.layout.clone()
-	n := w.active()
-	n.divide("row", "mod")
-	n.B.Mod = id
+	w.active().addMod(id)
 	if err := w.layout.validate(0); err != nil {
 		w.layout = old
 		w.notice = "Close a pane first"

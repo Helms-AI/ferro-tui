@@ -25,6 +25,7 @@ type modCall struct {
 }
 
 type modOffer struct {
+	original            map[string]string
 	provider            agent.Provider
 	model, path, digest string
 }
@@ -32,7 +33,7 @@ type chatModReview struct {
 	offer    modOffer
 	entry    mod.Entry
 	command  mod.Command
-	original map[string]string
+	issue    string
 	inputs   map[string]*editor
 	index    int
 	toolPath string
@@ -58,7 +59,8 @@ func (w *workspace) describeChatMods(b *strings.Builder) {
 	}
 	remaining := 64 << 10
 	for _, e := range w.mods.entries {
-		if !e.CanShare(provider.ID) {
+		form := w.mods.forms[e.ID]
+		if form == nil || !e.CanShare(provider.ID) {
 			continue
 		}
 		description, err := json.Marshal(e.ChatSpec())
@@ -71,7 +73,7 @@ func (w *workspace) describeChatMods(b *strings.Builder) {
 		b.Write(description)
 		b.WriteByte('\n')
 		remaining -= len(description) + 1
-		w.chat.offered[e.ID] = modOffer{provider, w.prefs.Models[provider.ID], e.Path, e.Digest}
+		w.chat.offered[e.ID] = modOffer{provider: provider, model: w.prefs.Models[provider.ID], path: e.Path, digest: e.Digest, original: form.values()}
 	}
 }
 
@@ -107,7 +109,7 @@ func (w *workspace) modSummary(body string) string {
 	return "Mod action"
 }
 
-var errModChanged = errors.New("Mod or inputs changed · ask again in Chat")
+var errModChanged = errors.New("Tool changed · ask again in Chat")
 
 func (w *workspace) proposeMod(body string) (*chatModReview, error) {
 	call, err := parseModCall(body)
@@ -123,7 +125,7 @@ func (w *workspace) proposeMod(body string) (*chatModReview, error) {
 	if i < 0 {
 		return nil, errors.New("unknown Mod command")
 	}
-	review := &chatModReview{offer: offer, entry: *e, command: e.Commands[i], original: f.values(), inputs: make(map[string]*editor)}
+	review := &chatModReview{offer: offer, entry: *e, command: e.Commands[i], inputs: make(map[string]*editor)}
 	for _, field := range e.Fields {
 		value, ok := call.Fields[field.ID]
 		if !ok {
@@ -166,11 +168,29 @@ func (r *chatModReview) values() map[string]string {
 	return values
 }
 
+// The same JSON may arrive for a different local snapshot. Preserve edits
+// only when both turns refer to exactly the same operation and form.
+func (r *chatModReview) sameOffer(next *chatModReview) bool {
+	if r == nil || next == nil {
+		return false
+	}
+	a, b := r.offer, next.offer
+	return a.provider == b.provider && a.model == b.model && a.path == b.path &&
+		a.digest == b.digest && maps.Equal(a.original, b.original) &&
+		r.toolPath == next.toolPath && r.toolInfo == next.toolInfo
+}
+
 func (r *chatModReview) resolve(w *workspace, values map[string]string) (mod.Invocation, error) {
 	e, f := w.modNamed(r.entry.ID), w.mods.forms[r.entry.ID]
 	provider := w.provider()
-	if r.offer.provider != provider || r.offer.model != w.prefs.Models[provider.ID] || e == nil || !e.ChatEnabled || !e.Supports(provider.ID) || e.Path != r.offer.path || e.Digest != r.offer.digest || f == nil || !maps.Equal(f.values(), r.original) || !maps.Equal(r.values(), values) {
-		return mod.Invocation{}, errModChanged
+	if r.offer.provider != provider || r.offer.model != w.prefs.Models[provider.ID] {
+		return mod.Invocation{}, errors.New("Provider changed · ask again")
+	}
+	if e == nil || !e.ChatEnabled || !e.Supports(provider.ID) || e.Path != r.offer.path || e.Digest != r.offer.digest {
+		return mod.Invocation{}, errors.New("Mod changed · check F9 and ask again")
+	}
+	if f == nil || !maps.Equal(f.values(), r.offer.original) || !maps.Equal(r.values(), values) {
+		return mod.Invocation{}, errors.New("Mod inputs changed · ask again")
 	}
 	v, err := e.InvokeChat(provider.ID, r.command.ID, values)
 	if err == nil && r.toolPath != "" {
@@ -198,10 +218,22 @@ func (w *workspace) confirmModReview(r *chatModReview) {
 		w.notice = "Finish the active task first"
 		return
 	}
+	r.issue = ""
 	values := r.values()
 	v, err := r.resolve(w, values)
 	if err != nil {
+		var input *mod.InputError
+		if errors.As(err, &input) {
+			r.issue = input.Hint
+			if i := slices.IndexFunc(r.entry.Fields, func(f mod.Field) bool { return f.ID == input.FieldID }); i >= 0 {
+				r.index = i
+			}
+			return
+		}
 		w.dropModReview(err.Error())
+		return
+	}
+	if !w.roomForChatMod(r, v.Action) {
 		return
 	}
 	confirm := func(cmd runner.Command) {
@@ -226,6 +258,9 @@ func (w *workspace) confirmModReview(r *chatModReview) {
 				w.dropModReview(err.Error())
 				return
 			}
+			if !w.roomForChatMod(r, final.Action) {
+				return
+			}
 			w.openMod(r.entry.ID)
 			if w.active().Mod != r.entry.ID {
 				return
@@ -237,11 +272,13 @@ func (w *workspace) confirmModReview(r *chatModReview) {
 			f.chosen = len(r.entry.Fields) + slices.IndexFunc(r.entry.Commands, func(c mod.Command) bool { return c.ID == r.command.ID })
 			f.chooseCommand(&r.entry)
 			w.dropModReview("")
+			receipt := w.beginModReceipt(r)
 			if final.Action == "render" {
+				receipt.rendered(final.Template)
 				w.renderMod(f, r.command.ID, final)
 				return
 			}
-			w.startModTool(modRequest{r.entry, r.command.ID, r.offer.provider.ID, values}, cmd)
+			w.startModTool(modRequest{source: r.entry, command: r.command.ID, provider: r.offer.provider.ID, fields: values, receipt: receipt}, cmd)
 		})
 	}
 	if v.Action == "render" {
