@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
+	"strings"
 
 	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/runner"
 )
@@ -42,9 +43,44 @@ type preferences struct {
 	ModDirectory                      string `json:"mod_directory,omitempty"`
 	Start, Agent, Theme, Mode, Effort string
 	Models                            map[string]string
+	Efforts                           map[string]string `json:"Efforts,omitempty"`
 	Layouts                           map[string]node
 	priorMode                         string
 	resetAuto                         bool
+}
+
+func effortChoices(id string) []string {
+	switch id {
+	case "codex":
+		return []string{"Default", "None", "Minimal", "Low", "Medium", "High", "Extra high"}
+	case "claude":
+		return []string{"Default", "Low", "Medium", "High", "Extra high", "Max"}
+	}
+	return nil
+}
+
+// The original shared setting remains the fallback for providers that have
+// not received an explicit choice since upgrading.
+func (p preferences) effort(id string) string {
+	choices := effortChoices(id)
+	if value := p.Efforts[id]; slices.Contains(choices, value) {
+		return value
+	}
+	if slices.Contains(choices, p.Effort) {
+		return p.Effort
+	}
+	return "Default"
+}
+
+func (p preferences) requestEffort(id string) string {
+	value := p.effort(id)
+	switch value {
+	case "Default":
+		return ""
+	case "Extra high":
+		return "xhigh"
+	}
+	return strings.ToLower(value)
 }
 
 func (p preferences) withoutApproval() preferences {

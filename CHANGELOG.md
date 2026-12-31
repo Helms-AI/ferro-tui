@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.9.0]
+
+- Read a compact usage summary beneath each completed reply. Browse individual turn reports in `/details` with **[** and **]**. Request data comes first, including provider-specific cache counts and timing.
+- Distinguish Claude message usage from final request totals. Valid metrics survive malformed optional fields. Reported rate warnings include reset times when available. Recognized provider failures include recovery steps.
+- See when history is shortened or omitted. Keep your place while replies stream and return to the latest output with **Ctrl+End**.
+- Copy an original reply with `/copy` or choose a block with `/copy code`.
+- Configure models and reasoning effort per provider. Agent panes handle supported commands locally and keep unknown slash commands in the editor.
+
 ## [0.8.0]
 
 - Compose longer messages, find commands and Mods with `/`, preview multiple `@` files, and recall prompts with ↑ or **Ctrl+R**.

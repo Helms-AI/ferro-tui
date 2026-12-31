@@ -5,6 +5,7 @@ import (
 	"maps"
 	"regexp"
 	"slices"
+	"time"
 )
 
 // Details is a sanitized snapshot for one invocation. A missing numeric value
@@ -14,6 +15,9 @@ type Details struct {
 	PermissionMode, Effort, ServiceTier string
 	Tools                               []string
 	ToolCalls                           int
+	// MessageUsage marks the latest Claude message's token counts when
+	// request-wide totals have not yet been reported.
+	MessageUsage bool
 
 	InputTokens, OutputTokens, ReasoningTokens *int64
 	CachedTokens, CacheWriteTokens             *int64
@@ -31,52 +35,68 @@ type Details struct {
 // DetailsObserver consumes read-only snapshots in order on the stream goroutine.
 type DetailsObserver func(Details)
 
+// The wire format evolves independently for each provider. Decode optional
+// metadata one field at a time, keeping an ill-typed value absent rather
+// than allowing a partial decode to masquerade as a reported zero.
+type optional[T comparable] struct {
+	value T
+}
+
+func (f *optional[T]) UnmarshalJSON(data []byte) error {
+	var value T
+	*f = optional[T]{}
+	if json.Unmarshal(data, &value) == nil {
+		f.value = value
+	}
+	return nil
+}
+
 // Keep metadata separate from the answer decoder. A provider adding a
 // new usage shape must not make an otherwise valid answer unreadable.
 type tokenReport struct {
-	Input     *int64 `json:"input_tokens"`
-	Output    *int64 `json:"output_tokens"`
-	Cached    *int64 `json:"cached_input_tokens"`
-	Read      *int64 `json:"cache_read_input_tokens"`
-	Write     *int64 `json:"cache_creation_input_tokens"`
-	Reasoning *int64 `json:"reasoning_output_tokens"`
-	Tier      string `json:"service_tier"`
+	Input     optional[*int64] `json:"input_tokens"`
+	Output    optional[*int64] `json:"output_tokens"`
+	Cached    optional[*int64] `json:"cached_input_tokens"`
+	Read      optional[*int64] `json:"cache_read_input_tokens"`
+	Write     optional[*int64] `json:"cache_creation_input_tokens"`
+	Reasoning optional[*int64] `json:"reasoning_output_tokens"`
+	Tier      optional[string] `json:"service_tier"`
 }
 
 type modelReport struct {
-	Context   *int64   `json:"contextWindow"`
-	MaxOutput *int64   `json:"maxOutputTokens"`
-	Input     *int64   `json:"inputTokens"`
-	Output    *int64   `json:"outputTokens"`
-	Cached    *int64   `json:"cacheReadInputTokens"`
-	Write     *int64   `json:"cacheCreationInputTokens"`
-	Searches  *int64   `json:"webSearchRequests"`
-	Cost      *float64 `json:"costUSD"`
+	Context   optional[*int64]   `json:"contextWindow"`
+	MaxOutput optional[*int64]   `json:"maxOutputTokens"`
+	Input     optional[*int64]   `json:"inputTokens"`
+	Output    optional[*int64]   `json:"outputTokens"`
+	Cached    optional[*int64]   `json:"cacheReadInputTokens"`
+	Write     optional[*int64]   `json:"cacheCreationInputTokens"`
+	Searches  optional[*int64]   `json:"webSearchRequests"`
+	Cost      optional[*float64] `json:"costUSD"`
 }
 
 type limitReport struct {
-	Type            string   `json:"rateLimitType"`
-	Status          string   `json:"status"`
-	OverageStatus   string   `json:"overageStatus"`
-	ResetsAt        *int64   `json:"resetsAt"`
-	OverageResetsAt *int64   `json:"overageResetsAt"`
-	UsingOverage    *bool    `json:"isUsingOverage"`
-	Utilization     *float64 `json:"utilization"`
+	Type            optional[string]   `json:"rateLimitType"`
+	Status          optional[string]   `json:"status"`
+	OverageStatus   optional[string]   `json:"overageStatus"`
+	ResetsAt        optional[*int64]   `json:"resetsAt"`
+	OverageResetsAt optional[*int64]   `json:"overageResetsAt"`
+	UsingOverage    optional[*bool]    `json:"isUsingOverage"`
+	Utilization     optional[*float64] `json:"utilization"`
 }
 
 type detailsReport struct {
-	Model      string                 `json:"model"`
-	Version    string                 `json:"claude_code_version"`
-	Permission string                 `json:"permissionMode"`
-	Effort     string                 `json:"effort"`
-	Tools      []string               `json:"tools"`
-	Usage      tokenReport            `json:"usage"`
-	RateLimit  *limitReport           `json:"rate_limit_info"`
-	Models     map[string]modelReport `json:"modelUsage"`
-	Turns      *int64                 `json:"num_turns"`
-	Duration   *int64                 `json:"duration_ms"`
-	API        *int64                 `json:"duration_api_ms"`
-	Cost       *float64               `json:"total_cost_usd"`
+	Model      optional[string]       `json:"model"`
+	Version    optional[string]       `json:"claude_code_version"`
+	Permission optional[string]       `json:"permissionMode"`
+	Effort     optional[string]       `json:"effort"`
+	Tools      json.RawMessage        `json:"tools"`
+	Usage      optional[tokenReport]  `json:"usage"`
+	RateLimit  optional[*limitReport] `json:"rate_limit_info"`
+	Models     json.RawMessage        `json:"modelUsage"`
+	Turns      optional[*int64]       `json:"num_turns"`
+	Duration   optional[*int64]       `json:"duration_ms"`
+	API        optional[*int64]       `json:"duration_api_ms"`
+	Cost       optional[*float64]     `json:"total_cost_usd"`
 }
 
 var (
@@ -89,9 +109,9 @@ func reportable(pattern *regexp.Regexp, label string) bool {
 	return pattern.MatchString(label) && !privateIdentifier.MatchString(label)
 }
 
-func metric[T int64 | float64](dest **T, source *T) {
-	if source != nil && *source >= 0 {
-		*dest = source
+func metric[T int64 | float64](dest **T, source optional[*T]) {
+	if source.value != nil && *source.value >= 0 {
+		*dest = source.value
 	}
 }
 
@@ -115,17 +135,20 @@ func (s *activityStream) readDetails(raw []byte) {
 		return
 	}
 	d := &s.details
-	if reportable(reportedModel, report.Model) {
-		d.Model = report.Model
+	if reportable(reportedModel, report.Model.value) {
+		d.Model = report.Model.value
 	}
 	if d.ProviderID == "claude" {
-		if reportable(reportedLabel, report.Version) {
-			d.Version = report.Version
+		if reportable(reportedLabel, report.Version.value) {
+			d.Version = report.Version.value
 		}
-		if reportable(reportedLabel, report.Permission) {
-			d.PermissionMode = report.Permission
+		if reportable(reportedLabel, report.Permission.value) {
+			d.PermissionMode = report.Permission.value
 		}
-		for _, tool := range report.Tools {
+		var tools []optional[string]
+		_ = json.Unmarshal(report.Tools, &tools)
+		for _, rawTool := range tools {
+			tool := rawTool.value
 			switch tool {
 			case "Read", "Glob", "Grep":
 				if !slices.Contains(d.Tools, tool) {
@@ -133,28 +156,22 @@ func (s *activityStream) readDetails(raw []byte) {
 				}
 			}
 		}
-		metric(&d.CachedTokens, report.Usage.Read)
-		metric(&d.CacheWriteTokens, report.Usage.Write)
 		metric(&d.CostUSD, report.Cost)
 		metric(&d.Turns, report.Turns)
 		metric(&d.DurationMS, report.Duration)
 		metric(&d.APIDurationMS, report.API)
-		d.recordModels(report.Models)
-		if report.RateLimit != nil {
-			d.recordLimit(*report.RateLimit)
+		var models map[string]optional[*modelReport]
+		if json.Unmarshal(report.Models, &models) == nil {
+			d.recordModels(models)
 		}
-	} else {
-		metric(&d.CachedTokens, report.Usage.Cached)
+		if report.RateLimit.value != nil {
+			d.recordLimit(*report.RateLimit.value)
+		}
 	}
-	if reportable(reportedLabel, report.Effort) {
-		d.Effort = report.Effort
+	if reportable(reportedLabel, report.Effort.value) {
+		d.Effort = report.Effort.value
 	}
-	if reportable(reportedLabel, report.Usage.Tier) {
-		d.ServiceTier = report.Usage.Tier
-	}
-	metric(&d.InputTokens, report.Usage.Input)
-	metric(&d.OutputTokens, report.Usage.Output)
-	metric(&d.ReasoningTokens, report.Usage.Reasoning)
+	d.applyUsage(report.Usage.value, false)
 	s.publish()
 }
 
@@ -168,13 +185,14 @@ type ModelUsage struct {
 
 // RateLimit times are Unix seconds. Utilization is the reported fraction.
 type RateLimit struct {
+	ObservedAt                  time.Time
 	Type, Status, OverageStatus string
 	ResetsAt, OverageResetsAt   *int64
 	Utilization                 *float64
 	UsingOverage                *bool
 }
 
-func (d *Details) recordModels(models map[string]modelReport) {
+func (d *Details) recordModels(models map[string]optional[*modelReport]) {
 	if len(models) == 0 {
 		return
 	}
@@ -182,7 +200,7 @@ func (d *Details) recordModels(models map[string]modelReport) {
 	const maxModels = 32
 	d.Models = nil
 	for _, name := range slices.Sorted(maps.Keys(models)) {
-		if !reportable(reportedModel, name) {
+		if models[name].value == nil || !reportable(reportedModel, name) {
 			continue
 		}
 		if len(d.Models) == maxModels {
@@ -191,7 +209,7 @@ func (d *Details) recordModels(models map[string]modelReport) {
 			}
 			d.Models = d.Models[:maxModels-1]
 		}
-		row := models[name]
+		row := models[name].value
 		m := ModelUsage{Model: name}
 		metric(&m.InputTokens, row.Input)
 		metric(&m.OutputTokens, row.Output)
@@ -209,12 +227,12 @@ func (d *Details) recordModels(models map[string]modelReport) {
 }
 
 func (d *Details) recordLimit(r limitReport) {
-	if !reportable(reportedLabel, r.Type) || !reportable(reportedLabel, r.Status) {
+	if !reportable(reportedLabel, r.Type.value) || !reportable(reportedLabel, r.Status.value) {
 		return
 	}
-	window := RateLimit{Type: r.Type, Status: r.Status, UsingOverage: r.UsingOverage}
-	if reportable(reportedLabel, r.OverageStatus) {
-		window.OverageStatus = r.OverageStatus
+	window := RateLimit{Type: r.Type.value, Status: r.Status.value, UsingOverage: r.UsingOverage.value, ObservedAt: time.Now()}
+	if reportable(reportedLabel, r.OverageStatus.value) {
+		window.OverageStatus = r.OverageStatus.value
 	}
 	metric(&window.ResetsAt, r.ResetsAt)
 	metric(&window.OverageResetsAt, r.OverageResetsAt)

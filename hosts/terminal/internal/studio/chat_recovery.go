@@ -8,6 +8,7 @@ import (
 )
 
 type chatRecovery struct {
+	contextBudget    historyBudget
 	savedNames       []string
 	files            map[string]sourceStamp
 	receipts         []*modReceipt
@@ -71,7 +72,8 @@ func (w *workspace) finishChat(err error) {
 	if interrupted && len(w.history) > 0 {
 		w.history[len(w.history)-1].incomplete = true
 	}
-	w.history = append(w.history, turn{who: w.provider().Name, body: answer, incomplete: interrupted})
+	report := closedReport(w.details, w.started, false, false, interrupted, err)
+	w.history = append(w.history, turn{who: w.provider().Name, body: answer, incomplete: interrupted, report: report})
 	if interrupted {
 		w.chat.failed = w.chat.inFlight
 		w.notice = err.Error()

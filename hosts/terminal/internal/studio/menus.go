@@ -15,6 +15,9 @@ type option struct {
 }
 
 func (w *workspace) menuAt(name string) {
+	if name != copyMenu {
+		w.copyBlocks = nil
+	}
 	if name == "Runs" {
 		w.refreshSources()
 	}
@@ -23,6 +26,7 @@ func (w *workspace) menuAt(name string) {
 		w.runs.held = nil
 	}
 	w.menu = name
+	w.choiceProvider = providerPicker{}
 	w.choice = 0
 	w.query.set("")
 	w.input = nil
@@ -43,9 +47,11 @@ func (w *workspace) pick(id string) {
 func (w *workspace) selectProvider(id string) {
 	if w.prefs.Agent != id {
 		w.draft.set("")
-		w.inspector.remember(w.details)
-		w.details = w.inspector.previous[id]
-		delete(w.inspector.previous, id)
+		w.inspector.remember(w.mainReport())
+		w.details = agent.Details{}
+		if previous := w.inspector.previous[id]; previous != nil {
+			w.details = previous.details
+		}
 		w.history = nil
 		w.chat = chatRecovery{}
 		w.proposal = proposal{}
@@ -58,10 +64,21 @@ func (w *workspace) selectProvider(id string) {
 	w.persist()
 }
 func (w *workspace) options() []option {
+	if c := w.choiceProvider; c.setting != "" && w.menu == c.title() {
+		return w.providerChoices(c)
+	}
 	var rows []option
 	add := func(name, value string, fn func()) { rows = append(rows, option{name, value, fn}) }
 	next := func(list []string, v string) string { return list[(slices.Index(list, v)+1)%len(list)] }
 	switch w.menu {
+	case copyMenu:
+		for i, block := range w.copyBlocks {
+			add(fmt.Sprintf("Block %d", i+1), block.label, func() {
+				w.menuAt("")
+				w.copyText(block.body)
+			})
+		}
+		return rows
 	case savedChats:
 		for _, name := range w.chat.savedNames {
 			add(name, w.agentName(), func() { w.resumeConversation(name) })
@@ -136,10 +153,10 @@ func (w *workspace) options() []option {
 				model = "Default"
 			}
 			add("Model", model, func() {
-				w.field("Model name", func(v string) { w.prefs.Models[id] = v; w.persist(); w.menuAt("Settings") })
+				w.openProviderPicker(providerPicker{id: id, setting: modelSetting, fromSettings: true})
 			})
-			if id != "ollama" {
-				add("Reasoning effort", w.prefs.Effort, func() { w.prefs.Effort = next(efforts, w.prefs.Effort); w.persist() })
+			if len(effortChoices(id)) > 0 {
+				add("Reasoning effort", w.prefs.effort(id), func() { w.openProviderPicker(providerPicker{id: id, setting: effortSetting, fromSettings: true}) })
 			}
 		}
 		layoutName := w.name
@@ -197,6 +214,9 @@ func (w *workspace) options() []option {
 		add("Toggle full size", "Ctrl+F", func() { w.menu = ""; w.zoom = !w.zoom })
 		add("Generate a layout", "AI", func() { w.show("chat"); w.draft.set("Design a ferro-ui layout for ") })
 		if w.menu == "Commands" {
+			if n := w.active(); (n.Pane == "chat" || n.Pane == "agent") && n.local().scroll > 0 {
+				add("Jump to latest", "Ctrl+End", w.jumpToLatest)
+			}
 			add("Create Mod", "", func() { w.createMod("") })
 			add("Manage Mods", "F9", func() { w.menuAt("Mods") })
 			add("Settings", "F5", func() { w.menuAt("Settings") })
@@ -220,6 +240,16 @@ func (w *workspace) options() []option {
 				add("Restore interrupted request", "Ctrl+Y", func() { w.menuAt(""); w.retryChat() })
 			}
 			add("Search prompt history", "Ctrl+R", func() { w.menuAt(promptMenu) })
+			if pane := w.active(); pane.Pane == "chat" || pane.Pane == "agent" {
+				id := ""
+				if pane.Pane == "agent" {
+					id = pane.Agent
+				}
+				if w.latestReply(id) != "" {
+					add("Copy last reply", "/copy", func() { w.menuAt(""); w.copyAnswer(id, "") })
+					add("Copy code block", "/copy code", func() { w.menuAt(""); w.copyAnswer(id, "code") })
+				}
+			}
 			if len(w.agents) > 0 {
 				add(detailsMenu, "/details", func() { w.providerDetails("") })
 			}
@@ -381,6 +411,7 @@ func (w *workspace) clear() {
 		return
 	}
 	w.details = agent.Details{}
+	delete(w.inspector.previous, w.provider().ID)
 	w.history = nil
 	w.chat = chatRecovery{}
 	w.proposal = proposal{}
@@ -404,7 +435,7 @@ func (w *workspace) submit() {
 	}
 	name, arg, _ := strings.Cut(text[1:], " ")
 	arg = strings.TrimSpace(arg)
-	if w.chatCommand(name, arg) {
+	if w.providerCommand(w.provider().ID, name, arg, &w.draft) || w.chatCommand(name, arg) {
 		return
 	}
 	if name == "layout" && arg != "" {

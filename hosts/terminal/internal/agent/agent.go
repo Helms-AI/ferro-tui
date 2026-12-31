@@ -31,12 +31,31 @@ const ollamaModel = "FERRO_TUI_OLLAMA_MODEL"
 
 var validModel = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$`)
 
+// ValidModel checks the CLI adapter's model syntax. An empty model selects
+// the provider default, including the configured local default for Ollama.
+func ValidModel(providerID, model string) bool {
+	switch providerID {
+	case "codex":
+	case "claude":
+		if base, ok := strings.CutSuffix(model, "[1m]"); ok {
+			return validModel.MatchString(base)
+		}
+	case "ollama":
+		if strings.Contains(strings.ToLower(model), "cloud") {
+			return false
+		}
+	default:
+		return false
+	}
+	return model == "" || validModel.MatchString(model)
+}
+
 // Discover uses a fixed preference order. Installed applications and config
 // directories alone do not guarantee a usable CLI.
 func Discover() []Provider {
 	var result []Provider
 	for _, p := range []Provider{{ID: "codex", Name: "Codex"}, {ID: "claude", Name: "Claude Code"}, {ID: "ollama", Name: "Ollama"}} {
-		if p.ID == "ollama" && !validModel.MatchString(os.Getenv(ollamaModel)) {
+		if model := os.Getenv(ollamaModel); p.ID == "ollama" && (model == "" || !ValidModel(p.ID, model)) {
 			continue
 		}
 		path, err := exec.LookPath(p.ID)
@@ -56,7 +75,7 @@ func arguments(req Request) ([]string, error) {
 	if strings.TrimSpace(req.Prompt) == "" || len(req.Prompt) > 1<<20 || !utf8.ValidString(req.Prompt) {
 		return nil, errors.New("enter a non-empty prompt up to 1 MiB")
 	}
-	if req.Model != "" && !validModel.MatchString(req.Model) {
+	if req.Model != "" && !ValidModel(p.ID, req.Model) {
 		return nil, errors.New("invalid model name")
 	}
 	switch req.Effort {
@@ -87,7 +106,7 @@ func arguments(req Request) ([]string, error) {
 		if model == "" {
 			model = os.Getenv(ollamaModel)
 		}
-		if !validModel.MatchString(model) || strings.Contains(strings.ToLower(model), "cloud") {
+		if model == "" || !ValidModel(p.ID, model) {
 			return nil, errors.New("select an installed local Ollama model")
 		}
 		return []string{"run", model, "--hidethinking", "--nowordwrap"}, nil
@@ -143,7 +162,7 @@ func Stream(ctx context.Context, req Request, emit func(string)) error {
 		}
 		if err := check.Run(); err != nil {
 			if ctx.Err() != nil {
-				return ctx.Err()
+				return contextFailure(ctx.Err())
 			}
 			return errors.New("start Ollama and install the selected model first")
 		}
@@ -157,7 +176,7 @@ func Stream(ctx context.Context, req Request, emit func(string)) error {
 	}
 	if err := cmd.Start(); err != nil {
 		if ctx.Err() != nil {
-			return ctx.Err()
+			return contextFailure(ctx.Err())
 		}
 		return errors.New("cannot launch agent in this folder")
 	}
@@ -183,7 +202,7 @@ func Stream(ctx context.Context, req Request, emit func(string)) error {
 	}
 	runErr := cmd.Wait()
 	if ctx.Err() != nil {
-		return ctx.Err()
+		return contextFailure(ctx.Err())
 	}
 	if limit.N == 0 {
 		return errors.New("agent event stream exceeded 16 MiB")
@@ -192,7 +211,7 @@ func Stream(ctx context.Context, req Request, emit func(string)) error {
 		return readErr
 	}
 	if runErr != nil {
-		return errors.New("agent failed, check CLI version, sign-in and selected model")
+		return unknownFailure
 	}
 	if !answer.visible {
 		return errors.New("agent returned no answer")

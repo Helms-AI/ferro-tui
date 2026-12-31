@@ -207,9 +207,7 @@ func (w *workspace) designKey(k *tcell.EventKey) {
 		}
 		provider := w.provider()
 		req := agent.Request{Provider: provider, Prompt: designPrompt + z.description, Model: w.prefs.Models[provider.ID]}
-		if w.prefs.Effort != "Default" && provider.ID != "ollama" {
-			req.Effort = strings.ToLower(w.prefs.Effort)
-		}
+		req.Effort = w.prefs.requestEffort(provider.ID)
 		d.request = req
 		d.stage = designPreviewing
 		w.scroll = 0

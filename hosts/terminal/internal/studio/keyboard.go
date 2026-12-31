@@ -237,6 +237,10 @@ func (w *workspace) key(k *tcell.EventKey) {
 		w.menuKey(k)
 		return
 	}
+	if key == tcell.KeyEnd && k.Modifiers() == tcell.ModCtrl && (w.active().Pane == "chat" || w.active().Pane == "agent") {
+		w.jumpToLatest()
+		return
+	}
 	if w.diagnosticKey(k) {
 		return
 	}

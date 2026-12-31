@@ -23,12 +23,14 @@ const (
 type ActivityObserver func(Activity)
 
 type activityStream struct {
-	phase      Activity
-	details    Details
-	onActivity ActivityObserver
-	onDetails  DetailsObserver
-	seenTools  map[string]bool
-	active     []runningTool
+	phase       Activity
+	details     Details
+	onActivity  ActivityObserver
+	onDetails   DetailsObserver
+	seenTools   map[string]bool
+	active      []runningTool
+	finalReport bool
+	messageID   string // Correlation only. Never included in Details.
 }
 
 type runningTool struct {
@@ -175,8 +177,15 @@ func (s *activityStream) observe(e event, raw []byte) {
 				s.readDetails(raw)
 			}
 		case "result", "rate_limit_event":
+			if e.Type == "result" {
+				s.finalReport = true
+			}
 			s.readDetails(raw)
 		case "stream_event":
+			if e.Event.Type == "message_start" || e.Event.Type == "message_delta" {
+				s.readMessage(e, raw)
+				return
+			}
 			var meta toolMetadata
 			if e.Event.Type != "content_block_start" || json.Unmarshal(raw, &meta) != nil {
 				return
@@ -190,6 +199,9 @@ func (s *activityStream) observe(e event, raw []byte) {
 				s.change(claudeActivity(meta.ToolName))
 			}
 		case "assistant", "user":
+			if e.Type == "assistant" {
+				s.readMessage(e, raw)
+			}
 			var msg toolMetadata
 			if json.Unmarshal(raw, &msg) == nil {
 				for _, b := range msg.Message.Content {

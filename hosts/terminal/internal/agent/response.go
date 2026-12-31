@@ -47,17 +47,19 @@ type message struct {
 }
 
 type deltaEvent struct {
-	Type  string  `json:"type"`
-	Delta message `json:"delta"`
+	Type  string          `json:"type"`
+	Error json.RawMessage `json:"error"`
+	Delta message         `json:"delta"`
 }
 
 type event struct {
-	Type    string     `json:"type"`
-	Item    message    `json:"item"`
-	Event   deltaEvent `json:"event"`
-	Result  string     `json:"result"`
-	Subtype string     `json:"subtype"`
-	IsError bool       `json:"is_error"`
+	Error   json.RawMessage `json:"error"`
+	Type    string          `json:"type"`
+	Item    message         `json:"item"`
+	Event   deltaEvent      `json:"event"`
+	Result  string          `json:"result"`
+	Subtype string          `json:"subtype"`
+	IsError bool            `json:"is_error"`
 }
 
 func (r *response) read(id string, input io.Reader) error {
@@ -81,8 +83,8 @@ func (r *response) read(id string, input io.Reader) error {
 		if r.claude != nil && r.visible && claudeBoundary(e) {
 			r.claude.pending = true
 		}
-		if e.IsError || e.Type == "error" || e.Type == "turn.failed" || (e.Type == "result" && e.Subtype != "" && e.Subtype != "success") {
-			return errors.New("agent reported an error, check sign-in and selected model")
+		if e.failed() {
+			return e.failure(scanner.Bytes())
 		}
 		var text string
 		switch {
