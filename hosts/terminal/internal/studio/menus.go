@@ -15,6 +15,7 @@ type option struct {
 }
 
 func (w *workspace) menuAt(name string) {
+	w.mods.reselect = false
 	if w.menu == "Runs" {
 		w.runs.held = nil
 	}
@@ -42,12 +43,18 @@ func (w *workspace) options() []option {
 	add := func(name, value string, fn func()) { rows = append(rows, option{name, value, fn}) }
 	next := func(list []string, v string) string { return list[(slices.Index(list, v)+1)%len(list)] }
 	switch w.menu {
+	case "Mods":
+		add("Create Mod", "Chat", func() { w.createMod("") })
 	case "Runs":
 		if w.runs.active {
 			add(w.busy, "Live", w.showLive)
 		}
 		for _, item := range w.runs.reports() {
-			add(item.label, item.summary(), func() { w.showRun(item) })
+			detail := item.summary()
+			if item.stale(w.runs.revision) {
+				detail = "Stale · " + item.result.Outcome()
+			}
+			add(item.label, detail, func() { w.showRun(item) })
 		}
 	case "Agents":
 		if len(w.agents) > 1 {
@@ -56,7 +63,12 @@ func (w *workspace) options() []option {
 		for _, provider := range w.agents {
 			add(provider.Name, w.agentAction(provider.ID), func() { w.openAgent(provider) })
 		}
-		add("Ask selected agents", "Ctrl+K", w.askAgents)
+		if len(w.agents) > 0 {
+			add("Ask selected agents", "Ctrl+K", w.askAgents)
+		}
+		if w.parallel.prior != nil {
+			add("Back to workspace", "Ctrl+X", w.backToWorkspace)
+		}
 	case "Welcome", "Agent":
 		for _, a := range w.agents {
 			detail := "Installed"
@@ -154,9 +166,14 @@ func (w *workspace) options() []option {
 		add("Toggle full size", "Ctrl+F", func() { w.menu = ""; w.zoom = !w.zoom })
 		add("Generate a layout", "AI", func() { w.show("chat"); w.draft.set("Design a ferro-ui layout for ") })
 		if w.menu == "Commands" {
+			add("Create Mod", "", func() { w.createMod("") })
+			add("Manage Mods", "F9", func() { w.menuAt("Mods") })
 			add("Settings", "F5", func() { w.menuAt("Settings") })
 			add("Recent runs", "F7", func() { w.menuAt("Runs") })
 			add("Open agent panes", "F8", w.chooseAgents)
+			if w.parallel.prior != nil {
+				add("Back to workspace", "Ctrl+X", w.backToWorkspace)
+			}
 			if len(w.agents) > 0 {
 				add("Ask selected agents", "Ctrl+K", w.askAgents)
 			}
@@ -195,6 +212,7 @@ func (w *workspace) options() []option {
 			add(title(kind), "", func() { *w.active() = node{Pane: kind}; w.menu = ""; w.scroll = 0; w.remember() })
 		}
 	}
+	rows = w.includeMods(rows)
 	if w.filterMenu() && w.query.text() != "" {
 		q := strings.ToLower(w.query.text())
 		rows = slices.DeleteFunc(rows, func(r option) bool { return !strings.Contains(strings.ToLower(r.label+" "+r.detail), q) })
@@ -260,6 +278,19 @@ func (w *workspace) saveAs(name string) {
 	}
 }
 func (w *workspace) attach(kind string) {
+	if kind == "mod" {
+		item := w.modContext(w.active().Mod)
+		if item.body == "" {
+			w.notice = "Run an action first"
+			return
+		}
+		if w.attachment != "" {
+			w.ask("Replace attached context with "+item.label+"?", func() { w.attachText(item.label, item.body) })
+			return
+		}
+		w.attachText(item.label, item.body)
+		return
+	}
 	if kind == "agent" {
 		w.stageAgentReply()
 		return
@@ -282,6 +313,7 @@ func (w *workspace) attachText(name, body string) {
 		return
 	}
 	w.show("chat")
+	w.chat.attached = nil
 	w.attachment = body
 	w.attachmentName = name
 	w.notice = "Attached · " + name + " · Esc to remove"
@@ -302,6 +334,9 @@ func (w *workspace) clear() {
 }
 func (w *workspace) submit() {
 	text := strings.TrimSpace(w.draft.text())
+	if w.modChat(text) {
+		return
+	}
 	if text == "" {
 		return
 	}

@@ -9,13 +9,17 @@ import (
 
 type contextItem struct{ label, body string }
 type comparisonForm struct {
-	selected map[string]bool
-	context  contextItem
-	include  bool
+	selected   map[string]bool
+	context    contextItem
+	include    bool
+	diagnostic *diagnosticContext
+	excerpt    bool
 }
 
 func (w *workspace) comparisonContext() contextItem {
 	switch n := w.active(); n.Pane {
+	case "mod":
+		return w.modContext(n.Mod)
 	case "output":
 		if w.hasDiagnostics() {
 			d := w.diagnostics.items[w.diagnostics.selected]
@@ -44,6 +48,10 @@ func (w *workspace) askAgents() {
 		f.selected[p.ID] = w.parallel.session(p.ID).cancel == nil
 	}
 	f.include = f.context.body != ""
+	if f.include && w.active().Pane == "output" && w.hasDiagnostics() {
+		d := w.diagnostics.items[w.diagnostics.selected]
+		f.diagnostic = &diagnosticContext{item: d, excerpt: w.sourceExcerpt(d)}
+	}
 	w.parallel.form = f
 	w.menuAt("Ask agents")
 	if w.active().Pane == "chat" {
@@ -51,14 +59,23 @@ func (w *workspace) askAgents() {
 	}
 }
 
+func checkbox(yes bool) string {
+	if yes {
+		return "[x] "
+	}
+	return "[ ] "
+}
+
 func (w *workspace) recipients() []option {
 	f := &w.parallel.form
 	rows := make([]option, 0, len(w.agents)+1)
-	checkbox := func(yes bool) string {
-		if yes {
-			return "[x] "
-		}
-		return "[ ] "
+	if f.diagnostic != nil && f.diagnostic.excerpt.body != "" {
+		rows = append(rows, option{checkbox(f.excerpt) + "Source excerpt", "", func() {
+			f.excerpt = !f.excerpt
+			if f.excerpt {
+				f.include = true
+			}
+		}})
 	}
 	for _, p := range w.agents {
 		detail := ""
@@ -68,7 +85,12 @@ func (w *workspace) recipients() []option {
 		rows = append(rows, option{checkbox(f.selected[p.ID]) + p.Name, detail, func() { f.selected[p.ID] = !f.selected[p.ID] }})
 	}
 	if f.context.body != "" {
-		rows = append(rows, option{checkbox(f.include) + f.context.label, "Context", func() { f.include = !f.include }})
+		rows = append(rows, option{checkbox(f.include) + f.context.label, "Context", func() {
+			f.include = !f.include
+			if !f.include {
+				f.excerpt = false
+			}
+		}})
 	}
 	return rows
 }
@@ -129,6 +151,11 @@ func (w *workspace) previewQuestion() {
 	}
 	if f.include {
 		q.context = f.context
+		q.diagnostic = f.diagnostic
+		if f.excerpt {
+			src := f.diagnostic.excerpt
+			q.context.body += "\n\nSource · " + src.label + "\n" + src.body
+		}
 	}
 	var selected []agent.Provider
 	var names []string
@@ -169,16 +196,11 @@ func (w *workspace) stageAgentReply() {
 		return
 	}
 	body := s.history[len(s.history)-1].body
-	label := agentLabel(id) + " answer"
-	stage := func() {
-		w.attachText(label, body)
-		w.notice = label + " staged in Chat · " + w.agentName() + " · Esc to remove"
-	}
-	if w.attachment != "" {
-		w.ask("Replace "+w.attachmentName+" with the "+label+" in Chat?", stage)
+	if s.diagnostic != nil && len(s.history) >= 2 {
+		w.previewHandoff(id, body, s.history[len(s.history)-2].body, s.diagnostic)
 		return
 	}
-	stage()
+	w.stageReply(contextItem{label: agentLabel(id) + " answer", body: body}, nil)
 }
 
 func (w *workspace) retrySide() {

@@ -16,6 +16,12 @@ type Diagnostic struct {
 	Message string `json:"message"`
 }
 
+// HasDiagnosticReport distinguishes completed compiler diagnostics from
+// plain text, truncated output, cancellation and unsuccessful empty reports.
+func (r Result) HasDiagnosticReport() bool {
+	return r.interrupted == nil && r.Diagnostics != nil && (!r.Failed || len(r.Diagnostics) > 0)
+}
+
 // Discard malformed locations as a group. A partial list would hide errors.
 // A path changed by redaction must never become a different navigation target.
 func validated(items []Diagnostic) []Diagnostic {
@@ -34,7 +40,7 @@ func validated(items []Diagnostic) []Diagnostic {
 func inspectResult(cmd Command, raw []byte, failed bool) Result {
 	var r inspection
 	fallback := func() Result { return Result{Text: pretty(raw), Failed: failed} }
-	if json.Unmarshal(raw, &r) != nil || r.Schema > 1 {
+	if json.Unmarshal(raw, &r) != nil || r.Schema < 0 || r.Schema > 1 {
 		return fallback()
 	}
 	if r.Files != nil {
@@ -47,6 +53,12 @@ func inspectResult(cmd Command, raw []byte, failed bool) Result {
 	if len(items) == 0 {
 		if failed {
 			return fallback()
+		}
+		if cmd.Program == "ferro" && cmd.ID == "check" {
+			if r.OK == nil || !*r.OK || r.Diagnostics == nil {
+				return fallback()
+			}
+			return Result{Text: "Checks passed.", Diagnostics: r.Diagnostics}
 		}
 		return Result{Text: "Checks passed."}
 	}

@@ -151,3 +151,17 @@ func TestLocalFileBoundaries(t *testing.T) {
 		t.Fatal("accepted symlink directory")
 	}
 }
+
+func TestIsolation(t *testing.T) {
+	dir := setup(t)
+	if err := addon.Install(t.Context(), dir, ref, "demo"); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "addons", "bad.json"), []byte("{"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	cmds, err := addon.Load(dir)
+	if len(cmds) != 1 || cmds[0].ID != "private.demo" || err == nil || !strings.Contains(err.Error(), "bad.json") {
+		t.Fatal(cmds, err)
+	}
+}

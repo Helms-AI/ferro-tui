@@ -16,10 +16,14 @@ type layoutCheckpoint struct {
 	preset []byte
 }
 
-func (w *workspace) installDashboard(n node) {
+func (w *workspace) saveLayout() *layoutCheckpoint {
 	prior := &layoutCheckpoint{root: w.layout.clone(), name: w.name, focus: w.focus, zoom: w.zoom}
 	prior.preset, _ = json.Marshal(w.prefs.Layouts[w.name])
-	w.priorLayout = prior
+	return prior
+}
+
+func (w *workspace) installDashboard(n node) {
+	w.priorLayout = w.saveLayout()
 	w.layout = n
 	w.name = ""
 	w.focus = 0
@@ -34,6 +38,12 @@ func (w *workspace) undoDashboard() {
 		return
 	}
 	w.priorLayout = nil
+	w.restoreLayout(saved)
+	w.menuAt("")
+	w.notice = "Restored previous layout"
+}
+
+func (w *workspace) restoreLayout(saved *layoutCheckpoint) {
 	w.layout, w.name, w.focus, w.zoom = saved.root, saved.name, saved.focus, saved.zoom
 	// The user might have saved over this preset since accepting the
 	// dashboard. Keep the recovered layout unnamed in that case.
@@ -41,8 +51,6 @@ func (w *workspace) undoDashboard() {
 	if !bytes.Equal(current, saved.preset) {
 		w.name = ""
 	}
-	w.menuAt("")
-	w.notice = "Restored previous layout"
 }
 
 func (w *workspace) layoutReview() bool {

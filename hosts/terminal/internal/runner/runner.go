@@ -25,6 +25,7 @@ type Command struct {
 
 // Result is the terminal transcript of a completed tool invocation.
 type Result struct {
+	// Nil means no structured report. An empty, non-nil slice records a clean Check.
 	Diagnostics []Diagnostic
 	Text        string
 	Failed      bool
@@ -147,6 +148,12 @@ func Stream(ctx context.Context, dir, binDir string, cmd Command, observe Observ
 	proc.Stdout, proc.Stderr = &out, &stderr
 	err = runObserved(proc, &out, &stderr, observe)
 	result = format(cmd, out.buf.Bytes())
+	// A complete JSON prefix can precede a truncated stream or a process
+	// failure. Neither is reliable evidence that the check passed.
+	if cmd.ID == "check" && result.Diagnostics != nil && (out.clipped || stderr.clipped || err != nil && len(result.Diagnostics) == 0) {
+		result.Diagnostics = nil
+		result.Text = "Incomplete check report."
+	}
 	if err != nil && !stderr.clipped && cmd.Program == "ferro" && cmd.Risk != "private" &&
 		(cmd.ID == "build" || cmd.ID == "test") {
 		result.Diagnostics = compileErrors(stderr.buf.String())

@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.6.0]
+
+- Create a Mod in Chat, choose a menu and dock its form. The wizard remembers the parent folder. Start offline or ask an assistant to design a form. Edit with **Ctrl+E** and save with **Ctrl+S**.
+- Generate provider bindings for recognized CLI plugins. **F9** shows discovery progress and recovery options. Executables require approval on each run. Invalid Mods and private add-ons are isolated.
+- Read Markdown in Chat, comparison panes and Mod results, including responsive tables and code. Attachments and reviews keep the original text.
+- After applying or undoing a source edit, see stale reports immediately. **Ctrl+T** checks whether the original diagnostic cleared, moved or remains.
+- Preview the answer, question, diagnostic and optional source excerpt with **Ctrl+G**. **Ctrl+X** returns from a comparison to the previous workspace.
+
 ## [0.5.0]
 
 - Press **Ctrl+K** to ask selected agents the same question about a diagnostic, source preview or tool result. Inspect recipients and context before sending.

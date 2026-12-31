@@ -12,6 +12,7 @@ import (
 
 // State follows the leaf through moves and stays out of saved settings.
 type paneState struct {
+	reading                                        textAnchor
 	scroll, selection                              int
 	pinned, path, text, query                      string
 	matches                                        []int

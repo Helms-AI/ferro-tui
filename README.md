@@ -9,7 +9,7 @@ Inspect a Ferro project, run the compiler and ask a coding assistant about the r
 On Apple Silicon or Linux arm64 and amd64, download and run the [installer](install.sh).
 
 ```sh
-curl -fsSL https://github.com/Helms-AI/ferro-tui/releases/download/v0.5.0/install.sh -o install-ferro-tui.sh
+curl -fsSL https://github.com/Helms-AI/ferro-tui/releases/download/v0.6.0/install.sh -o install-ferro-tui.sh
 sh install-ferro-tui.sh
 ~/.local/bin/ferro-tui doctor
 ~/.local/bin/ferro-tui .
@@ -22,11 +22,17 @@ The TUI uses the agent CLIs you already have. The first launch offers Codex firs
 ## Try it in a trusted project
 
 1. Open **F3 Project**. Move through the Ferro files with the arrow keys. Press **Enter** to focus the source or **Ctrl+G** to attach the file preview to a message.
-2. Open **F4 Tools** and run **Check project**. Click an error to open its location. Select an error and press **Ctrl+K** to ask several agents. Press **Enter** to check the recipients and request, then **y** to send. In the pane you prefer, press **Ctrl+G** to attach its reply to Chat. Ask Chat to propose a fix.
-3. Open **F6 Review** to inspect a proposed change. Press **Enter** then **y** to accept, or **d** to discard. The default **Review** policy requires approval for edits.
+2. Open **F4 Tools** and run **Check project**. Click an error to open its location. Select an error and press **Ctrl+K** to ask several agents. Press **Enter** to check the recipients and request, then **y** to send. In the pane you prefer, press **Ctrl+G** to preview its answer, question, diagnostic and optional source excerpt. Press **Enter** to stage the selection in Chat. Ask Chat to propose a fix.
+3. Open **F6 Review** to inspect a proposed change. Press **Enter** then **y** to accept, or **d** to discard. Press **Ctrl+T** to recheck the original diagnostic. **Ctrl+X** returns to the previous workspace.
 4. In **F2 Chat**, try `/layout put chat on the left and a panel with check, test and contrast actions on the right`. Review the proposed panes before applying them. **Ctrl+P → Save layout as** keeps the arrangement. Choose it in **F5 → Startup view**.
 
 ![Toolbox with a passing project check](docs/tools.png)
+
+## Create a Mod
+
+Type `Create a mod called Project Checks. Put it in a new Quality menu.` in Chat. Choose a template, folder and menu position. Ferro remembers the parent folder for future Mods. The new form opens in a dockable pane. Edit it with **Ctrl+E**, save with **Ctrl+S** and watch it reload.
+
+Choose **Design with** your active agent to generate a custom form, or start from an offline template. [The Mod guide](docs/MODS.md) covers menus, custom panes, loading folders and automatic bindings for compatible CLI plugins.
 
 ## Controls
 
@@ -36,6 +42,9 @@ The TUI uses the agent CLIs you already have. The first launch offers Codex firs
 | F2 · F3 · F4 | Open Chat · Project · Tools |
 | F5 · F6 | Settings · review the pending proposal |
 | F7 · F8 | Recent runs and live output · independent agent panes |
+| F9 · F10–F12 | Manage Mods and inspect activity · open custom menus |
+| Ctrl+E · Ctrl+S in Mods | Edit the manifest · validate, save and reload |
+| Ctrl+T · Ctrl+X | Recheck the project · return from comparison |
 | Ctrl+K | Choose agents, edit one question and preview the shared context |
 | Ctrl+Y | Restore an interrupted message and its attachment for review |
 | ← and → · Space · p in diff review | Select a hunk · include or exclude · preview the result |
@@ -65,6 +74,9 @@ Use **Ctrl+P** for layout actions if a terminal multiplexer intercepts a shortcu
 
 ## Further reading
 
+- [Mods and provider bindings](docs/MODS-FORMAT.md)
+- [Markdown in the terminal](docs/MARKDOWN.md)
+- [Compare, hand off and verify a fix](docs/VERIFICATION.md)
 - [Workspace, commands and generated panels](docs/WORKSPACE.md)
 - [Public tools and platform matrix](docs/TOOLS.md)
 - [Private tools and GitHub registry](docs/ADDONS.md)
