@@ -33,12 +33,14 @@ type update struct {
 	err              error
 }
 type editor struct {
+	edits                   draftEdits
 	runes                   []rune
 	pos                     int
 	columns, firstRow, goal int
 }
 
 func (e *editor) set(s string) {
+	e.edits = draftEdits{}
 	e.runes = []rune(s)
 	e.pos, e.firstRow, e.goal = len(e.runes), 0, 0
 }
@@ -63,6 +65,8 @@ const (
 )
 
 type workspace struct {
+	links                                                  sourceLinks
+	pasteTarget                                            *editor
 	choiceProvider                                         providerPicker
 	clipboard                                              clipWriter
 	copyBlocks                                             []replyBlock

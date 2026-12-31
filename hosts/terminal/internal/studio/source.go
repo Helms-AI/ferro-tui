@@ -12,6 +12,9 @@ import (
 
 // State follows the leaf through moves and stays out of saved settings.
 type paneState struct {
+	citations                                      []citationHit
+	finder                                         *transcriptFinder
+	jump                                           exchangeJump
 	reading                                        textAnchor
 	scroll, selection                              int
 	pinned, path, text, query                      string

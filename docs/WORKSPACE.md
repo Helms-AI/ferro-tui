@@ -36,7 +36,7 @@ Use F8 and select **Compare installed agents** when two or more providers are av
 
 Each installed provider has one separate read-only thread in memory. Enter sends only the focused draft. Switch panes and send another while it runs. Esc stops the focused request. Use `/new` within a pane to clear that thread. A pane can remain active when hidden. Reopen it with F8. Saving the layout saves provider choices, never messages or drafts.
 
-The main Chat handles attachments, commands and edit proposals. Side conversations cannot approve changes or execute suggested actions. Codex and Claude Code can inspect the trusted workspace with their configured read permissions. Ollama receives text and requires a local model.
+Type @ in an agent pane to attach files or selected lines. Review the recipient and request before sending. Main Chat handles project commands and edit proposals. Side conversations cannot approve changes or execute suggested actions. Codex and Claude Code can inspect the trusted workspace with their configured read permissions. Ollama receives text and requires a local model.
 
 ### Ask several agents
 
@@ -55,15 +55,19 @@ Type `/` at the start of a Chat draft for commands and installed Mods. Use ↑ o
 
 Type `@` at the start of a word to find project files. Tab inserts a reference. Repeat for more files, or type a question such as `Compare @main.ferro and @"lib/new parser.ferro"`. Delete a reference to remove it. Email addresses and words starting with `@@` stay literal.
 
-With file references, Enter previews the recipient, filenames and full request, including any context already attached. Use **Ctrl+K** to choose several recipients. Scroll with PgUp or PgDn, press **y** to send or **n** to keep editing. Repeated references to a file share one copy. A missing or changed file stops the send so you can review again. References accept UTF-8 text from the project's `.ferro` file list, up to 64 KiB per file and 1 MiB for the full request. Hidden files and links are excluded.
+To send an excerpt, add a one-based line number or inclusive range. Try `@basket.ferro:13`, `@basket.ferro:5-12` or `@"lib/new parser.ferro":2-4`. You can add the range immediately after Tab completes the filename. The 64 KiB limit applies to the source file. Invalid ranges stop the request. Excerpts limit attached text. A provider with workspace access can still read the project.
 
-Enter sends. Ctrl+N or Alt+Enter inserts a newline. The editor expands with the draft and scrolls when it reaches its share of the pane. See [Chat controls and provider details](CHAT.md). Use the arrow keys within the draft and PgUp or PgDn for history. Pasted text preserves newlines. The editor warns when input exceeds 16,384 Unicode code points.
+With file references, Enter previews the recipient, filenames and full request, including any context already attached. Use **Ctrl+K** to choose several recipients. Scroll with PgUp or PgDn, press **y** to send or **n** to keep editing. Repeated references to the same file and range share one copy. A missing or changed file stops the send so you can review again. References accept UTF-8 text from the project's `.ferro` file list, up to 64 KiB per file and 1 MiB for the full request. Hidden files and links are excluded.
+
+Enter sends. Ctrl+N or Alt+Enter inserts a newline. The editor expands with the draft and scrolls when it reaches its share of the pane. See [Chat controls and provider details](CHAT.md). Use the arrow keys within the draft and PgUp or PgDn for history. Pasted text preserves newlines and indentation. The editor warns when input exceeds 16,384 Unicode code points.
 
 | Command | Effect |
 | --- | --- |
 | `/help` · `/tools` · `/agent` | Open shortcuts, tools or the agent picker |
 | `/details` | Inspect the current provider and browse earlier reports with [ and ] |
 | `/model` · `/effort` | Choose settings for the current provider |
+| `/find` · `/prev` · `/next` | Search questions and replies or move by exchange |
+| `/open` | Preview a project location cited by the assistant |
 | `/copy` · `/copy code` | Copy a completed reply or select a code block |
 | `/history` · `/queue` | Find prompts or edit follow-ups |
 | `/save-chat NAME` · `/resume` | Save completed exchanges locally or resume a saved Chat |

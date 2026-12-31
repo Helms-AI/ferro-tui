@@ -62,6 +62,14 @@ n / N              Next / previous matching line
 Chat
 Enter              Send message
 Ctrl+N / Alt+Enter Insert a newline
+Alt+B / Alt+F      Move by word
+Alt+Backspace / D  Delete word before / after
+Ctrl+Z / Alt+Y     Undo / redo typing
+@file.ferro:5-12   Preview selected lines
+Ctrl+S or /find    Find text in this pane
+Alt+↑ / Alt+↓      Previous / next exchange
+/prev · /next      Jump by exchange
+/open              Preview cited source
 ↑ ↓                Move within the message
 PgUp / PgDn        Scroll chat history
 Ctrl+End           Jump to the latest reply
@@ -101,16 +109,20 @@ Agent handoffs still need review before editing.`
 
 func (w *workspace) menuBox(p painter) rect {
 	width := min(68, p.w-4)
-	if w.menu == "Review" || w.menu == detailsMenu {
+	if w.menu == "Review" || w.menu == detailsMenu || w.menu == citationView {
 		width = min(112, p.w-4)
 	}
 	y := max(1, min((p.h-14)/3, 6))
-	if w.menu == "Review" || w.menu == "Shortcuts" || w.menu == detailsMenu {
+	if w.menu == "Review" || w.menu == "Shortcuts" || w.menu == detailsMenu || w.menu == citationView {
 		y = 1
 	}
 	return rect{(p.w - width) / 2, y, width, p.h - y - 3}
 }
 func (w *workspace) drawMenu(p painter) {
+	if w.menu == citationView {
+		w.drawCitedSource(p, w.menuBox(p))
+		return
+	}
 	if w.menu == detailsMenu {
 		w.drawProviderDetails(p, w.menuBox(p))
 		return
@@ -242,8 +254,17 @@ func (w *workspace) footer(width int) string {
 	if w.confirm != nil {
 		return "y Approve once   n Cancel   PgDn More"
 	}
+	if w.menu == "" && w.active().local().finder != nil {
+		if width < 60 {
+			return "↑↓ Match   Enter Next   Esc Back"
+		}
+		return "↑ Previous   ↓ / Enter Next   Esc Return to reading"
+	}
 	if w.menu == detailsMenu {
 		return w.providerHint(width)
+	}
+	if w.menu == citationView {
+		return "↑↓ Scroll   Enter Source   Esc Back"
 	}
 	if w.menu == modEditor {
 		return modEditorFooter(width)
@@ -327,6 +348,9 @@ func (w *workspace) footer(width int) string {
 		return "↑ ↓ Move   ← → Change   Enter Run   Ctrl+E Edit   Ctrl+G Stage result   Ctrl+K Ask agents   F9 Mods"
 	}
 	if w.active().Pane == "agent" {
+		if hint := w.completionHint(); hint != "" {
+			return hint
+		}
 		s := w.parallel.session(w.active().Agent)
 		if s.cancel != nil {
 			return "Esc Stop agent   Tab Next pane"
@@ -685,6 +709,16 @@ func (w *workspace) mouse(s tcell.Screen, e *tcell.EventMouse) {
 			return
 		}
 		switch t.pane.Pane {
+		case "chat", "agent":
+			state := t.pane.local()
+			if state.finder == nil {
+				for _, hit := range state.citations {
+					if y == hit.y && x >= hit.x && x < hit.end {
+						w.previewLocation(hit.projectLocation)
+						return
+					}
+				}
+			}
 		case "mod":
 			w.clickMod(t, row)
 		case "files":

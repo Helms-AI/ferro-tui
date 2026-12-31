@@ -12,7 +12,7 @@ The first release targets a single workflow. Open a trusted folder, run a Ferro 
 | Generated UI | Typed layout proposals with a preview and public action references | Unknown properties, excessive layouts and private actions fail closed |
 | Extensions | User-owned manifests and pinned GitHub registry artifacts | Digest, permission, input validation and cancellation tests |
 
-The [component roadmap](COMPONENTS.md) tracks subsequent workspace, review and multi-agent features through 0.9.0. The [Mod catalog](MODS.md) now supports live forms, menu placement and provider bindings.
+The [component roadmap](COMPONENTS.md) tracks subsequent workspace, review and multi-agent features through 0.10.0. The [Mod catalog](MODS.md) now supports live forms, menu placement and provider bindings.
 
 ## Architecture
 

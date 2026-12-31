@@ -70,4 +70,13 @@ The workspace controls shipped in [0.3.0](https://github.com/Helms-AI/ferro-tui/
 | [Reading and copying](CHAT.md#read-and-copy-answers) | Scroll up while an answer streams, jump back with Ctrl+End and choose a code block with /copy code. |
 | [Provider settings](CHAT.md#configure-a-provider) | Set /effort low in one agent pane. Inspect the other pane's effort choice. |
 
+## Working with conversations in 0.10.0
+
+| Component | How to try it |
+| --- | --- |
+| [Draft editing](CHAT.md#compose-and-follow-up) | Paste an indented example, undo with Ctrl+Z and redo with Alt+Y. Recall a prompt and return to the original draft with ↓. |
+| [Navigation](CHAT.md#read-and-copy-answers) | Find a phrase with Ctrl+S, move to another match and press Esc. Use Alt+↑ to revisit the previous question. |
+| [Source references](WORKSPACE.md#chat-commands) | In an agent pane, complete a filename with Tab, add a line range and review the excerpt. Open a cited line with /open. |
+| [Provider settings](CHAT.md#configure-a-provider) | Compare the model and effort above each draft with the provider's actual report under its last reply. |
+
 See the [implementation plan](PLAN.md#next-milestones) for longer-term platform work.

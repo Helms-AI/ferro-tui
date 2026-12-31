@@ -1,12 +1,22 @@
 package studio
 
 import (
+	"strings"
 	"unicode/utf8"
 
 	"github.com/rivo/uniseg"
 )
 
 const inputLimit = 16_384
+const draftTab = "    "
+
+func draftCells(g *uniseg.Graphemes) int {
+	if g.Str() == "\t" {
+		return len(draftTab)
+	}
+	return g.Width()
+}
+func displayDraft(runes []rune) string { return strings.ReplaceAll(string(runes), "\t", draftTab) }
 
 // A row's offsets index the editor's runes. Terminal columns are measured
 // separately, so a wide glyph and a combining sequence both stay intact.
@@ -62,10 +72,10 @@ func (e editor) layout(columns int) draftLayout {
 		if g.Str() == "\n" {
 			endRow(pos + count)
 		} else {
-			if cells+g.Width() > columns {
+			if cells > 0 && cells+draftCells(g) > columns {
 				endRow(pos)
 			}
-			cells += g.Width()
+			cells += draftCells(g)
 		}
 		pos += count
 	}
@@ -81,14 +91,14 @@ func (e *editor) vertical(delta int) {
 	}
 	if e.goal == 0 {
 		// Keep the desired column across intervening shorter lines.
-		e.goal = 1 + width(string(e.runes[layout.rows[layout.caret].start:e.pos]))
+		e.goal = 1 + width(displayDraft(e.runes[layout.rows[layout.caret].start:e.pos]))
 	}
 	row := layout.rows[target]
 	e.pos = row.start
 	g := uniseg.NewGraphemes(string(e.runes[row.start:row.end]))
 	cells := 0
 	for g.Next() {
-		cells += g.Width()
+		cells += draftCells(g)
 		next := e.pos + utf8.RuneCountInString(g.Str())
 		// A soft wrap's final offset is the next row's first position.
 		if cells >= e.goal || (target+1 < len(layout.rows) && next == layout.rows[target+1].start) {
@@ -126,7 +136,7 @@ func (p painter) composer(r rect, e *editor, hint string, focused bool) int {
 		p.text(x, r.y, columns, hint, p.Muted, p.Surface, false)
 	}
 	for i, row := range layout.rows[first : first+height] {
-		p.text(x, r.y+i, columns, string(e.runes[row.start:row.end]), p.Text, p.Surface, false)
+		p.text(x, r.y+i, columns, displayDraft(e.runes[row.start:row.end]), p.Text, p.Surface, false)
 	}
 	if len(layout.rows) > height {
 		y := first * (height - 1) / (len(layout.rows) - height)
@@ -135,7 +145,7 @@ func (p painter) composer(r rect, e *editor, hint string, focused bool) int {
 	if focused {
 		e.columns, e.firstRow = columns, first
 		row := layout.rows[layout.caret]
-		col := width(string(e.runes[row.start:e.pos]))
+		col := width(displayDraft(e.runes[row.start:e.pos]))
 		p.s.ShowCursor(x+col, r.y+layout.caret-first)
 	}
 	return height

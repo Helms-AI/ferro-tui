@@ -179,12 +179,16 @@ func (w *workspace) previewQuestion() {
 		w.notice = "Select at least one agent"
 		return
 	}
-	files, ok := w.resolveFiles(q.text, w.chat.files)
+	var selectedStamps map[string]sourceStamp
+	if w.active().Pane == "chat" {
+		selectedStamps = w.chat.files
+	}
+	files, ok := w.resolveFiles(q.text, selectedStamps)
 	if !ok {
 		return
 	}
 	q.files = files
-	w.reviewRequest(strings.Join(names, ", "), q.prompt(nil), files, func() {
+	w.reviewRequest(strings.Join(names, ", "), q.prompt(nil), files, selectedStamps, func() {
 		if f.include && !w.currentLocal(f.local) {
 			return
 		}
@@ -192,7 +196,7 @@ func (w *workspace) previewQuestion() {
 		for _, p := range selected {
 			w.launchSide(p, q)
 		}
-		w.notice = "Sent to " + strings.Join(names, ", ") + " · Esc stops the focused agent"
+		w.notice = "" // The focused pane shows cancellation only while it is running.
 	})
 }
 func (w *workspace) stageAgentReply() {
@@ -220,6 +224,7 @@ func (w *workspace) retrySide() {
 	restore := func() {
 		s.draft.set(q.text)
 		s.retry = &q
+		s.fileStamps = fileStamps(q.files)
 		s.failed = nil
 		w.notice = "Restored · Enter to send"
 	}

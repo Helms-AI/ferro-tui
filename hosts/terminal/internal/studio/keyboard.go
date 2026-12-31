@@ -38,8 +38,11 @@ func (w *workspace) key(k *tcell.EventKey) {
 	if w.dockKey(k) {
 		return
 	}
+	if w.menu == "" && w.confirm == nil && w.transcriptKey(k) {
+		return
+	}
 	key := k.Key()
-	if key != tcell.KeyUp && key != tcell.KeyDown {
+	if !recallMotion(k) {
 		w.chat.recall = promptRecall{}
 	}
 	if w.pointer.drag != nil {
@@ -83,17 +86,25 @@ func (w *workspace) key(k *tcell.EventKey) {
 			r = '\n'
 		case tcell.KeyTab:
 			r = ' '
+			if e == w.activeComposer() {
+				r = '\t'
+			}
 		default:
 			return
 		}
 		if r == '\n' && (w.reviewingMod() || w.menu == wizardMenu || w.menu == "" && w.active().Pane == "mod") {
 			r = ' '
 		}
+		if w.pasteTarget != e && e == w.activeComposer() && len(e.runes) < inputLimit {
+			e.checkpoint()
+			w.pasteTarget = e
+		}
 		if !e.insert(r) {
 			w.notice = "Paste truncated · 16,384 limit"
 		}
 		return
 	}
+	w.pasteTarget = nil
 	w.notice = ""
 	if w.confirm != nil {
 		switch key {
@@ -102,7 +113,7 @@ func (w *workspace) key(k *tcell.EventKey) {
 		case tcell.KeyPgUp:
 			w.approvalScroll = max(0, w.approvalScroll-6)
 		}
-		if key == tcell.KeyRune && k.Rune() == 'y' {
+		if key == tcell.KeyRune && k.Rune() == 'y' && k.Modifiers() == tcell.ModNone {
 			do := w.confirm
 			w.confirm = nil
 			do()
@@ -115,6 +126,9 @@ func (w *workspace) key(k *tcell.EventKey) {
 			w.chat.deferred = nil
 			w.offerProposal(candidate, false)
 		}
+		return
+	}
+	if e := w.activeComposer(); e != nil && e.draftKey(k) {
 		return
 	}
 	if w.menu == modEditor {
@@ -132,6 +146,9 @@ func (w *workspace) key(k *tcell.EventKey) {
 	}
 	if w.menu == modSetup {
 		w.modActivityKey(k)
+		return
+	}
+	if w.menu == "" && w.active().Pane == "agent" && w.active().local().finder == nil && w.completeKey(k) {
 		return
 	}
 	if w.menu == "" && w.active().Pane == "agent" && (key == tcell.KeyEscape || key == tcell.KeyCtrlC) {
@@ -172,7 +189,7 @@ func (w *workspace) key(k *tcell.EventKey) {
 		}
 		return
 	}
-	if w.menu == "" && w.active().Pane == "chat" && w.completeKey(k) {
+	if w.menu == "" && w.active().Pane == "chat" && w.active().local().finder == nil && w.completeKey(k) {
 		return
 	}
 	if key == tcell.KeyEscape {
@@ -316,6 +333,10 @@ func (w *workspace) page(key tcell.Key) {
 	}
 }
 func (w *workspace) menuKey(k *tcell.EventKey) {
+	if w.menu == citationView {
+		w.citedKey(k.Key())
+		return
+	}
 	if w.menu == detailsMenu {
 		w.providerKey(k)
 		return

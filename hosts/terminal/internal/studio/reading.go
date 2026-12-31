@@ -25,6 +25,8 @@ func (a *textAnchor) rebase(removed int) {
 func (w *workspace) jumpToLatest() {
 	w.menuAt("")
 	n := w.active()
+	n.local().finder = nil
+	n.local().jump = exchangeJump{}
 	n.local().scroll = 0
 }
 
@@ -53,6 +55,7 @@ func (p painter) readRows(r rect, state *paneState, rows []formattedRow, receive
 		}
 	}
 	start = p.formatted(r, rows, start)
+	state.mapCitations(r, rows, start)
 	state.scroll = max(0, limit-start)
 	anchor.line, anchor.cell, anchor.offset = rows[start].line, rows[start].cell, state.scroll
 	anchor.received, anchor.more, anchor.live = received, more, nil
