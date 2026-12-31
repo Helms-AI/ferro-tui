@@ -25,14 +25,7 @@ func (w *workspace) prompt(text string) string {
 			fmt.Fprintf(&b, "%s — %s\n", c.ID, c.Label)
 		}
 	}
-	start, budget := len(w.history), 32000
-	for start > 0 && len(w.history[start-1].body) <= budget {
-		start--
-		budget -= len(w.history[start].body)
-	}
-	for _, h := range w.history[start:] {
-		fmt.Fprintf(&b, "\n%s:\n%s\n", h.who, h.body)
-	}
+	appendHistory(&b, w.history)
 	if w.attachment != "" {
 		fmt.Fprintf(&b, "\nAttached %s (data):\n%s\n", w.attachmentName, w.attachment)
 	}
@@ -53,16 +46,20 @@ func (w *workspace) send(text string) {
 	if w.prefs.Effort != "Default" && p.ID != "ollama" {
 		req.Effort = strings.ToLower(w.prefs.Effort)
 	}
-	w.history = append(w.history, turn{"You", text})
+	w.history = append(w.history, turn{who: "You", body: text})
 	if len(w.history) > 30 {
 		w.history = slices.Clone(w.history[len(w.history)-29:])
 	}
+	draft := w.draft.text()
+	if draft == "" {
+		draft = text
+	}
+	w.chat.inFlight = &chatAttempt{draft: draft, attachmentName: w.attachmentName, attachment: w.attachment}
 	w.draft.set("")
 	w.attachment = ""
 	w.attachmentName = ""
-	w.proposal = proposal{}
-	w.edits.pending = nil
 	ctx := w.begin(p.Name)
+	w.chat.ctx = ctx
 	w.live.Reset()
 	go func() {
 		err := agent.Stream(ctx, req, func(chunk string) {
@@ -78,13 +75,12 @@ func (w *workspace) send(text string) {
 var fenced = regexp.MustCompile("(?ms)^\x60\x60\x60(ferro-ui|ferro-action|diff)\\r?\\n(.+?)^\x60\x60\x60[ \\t]*\\r?$")
 
 func (w *workspace) answer(s string) {
-	w.proposal = proposal{}
-	w.edits.pending = nil
 	hits := fenced.FindAllStringSubmatch(s, 2)
 	if len(hits) != 1 {
 		return
 	}
 	p := proposal{hits[0][1], hits[0][2]}
+	var pending *hunkReview
 	switch p.kind {
 	case "ferro-action":
 		p.body = strings.TrimSpace(p.body)
@@ -103,19 +99,27 @@ func (w *workspace) answer(s string) {
 			w.notice = "Edits disabled"
 			return
 		}
+		if p == w.proposal {
+			// Keep the original snapshot and the user's hunk choices.
+			return
+		}
 		review, e := patch.OpenReview(w.dir, p.body)
 		if e != nil {
 			w.notice = "Patch declined · " + e.Error()
 			return
 		}
-		w.edits.pending = &hunkReview{review: review}
+		pending = &hunkReview{review: review}
 	}
-	w.proposal = p
-	if p.kind == "diff" && w.prefs.Mode == "Auto edit" {
-		w.accept()
+	if p == w.proposal {
 		return
 	}
-	w.notice = ""
+	candidate := &chatProposal{proposal: p, pending: pending}
+	if w.confirm != nil {
+		w.chat.deferred = candidate
+		return
+	}
+	handoff := w.chat.inFlight != nil && strings.HasSuffix(w.chat.inFlight.attachmentName, " answer")
+	w.offerProposal(candidate, !handoff)
 }
 func (w *workspace) accept() {
 	p := w.proposal
@@ -153,4 +157,24 @@ func (w *workspace) accept() {
 		w.notice = "Edited " + fit(undo.Path(), 36) + " · /undo to restore"
 	}
 	w.proposal = proposal{}
+}
+
+// Failed exchanges stay in the transcript but never enter another request.
+func appendHistory(b *strings.Builder, history []turn) {
+	start, budget := len(history), 32000
+	for start > 0 {
+		h := history[start-1]
+		if !h.incomplete {
+			if len(h.body) > budget {
+				break
+			}
+			budget -= len(h.body)
+		}
+		start--
+	}
+	for _, h := range history[start:] {
+		if !h.incomplete {
+			fmt.Fprintf(b, "\n%s:\n%s\n", h.who, h.body)
+		}
+	}
 }

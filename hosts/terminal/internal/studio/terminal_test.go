@@ -136,7 +136,7 @@ func TestChatSummarizesGeneratedLayout(t *testing.T) {
 	defer s.Fini()
 	s.SetSize(100, 24)
 	text := "Try this.\n```ferro-ui\n{\"pane\":\"panel\",\"title\":\"Project\",\"items\":[{\"label\":\"Build\",\"action\":\"build\"}]}\n```"
-	w.history = append(w.history, turn{"Codex", text})
+	w.history = append(w.history, turn{who: "Codex", body: text})
 	w.answer(text)
 	w.paint(s)
 	shown := screenText(s)

@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/gdamore/tcell/v2"
 )
 
 func fixture(t *testing.T) *workspace {
@@ -43,6 +45,8 @@ func TestAssistantProposals(t *testing.T) {
 	if w.proposal.kind != "ferro-action" {
 		t.Fatal("tool suggestion lost")
 	}
+	keyboard(w, tcell.KeyF6)
+	typeText(w, "d")
 	w.prefs.Mode = "Read only"
 	w.answer("```diff\nmalformed\n```")
 	if w.proposal.kind != "" {

@@ -1,0 +1,202 @@
+package studio
+
+import (
+	"strings"
+
+	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/agent"
+	"github.com/gdamore/tcell/v2"
+)
+
+type contextItem struct{ label, body string }
+type comparisonForm struct {
+	selected map[string]bool
+	context  contextItem
+	include  bool
+}
+
+func (w *workspace) comparisonContext() contextItem {
+	switch n := w.active(); n.Pane {
+	case "output":
+		if w.hasDiagnostics() {
+			d := w.diagnostics.items[w.diagnostics.selected]
+			if _, err := w.relativeSource(d.File); err != nil {
+				return contextItem{}
+			}
+			return contextItem{location(d), d.Message}
+		}
+		return contextItem{w.resultName, w.output}
+	case "source":
+		name, body := w.sourceFor(n.local())
+		return contextItem{name, body}
+	case "chat":
+		return contextItem{w.attachmentName, w.attachment}
+	}
+	return contextItem{}
+}
+func (w *workspace) askAgents() {
+	w.menuAt("")
+	if len(w.agents) == 0 {
+		w.notice = "No installed agents · Check PATH or Ollama model"
+		return
+	}
+	f := comparisonForm{selected: make(map[string]bool), context: w.comparisonContext()}
+	for _, p := range w.agents {
+		f.selected[p.ID] = w.parallel.session(p.ID).cancel == nil
+	}
+	f.include = f.context.body != ""
+	w.parallel.form = f
+	w.menuAt("Ask agents")
+	if w.active().Pane == "chat" {
+		w.query.set(w.draft.text())
+	}
+}
+
+func (w *workspace) recipients() []option {
+	f := &w.parallel.form
+	rows := make([]option, 0, len(w.agents)+1)
+	checkbox := func(yes bool) string {
+		if yes {
+			return "[x] "
+		}
+		return "[ ] "
+	}
+	for _, p := range w.agents {
+		detail := ""
+		if w.parallel.session(p.ID).cancel != nil {
+			detail = "Working"
+		}
+		rows = append(rows, option{checkbox(f.selected[p.ID]) + p.Name, detail, func() { f.selected[p.ID] = !f.selected[p.ID] }})
+	}
+	if f.context.body != "" {
+		rows = append(rows, option{checkbox(f.include) + f.context.label, "Context", func() { f.include = !f.include }})
+	}
+	return rows
+}
+func (w *workspace) drawQuestion(p painter, r rect) {
+	rows := w.recipients()
+	p.line(r, 1, "Read only · No prior messages", p.Muted, p.Canvas, false)
+	list := rect{r.x, r.y + 2, r.w, len(rows)}
+	p.list(list, rows, w.choice-1, w.choice != 0)
+	input := rect{r.x, list.y + list.h, r.w, min(4, r.h-2-list.h)}
+	p.composer(input, &w.query, "Ask selected agents…", w.choice == 0)
+}
+func (w *workspace) questionClick(r rect, x, y int) {
+	if x < r.x || x >= r.x+r.w || y < r.y+2 || y >= r.y+r.h {
+		return
+	}
+	rows := w.recipients()
+	i := y - r.y - 2
+	if i < len(rows) {
+		w.choice = i + 1
+		rows[i].choose()
+	} else {
+		w.choice = 0
+	}
+}
+func (w *workspace) questionKey(k *tcell.EventKey) {
+	rows := w.recipients()
+	key := k.Key()
+	switch {
+	case key == tcell.KeyEnter && k.Modifiers()&tcell.ModAlt == 0:
+		w.previewQuestion()
+	case key == tcell.KeyTab || w.choice != 0 && key == tcell.KeyDown:
+		w.choice = (w.choice + 1) % (len(rows) + 1)
+	case key == tcell.KeyBacktab || w.choice != 0 && key == tcell.KeyUp:
+		w.choice = (w.choice + len(rows)) % (len(rows) + 1)
+	case w.choice != 0:
+		if key == tcell.KeyRune && k.Rune() == ' ' {
+			rows[w.choice-1].choose()
+		}
+	case key == tcell.KeyCtrlN || key == tcell.KeyEnter || key == tcell.KeyRune && k.Rune() == 'm' && k.Modifiers() == tcell.ModCtrl|tcell.ModAlt:
+		if !w.query.insert('\n') {
+			w.notice = "Message limit · 16,384 characters"
+		}
+	case key == tcell.KeyUp:
+		w.query.vertical(-1)
+	case key == tcell.KeyDown:
+		w.query.vertical(1)
+	default:
+		w.query.edit(k)
+	}
+}
+func (w *workspace) previewQuestion() {
+	f := w.parallel.form
+	q := sideRequest{text: w.query.text(), isolated: true}
+	if strings.TrimSpace(q.text) == "" {
+		w.notice = "Enter a question"
+		w.choice = 0
+		return
+	}
+	if f.include {
+		q.context = f.context
+	}
+	var selected []agent.Provider
+	var names []string
+	for _, p := range w.agents {
+		if !f.selected[p.ID] {
+			continue
+		}
+		if w.parallel.session(p.ID).cancel != nil {
+			w.notice = p.Name + " is working · Deselect or wait"
+			return
+		}
+		selected = append(selected, p)
+		names = append(names, p.Name)
+	}
+	if len(selected) == 0 {
+		w.notice = "Select at least one agent"
+		return
+	}
+	prompt := q.prompt(nil)
+	if len(prompt) > 1<<20 {
+		w.notice = "Request over 1 MiB · Remove context"
+		return
+	}
+	w.ask("To "+strings.Join(names, ", ")+"\n\n"+prompt, func() {
+		w.compareProviders(selected)
+		for _, p := range selected {
+			w.launchSide(p, q)
+		}
+		w.notice = "Sent to " + strings.Join(names, ", ") + " · Esc stops the focused agent"
+	})
+	w.approval = sendApproval
+}
+func (w *workspace) stageAgentReply() {
+	id := w.active().Agent
+	s := w.parallel.session(id)
+	if s.cancel != nil || s.failed != nil || len(s.history) == 0 || s.history[len(s.history)-1].incomplete || s.history[len(s.history)-1].who != agentLabel(id) {
+		w.notice = "No completed reply to attach"
+		return
+	}
+	body := s.history[len(s.history)-1].body
+	label := agentLabel(id) + " answer"
+	stage := func() {
+		w.attachText(label, body)
+		w.notice = label + " staged in Chat · " + w.agentName() + " · Esc to remove"
+	}
+	if w.attachment != "" {
+		w.ask("Replace "+w.attachmentName+" with the "+label+" in Chat?", stage)
+		return
+	}
+	stage()
+}
+
+func (w *workspace) retrySide() {
+	s := w.parallel.session(w.active().Agent)
+	if s.cancel != nil || s.failed == nil {
+		w.notice = "No interrupted request"
+		return
+	}
+	q := *s.failed
+	restore := func() {
+		s.draft.set(q.text)
+		s.retry = &q
+		s.failed = nil
+		w.notice = "Restored · Enter to send"
+	}
+	if s.draft.text() != "" || s.retry != nil {
+		w.ask("Replace this agent’s draft with the interrupted request?", restore)
+		return
+	}
+	restore()
+}

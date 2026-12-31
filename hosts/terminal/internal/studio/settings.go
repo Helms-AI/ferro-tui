@@ -5,11 +5,12 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/runner"
 	"os"
 	"path/filepath"
 	"regexp"
 	"slices"
+
+	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/runner"
 )
 
 //go:embed workspace.json
@@ -41,6 +42,26 @@ type preferences struct {
 	Start, Agent, Theme, Mode, Effort string
 	Models                            map[string]string
 	Layouts                           map[string]node
+	priorMode                         string
+	resetAuto                         bool
+}
+
+func (p preferences) withoutApproval() preferences {
+	if p.Mode == "Auto edit" {
+		p.Mode = "Review"
+		if p.priorMode == "Read only" {
+			p.Mode = "Read only"
+		}
+	}
+	p.priorMode = ""
+	return p
+}
+
+// MarshalJSON keeps a session's approval out of every preference write,
+// including saves triggered by unrelated layout and theme changes.
+func (p preferences) MarshalJSON() ([]byte, error) {
+	type storedPreferences preferences
+	return json.Marshal(storedPreferences(p.withoutApproval()))
 }
 
 func defaults() preferences {
@@ -78,8 +99,72 @@ func loadSettings(dir string) (preferences, error) {
 			return defaults(), fmt.Errorf("invalid layout %q", name)
 		}
 	}
+	// Never honor an approval saved by an earlier release.
+	if p.Mode == "Auto edit" {
+		p.Mode, p.resetAuto = "Review", true
+	}
 	return p, nil
 }
+
+func (w *workspace) restoreEditPolicy() {
+	w.prefs = w.prefs.withoutApproval()
+	if !w.prefs.resetAuto {
+		return
+	}
+	w.prefs.resetAuto = false
+	w.notice = "Auto edit reset to Review · F5 to enable for this session"
+	w.saveEditPolicy("Auto edit reset to Review")
+}
+
+func (w *workspace) chooseEditPolicy() {
+	switch {
+	case w.busy != "":
+		w.notice = "Finish the task first"
+	case w.proposal.kind == "diff" && w.prefs.Mode != "Auto edit":
+		w.notice = "F6 · Apply or discard the pending edit first"
+	default:
+		w.menuAt("Edit policy")
+		w.choice = max(0, slices.Index(modes, w.prefs.Mode))
+	}
+}
+
+func (w *workspace) saveEditPolicy(fallback string) {
+	if err := w.prefs.save(w.config); err != nil {
+		// Report the cause without leaking temporary filenames into the UI.
+		if cause := errors.Unwrap(err); cause != nil {
+			err = cause
+		}
+		w.notice = fallback + " · Cannot save settings · " + err.Error()
+	}
+}
+
+func (w *workspace) setEditPolicy(mode string) {
+	finish := func() {
+		w.menuAt("Settings")
+		for i, row := range w.options() {
+			if row.label == "Edit policy" {
+				w.choice = i
+				break
+			}
+		}
+	}
+	if w.prefs.Mode == mode {
+		finish()
+		return
+	}
+	if mode == "Auto edit" {
+		w.ask("Automatically apply edits to existing .ferro files in this project for this session only? Agent handoffs still require review. Restart restores your saved policy.", func() {
+			w.prefs.priorMode, w.prefs.Mode = w.prefs.Mode, mode
+			finish()
+		})
+		w.approval = policyApproval
+		return
+	}
+	w.prefs.Mode, w.prefs.priorMode = mode, ""
+	finish()
+	w.saveEditPolicy(mode + " for this session")
+}
+
 func (p preferences) save(dir string) error {
 	if err := os.MkdirAll(dir, 0700); err != nil {
 		return err
