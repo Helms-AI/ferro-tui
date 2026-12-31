@@ -64,7 +64,7 @@ func body(v string, limit int) bool {
 	return len(v) <= limit && safe(strings.NewReplacer("\n", "", "\t", "").Replace(v), limit)
 }
 
-func (f Field) initial() string {
+func (f Field) Initial() string {
 	if f.Default != "" {
 		return f.Default
 	}
@@ -89,7 +89,7 @@ func (f Field) allows(value string) bool {
 }
 
 func (f Field) valid() bool {
-	if !validID.MatchString(f.ID) || !label(f.Label) || !f.allows(f.initial()) {
+	if !validID.MatchString(f.ID) || !label(f.Label) || !f.allows(f.Initial()) {
 		return false
 	}
 	if f.Kind != "select" {

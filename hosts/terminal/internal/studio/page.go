@@ -12,6 +12,8 @@ F2  Chat       F3  Project       F4  Tools
 F5  Settings   F6  Review        Esc  Back
 F7  Recent runs        F8  Agent panes
 F9  Mods               /mod new in Chat
+F9  Manage a Mod → Enable in Chat
+F6  Edit suggested inputs and approve once
 Ctrl+P  Find an action or open a saved layout
 
 Mods
@@ -99,6 +101,10 @@ func (w *workspace) menuBox(p painter) rect {
 	return rect{(p.w - width) / 2, y, width, p.h - y - 3}
 }
 func (w *workspace) drawMenu(p painter) {
+	if w.reviewingMod() {
+		w.drawChatMod(p, w.menuBox(p))
+		return
+	}
 	if w.layoutReview() {
 		w.drawDashboardPreview(p)
 		return
@@ -129,9 +135,9 @@ func (w *workspace) drawMenu(p painter) {
 			caption = e.Name
 		}
 	}
-	if caption == "Welcome" {
+	if w.menu == "Welcome" {
 		caption = "Choose your assistant"
-	} else if caption == "Runs" {
+	} else if w.menu == "Runs" {
 		caption = "Recent runs"
 	}
 	p.line(r, 0, caption, p.Text, p.Canvas, true)
@@ -177,12 +183,16 @@ func (w *workspace) drawMenu(p painter) {
 			return
 		}
 	} else {
-		detail := "Use ↑ ↓ to select and Enter to change."
+		detail := "↑ ↓ Select · Enter Choose"
 		switch w.menu {
+		case "Mods":
+			detail = "Create, load or manage Mods."
+		case modDetailMenu:
+			detail = "Chat access and local settings."
 		case "Agents":
-			detail = "Read only · Ctrl+K to ask together"
+			detail = "Read only · Ctrl+K Ask together"
 		case "Welcome", "Agent":
-			detail = "Remember this choice on this device."
+			detail = "Choice saved on this device."
 		case "Settings":
 			detail = "Auto edit lasts one session."
 			if w.prefs.Mode == "Auto edit" {
@@ -191,7 +201,7 @@ func (w *workspace) drawMenu(p painter) {
 		case "Edit policy":
 			detail = "Choose how Chat handles edits."
 		case "Layout":
-			detail = "Adjust the focused pane or open a layout."
+			detail = "Adjust a pane or open a layout."
 		}
 		p.line(r, 1, detail, p.Muted, p.Canvas, false)
 	}
@@ -247,6 +257,12 @@ func (w *workspace) footer(width int) string {
 			return "Tab Move  Space Mark  Enter Preview"
 		}
 		return "Tab Move   Space Toggle   Enter Preview   Esc Back"
+	}
+	if w.reviewingMod() {
+		if width < 68 {
+			return "Tab Move  Enter Review  Ctrl+D Drop"
+		}
+		return "Tab Move   ← → Change   Enter Review   Ctrl+D Discard   Esc Back"
 	}
 	if w.menu == "Review" && w.proposal.kind == "diff" && w.edits.pending != nil {
 		return w.edits.pending.footer(width)
@@ -494,6 +510,11 @@ func (w *workspace) paint(s tcell.Screen) {
 			keys = "y Send    n Back"
 			if len(lines) > area.h {
 				keys += "    PgUp/PgDn Scroll"
+			}
+		} else if w.approval == modAccessApproval {
+			keys = "y Enable in Chat    n Cancel"
+			if len(lines) > area.h {
+				keys = "y Enable in Chat  n Cancel  PgDn More"
 			}
 		} else if w.approval == policyApproval {
 			keys = "y Allow this session    n Cancel"

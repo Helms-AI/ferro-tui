@@ -254,7 +254,14 @@ func (w *workspace) wizardKey(k *tcell.EventKey) {
 		}
 		w.prefs.ModDirectory = z.folder
 		w.persist()
-		w.beginModScan(m.ID, true)
+		path, err := filepath.EvalSymlinks(filepath.Join(z.folder, m.ID, "mod.json"))
+		if err != nil {
+			w.beginModScan("", true)
+			w.notice = "Created file moved · check F9"
+			return
+		}
+		source, _ := json.MarshalIndent(m, "", "  ") // Create validated and serialized the same value.
+		w.reloadSavedMod(m.ID, path, string(source)+"\n")
 		return
 	}
 	w.wizardStep(z.step + 1)

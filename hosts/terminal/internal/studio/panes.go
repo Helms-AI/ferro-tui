@@ -22,6 +22,10 @@ func (w *workspace) conversation(p painter, r rect, focused bool, state *paneSta
 		}
 		p.line(r, r.h-1, "+ "+label, p.Warning, p.Canvas, false)
 		r.h--
+	} else if w.chat.handoff.body != "" && w.chat.inFlight == nil && r.h > 0 {
+		label := w.chat.handoff.label + " → " + w.agentName()
+		p.line(r, r.h-1, snapshotLabel(label, r.w-4), p.Warning, p.Canvas, false)
+		r.h--
 	}
 	if r.h <= 0 {
 		return
@@ -49,6 +53,8 @@ func (w *workspace) summarizeOperations(body string) string {
 	return fenced.ReplaceAllStringFunc(body, func(doc string) string {
 		block := fenced.FindStringSubmatch(doc)
 		switch block[1] {
+		case "ferro-mod":
+			return "Suggested " + w.modSummary(block[2])
 		case "ferro-ui":
 			if n, err := decodeLayout(block[2]); err == nil {
 				var names []string
@@ -160,6 +166,9 @@ func (w *workspace) content(p painter, r rect, kind string) []line {
 			break
 		}
 		switch w.proposal.kind {
+		case "ferro-mod":
+			block(w.modSummary(w.proposal.body), p.Text)
+			block("F6 to edit inputs and review", p.Muted)
 		case "ferro-ui":
 			n, _ := decodeLayout(w.proposal.body)
 			var visit func(node, string)
@@ -216,7 +225,9 @@ func (w *workspace) drawTile(p painter, t tile) {
 	case "source":
 		h = w.sourceTitle(t.pane.local())
 	case "output":
-		if w.resultName != "" {
+		if r := w.runs.displayed; r != nil && w.staleReport(*r) {
+			h = "Stale · " + r.label
+		} else if w.resultName != "" {
 			h = w.resultName
 		}
 	case "panel":

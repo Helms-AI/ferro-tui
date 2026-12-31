@@ -24,6 +24,7 @@ type modEvent struct {
 	err       error
 }
 type modWorkspace struct {
+	openTarget                        *savedMod
 	running                           *modRequest
 	registry                          *mod.Catalog
 	events                            chan modEvent
@@ -44,6 +45,8 @@ type modDocument struct {
 	buffer editor
 }
 type modForm struct {
+	provenance       *modResult
+	primary          mod.Command
 	path             string
 	order            []string
 	reselect         bool
@@ -106,6 +109,7 @@ func (w *workspace) beginModScan(openID string, manual bool) {
 	}
 	m.paused = false
 	m.stop()
+	m.openTarget = nil
 	catalog := w.modCatalog()
 	ctx, cancel := context.WithCancel(context.Background())
 	updates := make(chan modEvent, 32)
@@ -170,8 +174,10 @@ func (w *workspace) receiveMods(event modEvent) {
 		w.agents = event.providers
 	}
 	changed := !slices.EqualFunc(m.entries, event.entries, func(a, b mod.Entry) bool {
-		return a.Path == b.Path && a.Digest == b.Digest && a.Problem == b.Problem && a.Disabled == b.Disabled &&
-			slices.EqualFunc(a.Bindings, b.Bindings, func(x, y mod.Binding) bool { return x.Provider == y.Provider && x.Digest == y.Digest })
+		return a.Path == b.Path && a.Digest == b.Digest && a.Problem == b.Problem && a.Disabled == b.Disabled && a.ChatEnabled == b.ChatEnabled &&
+			slices.EqualFunc(a.Bindings, b.Bindings, func(x, y mod.Binding) bool {
+				return x.Provider == y.Provider && x.Digest == y.Digest && x.Problem == y.Problem && x.ObservedDigest == y.ObservedDigest
+			})
 	})
 	if !changed && !manual && slices.Equal(event.roots, m.roots) {
 		return
@@ -183,6 +189,9 @@ func (w *workspace) receiveMods(event modEvent) {
 			if e.Problem != "" {
 				w.notice = "Mod paused · " + e.Problem
 			} else if !e.Disabled {
+				if manual && idx >= 0 && m.openID == e.ID {
+					w.followModRename(m.entries[idx].ID, e)
+				}
 				w.reconcileForm(e)
 				if e.CLI && idx < 0 && w.menu != modSetup && !initial {
 					w.notice = "Mod ready · " + e.Name + " · F9 for details"
@@ -190,6 +199,15 @@ func (w *workspace) receiveMods(event modEvent) {
 				if idx >= 0 {
 					w.notice = "Reloaded · " + e.Name
 				}
+			}
+		}
+		for _, binding := range e.Bindings {
+			if binding.Problem == "" {
+				continue
+			}
+			if idx < 0 || !slices.ContainsFunc(m.entries[idx].Bindings, func(b mod.Binding) bool { return b.Provider == binding.Provider && b.Problem == binding.Problem }) {
+				w.notice = e.Name + " · " + agentLabel(binding.Provider) + " paused · F9 to manage"
+				break
 			}
 		}
 	}
@@ -204,12 +222,14 @@ func (w *workspace) receiveMods(event modEvent) {
 	m.activity = slices.Clone(m.progress)
 	restoreChoice()
 	if manual && w.menu == modSetup && m.openID != "" {
-		if e := w.modNamed(m.openID); e != nil && e.Problem == "" {
+		if e := w.modNamed(m.openID); e != nil && !e.Disabled && e.Problem == "" && m.openTarget.matches(e) {
 			w.openMod(e.ID)
-			w.notice = "Ready · " + e.Menu + " → " + e.Name + " · Ctrl+E to edit"
+			if w.active().Mod == e.ID {
+				w.notice = "Ready · " + e.Menu + " → " + e.Name + " · Ctrl+E to edit"
+			}
 			return
 		}
-		w.notice = "Check Mod details"
+		w.notice = "Saved Mod unavailable or changed · F9 for details"
 	}
 }
 func (w *workspace) showNewPlugin(p mod.Progress) bool {
@@ -298,6 +318,9 @@ func (w *workspace) drawModActivity(p painter, r rect) {
 				name = filepath.Base(e.Path)
 			}
 			add(name, p.Text, true)
+			if e.ChatEnabled {
+				add("Enabled in Chat", p.Muted, false)
+			}
 			if m.details {
 				add(e.Path, p.Muted, false)
 				for _, cmd := range e.Commands {
@@ -315,7 +338,18 @@ func (w *workspace) drawModActivity(p painter, r rect) {
 				add("Available offline", p.Muted, false)
 			default:
 				for _, b := range e.Bindings {
-					add(agentLabel(b.Provider)+" · Available through "+b.Route, p.Good, false)
+					if b.Problem != "" {
+						issue := "Binding unavailable"
+						if b.ObservedDigest != "" {
+							issue = b.Problem
+						}
+						add(agentLabel(b.Provider)+" · "+issue+" · F9 → Manage "+name, p.Warning, false)
+						if m.details && issue != b.Problem {
+							add(b.Problem, p.Muted, false)
+						}
+					} else {
+						add(agentLabel(b.Provider)+" · Available through "+b.Route, p.Good, false)
+					}
 					if m.details {
 						add(b.Path, p.Muted, false)
 					}

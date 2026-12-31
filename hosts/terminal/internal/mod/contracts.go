@@ -42,13 +42,14 @@ type Entry struct {
 	stable, restore string
 	checked         []checkedProgram
 	Manifest
-	Path, Problem, Digest, Source string
-	CLI, Disabled, CanRestore     bool
-	Bindings                      []Binding
-	owner                         *Catalog
+	Path, Problem, Digest, Source          string
+	CLI, Disabled, CanRestore, ChatEnabled bool
+	Bindings                               []Binding
+	owner                                  *Catalog
 }
 type Binding struct {
 	Provider, Route, Path, Digest string
+	Problem, ObservedDigest       string
 	Commands                      []string
 }
 type Progress struct {

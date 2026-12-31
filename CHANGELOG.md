@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.7.0]
+
+- Ask Chat to run an installed Mod. Enable a specific version in **F9**, edit the proposed fields in **F6** and approve one run. Results stay local until shared.
+- Keep the diagnostic and approved context across comparison follow-ups and retries. Edits after a handoff always wait for review, including in Auto edit.
+- See stale reports in **F7** after external edits. **Ctrl+T** updates filtered checks. Changing form inputs refreshes a local template or marks an executable result stale.
+- Inspect and repair a single provider binding in **F9** while other healthy providers and offline actions remain available.
+- Keep action selection stable during a reload. A duplicate ID leaves the editor draft intact. Reopening a saved Mod checks both its path and revision.
+
 ## [0.6.0]
 
 - Create a Mod in Chat, choose a menu and dock its form. The wizard remembers the parent folder. Start offline or ask an assistant to design a form. Edit with **Ctrl+E** and save with **Ctrl+S**.

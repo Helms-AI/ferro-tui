@@ -51,7 +51,12 @@ func (w *workspace) key(k *tcell.EventKey) {
 			return
 		}
 		var e *editor
-		if w.menu == modEditor && w.mods.edit != nil {
+		if w.reviewingMod() {
+			e = w.chat.action.textField()
+			if e == nil {
+				return
+			}
+		} else if w.menu == modEditor && w.mods.edit != nil {
 			e = &w.mods.edit.buffer
 		} else if w.menu == "" && w.active().Pane == "mod" {
 			e = w.modTextField()
@@ -78,7 +83,7 @@ func (w *workspace) key(k *tcell.EventKey) {
 		default:
 			return
 		}
-		if r == '\n' && (w.menu == wizardMenu || w.menu == "" && w.active().Pane == "mod") {
+		if r == '\n' && (w.reviewingMod() || w.menu == wizardMenu || w.menu == "" && w.active().Pane == "mod") {
 			r = ' '
 		}
 		if !e.insert(r) {
@@ -132,9 +137,7 @@ func (w *workspace) key(k *tcell.EventKey) {
 			return
 		}
 		if key == tcell.KeyEscape {
-			if s := w.parallel.session(w.active().Agent); s.retry != nil && s.retry.context.body != "" {
-				s.retry.context = contextItem{}
-				s.retry.diagnostic = nil
+			if w.parallel.session(w.active().Agent).detach() {
 				w.notice = "Context removed"
 			} else if w.zoom {
 				w.zoom = false
@@ -172,10 +175,14 @@ func (w *workspace) key(k *tcell.EventKey) {
 			w.menuAt("")
 		case w.cancel != nil:
 			w.cancel()
-		case w.attachment != "":
+		case w.attachment != "" || w.active().Pane == "chat" && w.chat.handoff.body != "":
 			w.chat.attached = nil
+			w.chat.staged = false
+			w.chat.local = localContext{}
+			w.chat.handoff = contextItem{}
 			w.attachment = ""
 			w.attachmentName = ""
+			w.notice = "Context removed"
 		case w.zoom:
 			w.zoom = false
 		default:
@@ -313,6 +320,10 @@ func (w *workspace) menuKey(k *tcell.EventKey) {
 		} else {
 			w.query.edit(k)
 		}
+		return
+	}
+	if w.reviewingMod() {
+		w.reviewModKey(k)
 		return
 	}
 	if w.menu == "Review" && w.proposal.kind == "diff" && w.hunkKey(k) {

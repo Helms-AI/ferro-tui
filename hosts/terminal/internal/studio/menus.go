@@ -15,6 +15,9 @@ type option struct {
 }
 
 func (w *workspace) menuAt(name string) {
+	if name == "Runs" {
+		w.refreshSources()
+	}
 	w.mods.reselect = false
 	if w.menu == "Runs" {
 		w.runs.held = nil
@@ -51,7 +54,7 @@ func (w *workspace) options() []option {
 		}
 		for _, item := range w.runs.reports() {
 			detail := item.summary()
-			if item.stale(w.runs.revision) {
+			if w.staleReport(item) {
 				detail = "Stale · " + item.result.Outcome()
 			}
 			add(item.label, detail, func() { w.showRun(item) })
@@ -279,20 +282,35 @@ func (w *workspace) saveAs(name string) {
 }
 func (w *workspace) attach(kind string) {
 	if kind == "mod" {
+		local, ok := w.localContextFor(kind)
+		if !ok {
+			return
+		}
 		item := w.modContext(w.active().Mod)
 		if item.body == "" {
 			w.notice = "Run an action first"
 			return
 		}
 		if w.attachment != "" {
-			w.ask("Replace attached context with "+item.label+"?", func() { w.attachText(item.label, item.body) })
+			w.ask("Replace attached context with "+item.label+"?", func() {
+				if w.currentLocal(local) {
+					w.attachLocal(item.label, item.body, local)
+				}
+			})
 			return
 		}
-		w.attachText(item.label, item.body)
+		w.attachLocal(item.label, item.body, local)
 		return
 	}
 	if kind == "agent" {
 		w.stageAgentReply()
+		return
+	}
+	if kind != "output" {
+		kind = "source"
+	}
+	local, ok := w.localContextFor(kind)
+	if !ok {
 		return
 	}
 	var body, name string
@@ -305,7 +323,7 @@ func (w *workspace) attach(kind string) {
 		body = w.source
 		name = w.files[w.file]
 	}
-	w.attachText(name, body)
+	w.attachLocal(name, body, local)
 }
 func (w *workspace) attachText(name, body string) {
 	if body == "" {
@@ -314,6 +332,8 @@ func (w *workspace) attachText(name, body string) {
 	}
 	w.show("chat")
 	w.chat.attached = nil
+	w.chat.staged = false
+	w.chat.local = localContext{}
 	w.attachment = body
 	w.attachmentName = name
 	w.notice = "Attached · " + name + " · Esc to remove"

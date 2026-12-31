@@ -20,11 +20,18 @@ const (
 	pluginSuffix = ".plugin.json"
 )
 
+type chatGrant struct {
+	Path   string `json:"path"`
+	ID     string `json:"id"`
+	Digest string `json:"source_sha256"`
+}
+
 type registry struct {
-	Paths    []string `json:"paths,omitempty"`
-	Roots    []string `json:"roots,omitempty"`
-	Disabled []string `json:"disabled,omitempty"`
-	Excluded []string `json:"excluded,omitempty"`
+	Chat     []chatGrant `json:"chat,omitempty"`
+	Paths    []string    `json:"paths,omitempty"`
+	Roots    []string    `json:"roots,omitempty"`
+	Disabled []string    `json:"disabled,omitempty"`
+	Excluded []string    `json:"excluded,omitempty"`
 }
 
 // Catalog tracks registered locations and keeps the last valid UI for an
@@ -71,6 +78,11 @@ func readRegistry(dir string) (registry, string, error) {
 			}
 		}
 	}
+	for _, grant := range r.Chat {
+		if !filepath.IsAbs(grant.Path) || filepath.Clean(grant.Path) != grant.Path || !safe(grant.Path, 4096) || !validID.MatchString(grant.ID) || !validDigest.MatchString(grant.Digest) {
+			return r, "", errors.New("invalid Mod chat permission")
+		}
+	}
 	for _, path := range r.Paths {
 		name := filepath.Base(path)
 		if name != manifestName && companion(name) == "" {
@@ -94,10 +106,9 @@ func (c *Catalog) change(update func(*registry) error) error {
 	return c.update(update, nil)
 }
 
-// Publish the registration under a directory lock before the new source.
-// A failed create restores the earlier registration and never removes a
-// user's file, even if another process won the race to write mod.json.
-func (c *Catalog) update(update func(*registry) error, create func() error) error {
+// Mount registration and manifest edits on the same directory lock. Two
+// running workspaces must not both claim an ID during a save or restore.
+func (c *Catalog) locked(fn func(string, registry, string) error) error {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	dir, err := c.config(true)
@@ -117,42 +128,70 @@ func (c *Catalog) update(update func(*registry) error, create func() error) erro
 	if err != nil {
 		return err
 	}
-	var before []byte
-	if create != nil {
-		before, err = json.MarshalIndent(r, "", "  ")
+	return fn(dir, r, prior)
+}
+
+// Publish the registration under a directory lock before the new source.
+// A failed create restores the earlier registration and never removes a
+// user's file, even if another process won the race to write mod.json.
+func (c *Catalog) update(update func(*registry) error, create func() error) error {
+	return c.locked(func(dir string, r registry, prior string) error {
+		var err error
+		var before []byte
+		if create != nil {
+			before, err = json.MarshalIndent(r, "", "  ")
+			if err != nil {
+				return err
+			}
+		}
+		if err = update(&r); err != nil {
+			return err
+		}
+		data, err := json.MarshalIndent(r, "", "  ")
 		if err != nil {
 			return err
 		}
-	}
-	if err = update(&r); err != nil {
-		return err
-	}
-	data, err := json.MarshalIndent(r, "", "  ")
-	if err != nil {
-		return err
-	}
-	if len(data) > maxRegistry {
-		return errors.New("Mod registry full")
-	}
-	name := filepath.Join(dir, "mods.json")
-	changed := digest(data) != prior
-	if changed {
-		if err = publish(name, data, prior); err != nil {
-			return err
+		if len(data) > maxRegistry {
+			return errors.New("Mod registry full")
 		}
-	}
-	if create != nil {
-		if err = create(); err != nil && changed {
-			return errors.Join(err, publish(name, before, digest(data)))
+		name := filepath.Join(dir, "mods.json")
+		changed := digest(data) != prior
+		if changed {
+			if err = publish(name, data, prior); err != nil {
+				return err
+			}
 		}
-	}
-	return err
+		if create != nil {
+			if err = create(); err != nil && changed {
+				return errors.Join(err, publish(name, before, digest(data)))
+			}
+		}
+		return err
+	})
 }
 
 func (r *registry) register(path string) {
 	r.Paths = add(r.Paths, path)
 	r.Excluded = remove(r.Excluded, path)
 	r.Disabled = remove(r.Disabled, path)
+}
+
+func (c *Catalog) checkID(r registry, id, editingPath string) error {
+	for _, candidate := range r.discover(context.Background()) {
+		if candidate.Path == editingPath {
+			continue
+		}
+		found := c.previous[candidate.Path].Manifest
+		if data, err := read(candidate.Path, sourceLimit); err == nil {
+			if m, err := candidate.parse(string(data)); err == nil {
+				found = m
+			}
+		}
+		if found.ID == id {
+			return fmt.Errorf("Mod ID %s already registered at %s", id, candidate.Path)
+		}
+	}
+	return nil
 }
 
 // Create scaffolds exactly one file in a user-selected folder. A preexisting
@@ -174,16 +213,8 @@ func (c *Catalog) Create(path string, m Manifest) error {
 	}
 	var target string
 	return c.update(func(r *registry) error {
-		for _, candidate := range r.discover(context.Background()) {
-			found := c.previous[candidate.Path].Manifest
-			if data, err := read(candidate.Path, sourceLimit); err == nil {
-				if m, err := candidate.parse(string(data)); err == nil {
-					found = m
-				}
-			}
-			if found.ID == m.ID {
-				return fmt.Errorf("Mod ID %s already registered at %s", m.ID, candidate.Path)
-			}
+		if err := c.checkID(*r, m.ID, ""); err != nil {
+			return err
 		}
 		if err := os.MkdirAll(path, 0700); err != nil {
 			return err
@@ -245,6 +276,7 @@ func (c *Catalog) SetEnabled(path string, enabled bool) error {
 			r.Disabled = remove(r.Disabled, path)
 		} else {
 			r.Disabled = add(r.Disabled, path)
+			r.forgetChat(path)
 		}
 		return nil
 	})
@@ -258,12 +290,13 @@ func (c *Catalog) Unregister(path string) error {
 	}
 	return c.change(func(r *registry) error {
 		if slices.Contains(r.Roots, path) {
-			r.Roots = remove(r.Roots, path)
+			r.removeRoot(path)
 			return nil
 		}
 		r.Paths = remove(r.Paths, path)
 		r.Disabled = remove(r.Disabled, path)
 		r.Excluded = add(r.Excluded, path)
+		r.forgetChat(path)
 		return nil
 	})
 }
@@ -307,35 +340,42 @@ func (c *Catalog) current(path, expectedDigest string, editing bool) (Entry, err
 	if editing && e.CLI {
 		return Entry{}, errors.New("CLI manifests are read-only")
 	}
+	e.ChatEnabled = r.chatEnabled(e)
 	return e, nil
 }
 
 // Save updates an editor snapshot only if it still matches on disk.
 func (c *Catalog) Save(path, expectedDigest, source string) error {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	if _, err := parseManifest(source); err != nil {
-		return err
-	}
-	if _, err := c.current(path, expectedDigest, true); err != nil {
-		return err
-	}
-	return publish(path, []byte(source), expectedDigest)
+	return c.edit(path, expectedDigest, source, false)
 }
 
 // Restore replaces the current file with its most recent valid predecessor
 // from this session. Refuse a stale or externally changed editor snapshot.
 func (c *Catalog) Restore(path, expectedDigest string) error {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	e, err := c.current(path, expectedDigest, true)
-	if err != nil {
-		return err
-	}
-	if !e.CanRestore {
-		return errors.New("no previous version available")
-	}
-	return publish(path, []byte(e.restore), expectedDigest)
+	return c.edit(path, expectedDigest, "", true)
+}
+
+func (c *Catalog) edit(path, expectedDigest, source string, restore bool) error {
+	return c.locked(func(_ string, r registry, _ string) error {
+		e, err := c.current(path, expectedDigest, true)
+		if err != nil {
+			return err
+		}
+		if restore {
+			if !e.CanRestore {
+				return errors.New("no previous version available")
+			}
+			source = e.restore
+		}
+		m, err := parseManifest(source)
+		if err != nil {
+			return err
+		}
+		if err = c.checkID(r, m.ID, path); err != nil {
+			return err
+		}
+		return publish(path, []byte(source), expectedDigest)
+	})
 }
 
 func (c *Catalog) Roots() ([]string, error) {
@@ -359,7 +399,15 @@ func (c *Catalog) RemoveRoot(path string) error {
 		if !slices.Contains(r.Roots, path) {
 			return errors.New("folder is no longer watched")
 		}
-		r.Roots = remove(r.Roots, path)
+		r.removeRoot(path)
 		return nil
+	})
+}
+
+func (r *registry) removeRoot(path string) {
+	r.Roots = remove(r.Roots, path)
+	r.Chat = slices.DeleteFunc(r.Chat, func(g chatGrant) bool {
+		parent := filepath.Dir(g.Path)
+		return parent == path || filepath.Dir(parent) == path
 	})
 }

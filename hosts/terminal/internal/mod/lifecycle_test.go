@@ -100,8 +100,14 @@ func TestGeneratedFilesCannotEscape(t *testing.T) {
 	if err := c.Create(t.TempDir(), sample("safe")); err != nil {
 		t.Fatal(err)
 	}
-	if e := one(t, c); e.Problem == "" {
-		t.Error("symlinked binding destination")
+	e := one(t, c)
+	if len(e.Bindings) != 3 {
+		t.Fatal("expected three blocked routes")
+	}
+	for _, b := range e.Bindings {
+		if b.Problem == "" || e.Supports(b.Provider) {
+			t.Errorf("symlinked binding destination for %s", b.Provider)
+		}
 	}
 	entries, err := os.ReadDir(outside)
 	if err != nil || len(entries) != 0 {

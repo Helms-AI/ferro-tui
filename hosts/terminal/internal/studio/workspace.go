@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"io"
-	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
@@ -57,6 +56,7 @@ const (
 	actionApproval approvalKind = iota
 	sendApproval
 	policyApproval
+	modAccessApproval
 )
 
 type workspace struct {
@@ -177,33 +177,7 @@ func (w *workspace) show(pane string) {
 	w.name = ""
 }
 func (w *workspace) refresh() {
-	w.files = nil
-	_ = filepath.WalkDir(w.dir, func(path string, d fs.DirEntry, e error) error {
-		if e != nil {
-			return nil
-		}
-		if len(w.files) >= 2000 {
-			return fs.SkipAll
-		}
-		if path == w.dir {
-			return nil
-		}
-		if d.IsDir() {
-			if strings.HasPrefix(d.Name(), ".") || slices.Contains([]string{"target", "node_modules", "dist", "vendor", "build"}, d.Name()) {
-				return fs.SkipDir
-			}
-			return nil
-		}
-		if d.Type().IsRegular() && !strings.HasPrefix(d.Name(), ".") && strings.HasSuffix(d.Name(), ".ferro") {
-			if rel, err := filepath.Rel(w.dir, path); err == nil {
-				w.files = append(w.files, rel)
-			}
-		}
-		return nil
-	})
-	w.file = max(0, min(len(w.files)-1, w.file))
-	w.preview()
-	w.reloadPinned()
+	w.refreshSources()
 	for _, cmd := range w.commands {
 		w.ready[cmd.ID] = cmd.Risk == "mod" || runner.Resolve(w.bin, cmd.Program) != ""
 	}
@@ -271,6 +245,9 @@ func (w *workspace) field(label string, do func(string)) {
 }
 func (w *workspace) request(c runner.Command) { w.requestTool(c, w.startTool) }
 func (w *workspace) requestTool(c runner.Command, launch func(runner.Command)) {
+	w.prepareTool(c, func(ready runner.Command) { w.authorize(ready, launch) })
+}
+func (w *workspace) prepareTool(c runner.Command, ready func(runner.Command)) {
 	if c.Risk == "mod" {
 		w.openMod(strings.TrimPrefix(c.ID, "mod."))
 		return
@@ -310,13 +287,13 @@ func (w *workspace) requestTool(c runner.Command, launch func(runner.Command)) {
 					}
 					c.Args = slices.Clone(c.Args)
 					c.Args[idx] = v
-					w.authorize(c, launch)
+					ready(c)
 				})
 				return
 			}
 		}
 	}
-	w.authorize(c, launch)
+	ready(c)
 }
 func (w *workspace) authorize(c runner.Command, launch func(runner.Command)) {
 	switch c.Risk {
@@ -341,6 +318,8 @@ func (w *workspace) startTool(cmd runner.Command) {
 	if w.busy != "" {
 		return
 	}
+	w.refreshSources()
+	w.runs.startedAtRevision = w.runs.revision
 	ctx := w.begin(cmd.Label)
 	w.runs.active = true
 	w.showLive()
