@@ -62,7 +62,9 @@ Enter sends. Ctrl+N or Alt+Enter inserts a newline. The editor expands with the 
 | Command | Effect |
 | --- | --- |
 | `/help` · `/tools` · `/agent` | Open shortcuts, tools or the agent picker |
-| `/details` | Browse settings and reported usage by provider |
+| `/details` | Inspect the current provider and browse earlier reports with [ and ] |
+| `/model` · `/effort` | Choose settings for the current provider |
+| `/copy` · `/copy code` | Copy a completed reply or select a code block |
 | `/history` · `/queue` | Find prompts or edit follow-ups |
 | `/save-chat NAME` · `/resume` | Save completed exchanges locally or resume a saved Chat |
 | `/new` | Clear the in-memory thread |

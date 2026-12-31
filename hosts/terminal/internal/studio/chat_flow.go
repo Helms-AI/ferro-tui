@@ -98,7 +98,7 @@ func (w *workspace) queueFollowup(text string) {
 		at = min(at, w.chat.requeueAt-1)
 		w.chat.requeueAt = 0
 	}
-	w.chat.queue = slices.Insert(w.chat.queue, at, followUp{text, p, w.prefs.Models[p.ID], w.prefs.Mode, w.prefs.Effort})
+	w.chat.queue = slices.Insert(w.chat.queue, at, followUp{text, p, w.prefs.Models[p.ID], w.prefs.Mode, w.prefs.requestEffort(p.ID)})
 	w.draft.set("")
 	w.notice = "Queued · Ctrl+Y to edit"
 }
@@ -116,7 +116,7 @@ func (w *workspace) advanceQueue(ok bool) {
 		return
 	}
 	q := c.queue[0]
-	if !ok || c.held || w.confirm != nil || w.proposal.kind != "" || c.deferred != nil || w.menu != "" || w.attachment != "" || w.draft.text() != "" || w.pasting || w.busy != "" || q.provider != w.provider() || q.model != w.prefs.Models[q.provider.ID] || q.mode != w.prefs.Mode || q.effort != w.prefs.Effort {
+	if !ok || c.held || w.confirm != nil || w.proposal.kind != "" || c.deferred != nil || w.menu != "" || w.attachment != "" || w.draft.text() != "" || w.pasting || w.busy != "" || q.provider != w.provider() || q.model != w.prefs.Models[q.provider.ID] || q.mode != w.prefs.Mode || q.effort != w.prefs.requestEffort(q.provider.ID) {
 		c.held = true
 		return
 	}
@@ -246,6 +246,10 @@ func (w *workspace) guardChat(action string, proceed func()) {
 
 func (w *workspace) chatCommand(name, arg string) bool {
 	switch name {
+	case "copy":
+		if w.copyAnswer("", arg) {
+			w.draft.set("")
+		}
 	case "details":
 		w.draft.set("")
 		w.providerDetails(arg)

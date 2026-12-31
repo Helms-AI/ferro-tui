@@ -62,4 +62,12 @@ The workspace controls shipped in [0.3.0](https://github.com/Helms-AI/ferro-tui/
 | [Local history](CHAT.md#save-a-conversation-on-this-device) | Save a Chat, restart and resume in the same project. |
 | [Mod review](CHAT-MODS.md) | Correct a field and inspect the local verdict after the run. |
 
+## Turn reports and reading controls in 0.9.0
+
+| Component | How to try it |
+| --- | --- |
+| [Turn reports](CHAT.md#inspect-an-agent) | Ask a follow-up and press [ in /details. Compare the two requests. |
+| [Reading and copying](CHAT.md#read-and-copy-answers) | Scroll up while an answer streams, jump back with Ctrl+End and choose a code block with /copy code. |
+| [Provider settings](CHAT.md#configure-a-provider) | Set /effort low in one agent pane. Inspect the other pane's effort choice. |
+
 See the [implementation plan](PLAN.md#next-milestones) for longer-term platform work.

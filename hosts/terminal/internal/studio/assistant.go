@@ -67,13 +67,17 @@ func (w *workspace) send(text string) {
 func (w *workspace) sendReviewed(text, prompt string, files []chatFile) {
 	p := w.provider()
 	req := agent.Request{Provider: p, Dir: w.dir, Prompt: prompt, Model: w.prefs.Models[p.ID]}
-	if w.prefs.Effort != "Default" && p.ID != "ollama" {
-		req.Effort = strings.ToLower(w.prefs.Effort)
+	req.Effort = w.prefs.requestEffort(p.ID)
+	if active := w.active(); active.Pane == "chat" {
+		active.local().scroll = 0
 	}
+	w.chat.contextBudget.sending = w.chat.contextBudget.preview(w.history)
 	w.history = append(w.history, turn{who: "You", body: text})
 	if len(w.history) > 30 {
-		w.trimModReceipts(len(w.history) - 29)
-		w.history = slices.Clone(w.history[len(w.history)-29:])
+		drop := len(w.history) - 29
+		w.chat.contextBudget.trim(w.history[:drop], 0)
+		w.trimModReceipts(drop)
+		w.history = slices.Clone(w.history[drop:])
 	}
 	attempt := w.nextChatAttempt()
 	attempt.files = files
@@ -208,24 +212,4 @@ func (w *workspace) accept() {
 		w.notice = "Edited " + fit(undo.Path(), 36) + " · Ctrl+T Check · /undo"
 	}
 	w.proposal = proposal{}
-}
-
-// Failed exchanges stay in the transcript but never enter another request.
-func appendHistory(b *strings.Builder, history []turn) {
-	start, budget := len(history), 32000
-	for start > 0 {
-		h := history[start-1]
-		if !h.incomplete {
-			if len(h.body) > budget {
-				break
-			}
-			budget -= len(h.body)
-		}
-		start--
-	}
-	for _, h := range history[start:] {
-		if !h.incomplete {
-			fmt.Fprintf(b, "\n%s:\n%s\n", h.who, h.body)
-		}
-	}
 }

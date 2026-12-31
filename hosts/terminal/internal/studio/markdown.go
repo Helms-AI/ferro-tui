@@ -30,18 +30,9 @@ func (d *markdownDocument) reserve(bytes int) bool {
 
 func renderResponse(body string, cols int) []formattedRow {
 	doc := markdownDocument{textFlow: textFlow{cols: max(2, cols)}}
-	// Limit parsing work for machine-sized responses. In particular GFM tables
-	// can expand a wide header and many short rows into a huge rectangular AST.
-	if len(body) > 128<<10 || strings.Count(body, "\n") > 4096 || strings.Count(body, "|") > 4096 {
+	if !canParseMarkdown(body) {
 		doc.plain(body)
 		return doc.rows
-	}
-	for row := range strings.SplitSeq(body, "\n") {
-		if strings.Count(row, "|") > 64 || strings.Count(row, ">") > 64 ||
-			strings.Count(row, "- ")+strings.Count(row, "+ ")+strings.Count(row, "* ") > 64 {
-			doc.plain(body)
-			return doc.rows
-		}
 	}
 	doc.source = []byte(body)
 	root := replyParser.Parse(text.NewReader(doc.source))
@@ -51,6 +42,21 @@ func renderResponse(body string, cols int) []formattedRow {
 		doc.plain(body)
 	}
 	return doc.rows
+}
+
+func canParseMarkdown(body string) bool {
+	// Limit parsing work for machine-sized responses. In particular GFM tables
+	// can expand a wide header and many short rows into a huge rectangular AST.
+	if len(body) > 128<<10 || strings.Count(body, "\n") > 4096 || strings.Count(body, "|") > 4096 {
+		return false
+	}
+	for row := range strings.SplitSeq(body, "\n") {
+		if strings.Count(row, "|") > 64 || strings.Count(row, ">") > 64 ||
+			strings.Count(row, "- ")+strings.Count(row, "+ ")+strings.Count(row, "* ") > 64 {
+			return false
+		}
+	}
+	return true
 }
 
 func proseText(raw []byte) string {
