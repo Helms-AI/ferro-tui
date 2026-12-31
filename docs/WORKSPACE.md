@@ -6,7 +6,11 @@
 
 Focus a pane with Tab or a mouse click. The mouse wheel scrolls the pane under the pointer. Use Ctrl+P to split, move, replace, resize, close or maximize it. Changes to a named layout save immediately. Use **Save layout as** before editing to keep a copy. **Reset current preset** restores a built-in layout.
 
-Every split has two children and a ratio from 15 to 85 percent. A layout may contain 12 leaves, nested up to six splits deep. The renderer reserves 60 columns for a main pane when possible. Smaller terminals show the focused branch and a pane index. Switch branches with Tab. Widening the terminal restores the layout.
+Drag anywhere along a divider with a dashed grip. In **Project**, drag the vertical line to widen the file list, or the horizontal line to give Chat more rows. The active divider brightens and the footer shows both sizes. Release to keep the change, press Esc while dragging to cancel, or double-click the line to request an even split. Each gesture affects only that pair of panes or groups. An assistant layout or temporary preview stays unsaved until you use **Save layout as**.
+
+If your terminal intercepts mouse gestures, focus a pane and use Alt + or Alt − to move its nearest divider in five percentage point steps. These actions are also in Ctrl+P.
+
+Every split has two children and a ratio from 15 to 85 percent. A layout may contain 12 leaves, nested up to six splits deep. A main pane needs 60 columns, a tool list 28 and other rails 24. Stacked panes need eight rows each. These minimums can limit movement or prevent an even split. Smaller terminals show the focused branch and a pane index. Switch branches with Tab. Widening or lengthening the terminal restores the layout.
 
 Preferences live in `$XDG_CONFIG_HOME/ferro-tui/settings.json` or `~/.config/ferro-tui/settings.json`. They include saved layout definitions, agent selection, model preferences, edit policy and theme. A saved generated panel can include text from a model response. Review that text before saving. The settings file excludes prompts and chat history.
 
