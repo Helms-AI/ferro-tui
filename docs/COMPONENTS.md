@@ -32,4 +32,14 @@ The workspace controls shipped in [0.3.0](https://github.com/Helms-AI/ferro-tui/
 | [Session permissions](WORKSPACE.md#reviewing-source-edits) | Enable Auto edit in F5. Restart and check that the prior Review or Read only setting returns. |
 | [Run history](WORKSPACE.md#recent-runs) | Open an older report while a command runs. Use F7 to return to live output. |
 
+## Mods and verification in 0.6.0
+
+| Component | How to try it |
+| --- | --- |
+| [Mod authoring](MODS.md) | Type `/mod new` in Chat. Pick a template or ask a provider for a form. Save and edit in the same session. |
+| [Provider bindings](MODS-FORMAT.md) | Inspect new CLI companions and generated bindings in F9. |
+| [Markdown](MARKDOWN.md) | Ask for a table in both agent panes, then drag their divider. |
+| [Verification](VERIFICATION.md) | Apply a fix, check with Ctrl+T, undo and check again. |
+| [Handoff and return](VERIFICATION.md) | Compare a diagnostic. Preview what to stage with Ctrl+G and restore the workspace with Ctrl+X. |
+
 See the [implementation plan](PLAN.md#next-milestones) for longer-term platform work.

@@ -35,6 +35,11 @@ func Run(dir, configDir, binDir string, extra []runner.Command) error {
 	}
 	defer s.Fini()
 	defer w.parallel.stop()
+	defer w.mods.stop()
+	defer func() { w.mods.wizard.design.stop() }()
+	w.beginModScan("", false)
+	modTick := time.NewTicker(time.Second)
+	defer modTick.Stop()
 	s.EnableMouse(tcell.MouseDragEvents)
 	s.EnableFocus()
 	s.EnablePaste()
@@ -65,6 +70,12 @@ func Run(dir, configDir, binDir string, extra []runner.Command) error {
 			progress = dashboardTick.C
 		}
 		select {
+		case <-modTick.C:
+			w.beginModScan("", false)
+		case e := <-w.mods.events:
+			w.receiveMods(e)
+		case reply := <-w.mods.wizard.design.replies:
+			w.receiveModDesign(reply)
 		case <-signals:
 			return nil
 		case <-progress:

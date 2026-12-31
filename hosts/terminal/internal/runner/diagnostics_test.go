@@ -1,6 +1,8 @@
 package runner_test
 
 import (
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -53,5 +55,58 @@ func TestDiagnosticAttachmentTextIsSanitized(t *testing.T) {
 	got := compilerOutput(t, "check", "write", `{"schema_version":1,"ok":false,"diagnostics":[{"file":"src/file name.ferro","line":1,"col":2,"message":"\u001b[31mproblem\u001b[0m api_key=privateValue"}]}`)
 	if len(got.Diagnostics) != 1 || got.Diagnostics[0].Message != "problem api_key=[redacted]" {
 		t.Fatalf("unexpected message %+v", got.Diagnostics)
+	}
+}
+
+func TestOnlyStructuredCleanCheckHasEmptyDiagnosticReport(t *testing.T) {
+	for _, tc := range []struct {
+		raw   string
+		clean bool
+	}{
+		{`{"schema_version":1,"ok":true,"diagnostics":[]}`, true},
+		{`{"ok":true,"diagnostics":[]}`, true},
+		{`{"ok":true,"violations":[]}`, false},
+		{`{"schema_version":-1,"ok":true,"diagnostics":[]}`, false},
+		{`{"ok":false,"diagnostics":[]}`, false},
+		{`{"diagnostics":[]}`, false},
+		{`{"ok":true,"diagnostics":null}`, false},
+		{`Checks passed.`, false},
+	} {
+		got := compilerOutput(t, "check", "write", tc.raw)
+		if (got.HasDiagnosticReport() && len(got.Diagnostics) == 0) != tc.clean || !tc.clean && strings.HasPrefix(tc.raw, "{") && strings.Contains(got.Text, "Checks passed.") {
+			t.Errorf("wrong report for %s: %#v", tc.raw, got)
+		}
+	}
+}
+
+func TestTruncatedCheckCannotClearOriginalError(t *testing.T) {
+	dir := t.TempDir()
+	const fake = `#!/bin/sh
+printf '{"ok":true,"diagnostics":[]}'
+printf '%140000s' 'x'
+`
+	if err := os.WriteFile(filepath.Join(dir, "ferro"), []byte(fake), 0700); err != nil {
+		t.Fatal(err)
+	}
+	cmd := runner.Command{Program: "ferro", ID: "check", Risk: "inspect"}
+	result := runner.Run(t.Context(), dir, dir, cmd)
+	if result.HasDiagnosticReport() || !strings.Contains(result.Text, "truncated") || strings.Contains(result.Text, "Checks passed.") {
+		t.Fatal("wrong result for clipped check")
+	}
+}
+
+func TestUnsuccessfulCheckCannotClearOriginalError(t *testing.T) {
+	dir := t.TempDir()
+	const fake = `#!/bin/sh
+printf '{"ok":true,"diagnostics":[]}'
+exit 1
+`
+	if err := os.WriteFile(filepath.Join(dir, "ferro"), []byte(fake), 0700); err != nil {
+		t.Fatal(err)
+	}
+	cmd := runner.Command{Program: "ferro", ID: "check", Risk: "inspect"}
+	result := runner.Run(t.Context(), dir, dir, cmd)
+	if result.HasDiagnosticReport() || !result.Failed || strings.Contains(result.Text, "Checks passed.") {
+		t.Fatal("wrong result for unsuccessful check", result)
 	}
 }

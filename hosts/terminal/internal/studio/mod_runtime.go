@@ -1,0 +1,330 @@
+package studio
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"path/filepath"
+	"slices"
+	"strings"
+
+	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/agent"
+	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
+	"github.com/gdamore/tcell/v2"
+)
+
+const modSetup = "Mod activity"
+
+type modEvent struct {
+	progress  mod.Progress
+	entries   []mod.Entry
+	roots     []string
+	providers []agent.Provider
+	done      bool
+	err       error
+}
+type modWorkspace struct {
+	running                           *modRequest
+	registry                          *mod.Catalog
+	events                            chan modEvent
+	cancel                            context.CancelFunc
+	progress, activity                []mod.Progress
+	entries                           []mod.Entry
+	roots                             []string
+	openID, path, group, issue        string
+	manual, details                   bool
+	paused, reselect, scanned, plugin bool
+	wizard                            modWizard
+	forms                             map[string]*modForm
+	edit                              *modDocument
+}
+type modDocument struct {
+	height int
+	entry  mod.Entry
+	buffer editor
+}
+type modForm struct {
+	path             string
+	order            []string
+	reselect         bool
+	fields           map[string]*editor
+	kinds            map[string]string
+	chosen           int
+	result, renderID string
+}
+
+func (w *workspace) modCatalog() *mod.Catalog {
+	if w.mods.registry == nil {
+		w.mods.registry = mod.Open(w.config)
+	}
+	return w.mods.registry
+}
+func (w *workspace) modNamed(id string) *mod.Entry {
+	for i, e := range w.mods.entries {
+		if e.ID != "" && e.ID == id && !e.Disabled && e.Problem == "" {
+			return &w.mods.entries[i]
+		}
+	}
+	for i, e := range w.mods.entries {
+		if e.ID != "" && e.ID == id {
+			return &w.mods.entries[i]
+		}
+	}
+	return nil
+}
+func (w *workspace) modByName(name string) *mod.Entry {
+	if e := w.modNamed(name); e != nil {
+		return e
+	}
+	for i, e := range w.mods.entries {
+		if e.ID != "" && strings.EqualFold(e.Name, name) && !e.Disabled && e.Problem == "" {
+			return &w.mods.entries[i]
+		}
+	}
+	return nil
+}
+func (w *workspace) selectedMod() *mod.Entry {
+	for i, e := range w.mods.entries {
+		if e.Path == w.mods.path {
+			return &w.mods.entries[i]
+		}
+	}
+	return nil
+}
+func (m *modWorkspace) stop() {
+	if m.cancel != nil {
+		m.cancel()
+		m.cancel = nil
+		m.events = nil
+	}
+}
+
+func (w *workspace) beginModScan(openID string, manual bool) {
+	m := &w.mods
+	if (m.events != nil || m.paused) && !manual {
+		return
+	}
+	m.paused = false
+	m.stop()
+	catalog := w.modCatalog()
+	ctx, cancel := context.WithCancel(context.Background())
+	updates := make(chan modEvent, 32)
+	m.events, m.cancel, m.openID, m.manual = updates, cancel, openID, manual
+	m.progress = nil
+	m.plugin = false
+	if manual {
+		m.details = false
+		w.menuAt(modSetup)
+	}
+	go func() {
+		providers := agent.Discover()
+		ids := make([]string, 0, len(providers))
+		for _, a := range providers {
+			ids = append(ids, a.ID)
+		}
+		entries, err := catalog.Scan(ctx, ids, func(p mod.Progress) {
+			select {
+			case updates <- modEvent{progress: p}:
+			case <-ctx.Done():
+			}
+		})
+		roots, rootErr := catalog.Roots()
+		if err == nil {
+			err = rootErr
+		}
+		select {
+		case updates <- modEvent{entries: entries, roots: roots, providers: providers, err: err, done: true}:
+		case <-ctx.Done():
+		}
+	}()
+}
+func (w *workspace) receiveMods(event modEvent) {
+	m := &w.mods
+	if !event.done {
+		if !m.manual && w.showNewPlugin(event.progress) {
+			m.manual = true
+			m.details = false
+			w.notice = ""
+			w.menuAt(modSetup)
+		}
+		if len(m.progress) == 96 {
+			m.progress = m.progress[1:]
+		}
+		m.progress = append(m.progress, event.progress)
+		return
+	}
+	m.stop()
+	manual := m.manual
+	m.manual = false
+	if event.err != nil {
+		if !errors.Is(event.err, context.Canceled) && m.issue != event.err.Error() {
+			m.issue = event.err.Error()
+			w.notice = "Mods · " + m.issue
+		}
+		return
+	}
+	m.issue = ""
+	initial := !m.scanned
+	m.scanned = true
+	if w.busy == "" && !w.parallel.busy() && (w.menu == "" || w.menu == modSetup || w.menu == "Mods") {
+		w.agents = event.providers
+	}
+	changed := !slices.EqualFunc(m.entries, event.entries, func(a, b mod.Entry) bool {
+		return a.Path == b.Path && a.Digest == b.Digest && a.Problem == b.Problem && a.Disabled == b.Disabled &&
+			slices.EqualFunc(a.Bindings, b.Bindings, func(x, y mod.Binding) bool { return x.Provider == y.Provider && x.Digest == y.Digest })
+	})
+	if !changed && !manual && slices.Equal(event.roots, m.roots) {
+		return
+	}
+	restoreChoice := w.keepModChoice()
+	for _, e := range event.entries {
+		idx := slices.IndexFunc(m.entries, func(v mod.Entry) bool { return v.Path == e.Path })
+		if idx == -1 || m.entries[idx].Digest != e.Digest || m.entries[idx].Disabled != e.Disabled || m.entries[idx].Problem != e.Problem {
+			if e.Problem != "" {
+				w.notice = "Mod paused · " + e.Problem
+			} else if !e.Disabled {
+				w.reconcileForm(e)
+				if e.CLI && idx < 0 && w.menu != modSetup && !initial {
+					w.notice = "Mod ready · " + e.Name + " · F9 for details"
+				}
+				if idx >= 0 {
+					w.notice = "Reloaded · " + e.Name
+				}
+			}
+		}
+	}
+	m.entries = event.entries
+	for id, f := range m.forms {
+		if entry := w.modNamed(id); entry == nil || entry.Path != f.path || entry.Disabled {
+			delete(m.forms, id)
+		}
+	}
+	m.roots = event.roots
+	w.modTools()
+	m.activity = slices.Clone(m.progress)
+	restoreChoice()
+	if manual && w.menu == modSetup && m.openID != "" {
+		if e := w.modNamed(m.openID); e != nil && e.Problem == "" {
+			w.openMod(e.ID)
+			w.notice = "Ready · " + e.Menu + " → " + e.Name + " · Ctrl+E to edit"
+			return
+		}
+		w.notice = "Check Mod details"
+	}
+}
+func (w *workspace) showNewPlugin(p mod.Progress) bool {
+	if p.Step == 1 {
+		w.mods.plugin = strings.HasSuffix(p.Path, ".plugin.json") || strings.HasSuffix(p.Path, ".ferro-mod.json")
+	}
+	if !w.mods.plugin || (!p.Writing && (p.Step != 1 || !w.mods.scanned)) {
+		return false
+	}
+	if w.menu != "" || w.confirm != nil || w.busy != "" || w.parallel.busy() || w.pasting || w.pointer.drag != nil || w.draft.text() != "" {
+		return false
+	}
+	if w.active().Pane == "mod" || w.active().Pane == "agent" {
+		return false
+	}
+	return p.Writing || !slices.ContainsFunc(w.mods.entries, func(e mod.Entry) bool { return e.Path == p.Path })
+}
+func (w *workspace) modActivityKey(k *tcell.EventKey) {
+	switch k.Key() {
+	case tcell.KeyEnter, tcell.KeyEscape:
+		w.menuAt("")
+		if w.mods.manual {
+			w.notice = "Loading Mods in background"
+		}
+	case tcell.KeyCtrlC:
+		if w.mods.manual {
+			w.mods.stop()
+			w.mods.manual = false
+			w.mods.activity = w.mods.progress
+			w.mods.paused = true
+			w.mods.issue = "Scanning paused · r to resume"
+		}
+	case tcell.KeyDown:
+		w.scroll++
+	case tcell.KeyUp:
+		w.scroll = max(0, w.scroll-1)
+	case tcell.KeyPgDn, tcell.KeyPgUp:
+		w.page(k.Key())
+	case tcell.KeyRune:
+		switch k.Rune() {
+		case 'd':
+			w.mods.details = !w.mods.details
+			w.scroll = 0
+		case 'r':
+			w.beginModScan("", true)
+		}
+	}
+}
+func (w *workspace) drawModActivity(p painter, r rect) {
+	m := &w.mods
+	summary := fmt.Sprintf("%d registered", len(m.entries))
+	if m.manual {
+		summary = "Checking installed providers…"
+	} else if m.issue != "" {
+		summary = m.issue
+	}
+	var rows []line
+	add := func(v, fg string, strong bool) {
+		for _, txt := range wrap(v, r.w-4) {
+			rows = append(rows, line{txt, fg, strong})
+		}
+	}
+	steps := m.activity
+	if m.manual {
+		steps = m.progress
+	}
+	if len(steps) > 0 {
+		for _, s := range steps {
+			step := s.Message
+			if s.Total > 0 {
+				step = fmt.Sprintf("%d / %d   %s", s.Step, s.Total, s.Message)
+			}
+			if s.Provider != "" {
+				step += " · " + agentLabel(s.Provider)
+			}
+			add(step, p.Text, false)
+			if m.details && s.Path != "" {
+				add(s.Path, p.Muted, false)
+			}
+		}
+	}
+	if !m.manual {
+		for _, e := range m.entries {
+			name := e.Name
+			if name == "" {
+				name = filepath.Base(e.Path)
+			}
+			add(name, p.Text, true)
+			if m.details {
+				add(e.Path, p.Muted, false)
+				for _, cmd := range e.Commands {
+					if cmd.Action == "exec" {
+						add(cmd.Label+" · Approval required for "+cmd.Program, p.Muted, false)
+					}
+				}
+			}
+			switch {
+			case e.Problem != "":
+				add(e.Problem, p.Warning, false)
+			case e.Disabled:
+				add("Disabled", p.Muted, false)
+			case len(e.Bindings) == 0:
+				add("Available offline", p.Muted, false)
+			default:
+				for _, b := range e.Bindings {
+					add(agentLabel(b.Provider)+" · Available through "+b.Route, p.Good, false)
+					if m.details {
+						add(b.Path, p.Muted, false)
+					}
+				}
+			}
+			rows = append(rows, line{})
+		}
+	}
+	p.line(r, 0, "Mod activity", p.Text, p.Canvas, true)
+	p.line(r, 1, summary, p.Muted, p.Canvas, false)
+	w.scroll = p.lines(rect{r.x, r.y + 3, r.w, r.h - 3}, rows, w.scroll, m.manual)
+}

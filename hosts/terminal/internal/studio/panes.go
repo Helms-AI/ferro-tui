@@ -17,7 +17,7 @@ func (w *workspace) conversation(p painter, r rect, focused bool, state *paneSta
 	}
 	if w.attachmentName != "" && r.h > 0 {
 		label := w.attachmentName
-		if strings.HasSuffix(label, " answer") {
+		if isAgentAttachment(label) {
 			label += " → " + w.agentName()
 		}
 		p.line(r, r.h-1, "+ "+label, p.Warning, p.Canvas, false)
@@ -39,50 +39,35 @@ func (w *workspace) conversation(p painter, r rect, focused bool, state *paneSta
 		p.line(r, y+5, "/layout   Arrange your workspace", p.Text, p.Canvas, false)
 		return
 	}
-	var lines []line
-	add := func(h turn) {
-		fg := p.Muted
-		if h.who != "You" && !h.incomplete {
-			fg = p.Good
-			h.body = fenced.ReplaceAllStringFunc(h.body, func(doc string) string {
-				block := fenced.FindStringSubmatch(doc)
-				switch block[1] {
-				case "ferro-ui":
-					if n, err := decodeLayout(block[2]); err == nil {
-						var names []string
-						for _, part := range n.leaves() {
-							if part.Pane == "panel" {
-								names = append(names, part.Title)
-							} else {
-								names = append(names, title(part.Pane))
-							}
-						}
-						return "Workspace layout · " + strings.Join(names, " / ")
-					}
-				case "ferro-action":
-					if c, ok := w.lookup(strings.TrimSpace(block[2])); ok && c.Risk != "private" {
-						return "Suggested action · " + c.Label
+	var pending []turn
+	if w.live.Len() != 0 {
+		pending = []turn{{who: w.agentName(), body: w.live.String()}}
+	}
+	p.transcript(r, state, w.history, pending, w.summarizeOperations)
+}
+func (w *workspace) summarizeOperations(body string) string {
+	return fenced.ReplaceAllStringFunc(body, func(doc string) string {
+		block := fenced.FindStringSubmatch(doc)
+		switch block[1] {
+		case "ferro-ui":
+			if n, err := decodeLayout(block[2]); err == nil {
+				var names []string
+				for _, part := range n.leaves() {
+					if part.Pane == "panel" {
+						names = append(names, part.Title)
+					} else {
+						names = append(names, title(part.Pane))
 					}
 				}
-				return doc
-			})
+				return "Workspace layout · " + strings.Join(names, " / ")
+			}
+		case "ferro-action":
+			if c, ok := w.lookup(strings.TrimSpace(block[2])); ok && c.Risk != "private" {
+				return "Suggested action · " + c.Label
+			}
 		}
-		lines = append(lines, line{h.who, fg, true})
-		for _, s := range wrap(h.body, r.w-4) {
-			lines = append(lines, line{s, p.Text, false})
-		}
-		if h.incomplete && h.who != "You" {
-			lines = append(lines, line{"Incomplete", p.Warning, true})
-		}
-		lines = append(lines, line{})
-	}
-	for _, h := range w.history {
-		add(h)
-	}
-	if w.live.Len() > 0 {
-		add(turn{who: w.agentName(), body: w.live.String()})
-	}
-	state.scroll = p.lines(r, lines, state.scroll, true)
+		return doc
+	})
 }
 func (w *workspace) toolbox(p painter, r rect, focus bool) {
 	c := w.commands[w.tool]
@@ -118,7 +103,7 @@ func (w *workspace) stats(p painter, r rect) []line {
 	ready := 0
 	var tools []line
 	for _, c := range w.commands {
-		if c.Risk == "private" || seen[c.Program] {
+		if c.Risk == "private" || c.Risk == "mod" || seen[c.Program] {
 			continue
 		}
 		seen[c.Program] = true
@@ -224,6 +209,8 @@ func (w *workspace) drawTile(p painter, t tile) {
 	p.fill(r, p.Canvas)
 	h := title(kind)
 	switch kind {
+	case "mod":
+		h = w.modTitle(t.pane.Mod)
 	case "agent":
 		h = w.parallelTitle(t.pane.Agent)
 	case "source":
@@ -251,6 +238,8 @@ func (w *workspace) drawTile(p painter, t tile) {
 	switch kind {
 	case "chat":
 		w.conversation(p, r, focus, t.pane.local())
+	case "mod":
+		w.drawModForm(p, r, t.pane, focus)
 	case "agent":
 		w.drawAgent(p, r, t.pane, focus)
 	case "source":

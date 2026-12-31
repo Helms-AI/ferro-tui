@@ -51,15 +51,24 @@ func (w *workspace) relativeSource(name string) (string, error) {
 // parents before handing the path to the source pane's rooted file reader.
 func (w *workspace) visitDiagnostic() {
 	d := w.diagnostics.items[w.diagnostics.selected]
-	name, err := w.relativeSource(d.File)
+	name, err := w.diagnosticSource(d.File)
 	if err != nil {
 		w.notice = err.Error()
 		return
 	}
+	if err = w.openDiagnostic(name, d.Line, d.Column); err != nil {
+		w.notice = err.Error()
+	}
+}
+
+func (w *workspace) diagnosticSource(file string) (string, error) {
+	name, err := w.relativeSource(file)
+	if err != nil {
+		return "", err
+	}
 	root, err := os.OpenRoot(w.dir)
 	if err != nil {
-		w.notice = "Cannot access this project"
-		return
+		return "", errors.New("Cannot access this project")
 	}
 	defer root.Close()
 	var path string
@@ -67,25 +76,19 @@ func (w *workspace) visitDiagnostic() {
 		path = filepath.Join(path, part)
 		info, err := root.Lstat(path)
 		if errors.Is(err, os.ErrNotExist) {
-			w.notice = "Source file missing · " + name
-			return
+			return "", errors.New("Source file missing · " + name)
 		}
 		if err != nil {
-			w.notice = "Cannot access source · " + name
-			return
+			return "", errors.New("Cannot access source · " + name)
 		}
 		if info.Mode()&os.ModeSymlink != 0 {
-			w.notice = "Cannot follow a link in a diagnostic · " + name
-			return
+			return "", errors.New("Cannot follow a link in a diagnostic · " + name)
 		}
 		if path == name && !info.Mode().IsRegular() {
-			w.notice = "Expected a source file · " + name
-			return
+			return "", errors.New("Expected a source file · " + name)
 		}
 	}
-	if err = w.openDiagnostic(name, d.Line, d.Column); err != nil {
-		w.notice = err.Error()
-	}
+	return name, nil
 }
 
 func location(d runner.Diagnostic) string {
@@ -137,6 +140,7 @@ func (w *workspace) diagnosticKey(k *tcell.EventKey) bool {
 		}
 		name := location(item)
 		w.attachText(name, name+"  "+item.Message)
+		w.chat.attached = &item
 		return true
 	default:
 		return false

@@ -1,0 +1,329 @@
+package studio
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"regexp"
+	"slices"
+	"strings"
+
+	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
+	"github.com/gdamore/tcell/v2"
+)
+
+const wizardMenu = "Create Mod"
+
+var createIntent = regexp.MustCompile(`(?i)^(?:(?:please )?create (?:a |an |new |a new )?mod|/mod new)(?:[ .:]|$)`)
+var menuIntent = regexp.MustCompile(`(?i)\bin\s+(?:(?:a\s+)?new\s+|the\s+)?([^.,!?\n]{1,64}?)\s+menu\b`)
+var modSlug = regexp.MustCompile(`[^a-z0-9]+`)
+var wizardSteps = []string{"Name", "Template", "Folder", "Menu", "Position", "Review"}
+var starterNames = []string{"Greeting", "Project checks", "Formatted report"}
+var menuNames = []string{"Mods", "Tools", "Settings", "Commands", "Agents", "Layout", "Choose pane"}
+var placements = []string{"At end", "Before", "After"}
+
+type modWizard struct {
+	design                                    modDesign
+	step, kind, placement                     int
+	name, folder, menu, neighbor, description string
+}
+
+func (w *workspace) modChat(text string) bool {
+	if hit := createIntent.FindString(text); hit != "" {
+		w.draft.set("")
+		w.createMod(strings.TrimSpace(text[len(hit):]))
+		return true
+	}
+	if text == "/mods" || text == "/mod" {
+		w.draft.set("")
+		w.menuAt("Mods")
+		return true
+	}
+	if arg, ok := strings.CutPrefix(text, "/mod "); ok {
+		if e := w.modByName(strings.TrimSpace(arg)); e != nil {
+			w.draft.set("")
+			w.openMod(e.ID)
+		} else {
+			w.notice = "Unknown Mod · F9 to browse"
+		}
+		return true
+	}
+	return false
+}
+
+func modID(name string) string {
+	id := strings.Trim(modSlug.ReplaceAllString(strings.ToLower(name), "-"), "-")
+	if id == "" || id[0] < 'a' || id[0] > 'z' {
+		id = "mod-" + id
+	}
+	return strings.TrimRight(id[:min(48, len(id))], "-")
+}
+func (w *workspace) createMod(intent string) {
+	w.mods.wizard.design.stop()
+	z := modWizard{menu: "Mods", description: strings.Join(strings.Fields(intent), " ")}
+	if match := menuIntent.FindStringSubmatch(intent); match != nil {
+		z.menu = strings.Trim(strings.TrimSpace(match[1]), "\"'“”")
+	}
+	lower := strings.ToLower(intent)
+	if strings.Contains(lower, "check") || strings.Contains(lower, "test") {
+		z.kind = 1
+	} else if strings.Contains(lower, "report") {
+		z.kind = 2
+	}
+	for _, prefix := range []string{"called ", "named "} {
+		if strings.HasPrefix(lower, prefix) {
+			intent = intent[len(prefix):]
+			break
+		}
+	}
+	for _, marker := range []string{" that ", " to ", " in ", " for ", ".", "\n", ","} {
+		if ix := strings.Index(strings.ToLower(intent), marker); ix >= 0 && ix <= len(intent) {
+			intent = intent[:ix]
+		}
+	}
+	if !strings.HasPrefix(lower, "that ") && !strings.HasPrefix(lower, "to ") && len(intent) <= 48 {
+		z.name = strings.Trim(strings.TrimSpace(intent), "\"'“”")
+	}
+	if z.name == "" && z.kind > 0 {
+		z.name = starterNames[z.kind]
+	}
+	w.mods.wizard = z
+	w.menuAt(wizardMenu)
+	w.wizardStep(0)
+}
+func (w *workspace) wizardStep(index int) {
+	z := &w.mods.wizard
+	z.step = index
+	w.scroll = 0
+	switch index {
+	case 0:
+		w.query.set(z.name)
+	case 1:
+		w.query.set("")
+	case 2:
+		if z.folder == "" {
+			z.folder = w.prefs.ModDirectory
+			if z.folder == "" {
+				z.folder = filepath.Join(w.config, "mods")
+			}
+		}
+		w.query.set(z.folder)
+	case 3:
+		w.query.set(z.menu)
+	case 4:
+		w.query.set(z.neighbor)
+	case 5:
+		w.query.set("")
+	}
+}
+func (w *workspace) modFolder(value string) string {
+	if strings.HasPrefix(value, "~/") {
+		if home, err := os.UserHomeDir(); err == nil {
+			return filepath.Join(home, value[2:])
+		}
+	}
+	if filepath.IsAbs(value) {
+		return filepath.Clean(value)
+	}
+	return filepath.Join(w.dir, value)
+}
+func (z modWizard) manifest() mod.Manifest {
+	m := mod.Manifest{SchemaVersion: 1, Name: z.name, ID: modID(z.name), Title: z.name, Menu: z.menu}
+	if z.placement == 1 {
+		m.Before = z.neighbor
+	} else if z.placement == 2 {
+		m.After = z.neighbor
+	}
+	switch z.kind {
+	case designTemplate:
+		d := z.design.proposal
+		m.Title, m.Template, m.Fields, m.Commands = d.Title, d.Template, d.Fields, d.Commands
+	case 1:
+		m.Fields = []mod.Field{{ID: "filter", Kind: "text", Label: "Filter diagnostics"}, {ID: "failures", Label: "Failures only", Kind: "toggle"}}
+		m.Commands = []mod.Command{{ID: "check", Label: "Check project", Action: "check"}, {ID: "test", Label: "Run tests", Action: "test"}, {ID: "build", Label: "Build project", Action: "build"}}
+	case 2:
+		m.Template = "## {subject}\n\n**Status**   {status}\n\n{notes}"
+		m.Fields = []mod.Field{{ID: "subject", Label: "Subject", Kind: "text"}, {ID: "status", Label: "Status", Kind: "select", Options: []string{"In progress", "Ready", "Blocked"}}, {ID: "notes", Label: "Notes", Kind: "text"}}
+		m.Commands = []mod.Command{{ID: "report", Label: "Show report", Action: "render"}}
+	default:
+		m.Template = "## Hello, {name}!\n\nWelcome to **" + z.name + "**."
+		m.Fields = []mod.Field{{ID: "name", Kind: "text", Label: "Your name"}}
+		m.Commands = []mod.Command{{ID: "greet", Label: "Greet", Action: "render"}}
+	}
+	return m
+}
+func (w *workspace) wizardKey(k *tcell.EventKey) {
+	z := &w.mods.wizard
+	if z.design.stage != designIdle {
+		w.designKey(k)
+		return
+	}
+	key := k.Key()
+	if key == tcell.KeyEscape || key == tcell.KeyBacktab {
+		if z.step == 0 {
+			w.menuAt("")
+		} else {
+			w.wizardStep(z.step - 1)
+		}
+		return
+	}
+	delta := 1
+	if key == tcell.KeyUp || key == tcell.KeyLeft {
+		delta = -1
+	}
+	move := key == tcell.KeyTab || key == tcell.KeyUp || key == tcell.KeyDown
+	switch {
+	case z.step == 1 && (move || key == tcell.KeyLeft || key == tcell.KeyRight):
+		count := len(starterNames)
+		if w.provider().ID != "" {
+			count++
+		}
+		z.kind = (z.kind + delta + count) % count
+		return
+	case z.step == 3 && move:
+		w.query.set(menuNames[(slices.Index(menuNames, w.query.text())+delta+len(menuNames))%len(menuNames)])
+		return
+	case z.step == 4 && move:
+		z.placement = (z.placement + delta + len(placements)) % len(placements)
+		return
+	case z.step == 5 && (key == tcell.KeyPgDn || key == tcell.KeyPgUp):
+		w.page(key)
+		return
+	case z.step == 5 && move:
+		w.scroll = max(0, w.scroll+delta)
+		return
+	case key != tcell.KeyEnter:
+		if w.wizardText() {
+			w.query.edit(k)
+		}
+		return
+	}
+	v := strings.TrimSpace(w.query.text())
+	if clean(v) != v {
+		w.notice = "Use one line of text"
+		return
+	}
+	switch z.step {
+	case 0:
+		if v == "" || len(v) > 64 || modID(v) == "mod" {
+			w.notice = "Enter a name with letters or numbers"
+			return
+		}
+		z.name = v
+	case 1:
+		if z.kind == designTemplate {
+			if w.provider().ID == "" {
+				w.notice = "Connect an agent first"
+				return
+			}
+			if z.description == "" {
+				z.description = z.name
+			}
+			z.design.stage = designEditing
+			w.query.set(z.description)
+			return
+		}
+	case 2:
+		if v == "" {
+			w.notice = "Choose a folder"
+			return
+		}
+		z.folder = w.modFolder(v)
+	case 3:
+		if v == "" || len(v) > 64 {
+			w.notice = "Enter a menu name"
+			return
+		}
+		z.menu = v
+	case 4:
+		if z.placement != 0 && v == "" {
+			w.notice = "Enter a menu item to position beside"
+			return
+		}
+		z.neighbor = v
+		if err := mod.Validate(z.manifest()); err != nil {
+			w.notice = err.Error()
+			return
+		}
+	case 5:
+		m := z.manifest()
+		if err := w.modCatalog().Create(filepath.Join(z.folder, m.ID), m); err != nil {
+			w.notice = err.Error()
+			return
+		}
+		w.prefs.ModDirectory = z.folder
+		w.persist()
+		w.beginModScan(m.ID, true)
+		return
+	}
+	w.wizardStep(z.step + 1)
+}
+func (w *workspace) wizardText() bool {
+	z := w.mods.wizard
+	return z.design.stage == designEditing || z.step == 0 || z.step == 2 || z.step == 3 || z.step == 4 && z.placement > 0
+}
+func (w *workspace) drawWizard(p painter, r rect) {
+	z := w.mods.wizard
+	p.line(r, 0, fmt.Sprintf("Create Mod    %d / %d", z.step+1, len(wizardSteps)), p.Text, p.Canvas, true)
+	if z.design.stage != designIdle {
+		w.drawDesign(p, r)
+		return
+	}
+	label := wizardSteps[z.step]
+	if z.step == 2 {
+		label = "Mods folder"
+	}
+	if z.step == 1 || z.step >= 4 {
+		p.line(r, 2, label, p.Good, p.Canvas, true)
+	}
+	switch z.step {
+	case 1:
+		var rows []option
+		for i, name := range starterNames {
+			rows = append(rows, option{label: name, detail: []string{"Text input", "Check, test or build", "Form and Markdown"}[i]})
+		}
+		if w.provider().ID != "" {
+			rows = append(rows, option{label: "Design with " + w.agentName(), detail: "Custom form"})
+		}
+		p.list(rect{r.x, r.y + 4, r.w, min(r.h-4, len(rows))}, rows, z.kind, true)
+	case 5:
+		m := z.manifest()
+		if z.kind == designTemplate {
+			raw, err := json.MarshalIndent(m, "", "  ")
+			if err != nil {
+				p.line(r, 3, "Cannot display this form", p.Warning, p.Canvas, true)
+				return
+			}
+			w.designLines(p, r, filepath.Join(z.folder, m.ID, "mod.json")+"\n\n"+string(raw))
+			return
+		}
+		var names []string
+		for _, c := range m.Commands {
+			names = append(names, c.Label)
+		}
+		notes := []string{m.Name + " · " + starterNames[z.kind], m.Menu + " → " + m.Name, filepath.Join(z.folder, m.ID, "mod.json"), strings.Join(names, " · "), "All providers · No automatic execution"}
+		if z.placement != 0 {
+			notes[1] += " · " + placements[z.placement] + " " + z.neighbor
+		}
+		var rows []line
+		for _, v := range notes {
+			for _, part := range wrap(v, r.w-4) {
+				rows = append(rows, line{part, p.Text, false})
+			}
+		}
+		w.scroll = p.lines(rect{r.x, r.y + 3, r.w, r.h - 3}, rows, w.scroll, false)
+	case 4:
+		p.line(r, 3, placements[z.placement]+"   ↑ ↓", p.Text, p.Canvas, true)
+		if z.placement != 0 {
+			p.entry(rect{r.x, r.y + 5, r.w, 1}, "Item", w.query, "Existing label…", true)
+		}
+	default:
+		hints := []string{"Name your Mod…", "", "Path to folder…", "Menu name…"}
+		desc := []string{"Choose a name for the command and pane.", "", "Creates " + modID(z.name) + "/mod.json here. Ferro remembers this folder for your next Mod.", "Type a new menu or use ↑ ↓ to pick one."}
+		p.entry(rect{r.x, r.y + 3, r.w, 1}, label, w.query, hints[z.step], true)
+		for i, l := range wrap(desc[z.step], r.w-4) {
+			p.line(r, 5+i, l, p.Muted, p.Canvas, false)
+		}
+	}
+}

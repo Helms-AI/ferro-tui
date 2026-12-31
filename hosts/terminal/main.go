@@ -128,7 +128,7 @@ func (app cli) launch(path string) error {
 	}
 	extra, err := addon.Load(config)
 	if err != nil {
-		return fmt.Errorf("check private tools with ferro-tui addon list: %w", err)
+		fmt.Fprintln(app.out, "Skipped private tools ·", display(err.Error()), "· ferro-tui addon list for details")
 	}
 	bin, _ := bundle.DefaultDir() // PATH-only mode on hosts without a bundle.
 	return app.open(dir, config, bin, extra)

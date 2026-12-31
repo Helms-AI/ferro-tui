@@ -195,3 +195,29 @@ func TestDoctorGroupsBundledPaths(t *testing.T) {
 		t.Fatal(out.String())
 	}
 }
+
+func TestBrokenAddonDoesNotPreventLaunch(t *testing.T) {
+	app, out := testCLI(t)
+	c, err := configDir()
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := filepath.Join(c, "addons")
+	if err = os.MkdirAll(filepath.Join(dir, "bin"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err = os.WriteFile(filepath.Join(dir, "fault.json"), []byte("{"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	opened := false
+	app.open = func(_, _, _ string, commands []runner.Command) error {
+		opened = true
+		if len(commands) != 0 {
+			t.Error("loaded invalid tool")
+		}
+		return nil
+	}
+	if err = app.run([]string{t.TempDir()}); err != nil || !opened || !strings.Contains(out.String(), "fault.json") {
+		t.Fatal("workspace unavailable or missing file-specific warning", err, out.String())
+	}
+}

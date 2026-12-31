@@ -1,0 +1,29 @@
+# Create a Mod in Chat
+
+In **F2 Chat**, type `Create a mod called Project Checks. Put it in a new Quality menu.` This opens a local wizard. You can also start with `/mod new`, **F9 → Create Mod** or **Ctrl+P → Create Mod**.
+
+1. Confirm the name or change it. Ferro uses it to suggest a stable folder name and ID.
+2. Choose **Project checks**. **Greeting** and **Formatted report** also work offline. With an assistant selected, [Design with an assistant](MOD-DESIGN.md) lets you preview a request for a custom form.
+3. Enter the **Mods folder**. Use **Ctrl+U** to replace the suggestion. Paths can be absolute, relative to your project or start with `~/`. Ferro remembers the parent folder after a successful creation, including across restarts. Each new Mod gets a separate subfolder.
+4. Use the arrow keys to pick an existing destination or type a new name. Built-in destinations are **Mods**, **Tools**, **Settings**, **Commands**, **Agents**, **Layout** and **Choose pane**. A new menu appears under F9 and in Ctrl+P. Up to three custom menus also get F10–F12 shortcuts, shown when space permits.
+5. Place the item at the end, before or after a label. Enter the exact label for a relative position. If the label is missing, Ferro appends the item.
+6. Check the proposed file and actions. Press **Enter** to create and register, **Esc** to go back or **Ctrl+C** to leave. Ferro refuses to replace a pre-existing manifest.
+
+## Use the pane
+
+Ferro opens a temporary split. Drag its title to dock it elsewhere. **Ctrl+P → Save layout as** saves the pane reference. Typed values and results stay in memory. **Ctrl+O** replaces the focused pane instead. Reopen a Mod by name or ID with `/mod project-checks`.
+
+- **↑ ↓** selects a field or an action. **← →** changes a choice. **Space** flips a toggle. **Enter** runs the selected action, or the first action from a field.
+- Try typing part of an error message in **Filter diagnostics**, then press Enter. Select a matching diagnostic in Output and use [Ctrl+K to compare suggestions](VERIFICATION.md). The Mod filters the result, while **F7** keeps the complete report. **Failures only** suppresses successful results in the Mod.
+- From the Mod itself, use **Ctrl+G** to stage the result in Chat or **Ctrl+K** to preview sharing it with selected agents. Changing the provider in **F5 → Agent** keeps the form. Each provider gets a [Ferro-managed binding](MODS-FORMAT.md#what-each-provider-loads).
+- **Ctrl+E** opens the local manifest. Change a label or template and press **Ctrl+S**. A conflicting edit or validation error keeps the buffer open. **Ctrl+U** clears the document for pasting a replacement. **Esc** offers to discard unsaved edits.
+
+## Load and recover
+
+Choose **F9 → Load from folder** for one Mod or **Add directory** for a collection. Ferro scans registered locations and supported CLI companions about once a second. It detects file replacements as well as in-place saves. Compatible inputs keep their values and selection. Rendering can refresh automatically. Commands that run tools always require an explicit invocation.
+
+A new CLI with a [recognized companion manifest](MODS-FORMAT.md) triggers a processing dialog when the workspace is idle. Ferro checks the executable and creates missing provider bindings. While you type, discovery can finish in the background. Open **F9 → Mod activity** to see results, **d** for files and routes or **r** to rescan. During processing, **Esc** continues in the background. **Ctrl+C** pauses scanning until a rescan.
+
+Choose **F9 → Manage** followed by the Mod name to move its menu item, edit, disable, restore a previous valid revision in this session or unregister. Use the editor for precise placement. Package-managed CLI companions are read only. Unregistering leaves files in place. A malformed revision keeps the last valid pane visible when possible and pauses its actions until repair.
+
+See the [manifest reference](MODS-FORMAT.md) for a working example, supported actions and executable approval rules.
