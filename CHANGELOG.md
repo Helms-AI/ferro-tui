@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.0]
+
+- Drag a title to dock or swap panes. Keyboard users can choose a destination from Ctrl+P.
+- Pin, search and compare source files with independent scroll positions.
+- Open compiler diagnostics at their source location and attach individual messages to Chat.
+- Edit multiline prompts with grapheme-aware cursor movement and visible paste limits.
+- See the selected action and its availability even in a narrow terminal.
+
 ## [0.2.0]
 
 - Drag horizontal and vertical dividers, including nested splits. See live sizes, release to keep the change or press Esc to cancel.

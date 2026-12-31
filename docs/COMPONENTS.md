@@ -1,10 +1,8 @@
 # Ferro TUI component roadmap
 
-## Current baseline
+## Progress
 
-Ferro TUI 0.2.0 has [draggable dividers](WORKSPACE.md#layouts), named layouts, seven themes and keyboard and mouse navigation. The assistant can propose a public tool action, a layout with static text and action rows, or a patch to one existing Ferro file. Review displays a text preview.
-
-The following candidates are ranked within each stage. They describe proposed work beyond moving dividers.
+Version 0.3.0 adds [docking and keyboard placement](WORKSPACE.md#layouts) to draggable dividers. Items 1 through 4 are available. The remaining items describe planned behavior.
 
 ## Quick wins
 

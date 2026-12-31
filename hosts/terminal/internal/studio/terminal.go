@@ -52,7 +52,9 @@ func Run(dir, configDir, binDir string, extra []runner.Command) error {
 		}
 	}()
 	for !w.quit {
-		w.paint(s)
+		if !w.pasting {
+			w.paint(s)
+		}
 		var progress <-chan time.Time
 		if w.busy != "" {
 			progress = tick.C

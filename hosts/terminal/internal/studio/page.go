@@ -17,6 +17,8 @@ Tab / Shift+Tab    Focus next / previous pane
 Ctrl+B / Ctrl+J    Split right / below
 Ctrl+O             Change the focused pane
 Ctrl+R             Swap with the next pane
+Drag title         Dock at an edge or swap in center
+Ctrl+P → Dock      Tab to target, Enter to place
 Alt + / −          Move the nearest divider
 Drag divider       Resize · Esc cancels
 Double-click       Balance that split
@@ -27,6 +29,8 @@ Ctrl+W / Ctrl+F    Close / maximize pane
 
 Workspace
 ↑ ↓ / Enter        Select / open
+Click an error     Open the source location
+r in diagnostics   Toggle the complete output
 PgUp / PgDn        Scroll content
 Ctrl+G             Attach source or output
 Ctrl+L             Refresh files and tools
@@ -34,7 +38,16 @@ Ctrl+U             Clear input
 Esc                Cancel task or detach
 Ctrl+C             Stop task or quit
 
+Source
+p / o / s          Pin / open file / open beside
+/                  Find text in this file
+n / N              Next / previous matching line
+
 Chat
+Enter              Send message
+Ctrl+N / Alt+Enter Insert a newline
+↑ ↓                Move within the message
+PgUp / PgDn        Scroll chat history
 /new               Clear conversation
 /check /test       Check project or run tests
 /brief             Read a memory briefing
@@ -84,7 +97,7 @@ func (w *workspace) drawMenu(p painter) {
 		w.scroll = p.lines(r, rows, w.scroll, false)
 		return
 	}
-	if w.input != nil || w.menu == "Commands" {
+	if w.input != nil || w.filterMenu() {
 		label := "Search"
 		if w.input != nil {
 			label = "Value"
@@ -119,6 +132,9 @@ func (w *workspace) drawMenu(p painter) {
 	}
 }
 func (w *workspace) footer(width int) string {
+	if d := w.pointer.dock; d != nil {
+		return d.hint()
+	}
 	if d := w.pointer.drag; d != nil {
 		return d.hint(width, w.name != "")
 	}
@@ -152,14 +168,51 @@ func (w *workspace) footer(width int) string {
 	hint := "Tab Next pane"
 	switch w.active().Pane {
 	case "chat":
-		hint = "Enter Send    Tab Next pane"
+		hint = "Enter Send   Ctrl+N Line   Tab Next"
 		if w.provider().ID == "" {
 			hint = "F5 Agent    Tab Next pane"
 		}
-	case "tools", "files", "panel":
+	case "tools", "panel":
+		id := w.commands[w.tool].ID
+		if n := w.active(); n.Pane == "panel" {
+			id = n.Items[n.local().selection].Action
+		}
+		if c, ok := w.lookup(id); ok {
+			if !w.ready[c.ID] {
+				hint = "Unavailable · Run ferro-tui setup"
+			} else {
+				prefix := "Enter Run "
+				if c.Risk != "inspect" {
+					prefix = "Enter Review "
+				}
+				for _, arg := range c.Args {
+					if arg == "@query" || arg == "@image" {
+						prefix = "Enter Set input · "
+					}
+				}
+				hint = prefix + fit(c.Label, width-2-len(prefix))
+				if n := w.active(); n.Pane == "panel" && strings.EqualFold(strings.TrimSpace(n.Items[n.local().selection].Label), c.Label) {
+					hint = strings.TrimSpace(prefix)
+				}
+			}
+		} else {
+			hint = "↑ ↓ Select    Tab Next"
+		}
+	case "files":
 		hint = "↑ ↓ Select    Enter Open    Tab Next"
-	case "source", "output":
+	case "source":
+		hint = "/ Find   p Pin   o Open   s Beside"
+		if w.active().local().pinned != "" {
+			hint = "/ Find   p Unpin   o Open   s Beside"
+		}
+		if width >= 82 {
+			hint += "   n/N Matches   Ctrl+G Attach"
+		}
+	case "output":
 		hint = "↑ ↓ Scroll   Ctrl+G Attach   Tab Next"
+		if w.hasDiagnostics() {
+			hint = "↑ ↓ Select  Enter Open  Ctrl+G Attach"
+		}
 	}
 	for _, more := range []string{"    Ctrl+P Actions", "    F1 Help", "    Ctrl+C Quit"} {
 		if len(hint+more)+3 <= width {
@@ -280,6 +333,7 @@ func (w *workspace) paint(s tcell.Screen) {
 		}
 		for _, t := range tiles {
 			w.drawTile(p, t)
+			w.pointer.dock.draw(p, t)
 		}
 	}
 	for i, m := range messages {
@@ -338,6 +392,15 @@ func (w *workspace) mouse(s tcell.Screen, e *tcell.EventMouse) {
 			w.scroll = 0
 		}
 		if !click {
+			if t.pane.Pane == "chat" {
+				d := 1
+				if direction == tcell.KeyDown {
+					d = -1
+				}
+				st := t.pane.local()
+				st.scroll = max(0, st.scroll+d)
+				return
+			}
 			w.paneKey(tcell.NewEventKey(direction, 0, 0))
 			return
 		}
@@ -363,10 +426,13 @@ func (w *workspace) mouse(s tcell.Screen, e *tcell.EventMouse) {
 			if row < room && i < len(w.commands) {
 				w.tool = i
 			}
+		case "output":
+			w.clickDiagnostic(t, row)
 		case "panel":
-			i := rangeStart(len(t.pane.Items), w.panelIndex, t.h-2) + row
+			state := t.pane.local()
+			i := rangeStart(len(t.pane.Items), state.selection, t.h-2) + row
 			if i < len(t.pane.Items) {
-				w.panelIndex = i
+				state.selection = i
 			}
 		}
 		return

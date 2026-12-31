@@ -24,20 +24,28 @@ type update struct {
 	err    error
 }
 type editor struct {
-	runes []rune
-	pos   int
+	runes                   []rune
+	pos                     int
+	columns, firstRow, goal int
 }
 
-func (e *editor) set(s string) { e.runes = []rune(s); e.pos = len(e.runes) }
-func (e *editor) insert(r rune) {
-	if len(e.runes) < 16384 {
-		e.runes = slices.Insert(e.runes, e.pos, r)
-		e.pos++
+func (e *editor) set(s string) {
+	e.runes = []rune(s)
+	e.pos, e.firstRow, e.goal = len(e.runes), 0, 0
+}
+func (e *editor) insert(r rune) bool {
+	if len(e.runes) >= inputLimit {
+		return false
 	}
+	e.runes = slices.Insert(e.runes, e.pos, r)
+	e.pos++
+	e.goal = 0
+	return true
 }
 func (e editor) text() string { return string(e.runes) }
 
 type workspace struct {
+	diagnostics                                            diagnosticList
 	frame                                                  layoutFrame
 	pointer                                                pointerState
 	dir, config, bin                                       string
@@ -94,12 +102,16 @@ func (w *workspace) remember() {
 	w.persist()
 }
 func (w *workspace) open(name string) {
+	if w.name != "" {
+		w.prefs.Layouts[w.name] = w.layout.clone()
+	}
 	n, ok := w.prefs.Layouts[name]
 	if !ok {
 		w.notice = "Unknown layout"
 		return
 	}
 	w.layout = n.clone()
+	w.reloadPinned()
 	w.focus = 0
 	w.zoom = false
 	w.scroll = 0
@@ -167,8 +179,21 @@ func (w *workspace) refresh() {
 	})
 	w.file = max(0, min(len(w.files)-1, w.file))
 	w.preview()
+	w.reloadPinned()
 	for _, cmd := range w.commands {
 		w.ready[cmd.ID] = runner.Resolve(w.bin, cmd.Program) != ""
+	}
+}
+func (w *workspace) reloadPinned() {
+	for _, n := range w.layout.leaves() {
+		if n.Pane == "source" && n.local().pinned != "" {
+			s := n.local()
+			text, _ := w.readSource(s.pinned)
+			if text != s.text {
+				s.text = text
+				s.find(s.query)
+			}
+		}
 	}
 }
 func (w *workspace) preview() {
@@ -176,24 +201,29 @@ func (w *workspace) preview() {
 	if len(w.files) == 0 {
 		return
 	}
-	f, e := os.OpenInRoot(w.dir, w.files[w.file])
+	w.source, _ = w.readSource(w.files[w.file])
+}
+func (w *workspace) readSource(path string) (string, error) {
+	if !filepath.IsLocal(path) || !slices.Contains(w.files, path) {
+		return "", fmt.Errorf("File is outside the project or missing · %s", path)
+	}
+	f, e := os.OpenInRoot(w.dir, path)
 	if e != nil {
-		return
+		return "", e
 	}
 	defer f.Close()
 	stat, e := f.Stat()
 	if e != nil || !stat.Mode().IsRegular() {
-		return
+		return "", fmt.Errorf("Cannot open %s", path)
 	}
 	b, e := io.ReadAll(io.LimitReader(f, 65537))
 	if e != nil {
-		return
+		return "", e
 	}
 	if len(b) > 65536 {
-		w.source = string(b[:65536]) + "\n… Preview limited to 64 KiB"
-	} else {
-		w.source = string(b)
+		return string(b[:65536]) + "\n… Preview limited to 64 KiB", nil
 	}
+	return string(b), nil
 }
 func (w *workspace) lookup(id string) (runner.Command, bool) {
 	for _, c := range w.commands {
@@ -281,6 +311,7 @@ func (w *workspace) startTool(cmd runner.Command) {
 	w.show("output")
 	w.resultName = cmd.Label
 	w.output = ""
+	w.setDiagnostics(nil)
 	go func() { result := runner.Run(ctx, w.dir, w.bin, cmd); w.updates <- update{result: &result, done: true} }()
 }
 func (w *workspace) receive(u update) {
@@ -296,6 +327,7 @@ func (w *workspace) receive(u update) {
 	if u.result != nil {
 		r := u.result
 		w.output = r.Text
+		w.setDiagnostics(r.Diagnostics)
 		state := "Completed"
 		if r.Failed {
 			state = "Failed"

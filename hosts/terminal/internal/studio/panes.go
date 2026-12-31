@@ -6,16 +6,21 @@ import (
 	"strings"
 )
 
-func (w *workspace) conversation(p painter, r rect, focused bool) {
+func (w *workspace) conversation(p painter, r rect, focused bool, state *paneState) {
 	hint := "Ask about this project…"
 	if w.provider().ID == "" {
 		hint = "Offline · Try /check"
 	}
-	p.entry(rect{r.x, r.y + r.h - 1, r.w, 1}, "Message", w.draft, hint, focused)
-	r.h -= 2
-	if w.attachmentName != "" {
+	r.h -= p.composer(r, &w.draft, hint, focused)
+	if r.h > 2 {
+		r.h-- // keep separation except in the shortest panes
+	}
+	if w.attachmentName != "" && r.h > 0 {
 		p.line(r, r.h-1, "+ "+w.attachmentName, p.Warning, p.Canvas, false)
 		r.h--
+	}
+	if r.h <= 0 {
+		return
 	}
 	if len(w.history) == 0 {
 		y := max(0, (r.h-7)/2)
@@ -70,14 +75,7 @@ func (w *workspace) conversation(p painter, r rect, focused bool) {
 	if w.live.Len() > 0 {
 		add(turn{w.agentName(), w.live.String()})
 	}
-	off := 0
-	if focused {
-		off = w.scroll
-	}
-	off = p.lines(r, lines, off, true)
-	if focused {
-		w.scroll = off
-	}
+	state.scroll = p.lines(r, lines, state.scroll, true)
 }
 func (w *workspace) toolbox(p painter, r rect, focus bool) {
 	c := w.commands[w.tool]
@@ -157,20 +155,7 @@ func (w *workspace) content(p painter, r rect, kind string) []line {
 			block("Open a project containing .ferro files.", p.Muted)
 			break
 		}
-		for i, s := range strings.Split(w.source, "\n") {
-			parts := wrap(s, max(2, r.w-11))
-			for j, part := range parts {
-				prefix := "       "
-				if j == 0 {
-					prefix = fmt.Sprintf("%5d  ", i+1)
-				}
-				color := p.Text
-				if strings.HasPrefix(strings.TrimSpace(s), "//") {
-					color = p.Quiet
-				}
-				rows = append(rows, line{prefix + part, color, false})
-			}
-		}
+		rows, _ = sourceLines(p, r, w.source, 0)
 	case "output":
 		if w.resultName == "" {
 			block("Select a tool and press Enter to see its output.", p.Muted)
@@ -226,9 +211,7 @@ func (w *workspace) drawTile(p painter, t tile) {
 	h := title(kind)
 	switch kind {
 	case "source":
-		if len(w.files) > 0 {
-			h = w.files[w.file]
-		}
+		h = w.sourceTitle(t.pane.local())
 	case "output":
 		if w.resultName != "" {
 			h = w.resultName
@@ -246,9 +229,14 @@ func (w *workspace) drawTile(p painter, t tile) {
 	p.line(header, 0, h, fg, p.Rail, true)
 	r.y += 2
 	r.h -= 2
+	if kind == "output" && w.drawDiagnostics(p, r, focus) {
+		return
+	}
 	switch kind {
 	case "chat":
-		w.conversation(p, r, focus)
+		w.conversation(p, r, focus, t.pane.local())
+	case "source":
+		w.drawSource(p, r, t.pane.local())
 	case "tools":
 		w.toolbox(p, r, focus)
 	case "files":
@@ -274,15 +262,9 @@ func (w *workspace) drawTile(p painter, t tile) {
 			}
 			rows[i] = option{label: it.Label, detail: v}
 		}
-		p.list(r, rows, min(w.panelIndex, len(rows)-1), focus)
+		p.list(r, rows, min(t.pane.local().selection, len(rows)-1), focus)
 	default:
-		off := 0
-		if focus {
-			off = w.scroll
-		}
-		off = p.lines(r, w.content(p, r, kind), off, false)
-		if focus {
-			w.scroll = off
-		}
+		s := t.pane.local()
+		s.scroll = p.lines(r, w.content(p, r, kind), s.scroll, false)
 	}
 }
