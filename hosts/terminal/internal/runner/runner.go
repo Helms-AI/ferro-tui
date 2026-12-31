@@ -24,9 +24,10 @@ type Command struct {
 
 // Result is the terminal transcript of a completed tool invocation.
 type Result struct {
-	Text     string
-	Failed   bool
-	Duration time.Duration
+	Diagnostics []Diagnostic
+	Text        string
+	Failed      bool
+	Duration    time.Duration
 }
 
 const (
@@ -135,6 +136,10 @@ func Run(ctx context.Context, dir, binDir string, cmd Command) (result Result) {
 	proc.Stdout, proc.Stderr = &out, &stderr
 	err = proc.Run()
 	result = format(cmd, out.buf.Bytes())
+	if err != nil && !stderr.clipped && cmd.Program == "ferro" && cmd.Risk != "private" &&
+		(cmd.ID == "build" || cmd.ID == "test") {
+		result.Diagnostics = compileErrors(stderr.buf.String())
+	}
 	if stderr.buf.Len() > 0 {
 		result.Text = join(result.Text, stderr.buf.String())
 	}

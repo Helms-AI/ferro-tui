@@ -9,7 +9,7 @@ Inspect a Ferro project, run the compiler and ask a coding assistant about the r
 On Apple Silicon or Linux arm64 and amd64, download and run the [installer](install.sh).
 
 ```sh
-curl -fsSL https://github.com/Helms-AI/ferro-tui/releases/download/v0.2.0/install.sh -o install-ferro-tui.sh
+curl -fsSL https://github.com/Helms-AI/ferro-tui/releases/download/v0.3.0/install.sh -o install-ferro-tui.sh
 sh install-ferro-tui.sh
 ~/.local/bin/ferro-tui doctor
 ~/.local/bin/ferro-tui .
@@ -22,7 +22,7 @@ The TUI uses the agent CLIs you already have. The first launch offers Codex firs
 ## Try it in a trusted project
 
 1. Open **F3 Project**. Move through the Ferro files with the arrow keys. Press **Enter** to focus the source or **Ctrl+G** to attach the file preview to a message.
-2. Open **F4 Tools** and run **Check project**. Use **Ctrl+G** on the output to attach the diagnostics, then ask the assistant for a fix.
+2. Open **F4 Tools** and run **Check project**. Click an error to open its location. Use **Ctrl+G** on a selected error to attach just that diagnostic, then ask for a fix.
 3. Open **F6 Review** to inspect a proposed change. Press **Enter** then **y** to accept, or **d** to discard. The default **Review** policy requires approval for edits.
 4. In **F2 Chat**, try `/layout put chat on the left and a panel with check, test and contrast actions on the right`. Review the proposed panes before applying them. **Ctrl+P → Save layout as** keeps the arrangement. Choose it in **F5 → Startup view**.
 
@@ -38,6 +38,10 @@ The TUI uses the agent CLIs you already have. The first launch offers Codex firs
 | Tab · Shift+Tab | Focus the next or previous pane, including panes hidden at narrow widths |
 | Ctrl+B · Ctrl+J | Split side by side · stack vertically |
 | Ctrl+O · Ctrl+R | Change the pane type · swap with the next pane |
+| Drag a pane title | Drop on an edge to dock, or in the center to swap |
+| p · o · s in Source | Pin or unpin · open a file · open another file beside it |
+| / · n · N in Source | Find text · next matching line · previous matching line |
+| Ctrl+N or Alt+Enter | Insert a newline in Chat. Enter sends |
 | Drag a divider | Resize either side live. Release to save in a named layout or press Esc to cancel |
 | Double-click a divider | Balance the two sides within their minimum sizes |
 | Alt + or − | Adjust the nearest divider by five percentage points |

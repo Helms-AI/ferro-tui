@@ -22,6 +22,7 @@ type item struct {
 	Action string `json:"action,omitempty"`
 }
 type node struct {
+	state *paneState
 	Pane  string `json:"pane,omitempty"`
 	Split string `json:"split,omitempty"`
 	Ratio int    `json:"ratio,omitempty"`
@@ -166,6 +167,10 @@ func (n *node) minHeight() int {
 
 // clone keeps each named layout independent, including nested panels.
 func (n node) clone() node {
+	if n.state != nil {
+		s := *n.state
+		n.state = &s
+	}
 	n.Items = slices.Clone(n.Items)
 	if n.Split != "" {
 		a, b := n.A.clone(), n.B.clone()
