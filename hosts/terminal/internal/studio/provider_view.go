@@ -18,6 +18,7 @@ const detailsMenu = "Provider details"
 
 type providerView struct {
 	id       string
+	expanded bool
 	page     int
 	versions map[string]string
 	previous map[string]*requestReport
@@ -51,6 +52,9 @@ func (w *workspace) providerDetails(id string) {
 	}
 	for _, p := range w.agents {
 		if strings.EqualFold(id, p.ID) || strings.EqualFold(id, p.Name) {
+			if w.menu != detailsMenu {
+				w.inspector.expanded = false
+			}
 			w.inspector.id = p.ID
 			w.inspector.selected = nil
 			w.menuAt(detailsMenu)
@@ -61,26 +65,32 @@ func (w *workspace) providerDetails(id string) {
 }
 
 func (w *workspace) providerHint(cols int) string {
-	if len(w.reports(w.inspector.id).older) > 0 {
-		if cols >= 82 {
-			return "←→ Provider   [ Older   ] Newer   ↑↓ Scroll   v CLI version   Esc Back"
-		}
-		if len(w.agents) > 1 {
-			return "←→ Agent  [] Turn  ↑↓  v CLI  Esc"
-		}
-		return "[] Turn  ↑↓ Scroll  v CLI  Esc"
+	toggle, compact := "d All fields", "d All"
+	if w.inspector.expanded {
+		toggle, compact = "d Overview", "d Overview"
 	}
-	hint := "↑↓ Scroll  v CLI  Esc Back"
+	var full, short, minimal string
 	if len(w.agents) > 1 {
-		hint = "←→ Agent  " + hint
+		full, short, minimal = "←→ Provider   ", "←→ Agent  ", "←→  "
 	}
-	if cols > 72 {
-		hint = "↑↓ Scroll    v Check CLI version    Esc Back"
-		if len(w.agents) > 1 {
-			hint = "← → Change view    " + hint
+	if len(w.reports(w.inspector.id).older) > 0 {
+		full += "[ Older   ] Newer   "
+		short += "[] Turn  "
+		minimal += "[]  "
+	}
+	var probe, shortProbe string
+	if index := w.inspected(); index >= 0 && w.agents[index].Path != "" {
+		probe, shortProbe = "   v CLI version", "  v CLI"
+	}
+	for _, hint := range []string{
+		full + toggle + "   ↑↓ Scroll" + probe + "   Esc Back",
+		short + toggle + "  ↑↓" + shortProbe + "  Esc",
+	} {
+		if width(hint) <= cols-2 {
+			return hint
 		}
 	}
-	return hint
+	return minimal + compact + "  ↑↓" + shortProbe + "  Esc"
 }
 
 func (w *workspace) inspected() int {
@@ -118,8 +128,10 @@ func (w *workspace) providerKey(k *tcell.EventKey) {
 			w.browseReport(1)
 		case ']':
 			w.browseReport(-1)
-		}
-		if k.Rune() == 'v' {
+		case 'd':
+			w.inspector.expanded = !w.inspector.expanded
+			w.scroll = 0
+		case 'v':
 			w.checkVersion(w.agents[i])
 		}
 	}
@@ -170,8 +182,9 @@ type providerRow struct {
 
 type providerRows struct {
 	palette
-	cols int
-	rows []providerRow
+	expanded bool
+	cols     int
+	rows     []providerRow
 }
 
 func (r *providerRows) section(title string) {
@@ -282,11 +295,14 @@ func (r *providerRows) report(request *requestReport, older string) {
 	}
 	r.section(role + " · " + string(request.state))
 	r.field("Turn", older)
+	r.field("Requested model", request.requested.model)
 	model := d.Model
 	if model == "" {
 		model = "Not reported"
 	}
 	r.field("Reported model", model)
+	r.field("Requested effort", request.requested.effort)
+	r.field("Reported effort", reportLabel(d.Effort))
 	if d.MessageUsage {
 		r.field("Scope", "Message usage")
 	}
@@ -298,15 +314,28 @@ func (r *providerRows) report(request *requestReport, older string) {
 	if d.DurationMS != nil {
 		r.field("Duration", elapsedLabel(*d.DurationMS))
 	}
+	if !request.started.IsZero() && (r.expanded || older != "") {
+		r.field("Started", request.started.Format("2 Jan 15:04:05 MST"))
+	}
+	if r.expanded {
+		r.diagnostics(d)
+	}
+	if !r.expanded && len(d.Models) > 1 {
+		r.field("Breakdown", fmt.Sprintf("%d models", len(d.Models)))
+	} else {
+		r.modelUsage(role, d)
+	}
+	for _, limit := range d.RateLimits {
+		r.rateLimit(role, limit)
+	}
+}
+
+func (r *providerRows) diagnostics(d agent.Details) {
 	if d.APIDurationMS != nil {
 		r.field("API time", elapsedLabel(*d.APIDurationMS))
 	}
-	if !request.started.IsZero() {
-		r.field("Started", request.started.Format("2 Jan 15:04:05 MST"))
-	}
 	r.field("Reported version", d.Version)
 	r.field("Permission mode", reportLabel(d.PermissionMode))
-	r.field("Reported effort", reportLabel(d.Effort))
 	r.field("Service tier", reportLabel(d.ServiceTier))
 	r.field("Architecture", d.Architecture)
 	r.field("Parameters", d.Parameters)
@@ -317,6 +346,9 @@ func (r *providerRows) report(request *requestReport, older string) {
 		r.field("Tool calls", strconv.Itoa(d.ToolCalls))
 	}
 	r.field("Reported tools", strings.Join(d.Tools, ", "))
+}
+
+func (r *providerRows) modelUsage(role string, d agent.Details) {
 	for _, model := range d.Models {
 		if includedModel(model, d) {
 			r.number("Web searches", model.WebSearches)
@@ -327,26 +359,29 @@ func (r *providerRows) report(request *requestReport, older string) {
 		r.usage(d.ProviderID, model.InputTokens, model.OutputTokens, model.CachedTokens, model.CacheWriteTokens, model.ContextLimit, model.MaxOutputTokens, model.CostUSD)
 		r.number("Web searches", model.WebSearches)
 	}
-	for _, limit := range d.RateLimits {
-		r.section(role + " · Rate limit")
-		r.field("Window", reportLabel(limit.Type))
-		r.field("Status", reportLabel(limit.Status))
-		if !limit.ObservedAt.IsZero() {
-			r.field("Reported", limit.ObservedAt.Format("2 Jan 15:04 MST"))
+}
+
+func (r *providerRows) rateLimit(role string, limit agent.RateLimit) {
+	r.section(role + " · Rate limit")
+	r.field("Window", reportLabel(limit.Type))
+	r.field("Status", reportLabel(limit.Status))
+	if r.expanded && !limit.ObservedAt.IsZero() {
+		r.field("Reported", limit.ObservedAt.Format("2 Jan 15:04 MST"))
+	}
+	if limit.Utilization != nil {
+		r.field("Used", strings.TrimRight(strings.TrimRight(fmt.Sprintf("%.2f", *limit.Utilization*100), "0"), ".")+"%")
+	}
+	if limit.ResetsAt != nil {
+		r.field("Resets", time.Unix(*limit.ResetsAt, 0).Format("2 Jan 15:04 MST"))
+	}
+	if limit.UsingOverage != nil {
+		label := "No"
+		if *limit.UsingOverage {
+			label = "Yes"
 		}
-		if limit.Utilization != nil {
-			r.field("Used", strings.TrimRight(strings.TrimRight(fmt.Sprintf("%.2f", *limit.Utilization*100), "0"), ".")+"%")
-		}
-		if limit.ResetsAt != nil {
-			r.field("Resets", time.Unix(*limit.ResetsAt, 0).Format("2 Jan 15:04 MST"))
-		}
-		if limit.UsingOverage != nil {
-			label := "No"
-			if *limit.UsingOverage {
-				label = "Yes"
-			}
-			r.field("Overage", label)
-		}
+		r.field("Overage", label)
+	}
+	if r.expanded {
 		r.field("Overage status", reportLabel(limit.OverageStatus))
 		if limit.OverageResetsAt != nil {
 			r.field("Overage resets", time.Unix(*limit.OverageResetsAt, 0).Format("2 Jan 15:04 MST"))
@@ -366,17 +401,31 @@ func (w *workspace) providerConfig(r *providerRows, p agent.Provider) {
 		r.field("Reasoning effort", w.prefs.effort(p.ID))
 	}
 	r.field("Chat edit policy", w.prefs.Mode)
+	var access, replies string
 	switch p.ID {
 	case "codex":
-		r.field("CLI access", "Read-only sandbox · web, plugins and MCP off")
-		r.field("Replies", "JSON events · completed messages")
+		access, replies = "Read-only sandbox · web, plugins and MCP off", "JSON events · completed messages"
 	case "claude":
-		r.field("CLI access", "Read-only plan · Read, Glob, Grep")
-		r.field("Replies", "Streaming JSON · partial messages")
+		access, replies = "Read-only plan · Read, Glob, Grep", "Streaming JSON · partial messages"
 	case "ollama":
-		r.field("CLI access", "Local model · supplied context only")
-		r.field("Replies", "Streaming text")
+		access, replies = "Local model · supplied context only", "Streaming text"
 	}
+	if !r.expanded {
+		access, _, _ = strings.Cut(access, " · ")
+	}
+	r.field("CLI access", access)
+	if p.Path != "" {
+		r.field("CLI path", p.Path)
+		version := w.inspector.versions[p.Path]
+		if version == "" {
+			version = "Not checked"
+		}
+		r.field("CLI version", version)
+	}
+	if !r.expanded {
+		return
+	}
+	r.field("Replies", replies)
 	r.field("Session", "Fresh CLI process per request")
 	var mods []string
 	for _, e := range w.mods.entries {
@@ -388,12 +437,6 @@ func (w *workspace) providerConfig(r *providerRows, p agent.Provider) {
 		mods = append(mods, "None enabled")
 	}
 	r.field("Eligible Chat Mods", strings.Join(mods, ", "))
-	r.field("CLI path", p.Path)
-	version := w.inspector.versions[p.Path]
-	if version == "" {
-		version = "Not checked"
-	}
-	r.field("CLI version", version)
 }
 
 func (w *workspace) drawProviderDetails(p painter, box rect) {
@@ -415,7 +458,7 @@ func (w *workspace) drawProviderDetails(p painter, box rect) {
 	if wide {
 		cell = (box.w - 1) / 2
 	}
-	r := providerRows{palette: p.palette, cols: cell - 4}
+	r := providerRows{palette: p.palette, cols: cell - 4, expanded: w.inspector.expanded}
 	r.requests(w.reports(a.ID), w.inspector.selected)
 	w.providerConfig(&r, a)
 	content := rect{box.x, box.y + 2, cell, box.h - 2}

@@ -95,7 +95,11 @@ func (p painter) transcript(r rect, state *paneState, history, pending []turn, s
 				bodies = append(bodies, rowRange{first, len(f.rows)})
 			}
 			if t.incomplete && t.who != "You" {
-				f.write("", "", spans{{"Incomplete", warning | strong}})
+				parts := spans{{"Incomplete", warning | strong}}
+				if t.recovery != "" {
+					parts = append(parts, span{" · " + string(t.recovery), muted})
+				}
+				f.write("", "", parts)
 			} else if summary := t.report.summary(f.cols); summary != "" {
 				f.write("", "", spans{{summary, muted}})
 			}

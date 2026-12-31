@@ -20,6 +20,7 @@ type agentThread struct {
 	activity      agent.Activity
 	started       time.Time
 	details       agent.Details
+	requested     requestSettings
 	shared        comparisonSnapshot
 	start         int // first turn of the current comparison in the visible history
 	draft         editor
@@ -106,14 +107,7 @@ func (a *agentPanes) receive(e agentEvent) {
 	s.failed = nil
 	interrupted := s.stopped || e.err != nil || strings.TrimSpace(answer) == ""
 	if interrupted {
-		reason := "No reply"
-		if s.stopped {
-			reason = "Canceled"
-		} else if e.err != nil {
-			reason = e.err.Error()
-		}
 		s.failed = &request
-		answer = strings.TrimSpace(answer + "\n" + reason)
 	} else if request.diagnostic != nil {
 		s.shared = request.comparisonSnapshot
 		if request.isolated {
@@ -123,7 +117,8 @@ func (a *agentPanes) receive(e agentEvent) {
 		s.shared = comparisonSnapshot{}
 	}
 	report := closedReport(s.details, s.started, true, s.stopped, interrupted, e.err)
-	s.history = append(s.history, turn{who: "You", body: request.text, incomplete: interrupted}, turn{who: agentLabel(e.id), body: answer, incomplete: interrupted, report: report})
+	report.requested = s.requested
+	s.history = append(s.history, turn{who: "You", body: request.text, incomplete: interrupted}, replyTurn(agentLabel(e.id), answer, report, e.err))
 	if len(s.history) > 30 {
 		drop := len(s.history) - 30
 		s.contextBudget.trim(s.history[:drop], s.start)
@@ -363,6 +358,7 @@ func (w *workspace) launchSide(provider agent.Provider, request sideRequest) {
 	s.contextBudget.sending = s.contextBudget.preview(s.history[s.start:])
 	req := agent.Request{Provider: provider, Dir: w.dir, Prompt: request.prompt(s.history[s.start:]), Model: w.prefs.Models[id]}
 	req.Effort = w.prefs.requestEffort(id)
+	s.requested = w.requestSettings(id)
 	s.request = request
 	s.stopped = false
 	ctx, cancel := context.WithCancel(context.Background())

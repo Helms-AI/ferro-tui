@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.11.0]
+
+- Canceled replies stop at the last visible text. Chat keeps the reason a reply ended and a recovery hint for recognized failures.
+- Manage follow-ups with `/queue list`. Pause and resume deliberately, restore an edit with Esc, or confirm an immediate correction with `/queue now 2`.
+- See why a queue is paused. If a successful reply finishes while you read Help or provider details, closing the view rechecks the queue before continuing.
+- Review each turn's requested model and effort alongside reported values. Open `/details` and press **d** for all available fields.
+- Read cache counts, rounded cost and elapsed time below completed replies. Precise values remain in the inspector.
+
 ## [0.10.0]
 
 - Paste indented code, navigate and delete words, and undo or redo draft edits. Come back to your unsent draft after browsing earlier prompts.

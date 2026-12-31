@@ -10,13 +10,31 @@ Open **F2** and try `Compare @basket.ferro and @shipping.ferro` with filenames f
 - Type **/** to find commands and installed Mods. Choose with ↑ and ↓, fill with **Tab** and press **Enter** to run. **Esc** closes suggestions.
 - Press ↑ on the first line for earlier prompts. Press ↓ past the last recalled prompt to restore the unsent text and cursor, even if you moved within the recalled message. **Ctrl+R** searches user prompts in the current Chat. Select one with **Enter** to edit it. **Esc** leaves the original alone.
 - Type a plain follow-up while the assistant works and press **Enter** to queue it. Up to eight can wait. Files and actions require a separate review. **Esc** stops the current request.
-- **Ctrl+Y** restores an interrupted request first, otherwise it edits the first queued message. Use `/queue` to retrieve a single message. With several messages, choose with ↑ and ↓, change the order with ← and →, edit with **Enter**, or remove with **Ctrl+D** and confirmation.
-- A cancellation, error, pending decision, newer draft, open menu or changed provider settings can pause the queue. Restore a paused message to review and send it yourself.
 - Ask the assistant to use a [Chat-enabled Mod](CHAT-MODS.md). **F6** opens review. The local result appears in Chat. Full check results remain in **F7**.
+
+## Manage follow-ups
+
+While a reply runs, **Enter** queues a plain message. Use `/queue list` for an ordered list, even with just one message. The shorter `/queue` opens a single item for editing or lists several. **Ctrl+Y** restores an interrupted request first, otherwise it edits the first queued message.
+
+| Action | In the list | In Chat |
+| --- | --- | --- |
+| Choose and edit a message | ↑ or ↓ then Enter | `/queue` |
+| Change the order | ← or → | |
+| Remove a message | Ctrl+D and confirm | |
+| Pause or resume | p | `/queue pause` or `/queue resume` |
+| Send a correction now | s and confirm | `/queue now 2` selects the second message |
+
+During an edit, **Esc** restores the original message, its place in the queue and any draft you set aside. **Enter** updates the queue while the agent works. When the agent is idle, **Enter** sends the edited message if settings and review state still allow it.
+
+**Send now** shows the recipient and message before interrupting the running reply. Confirm with **y** or decline with **n**. The selected follow-up waits for cancellation to finish. Other messages stay paused. If the reply ends before confirmation, review the selection again.
+
+A paused queue shows its reason. Finish pending reviews, remove new attachments, finish your draft or restore the original provider settings before resuming. New messages added to a paused queue also wait. Help and provider details temporarily defer delivery after a successful reply. Closing either with Esc rechecks the send conditions. An explicit pause still holds.
+
+After cancellation, partial text stays visible and late chunks are ignored. Recognized failures show a recovery hint. Incomplete exchanges stay out of subsequent prompts.
 
 ## Read and copy answers
 
-A muted line under a completed answer shows the reported model, input and output tokens, duration and cost as space permits. Missing figures stay hidden. **Message** marks a provider report covering one message within a request. Only the provider's final totals count as request-wide usage. Canceled and failed turns stay incomplete. Reports are local and excluded from prompts, saved conversations and copied replies.
+A muted line under a completed answer shows the reported model, input and output tokens, cache usage, rounded duration and cost as space permits. Codex counts cached tokens within input. Claude Code reports separate cache reads and writes. Costs below one cent display as `<$0.01` when positive. Inspect the turn to see the precise amounts. Missing figures stay hidden. **Message** marks a provider report covering one message within a request. Only the provider's final totals count as request-wide usage. Canceled and failed turns stay incomplete. Reports are local and excluded from prompts, saved conversations and copied replies.
 
 Use **Ctrl+S** or `/find shipping` to search questions and replies in the focused pane. Move between matching passages with ↑, ↓ or Enter. **Esc** restores your draft and reading position. Press **Alt+↑** and **Alt+↓** or use `/prev` and `/next` to move between questions.
 
@@ -40,7 +58,11 @@ In an agent pane, `/find`, `/prev`, `/next`, `/open`, `/model`, `/effort`, `/det
 
 ## Inspect an agent
 
-Use **F5 → Provider details**, **Ctrl+P → Provider details** or `/details` in Chat. For a particular provider use `/details codex`, `/details claude` or `/details ollama`. Arrow left and right or Tab browses detected providers without changing the recipient. Scroll with ↑ and ↓, Page Up, Page Down, Home or End. **v** checks the displayed executable with `--version`. **Esc** closes the view.
+Use **F5 → Provider details**, **Ctrl+P → Provider details** or `/details` in Chat. For a particular provider use `/details codex`, `/details claude` or `/details ollama`. Arrow left and right or Tab browses detected providers without changing the recipient. Scroll with ↑ and ↓, Page Up, Page Down, Home or End. **Esc** closes the view.
+
+The overview shows selected settings and the provider's reported values. Each request keeps its own model and effort choices from the time it started, even if you change them later. **CLI default** leaves the choice to the CLI. **Not reported** means the provider omitted that value.
+
+Press **d** to switch between **Overview** and **All fields**. The expanded view includes available per-model breakdowns, API timing, tools, permissions, rate details and local model metadata. The selected provider and turn stay in place. Press **v** to check the CLI version when the executable is available.
 
 The current request appears first. Use **[** for older turns and **]** for newer ones. At the newest position, **Main Chat** and **Side pane** show their most recent requests separately. The inspector marks running, complete, failed and canceled turns. Counts on unfinished turns can be partial. Codex labels cached tokens included in its input. Claude Code shows cache reads and writes separately.
 
