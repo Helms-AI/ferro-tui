@@ -17,5 +17,5 @@ jobs:
       deps: Helms-AI/ferro-theme@v0.2.0
       atomic-guard: true
       architect-version: "0.5.0"
-      build-cmd: make verify-host build
+      build-cmd: make ci
       smoke-cmd: target/ferro-tui actions --json

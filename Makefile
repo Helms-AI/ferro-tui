@@ -43,3 +43,15 @@ release: check
 	  CGO_ENABLED=0 GOOS=$${platform%-*} GOARCH=$${platform#*-} go build -trimpath -ldflags="-s -w" -o ../../target/v$(VERSION)/ferro-tui-$$platform . || exit 1; \
 	done
 	cd target/v$(VERSION) && shasum -a 256 ferro-tui-* > SHA256SUMS.txt
+
+# The shared workflow calls this target on a fresh macOS arm64 runner.
+CI_GO := go1.27.5.darwin-arm64.tar.gz
+CI_SHA := fc3e42ad253316ca380b8c79650e5949a2070035240bcba14020400eef19d2b0
+.PHONY: ci
+ci:
+	test "$$(uname -s)-$$(uname -m)" = Darwin-arm64
+	mkdir -p target
+	curl -fsSL --retry 3 "https://go.dev/dl/$(CI_GO)" -o target/$(CI_GO)
+	cd target && printf '%s  %s\n' "$(CI_SHA)" "$(CI_GO)" | shasum -a 256 -c -
+	tar -xzf target/$(CI_GO) -C target
+	PATH="$(CURDIR)/target/go/bin:$$PATH" $(MAKE) verify-host build
