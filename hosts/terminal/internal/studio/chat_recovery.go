@@ -2,19 +2,18 @@ package studio
 
 import (
 	"context"
-	"errors"
 
 	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/runner"
 )
 
 type chatRecovery struct {
-	contextBudget    historyBudget
-	savedNames       []string
-	files            map[string]sourceStamp
-	receipts         []*modReceipt
-	recall           promptRecall
-	queue            []followUp
-	requeueAt        int // One-based position of a follow-up being edited during a reply.
+	contextBudget historyBudget
+	savedNames    []string
+	files         map[string]sourceStamp
+	receipts      []*modReceipt
+	recall        promptRecall
+	queue         []followUp
+	queueControl
 	held             bool
 	offered          map[string]modOffer
 	action           *chatModReview
@@ -73,12 +72,14 @@ func (w *workspace) finishChat(err error) {
 		w.history[len(w.history)-1].incomplete = true
 	}
 	report := closedReport(w.details, w.started, false, false, interrupted, err)
-	w.history = append(w.history, turn{who: w.provider().Name, body: answer, incomplete: interrupted, report: report})
+	report.requested = w.requested
+	w.history = append(w.history, replyTurn(w.provider().Name, answer, report, err))
 	if interrupted {
 		w.chat.failed = w.chat.inFlight
-		w.notice = err.Error()
-		if errors.Is(err, context.Canceled) {
-			w.notice = "Canceled"
+		if w.active().Pane != "chat" {
+			w.notice = "Chat interrupted · F2 to review"
+		} else if w.notice == "Stopping…" {
+			w.notice = ""
 		}
 	} else {
 		w.chat.rememberContext()
@@ -89,7 +90,7 @@ func (w *workspace) finishChat(err error) {
 }
 
 func (w *workspace) chatRetryAvailable() bool {
-	return w.chat.failed != nil && w.busy == "" && w.confirm == nil
+	return w.chat.failed != nil && w.busy == "" && w.confirm == nil && w.chat.editing == nil
 }
 
 func (w *workspace) retryChat() {

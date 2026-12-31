@@ -15,6 +15,9 @@ type option struct {
 }
 
 func (w *workspace) menuAt(name string) {
+	if w.chat.waiting && !readingMenu(name) {
+		w.chat.holdQueue("menu changed")
+	}
 	if name != citationMenu && name != citationView {
 		w.links = sourceLinks{}
 	}
@@ -266,8 +269,8 @@ func (w *workspace) options() []option {
 			}
 			add("Save Chat locally", "/save-chat", func() { w.saveConversation("") })
 			add("Resume saved Chat", "/resume", func() { w.resumeConversation("") })
-			if len(w.chat.queue) > 0 {
-				add("Queued follow-ups", "/queue", func() { w.menuAt(queueMenu) })
+			if w.canManageQueue() {
+				add("Queued follow-ups", "/queue list", func() { w.menuAt(queueMenu) })
 			}
 			add("Start a new conversation", "", func() { w.guardChat("Start over", w.clear) })
 			add("Attach selected source", "", func() { w.attach("source") })
@@ -433,6 +436,14 @@ func (w *workspace) clear() {
 	w.show("chat")
 }
 func (w *workspace) submit() {
+	if w.chat.editing != nil {
+		w.submitFollowupEdit()
+		return
+	}
+	if w.chat.priority != nil {
+		w.notice = "Stopping reply · Esc to cancel send"
+		return
+	}
 	text := strings.TrimSpace(w.draft.text())
 	if w.modChat(text) {
 		return

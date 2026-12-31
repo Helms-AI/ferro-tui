@@ -19,6 +19,7 @@ type turn struct {
 	rendered   *messageRows
 	who, body  string
 	incomplete bool
+	recovery   agent.RecoveryHint
 }
 type proposal struct{ kind, body string }
 type update struct {
@@ -74,6 +75,7 @@ type workspace struct {
 	completion                                             completionState
 	activity                                               agent.Activity
 	details                                                agent.Details
+	requested                                              requestSettings
 	mods                                                   modWorkspace
 	approval                                               approvalKind
 	scanned                                                time.Time
@@ -372,7 +374,9 @@ func (w *workspace) receive(u update) {
 		}
 		return
 	}
-	if u.chunk != "" {
+	// A buffered chunk can reach the UI after Esc but before the final
+	// event. Freeze the visible answer while still processing completion.
+	if u.chunk != "" && w.chat.ctx != nil && w.chat.ctx.Err() == nil {
 		w.live.WriteString(u.chunk)
 	}
 	if !u.done {

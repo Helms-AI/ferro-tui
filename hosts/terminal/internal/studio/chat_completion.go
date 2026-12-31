@@ -50,6 +50,15 @@ func (w *workspace) commandChoices(query string) []option {
 		}
 	}
 	id := w.provider().ID
+	if w.canManageQueue() && strings.HasPrefix(query, "/queue") {
+		add(option{label: "/queue list", detail: "Manage queued messages"})
+		if w.chat.held {
+			add(option{label: "/queue resume", detail: "Continue queued messages"})
+		} else {
+			add(option{label: "/queue pause", detail: "Hold queued messages"})
+		}
+		add(option{label: "/queue now", detail: "Choose a message number"})
+	}
 	for _, row := range chatCommands {
 		if row.label == "/model" && id == "" || row.label == "/effort" && len(effortChoices(id)) == 0 {
 			continue
@@ -92,7 +101,7 @@ func (e editor) completionRange() (int, int) {
 	for end < len(e.runes) && !unicode.IsSpace(e.runes[end]) {
 		end++
 	}
-	if end < len(e.runes) && e.runes[end] == ' ' && string(e.runes[start:end]) == "/mod" {
+	if end < len(e.runes) && e.runes[end] == ' ' && (string(e.runes[start:end]) == "/mod" || string(e.runes[start:end]) == "/queue") {
 		end++
 		for end < len(e.runes) && !unicode.IsSpace(e.runes[end]) {
 			end++

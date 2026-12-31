@@ -68,6 +68,7 @@ func (w *workspace) sendReviewed(text, prompt string, files []chatFile) {
 	p := w.provider()
 	req := agent.Request{Provider: p, Dir: w.dir, Prompt: prompt, Model: w.prefs.Models[p.ID]}
 	req.Effort = w.prefs.requestEffort(p.ID)
+	w.requested = w.requestSettings(p.ID)
 	if active := w.active(); active.Pane == "chat" {
 		active.local().scroll = 0
 	}

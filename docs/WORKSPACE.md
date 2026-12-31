@@ -47,7 +47,7 @@ Type @ in an agent pane to attach files or selected lines. Review the recipient 
 
 ### Recover an interrupted conversation
 
-Esc in a working agent pane stops just that request. A failed or canceled turn stays visible as **Incomplete**. Neither half of that exchange enters future prompts. Incomplete replies cannot create proposals or be forwarded as completed answers. In Chat or the affected agent pane, use **Ctrl+Y** or **Ctrl+P → Restore interrupted request** to recover the most recent interrupted question and attachment. Confirm before replacing newer work. Review the restored text and press Enter to retry. A shared question restored in a single pane goes only to that agent. These transcripts and drafts last until the session ends.
+Esc in a working agent pane stops just that request. A failed or canceled turn stays visible as **Incomplete** with a local reason. Esc stops further changes to the partial reply. Neither half of that exchange enters future prompts. Incomplete replies cannot create proposals or be forwarded as completed answers. In Chat or the affected agent pane, use **Ctrl+Y** or **Ctrl+P → Restore interrupted request** to recover the most recent interrupted question and attachment. Confirm before replacing newer work. Review the restored text and press Enter to retry. A shared question restored in a single pane goes only to that agent. These transcripts and drafts last until the session ends.
 
 ## Chat commands
 
@@ -64,12 +64,14 @@ Enter sends. Ctrl+N or Alt+Enter inserts a newline. The editor expands with the 
 | Command | Effect |
 | --- | --- |
 | `/help` · `/tools` · `/agent` | Open shortcuts, tools or the agent picker |
-| `/details` | Inspect the current provider and browse earlier reports with [ and ] |
+| `/details` | Browse earlier reports with [ and ]. Press d for all fields |
 | `/model` · `/effort` | Choose settings for the current provider |
 | `/find` · `/prev` · `/next` | Search questions and replies or move by exchange |
 | `/open` | Preview a project location cited by the assistant |
 | `/copy` · `/copy code` | Copy a completed reply or select a code block |
-| `/history` · `/queue` | Find prompts or edit follow-ups |
+| `/history` · `/queue list` | Find prompts or manage follow-ups |
+| `/queue pause` · `/queue resume` | Hold or recheck queued requests |
+| `/queue now 2` | Review sending the second follow-up immediately |
 | `/save-chat NAME` · `/resume` | Save completed exchanges locally or resume a saved Chat |
 | `/new` | Clear the in-memory thread |
 | `/source` · `/output` | Attach the selected preview or latest result. Esc detaches it. |

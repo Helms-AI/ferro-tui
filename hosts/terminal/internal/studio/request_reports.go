@@ -23,11 +23,26 @@ const (
 	requestFailed   reportState = "Failed"
 )
 
+// Capture the validated display choices when building the request. The CLI
+// may resolve aliases differently, or omit its reported model altogether.
+type requestSettings struct {
+	model, effort string
+}
+
+func (w *workspace) requestSettings(id string) requestSettings {
+	settings := requestSettings{model: w.configuredModel(id)}
+	if len(effortChoices(id)) > 0 {
+		settings.effort = w.prefs.effort(id)
+	}
+	return settings
+}
+
 type requestReport struct {
-	details agent.Details
-	started time.Time
-	state   reportState
-	side    bool
+	requested requestSettings
+	details   agent.Details
+	started   time.Time
+	state     reportState
+	side      bool
 }
 
 func closedReport(d agent.Details, started time.Time, side, stopped, interrupted bool, err error) *requestReport {
@@ -37,7 +52,7 @@ func closedReport(d agent.Details, started time.Time, side, stopped, interrupted
 	} else if interrupted {
 		state = requestFailed
 	}
-	return &requestReport{d, started, state, side}
+	return &requestReport{details: d, started: started, state: state, side: side}
 }
 
 func tokenCount(n int64) string {
@@ -67,41 +82,6 @@ func costLabel(cost float64) string {
 	return strings.TrimRight(strings.TrimRight(strconv.FormatFloat(cost, 'f', 10, 64), "0"), ".")
 }
 
-func (r *requestReport) summary(cols int) string {
-	if r == nil || r.state != requestComplete {
-		return ""
-	}
-	d := r.details
-	var stats []string
-	if d.InputTokens != nil {
-		stats = append(stats, tokenCount(*d.InputTokens)+" in")
-	}
-	if d.OutputTokens != nil {
-		stats = append(stats, tokenCount(*d.OutputTokens)+" out")
-	}
-	if d.DurationMS != nil {
-		stats = append(stats, elapsedLabel(*d.DurationMS))
-	}
-	if d.CostUSD != nil {
-		stats = append(stats, "$"+costLabel(*d.CostUSD))
-	}
-	if d.MessageUsage && (d.InputTokens != nil || d.OutputTokens != nil) {
-		stats = append([]string{"Message"}, stats...)
-	}
-	if d.Model != "" && (len(stats) == 0 || width(d.Model)+3+width(stats[0]) <= cols) {
-		stats = append([]string{fit(d.Model, cols)}, stats...)
-	}
-	var parts []string
-	left := cols
-	for _, s := range stats {
-		if width(s) <= left {
-			parts = append(parts, s)
-			left -= width(s) + 3
-		}
-	}
-	return strings.Join(parts, " · ")
-}
-
 type reportList struct {
 	current []*requestReport
 	older   []*requestReport
@@ -122,7 +102,7 @@ func (w *workspace) mainReport() *requestReport {
 		return nil
 	}
 	if w.chat.ctx != nil {
-		return &requestReport{details: w.details, started: w.started, state: requestRunning}
+		return &requestReport{requested: w.requested, details: w.details, started: w.started, state: requestRunning}
 	}
 	if n := len(w.history); n > 0 && w.history[n-1].report != nil {
 		return w.history[n-1].report
@@ -142,7 +122,7 @@ func (w *workspace) reports(id string) reportList {
 	if side := w.parallel.threads[id]; side != nil && side.details.ProviderID == id {
 		var latest *requestReport
 		if side.cancel != nil {
-			latest = &requestReport{side: true, details: side.details, started: side.started, state: requestRunning}
+			latest = &requestReport{side: true, requested: side.requested, details: side.details, started: side.started, state: requestRunning}
 		} else if n := len(side.history); n > 0 {
 			latest = side.history[n-1].report
 		}
