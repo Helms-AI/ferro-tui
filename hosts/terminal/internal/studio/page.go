@@ -10,6 +10,7 @@ import (
 const shortcuts = `Views
 F2  Chat       F3  Project       F4  Tools
 F5  Settings   F6  Review        Esc  Back
+F7  Recent runs        F8  Agent panes
 Ctrl+P  Find an action or open a saved layout
 
 Layout
@@ -31,6 +32,7 @@ Workspace
 ↑ ↓ / Enter        Select / open
 Click an error     Open the source location
 r in diagnostics   Toggle the complete output
+r in Recent runs   Request a fresh run
 PgUp / PgDn        Scroll content
 Ctrl+G             Attach source or output
 Ctrl+L             Refresh files and tools
@@ -54,6 +56,19 @@ PgUp / PgDn        Scroll chat history
 /source /output    Attach once to next prompt
 /agent             Select an installed agent
 /review            Inspect an AI proposal
+/undo              Undo the last source edit
+
+Agent panes
+F8                 Compare or open an agent
+Esc                Cancel the focused answer
+/new               Clear this agent's thread
+
+Hunks
+← / →              Previous / next hunk
+Space              Include or exclude this hunk
+p                  Toggle resulting file preview
+Enter              Confirm selected edits
+d                  Discard proposal
 
 Your selected agent can read the workspace.
 Only use trusted folders. Chat lives in memory.
@@ -71,12 +86,26 @@ func (w *workspace) menuBox(p painter) rect {
 	return rect{(p.w - width) / 2, y, width, p.h - y - 3}
 }
 func (w *workspace) drawMenu(p painter) {
+	if w.layoutReview() {
+		w.drawDashboardPreview(p)
+		return
+	}
+	if w.menu == "Review" && w.proposal.kind == "diff" && w.edits.pending != nil {
+		w.drawHunks(p)
+		return
+	}
 	r := w.menuBox(p)
 	caption := w.menu
 	if caption == "Welcome" {
 		caption = "Choose your assistant"
+	} else if caption == "Runs" {
+		caption = "Recent runs"
 	}
 	p.line(r, 0, caption, p.Text, p.Canvas, true)
+	if w.menu == "Runs" {
+		w.drawRuns(p, r)
+		return
+	}
 	if w.menu == "Shortcuts" || w.menu == "Review" {
 		r.y += 2
 		r.h -= 2
@@ -109,6 +138,8 @@ func (w *workspace) drawMenu(p painter) {
 	} else {
 		detail := "Use ↑ ↓ to select and Enter to change."
 		switch w.menu {
+		case "Agents":
+			detail = "Read-only conversations. Send separately."
 		case "Welcome", "Agent":
 			detail = "Remember this choice on this device."
 		case "Settings":
@@ -141,6 +172,15 @@ func (w *workspace) footer(width int) string {
 	if w.confirm != nil {
 		return "y Approve once   n Cancel   PgDn More"
 	}
+	if w.menu == "Review" && w.proposal.kind == "diff" && w.edits.pending != nil {
+		return w.edits.pending.footer(width)
+	}
+	if w.layoutReview() {
+		if width < 64 {
+			return "Tab Pane  Enter Use  d Drop  Esc Back"
+		}
+		return "Tab Pane   ↑ ↓ Scroll   Enter Apply   d Discard   Esc Back"
+	}
 	if w.menu == "Review" && w.proposal.kind != "" {
 		return "Enter Apply    d Discard    Esc Back"
 	}
@@ -153,11 +193,20 @@ func (w *workspace) footer(width int) string {
 	if w.menu == "Shortcuts" {
 		return "↑ ↓ Scroll    Esc Back"
 	}
+	if w.menu == "Runs" {
+		return w.runsFooter()
+	}
 	if w.menu != "" {
 		if w.input != nil {
 			return "Enter Save    Esc Cancel"
 		}
 		return "↑ ↓ Select    Enter Choose    Esc Back"
+	}
+	if w.active().Pane == "agent" {
+		if w.parallel.session(w.active().Agent).cancel != nil {
+			return "Esc Stop agent   Tab Next pane"
+		}
+		return "Enter Send   Ctrl+N Line   F8 Agents"
 	}
 	if w.busy != "" {
 		return "Esc Stop task    Tab Switch pane"
@@ -231,7 +280,9 @@ type headerTab struct {
 func headerTabs(width int) []headerTab {
 	names := []string{"Chat", "Project", "Tools", "Settings"}
 	x, gap := 12, 3
-	if width < 72 {
+	if width >= 110 {
+		names = append(names, "Review", "Runs", "Agents")
+	} else if width < 72 {
 		names = names[:3]
 		x, gap = 10, 2
 	}
@@ -264,7 +315,7 @@ func (w *workspace) paint(s tcell.Screen) {
 		active := w.menu == tab.name || w.menu == "" && w.name == tab.name
 		if active {
 			fg = p.Text
-			if width >= 72 {
+			if width >= 72 && w.menu == "" {
 				p.text(tab.x, 1, len(tab.label), strings.Repeat("━", len(tab.label)), p.Accent, p.Canvas, true)
 			}
 		}
@@ -273,6 +324,9 @@ func (w *workspace) paint(s tcell.Screen) {
 	}
 	if width >= 72 {
 		mode := w.prefs.Mode
+		if width >= 110 && mode == "Review" {
+			mode = "Ask to edit"
+		}
 		if w.provider().ID == "" {
 			mode = "Offline"
 		}
@@ -360,6 +414,15 @@ func (w *workspace) mouse(s tcell.Screen, e *tcell.EventMouse) {
 	} else if !click && e.Buttons()&tcell.WheelUp == 0 {
 		return
 	}
+	if y == 0 && click && w.menu != "Welcome" {
+		for _, tab := range headerTabs(width) {
+			if x >= tab.x && x < tab.x+len(tab.label) {
+				w.key(tcell.NewEventKey(tab.key, 0, 0))
+				return
+			}
+		}
+		return
+	}
 	if w.menu != "" {
 		if !click {
 			w.menuKey(tcell.NewEventKey(direction, 0, 0))
@@ -374,15 +437,6 @@ func (w *workspace) mouse(s tcell.Screen, e *tcell.EventMouse) {
 		}
 		return
 	}
-	if y == 0 && click {
-		for _, tab := range headerTabs(width) {
-			if x >= tab.x && x < tab.x+len(tab.label) {
-				w.key(tcell.NewEventKey(tab.key, 0, 0))
-				return
-			}
-		}
-		return
-	}
 	for _, t := range w.frame.panes {
 		if x < t.x || y < t.y || x >= t.x+t.w || y >= t.y+t.h {
 			continue
@@ -392,7 +446,7 @@ func (w *workspace) mouse(s tcell.Screen, e *tcell.EventMouse) {
 			w.scroll = 0
 		}
 		if !click {
-			if t.pane.Pane == "chat" {
+			if t.pane.Pane == "chat" || t.pane.Pane == "agent" {
 				d := 1
 				if direction == tcell.KeyDown {
 					d = -1
@@ -429,11 +483,7 @@ func (w *workspace) mouse(s tcell.Screen, e *tcell.EventMouse) {
 		case "output":
 			w.clickDiagnostic(t, row)
 		case "panel":
-			state := t.pane.local()
-			i := rangeStart(len(t.pane.Items), state.selection, t.h-2) + row
-			if i < len(t.pane.Items) {
-				state.selection = i
-			}
+			w.selectPanel(t.pane, row, t.h-2)
 		}
 		return
 	}

@@ -11,6 +11,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"sync"
 	"syscall"
 	"time"
 )
@@ -28,6 +29,7 @@ type Result struct {
 	Text        string
 	Failed      bool
 	Duration    time.Duration
+	interrupted error
 }
 
 const (
@@ -68,11 +70,14 @@ func executable(program string) string {
 
 // Keep draining after the cap so verbose children can finish without blocking.
 type transcript struct {
+	mu      sync.Mutex
 	buf     bytes.Buffer
 	clipped bool
 }
 
 func (out *transcript) Write(p []byte) (int, error) {
+	out.mu.Lock()
+	defer out.mu.Unlock()
 	n := min(len(p), streamLimit-out.buf.Len())
 	_, _ = out.buf.Write(p[:n])
 	out.clipped = out.clipped || n < len(p)
@@ -81,7 +86,13 @@ func (out *transcript) Write(p []byte) (int, error) {
 
 // Run executes a previously approved command in the selected workspace. The
 // timeout and cancellation apply to the child's process group, including clang.
-func Run(ctx context.Context, dir, binDir string, cmd Command) (result Result) {
+func Run(ctx context.Context, dir, binDir string, cmd Command) Result {
+	return Stream(ctx, dir, binDir, cmd, nil)
+}
+
+// Stream delivers bounded, sanitized progress snapshots on the calling goroutine.
+// The returned Result always contains the final formatted report.
+func Stream(ctx context.Context, dir, binDir string, cmd Command, observe Observer) (result Result) {
 	start := time.Now()
 	defer func() { result.Duration = time.Since(start) }()
 	path := Resolve(binDir, cmd.Program)
@@ -134,17 +145,19 @@ func Run(ctx context.Context, dir, binDir string, cmd Command) (result Result) {
 	}
 	var out, stderr transcript
 	proc.Stdout, proc.Stderr = &out, &stderr
-	err = proc.Run()
+	err = runObserved(proc, &out, &stderr, observe)
 	result = format(cmd, out.buf.Bytes())
 	if err != nil && !stderr.clipped && cmd.Program == "ferro" && cmd.Risk != "private" &&
 		(cmd.ID == "build" || cmd.ID == "test") {
 		result.Diagnostics = compileErrors(stderr.buf.String())
 	}
 	if stderr.buf.Len() > 0 {
-		result.Text = join(result.Text, stderr.buf.String())
+		text, _ := logText(stderr.buf.Bytes())
+		result.Text = join(result.Text, text)
 	}
 	if err != nil {
 		result.Failed = true
+		result.interrupted = ctx.Err()
 		switch {
 		case errors.Is(ctx.Err(), context.DeadlineExceeded):
 			result.Text = join(result.Text, "Command timed out.")

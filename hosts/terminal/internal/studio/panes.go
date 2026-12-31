@@ -185,7 +185,14 @@ func (w *workspace) content(p painter, r rect, kind string) []line {
 				if n.Pane == "panel" {
 					block(pad+n.Title, p.Text)
 					for _, item := range n.Items {
-						block(pad+"  "+item.Label+"  "+item.Value+"  "+item.Action, p.Muted)
+						summary := "AI note · " + item.Label + "  " + item.Value
+						if item.Binding != "" {
+							summary = item.Binding.title() + " · Live data"
+						} else if item.Action != "" {
+							c, _ := w.lookup(item.Action)
+							summary = c.Label + " · Action"
+						}
+						block(pad+"  "+summary, p.Muted)
 					}
 				} else {
 					block(pad+title(n.Pane), p.Muted)
@@ -210,6 +217,8 @@ func (w *workspace) drawTile(p painter, t tile) {
 	p.fill(r, p.Canvas)
 	h := title(kind)
 	switch kind {
+	case "agent":
+		h = w.parallelTitle(t.pane.Agent)
 	case "source":
 		h = w.sourceTitle(t.pane.local())
 	case "output":
@@ -235,6 +244,8 @@ func (w *workspace) drawTile(p painter, t tile) {
 	switch kind {
 	case "chat":
 		w.conversation(p, r, focus, t.pane.local())
+	case "agent":
+		w.drawAgent(p, r, t.pane, focus)
 	case "source":
 		w.drawSource(p, r, t.pane.local())
 	case "tools":
@@ -250,19 +261,7 @@ func (w *workspace) drawTile(p painter, t tile) {
 		}
 		p.list(r, rows, w.file, focus)
 	case "panel":
-		rows := make([]option, len(t.pane.Items))
-		for i, it := range t.pane.Items {
-			v := it.Value
-			if it.Action != "" {
-				c, _ := w.lookup(it.Action)
-				v = c.Label + " ↵"
-				if strings.EqualFold(strings.TrimSpace(it.Label), c.Label) {
-					v = "↵"
-				}
-			}
-			rows[i] = option{label: it.Label, detail: v}
-		}
-		p.list(r, rows, min(t.pane.local().selection, len(rows)-1), focus)
+		w.drawPanel(p, r, t.pane, focus)
 	default:
 		s := t.pane.local()
 		s.scroll = p.lines(r, w.content(p, r, kind), s.scroll, false)

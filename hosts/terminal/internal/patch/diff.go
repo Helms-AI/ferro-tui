@@ -77,59 +77,74 @@ func lineRange(start, count string) (int, int) {
 	return offset, n
 }
 
-func (p proposal) render(source string) (string, error) {
+// Resolve every hunk against the same original bytes. Unified diff destinations
+// describe the complete proposal, even when a reviewer later excludes a hunk.
+func (p proposal) changes(source string) ([]change, error) {
 	if !utf8.ValidString(source) || strings.ContainsAny(source, "\x00\r") || !strings.HasSuffix(source, "\n") {
-		return "", errors.New("source must be UTF-8 text with LF line endings")
+		return nil, errors.New("source must be UTF-8 text with LF line endings")
 	}
-	old := strings.Split(strings.TrimSuffix(source, "\n"), "\n")
-	var next []string
-	cursor := 0
+	var changes []change
+	cursor, offset, delta := 0, 0, 0
+	advance := func() (string, bool) {
+		row, _, ok := strings.Cut(source[offset:], "\n")
+		if ok {
+			offset += len(row) + 1
+			cursor++
+		}
+		return row, ok
+	}
 	for i := 0; i < len(p.lines); {
+		header := i
 		match := hunkLine.FindStringSubmatch(p.lines[i])
 		if match == nil {
-			return "", errFormat
+			return nil, errFormat
 		}
 		i++
 		start, removed := lineRange(match[1], match[3])
 		dest, added := lineRange(match[4], match[6])
-		if removed == 0 || start < cursor || start+removed > len(old) || dest != len(next)+start-cursor {
-			return "", errFormat
+		if removed == 0 || start < cursor || dest != start+delta {
+			return nil, errFormat
 		}
-		next = append(next, old[cursor:start]...)
-		cursor = start
-		changed := false
+		for cursor < start {
+			if _, ok := advance(); !ok {
+				return nil, errStale
+			}
+		}
+		delta += added - removed
+		from := offset
+		var replacement strings.Builder
 		for removed != 0 || added != 0 {
 			if i == len(p.lines) || len(p.lines[i]) == 0 {
-				return "", errFormat
+				return nil, errFormat
 			}
 			op, text := p.lines[i][0], p.lines[i][1:]
 			i++
 			if op != ' ' && op != '-' && op != '+' {
-				return "", errFormat
+				return nil, errFormat
 			}
 			if op != '+' {
-				if removed == 0 || old[cursor] != text {
-					return "", errStale
+				line, ok := advance()
+				if removed == 0 || !ok || line != text {
+					return nil, errStale
 				}
-				cursor++
 				removed--
 			}
 			if op != '-' {
 				if added == 0 {
-					return "", errFormat
+					return nil, errFormat
 				}
-				next = append(next, text)
+				replacement.WriteString(text)
+				replacement.WriteByte('\n')
 				added--
 			}
-			changed = changed || op != ' '
 		}
-		if !changed {
-			return "", errFormat
+		if replacement.String() == source[from:offset] {
+			return nil, errFormat
 		}
+		changes = append(changes, change{
+			Hunk: Hunk{Diff: strings.Join(p.lines[header:i], "\n"), Included: true},
+			from: from, to: offset, replacement: replacement.String(),
+		})
 	}
-	result := strings.Join(append(next, old[cursor:]...), "\n") + "\n"
-	if len(result) > maxSource || result == source || strings.TrimSpace(result) == "" {
-		return "", errors.New("patch must leave a changed, non-empty source file of at most 1 MiB")
-	}
-	return result, nil
+	return changes, nil
 }

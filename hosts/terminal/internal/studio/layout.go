@@ -17,12 +17,14 @@ type tile struct {
 	pane  *node
 }
 type item struct {
-	Label  string `json:"label"`
-	Value  string `json:"value,omitempty"`
-	Action string `json:"action,omitempty"`
+	Binding panelBinding `json:"binding,omitempty"`
+	Label   string       `json:"label"`
+	Value   string       `json:"value,omitempty"`
+	Action  string       `json:"action,omitempty"`
 }
 type node struct {
 	state *paneState
+	Agent string `json:"agent,omitempty"`
 	Pane  string `json:"pane,omitempty"`
 	Split string `json:"split,omitempty"`
 	Ratio int    `json:"ratio,omitempty"`
@@ -51,13 +53,31 @@ func decodeLayout(s string) (node, error) {
 	if len(s) > 16384 || d.Decode(&n) != nil || d.Decode(new(node)) != io.EOF {
 		return n, errors.New("invalid layout document")
 	}
-	return n, n.validate(0)
+	if err := n.validate(0); err != nil {
+		return n, err
+	}
+	for _, pane := range n.leaves() {
+		if pane.Pane == "agent" {
+			return n, errors.New("open agents from F8")
+		}
+		// Older saved layouts could combine a note and an action. Keep
+		// accepting those on disk, but require one purpose per new row.
+		for _, it := range pane.Items {
+			if it.Action != "" && it.Value != "" {
+				return n, errors.New("choose a panel action or a note")
+			}
+		}
+	}
+	return n, nil
 }
 func plain(s string) bool {
 	return len(s) <= 150 && strings.IndexFunc(s, func(r rune) bool { return unicode.IsControl(r) || unicode.Is(unicode.Cf, r) }) < 0
 }
 func (n node) validate(depth int) error {
 	invalid := errors.New("invalid or oversized pane")
+	if n.Pane != "agent" && n.Agent != "" {
+		return invalid
+	}
 	if depth > 6 {
 		return invalid
 	}
@@ -73,6 +93,12 @@ func (n node) validate(depth int) error {
 	if n.A != nil || n.B != nil || n.Ratio != 0 {
 		return invalid
 	}
+	if n.Pane == "agent" {
+		if n.Title != "" || len(n.Items) != 0 || !slices.Contains([]string{"codex", "claude", "ollama"}, n.Agent) {
+			return invalid
+		}
+		return nil
+	}
 	if n.Pane == "panel" {
 		if !plain(n.Title) || n.Title == "" || len(n.Items) < 1 || len(n.Items) > 24 {
 			return invalid
@@ -80,6 +106,9 @@ func (n node) validate(depth int) error {
 		for _, i := range n.Items {
 			if i.Label == "" || !plain(i.Label) || !plain(i.Value) {
 				return invalid
+			}
+			if i.Binding != "" && (i.Binding.title() == "" || i.Value != "" || i.Action != "") {
+				return errors.New("choose one known panel binding, action or note")
 			}
 			if i.Action != "" && !slices.ContainsFunc(spec.Actions, func(c runner.Command) bool { return c.ID == i.Action }) {
 				return errors.New("unknown panel action")
