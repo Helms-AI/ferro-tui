@@ -162,3 +162,20 @@ func TestModManagerKeepsNamesMatchingBuiltInScreens(t *testing.T) {
 		})
 	}
 }
+
+func TestCompactMenuInstructionsFit(t *testing.T) {
+	p, e := fixtureMod(t)
+	p.screen.SetSize(40, 14)
+	p.mods.path = e.Path
+	for _, menu := range []string{"Mods", modDetailMenu, "Layout", "Agents", "Welcome", "Agent"} {
+		p.menuAt(menu)
+		p.paint(p.screen)
+		rows := strings.Split(screenText(p.screen), "\n")
+		if len(rows) < 3 {
+			t.Fatal("missing menu instructions")
+		}
+		if strings.Contains(rows[2], "…") {
+			t.Errorf("clipped %s instructions %q", menu, rows[2])
+		}
+	}
+}

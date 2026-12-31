@@ -183,12 +183,16 @@ func (w *workspace) drawMenu(p painter) {
 			return
 		}
 	} else {
-		detail := "Use ↑ ↓ to select and Enter to change."
+		detail := "↑ ↓ Select · Enter Choose"
 		switch w.menu {
+		case "Mods":
+			detail = "Create, load or manage Mods."
+		case modDetailMenu:
+			detail = "Chat access and local settings."
 		case "Agents":
-			detail = "Read only · Ctrl+K to ask together"
+			detail = "Read only · Ctrl+K Ask together"
 		case "Welcome", "Agent":
-			detail = "Remember this choice on this device."
+			detail = "Choice saved on this device."
 		case "Settings":
 			detail = "Auto edit lasts one session."
 			if w.prefs.Mode == "Auto edit" {
@@ -197,7 +201,7 @@ func (w *workspace) drawMenu(p painter) {
 		case "Edit policy":
 			detail = "Choose how Chat handles edits."
 		case "Layout":
-			detail = "Adjust the focused pane or open a layout."
+			detail = "Adjust a pane or open a layout."
 		}
 		p.line(r, 1, detail, p.Muted, p.Canvas, false)
 	}
