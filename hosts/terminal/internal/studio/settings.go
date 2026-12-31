@@ -39,6 +39,7 @@ var modes = []string{"Review", "Read only", "Auto edit"}
 var efforts = []string{"Default", "Low", "Medium", "High"}
 
 type preferences struct {
+	ModDirectory                      string `json:"mod_directory,omitempty"`
 	Start, Agent, Theme, Mode, Effort string
 	Models                            map[string]string
 	Layouts                           map[string]node

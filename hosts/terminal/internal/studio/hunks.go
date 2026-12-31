@@ -5,16 +5,19 @@ import (
 	"strings"
 
 	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/patch"
+	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/runner"
 	"github.com/gdamore/tcell/v2"
 )
 
 // Retain exactly one restore point for this workspace, outside preferences.
 type sourceEdits struct {
-	pending *hunkReview
-	undo    *patch.Undo
+	undoTarget *runner.Diagnostic
+	pending    *hunkReview
+	undo       *patch.Undo
 }
 
 type hunkReview struct {
+	target  *runner.Diagnostic
 	review  *patch.Review
 	index   int
 	result  bool
@@ -44,8 +47,9 @@ func (w *workspace) undoSource() {
 				return
 			}
 			w.edits.undo = nil
-			w.refresh()
-			w.notice = "Restored " + fit(undo.Path(), 36)
+			w.sourceChanged(w.edits.undoTarget)
+			w.edits.undoTarget = nil
+			w.notice = "Restored " + fit(undo.Path(), 36) + " · Ctrl+T Check"
 		})
 	}
 }

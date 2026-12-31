@@ -26,7 +26,7 @@ func verifiedCopy(program, digest string) (string, error) {
 		return "", invalid
 	}
 	defer src.Close()
-	dst, err := os.CreateTemp(filepath.Dir(program), ".run-*")
+	dst, err := os.CreateTemp("", "ferro-run-*")
 	if err != nil {
 		return "", invalid
 	}

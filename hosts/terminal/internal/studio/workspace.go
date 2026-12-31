@@ -16,6 +16,7 @@ import (
 )
 
 type turn struct {
+	rendered   *messageRows
 	who, body  string
 	incomplete bool
 }
@@ -59,6 +60,7 @@ const (
 )
 
 type workspace struct {
+	mods                                                   modWorkspace
 	approval                                               approvalKind
 	scanned                                                time.Time
 	priorLayout                                            *layoutCheckpoint
@@ -203,7 +205,7 @@ func (w *workspace) refresh() {
 	w.preview()
 	w.reloadPinned()
 	for _, cmd := range w.commands {
-		w.ready[cmd.ID] = runner.Resolve(w.bin, cmd.Program) != ""
+		w.ready[cmd.ID] = cmd.Risk == "mod" || runner.Resolve(w.bin, cmd.Program) != ""
 	}
 	w.scanned = time.Now()
 }
@@ -267,7 +269,12 @@ func (w *workspace) field(label string, do func(string)) {
 	w.input = do
 	w.query.set("")
 }
-func (w *workspace) request(c runner.Command) {
+func (w *workspace) request(c runner.Command) { w.requestTool(c, w.startTool) }
+func (w *workspace) requestTool(c runner.Command, launch func(runner.Command)) {
+	if c.Risk == "mod" {
+		w.openMod(strings.TrimPrefix(c.ID, "mod."))
+		return
+	}
 	if w.busy != "" {
 		w.notice = "Finish the active task first"
 		return
@@ -303,20 +310,20 @@ func (w *workspace) request(c runner.Command) {
 					}
 					c.Args = slices.Clone(c.Args)
 					c.Args[idx] = v
-					w.authorize(c)
+					w.authorize(c, launch)
 				})
 				return
 			}
 		}
 	}
-	w.authorize(c)
+	w.authorize(c, launch)
 }
-func (w *workspace) authorize(c runner.Command) {
+func (w *workspace) authorize(c runner.Command, launch func(runner.Command)) {
 	switch c.Risk {
 	case "inspect":
-		w.startTool(c)
+		launch(c)
 	case "execute", "write", "private":
-		w.ask(fmt.Sprintf("Run %s %q once?", c.Program, c.Args), func() { w.startTool(c) })
+		w.ask(fmt.Sprintf("Run %s %q once?", c.Program, c.Args), func() { launch(c) })
 	default:
 		w.notice = "Unrecognized action policy"
 	}
@@ -373,7 +380,9 @@ func (w *workspace) receive(u update) {
 	w.cancel = nil
 	w.busy = ""
 	if u.result != nil {
+		browsing := w.runs.browsing
 		w.finishTool(u.command, *u.result, u.at)
+		w.finishModTool(*u.result, browsing)
 		return
 	}
 	w.finishChat(u.err)

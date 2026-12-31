@@ -5,6 +5,7 @@ import (
 	"errors"
 	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/runner"
 	"io"
+	"regexp"
 	"slices"
 	"strings"
 	"unicode"
@@ -24,6 +25,7 @@ type item struct {
 }
 type node struct {
 	state *paneState
+	Mod   string `json:"mod,omitempty"`
 	Agent string `json:"agent,omitempty"`
 	Pane  string `json:"pane,omitempty"`
 	Split string `json:"split,omitempty"`
@@ -57,6 +59,9 @@ func decodeLayout(s string) (node, error) {
 		return n, err
 	}
 	for _, pane := range n.leaves() {
+		if pane.Pane == "mod" {
+			return n, errors.New("open Mods from F9")
+		}
 		if pane.Pane == "agent" {
 			return n, errors.New("open agents from F8")
 		}
@@ -73,8 +78,14 @@ func decodeLayout(s string) (node, error) {
 func plain(s string) bool {
 	return len(s) <= 150 && strings.IndexFunc(s, func(r rune) bool { return unicode.IsControl(r) || unicode.Is(unicode.Cf, r) }) < 0
 }
+
+var modRef = regexp.MustCompile("^[a-z][a-z0-9_-]{0,47}$")
+
 func (n node) validate(depth int) error {
 	invalid := errors.New("invalid or oversized pane")
+	if n.Pane != "mod" && n.Mod != "" {
+		return invalid
+	}
 	if n.Pane != "agent" && n.Agent != "" {
 		return invalid
 	}
@@ -92,6 +103,12 @@ func (n node) validate(depth int) error {
 	}
 	if n.A != nil || n.B != nil || n.Ratio != 0 {
 		return invalid
+	}
+	if n.Pane == "mod" {
+		if !modRef.MatchString(n.Mod) || n.Title != "" || len(n.Items) != 0 {
+			return invalid
+		}
+		return nil
 	}
 	if n.Pane == "agent" {
 		if n.Title != "" || len(n.Items) != 0 || !slices.Contains([]string{"codex", "claude", "ollama"}, n.Agent) {
@@ -176,6 +193,8 @@ func (n *node) minWidth() int {
 		return 24
 	case "tools":
 		return 28
+	case "mod":
+		return 36
 	default:
 		return 60
 	}

@@ -11,7 +11,14 @@ const shortcuts = `Views
 F2  Chat       F3  Project       F4  Tools
 F5  Settings   F6  Review        Esc  Back
 F7  Recent runs        F8  Agent panes
+F9  Mods               /mod new in Chat
 Ctrl+P  Find an action or open a saved layout
+
+Mods
+↑ ↓ / Enter        Select a field or run an action
+← → / Space        Change selection or toggle
+Ctrl+E / Ctrl+S    Edit Mod / save and reload
+Ctrl+G / Ctrl+K    Stage result / ask agents
 
 Layout
 Tab / Shift+Tab    Focus next / previous pane
@@ -37,6 +44,8 @@ PgUp / PgDn        Scroll content
 Ctrl+G             Attach source or output
 Ctrl+K             Ask selected agents with a preview
 Ctrl+Y             Restore interrupted message
+Ctrl+T             Check project
+Ctrl+X             Back to workspace after comparison
 Ctrl+L             Refresh files and tools
 Ctrl+U             Clear input
 Esc                Cancel task or detach
@@ -99,7 +108,27 @@ func (w *workspace) drawMenu(p painter) {
 		return
 	}
 	r := w.menuBox(p)
+	if w.menu == modEditor {
+		w.drawModEditor(p, r)
+		return
+	}
+	if w.menu == wizardMenu {
+		w.drawWizard(p, r)
+		return
+	}
+	if w.menu == modSetup {
+		w.drawModActivity(p, r)
+		return
+	}
 	caption := w.menu
+	if w.menu == modGroupMenu {
+		caption = w.mods.group
+	}
+	if w.menu == modDetailMenu {
+		if e := w.selectedMod(); e != nil && e.Name != "" {
+			caption = e.Name
+		}
+	}
 	if caption == "Welcome" {
 		caption = "Choose your assistant"
 	} else if caption == "Runs" {
@@ -108,6 +137,10 @@ func (w *workspace) drawMenu(p painter) {
 	p.line(r, 0, caption, p.Text, p.Canvas, true)
 	if w.menu == "Ask agents" {
 		w.drawQuestion(p, r)
+		return
+	}
+	if w.menu == "Stage in Chat" {
+		w.drawHandoff(p, r)
 		return
 	}
 	if w.menu == "Runs" {
@@ -185,6 +218,30 @@ func (w *workspace) footer(width int) string {
 	if w.confirm != nil {
 		return "y Approve once   n Cancel   PgDn More"
 	}
+	if w.menu == modEditor {
+		return modEditorFooter(width)
+	}
+	if w.menu == wizardMenu {
+		if hint := w.designFooter(); hint != "" {
+			return hint
+		}
+		if w.mods.wizard.step == 5 {
+			return "Enter Create Mod    Esc Back"
+		}
+		return "Enter Next    Esc Back   Ctrl+C Exit"
+	}
+	if w.menu == modSetup {
+		if w.mods.manual {
+			return "Esc Background   Ctrl+C Cancel"
+		}
+		return "d Details   r Rescan   Esc Close"
+	}
+	if w.menu == "Stage in Chat" {
+		if width < 64 {
+			return "↑↓ Move  Space Mark  Enter Stage  PgDn"
+		}
+		return "↑ ↓ Move   Space Toggle   PgUp/PgDn Scroll   Enter Stage   Esc Back"
+	}
 	if w.menu == "Ask agents" {
 		if width < 64 {
 			return "Tab Move  Space Mark  Enter Preview"
@@ -221,6 +278,15 @@ func (w *workspace) footer(width int) string {
 		}
 		return "↑ ↓ Select    Enter Choose    Esc Back"
 	}
+	if w.active().Pane == "mod" {
+		if width < 72 {
+			return "↑↓ Move   Enter Run   Ctrl+E Edit"
+		}
+		if width < 108 {
+			return "↑↓ Move   ←→ Change   Enter Run   Ctrl+E Edit   Ctrl+K Ask"
+		}
+		return "↑ ↓ Move   ← → Change   Enter Run   Ctrl+E Edit   Ctrl+G Stage result   Ctrl+K Ask agents   F9 Mods"
+	}
 	if w.active().Pane == "agent" {
 		s := w.parallel.session(w.active().Agent)
 		if s.cancel != nil {
@@ -230,6 +296,12 @@ func (w *workspace) footer(width int) string {
 			return "Ctrl+Y Restore    Enter Send"
 		}
 		if len(s.history) > 0 && !s.history[len(s.history)-1].incomplete {
+			if w.parallel.prior != nil {
+				if width < 72 {
+					return "Ctrl+G To Chat  Ctrl+X Back  Tab Next"
+				}
+				return "Ctrl+G Stage reply   Ctrl+X Back to workspace   Tab Next   Enter Send"
+			}
 			if width < 72 {
 				return "Ctrl+G To Chat   Tab Next   Enter Send"
 			}
@@ -323,6 +395,9 @@ func headerTabs(width int) []headerTab {
 	x, gap := 12, 3
 	if width >= 110 {
 		names = append(names, "Review", "Runs", "Agents")
+		if width >= 121 {
+			names = append(names, "Mods")
+		}
 	} else if width < 72 {
 		names = names[:3]
 		x, gap = 10, 2
@@ -351,17 +426,17 @@ func (w *workspace) paint(s tcell.Screen) {
 	}
 	p.text(1, 0, 9, "› Ferro", p.Text, p.Canvas, true)
 	end := 0
-	for _, tab := range headerTabs(width) {
+	for _, tab := range w.header(width) {
 		fg := p.Muted
-		active := w.menu == tab.name || w.menu == "" && w.name == tab.name
+		active := w.menu == modGroupMenu && w.mods.group == tab.name || w.menu == tab.name || w.menu == "" && w.name == tab.name
 		if active {
 			fg = p.Text
 			if width >= 72 && w.menu == "" {
-				p.text(tab.x, 1, len(tab.label), strings.Repeat("━", len(tab.label)), p.Accent, p.Canvas, true)
+				p.text(tab.x, 1, lenCells(tab.label), strings.Repeat("━", lenCells(tab.label)), p.Accent, p.Canvas, true)
 			}
 		}
-		p.text(tab.x, 0, len(tab.label), tab.label, fg, p.Canvas, active)
-		end = tab.x + len(tab.label)
+		p.text(tab.x, 0, lenCells(tab.label), tab.label, fg, p.Canvas, active)
+		end = tab.x + lenCells(tab.label)
 	}
 	if w.prefs.Mode == "Auto edit" && w.provider().ID != "" {
 		label := "Auto edit · Session only"
@@ -388,7 +463,7 @@ func (w *workspace) paint(s tcell.Screen) {
 	}
 	msg := w.notice
 	tone := p.Muted
-	if w.busy != "" {
+	if w.busy != "" && (w.menu != modEditor || msg == "") {
 		msg = fmt.Sprintf("Working · %s · %s", w.busy, time.Since(w.started).Round(time.Second))
 		tone = p.Warning
 		if w.runs.browsing && w.notice != "" && w.menu == "" {
@@ -431,6 +506,9 @@ func (w *workspace) paint(s tcell.Screen) {
 		return
 	}
 	messages := wrap(msg, width-4)
+	if w.menu != "" && w.menu != modEditor && len(messages) > 1 {
+		messages = []string{fit(clean(msg), width-4)}
+	}
 	if len(messages) > height-11 {
 		messages = messages[:height-11]
 	}
@@ -486,8 +564,8 @@ func (w *workspace) mouse(s tcell.Screen, e *tcell.EventMouse) {
 		return
 	}
 	if y == 0 && click && w.menu != "Welcome" {
-		for _, tab := range headerTabs(width) {
-			if x >= tab.x && x < tab.x+len(tab.label) {
+		for _, tab := range w.header(width) {
+			if x >= tab.x && x < tab.x+lenCells(tab.label) {
 				w.key(tcell.NewEventKey(tab.key, 0, 0))
 				return
 			}
@@ -496,12 +574,22 @@ func (w *workspace) mouse(s tcell.Screen, e *tcell.EventMouse) {
 	}
 	if w.menu != "" {
 		if !click {
-			w.menuKey(tcell.NewEventKey(direction, 0, 0))
+			w.key(tcell.NewEventKey(direction, 0, 0))
 			return
 		}
 		r := w.menuBox(painter{s, w.prefs.palette(), width, height})
+		if w.menu == modEditor {
+			w.clickModEditor(r, x, y)
+			return
+		}
 		if w.menu == "Ask agents" {
 			w.questionClick(r, x, y)
+			return
+		}
+		if w.menu == "Stage in Chat" {
+			if x >= r.x && x < r.x+r.w {
+				w.toggleHandoff(y - r.y - 2)
+			}
 			return
 		}
 		rows := w.options()
@@ -538,6 +626,8 @@ func (w *workspace) mouse(s tcell.Screen, e *tcell.EventMouse) {
 			return
 		}
 		switch t.pane.Pane {
+		case "mod":
+			w.clickMod(t, row)
 		case "files":
 			i := rangeStart(len(w.files), w.file, t.h-2) + row
 			if i < len(w.files) {

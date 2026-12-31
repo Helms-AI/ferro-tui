@@ -43,7 +43,7 @@ The main Chat handles attachments, commands and edit proposals. Side conversatio
 1. In Output, highlight one diagnostic and press **Ctrl+K**. You can also start from **F8 → Ask selected agents** or Ctrl+P. In Source, the optional context is that pane’s file preview. In full Output it is the displayed transcript. In Chat, the form copies your draft and offers its attachment.
 2. Type your question. **Tab** and **Shift+Tab** cycle through the editor, recipients and optional context. Press **Space** on a row or click it to change the selection. Idle agents start checked. Deselect any provider that should not see the request.
 3. **Enter** previews the recipients and the entire request, including the read-only instructions. Use **PgUp** and **PgDn** to inspect it. Press **n** to revise or **y** to send. Each selected agent receives the same request without prior messages. Existing drafts stay in their original panes.
-4. Press **Tab** to focus a response. **Ctrl+G** stages the latest completed response in Chat and labels both providers. Confirm before replacing an existing attachment. Type your instructions and press Enter to send, or Esc to detach. You can return to the conversations with F8. Attached text cannot directly run a command or apply an edit. Proposals based on a staged answer require review even with Auto edit enabled.
+4. Press **Tab** to focus a response. **Ctrl+G** labels both providers. For a shared diagnostic, [review the answer, question, error and optional excerpt](VERIFICATION.md), then press Enter to stage them in Chat. Other completed answers stage directly. **Ctrl+X** restores the previous workspace. Confirm before replacing an existing attachment. Type your instructions and press Enter to send, or Esc to detach. You can return to the conversations with F8. Attached text cannot directly run a command or apply an edit. Proposals based on a staged answer require review even with Auto edit enabled.
 
 ### Recover an interrupted conversation
 
@@ -63,6 +63,8 @@ Enter sends. Ctrl+N or Alt+Enter inserts a newline. The editor grows to four lin
 | `/layout` | Open layout controls |
 | `/layout REQUEST` | Ask the selected agent to propose an arrangement |
 | `/review` | Preview the pending action, diff or workspace |
+| `/mod new` · `/mods` | [Create or manage Mods](MODS.md) |
+| `/mod NAME` | Focus a Mod by name or ID |
 | `/undo` | Request restoration of the last accepted source edit |
 | `/save NAME` · `/load NAME` | Name the current layout or load one |
 
@@ -95,7 +97,7 @@ The model can return a single fenced `ferro-ui` document. The example below puts
 
 Use `row` to place panes side by side and `column` to stack them. Standard panes are `chat`, `files`, `source`, `tools`, `output`, `status` and `review`. A `panel` holds up to 24 labeled rows. Choose one of `value` for an AI note, `action` for a public command or `binding` for a local observation. Actions use the built-in permission policy. Layout documents cannot supply programs, arguments, private tools or agent panes.
 
-The allowed bindings are `workspace.files`, `tools.ready`, `run.check`, `run.test` and `run.build`. Observations show local time and become stale after five minutes. Ctrl+L refreshes files and tool discovery. Running a command updates its outcome. Rendering never launches a tool.
+The allowed bindings are `workspace.files`, `tools.ready`, `run.check`, `run.test` and `run.build`. Observations show local time and become stale after five minutes. Applying or undoing an edit immediately marks Check, Test and Build stale. Press **Ctrl+T** to check the project again. Ctrl+L refreshes files and tool discovery. Running a command updates its outcome. Rendering never launches a tool.
 
 ## Reviewing source edits
 

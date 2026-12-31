@@ -3,15 +3,19 @@ package studio
 import (
 	"context"
 	"errors"
+
+	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/runner"
 )
 
 type chatRecovery struct {
+	attached         *runner.Diagnostic
 	ctx              context.Context
 	inFlight, failed *chatAttempt
 	deferred         *chatProposal
 }
 
 type chatAttempt struct {
+	target                            *runner.Diagnostic
 	draft, attachmentName, attachment string
 }
 
@@ -51,6 +55,7 @@ func (w *workspace) retryChat() {
 	restore := func() {
 		w.show("chat")
 		w.draft.set(request.draft)
+		w.chat.attached = request.target
 		w.attachmentName, w.attachment = request.attachmentName, request.attachment
 		w.chat.failed = nil
 		w.notice = "Draft restored · Enter to send"

@@ -35,6 +35,7 @@ func (b panelBinding) title() string {
 
 type observation struct {
 	value string
+	stale bool
 	at    time.Time
 }
 
@@ -50,7 +51,7 @@ func (w *workspace) observe(b panelBinding) observation {
 		if len(w.files) == 2000 {
 			count = "2,000+ files"
 		}
-		return observation{count, w.scanned}
+		return observation{value: count, at: w.scanned}
 	case toolCount:
 		ready := 0
 		seen := make(map[string]bool)
@@ -60,10 +61,10 @@ func (w *workspace) observe(b panelBinding) observation {
 			}
 			seen[c.Program] = true
 		}
-		return observation{fmt.Sprintf("%d/%d ready", ready, len(seen)), w.scanned}
+		return observation{value: fmt.Sprintf("%d/%d ready", ready, len(seen)), at: w.scanned}
 	case lastCheck, lastBuild, lastTest:
-		if result, at, ok := w.lastRun(strings.TrimPrefix(string(b), "run.")); ok {
-			return observation{result, at}
+		if fact, ok := w.runs.facts[strings.TrimPrefix(string(b), "run.")]; ok {
+			return observation{value: fact.outcome, at: fact.at, stale: fact.revision < w.runs.revision}
 		}
 	}
 	return observation{}
@@ -166,7 +167,7 @@ func (w *workspace) drawPanel(p painter, r rect, n *node, focus bool) {
 			if !fact.at.IsZero() {
 				stamp = fact.at.Local().Format("15:04")
 				value = "Live · " + fact.value
-				if now.Sub(fact.at) >= staleAfter {
+				if fact.stale || now.Sub(fact.at) >= staleAfter {
 					value = "Stale · " + fact.value
 					color = p.Warning
 				}

@@ -131,8 +131,7 @@ func loadFile(dir, name string) (runner.Command, error) {
 	return runner.Command{ID: "private." + m.ID, Label: m.Label, Detail: m.Detail, Program: m.Program, Args: m.Args, Risk: "private", ExpectedSHA256: m.SHA256}, nil
 }
 
-// Load returns approved executable paths and literal arguments. All manifests
-// must validate before the caller receives any private commands.
+// Load isolates malformed entries and returns only independently verified commands.
 func Load(configDir string) ([]runner.Command, error) {
 	if configDir == "" {
 		return nil, unsafeLocation
@@ -156,6 +155,7 @@ func Load(configDir string) ([]runner.Command, error) {
 		return nil, err
 	}
 	var commands []runner.Command
+	var rejected []error
 	for _, entry := range entries {
 		if !strings.HasSuffix(entry.Name(), ".json") {
 			continue
@@ -167,9 +167,10 @@ func Load(configDir string) ([]runner.Command, error) {
 		}
 		cmd, err := loadFile(dir, entry.Name())
 		if err != nil {
-			return nil, err
+			rejected = append(rejected, fmt.Errorf("%s: %w", entry.Name(), err))
+			continue
 		}
 		commands = append(commands, cmd)
 	}
-	return commands, nil
+	return commands, errors.Join(rejected...)
 }

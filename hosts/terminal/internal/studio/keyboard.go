@@ -51,7 +51,14 @@ func (w *workspace) key(k *tcell.EventKey) {
 			return
 		}
 		var e *editor
-		if w.input != nil || w.filterMenu() || w.menu == "Ask agents" && w.choice == 0 {
+		if w.menu == modEditor && w.mods.edit != nil {
+			e = &w.mods.edit.buffer
+		} else if w.menu == "" && w.active().Pane == "mod" {
+			e = w.modTextField()
+			if e == nil {
+				return
+			}
+		} else if w.menu == wizardMenu && w.wizardText() || w.input != nil || w.filterMenu() || w.menu == "Ask agents" && w.choice == 0 {
 			e = &w.query
 		} else if w.menu == "" && w.active().Pane == "chat" {
 			e = &w.draft
@@ -70,6 +77,9 @@ func (w *workspace) key(k *tcell.EventKey) {
 			r = ' '
 		default:
 			return
+		}
+		if r == '\n' && (w.menu == wizardMenu || w.menu == "" && w.active().Pane == "mod") {
+			r = ' '
 		}
 		if !e.insert(r) {
 			w.notice = "Paste truncated · 16,384 limit"
@@ -99,6 +109,23 @@ func (w *workspace) key(k *tcell.EventKey) {
 		}
 		return
 	}
+	if w.menu == modEditor {
+		w.modEditorKey(k)
+		return
+	}
+	if w.menu == wizardMenu {
+		if key == tcell.KeyCtrlC {
+			w.mods.wizard.design.stop()
+			w.menuAt("")
+			return
+		}
+		w.wizardKey(k)
+		return
+	}
+	if w.menu == modSetup {
+		w.modActivityKey(k)
+		return
+	}
 	if w.menu == "" && w.active().Pane == "agent" && (key == tcell.KeyEscape || key == tcell.KeyCtrlC) {
 		if s := w.parallel.session(w.active().Agent); s.cancel != nil {
 			s.stop()
@@ -107,6 +134,7 @@ func (w *workspace) key(k *tcell.EventKey) {
 		if key == tcell.KeyEscape {
 			if s := w.parallel.session(w.active().Agent); s.retry != nil && s.retry.context.body != "" {
 				s.retry.context = contextItem{}
+				s.retry.diagnostic = nil
 				w.notice = "Context removed"
 			} else if w.zoom {
 				w.zoom = false
@@ -145,6 +173,7 @@ func (w *workspace) key(k *tcell.EventKey) {
 		case w.cancel != nil:
 			w.cancel()
 		case w.attachment != "":
+			w.chat.attached = nil
 			w.attachment = ""
 			w.attachmentName = ""
 		case w.zoom:
@@ -172,6 +201,15 @@ func (w *workspace) key(k *tcell.EventKey) {
 		return
 	case tcell.KeyF8:
 		w.chooseAgents()
+		return
+	case tcell.KeyF9:
+		w.menuAt("Mods")
+		return
+	case tcell.KeyF10, tcell.KeyF11, tcell.KeyF12:
+		i := int(key - tcell.KeyF10)
+		if names := w.modGroups(); i < len(names) {
+			w.openGroup(names[i])
+		}
 		return
 	case tcell.KeyCtrlP:
 		w.menuAt("Commands")
@@ -227,6 +265,10 @@ func (w *workspace) key(k *tcell.EventKey) {
 		} else {
 			w.retryChat()
 		}
+	case tcell.KeyCtrlX:
+		w.backToWorkspace()
+	case tcell.KeyCtrlT:
+		w.recheck()
 	case tcell.KeyCtrlL:
 		w.refresh()
 	case tcell.KeyPgUp, tcell.KeyPgDn:
@@ -251,6 +293,10 @@ func (w *workspace) page(key tcell.Key) {
 	}
 }
 func (w *workspace) menuKey(k *tcell.EventKey) {
+	if w.menu == "Stage in Chat" {
+		w.handoffKey(k)
+		return
+	}
 	if w.menu == "Ask agents" {
 		w.questionKey(k)
 		return
@@ -296,6 +342,12 @@ func (w *workspace) menuKey(k *tcell.EventKey) {
 		return
 	}
 	rows := w.options()
+	if w.mods.reselect && k.Key() == tcell.KeyEnter {
+		w.mods.reselect = false
+		w.notice = "Menu changed · review the selection"
+		return
+	}
+	w.mods.reselect = false
 	switch k.Key() {
 	case tcell.KeyUp:
 		w.choice = max(0, w.choice-1)
@@ -325,6 +377,18 @@ func (w *workspace) paneKey(k *tcell.EventKey) {
 	}
 	n := w.active()
 	switch n.Pane {
+	case "mod":
+		if key == tcell.KeyCtrlE {
+			if e := w.modNamed(n.Mod); e != nil {
+				if e.CLI || e.Disabled {
+					w.notice = "Read only · F9 for details"
+					return
+				}
+				w.editMod(*e)
+			}
+			return
+		}
+		w.modKey(k)
 	case "agent":
 		w.agentKey(k)
 	case "chat":
