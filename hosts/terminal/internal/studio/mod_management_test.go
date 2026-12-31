@@ -146,3 +146,19 @@ func TestF9NamesAndRepairsOnlyDamagedProvider(t *testing.T) {
 		t.Fatal("repair did not reactivate provider", w.notice)
 	}
 }
+
+func TestModManagerKeepsNamesMatchingBuiltInScreens(t *testing.T) {
+	for _, name := range []string{"Welcome", "Runs"} {
+		t.Run(name, func(t *testing.T) {
+			p, e := fixtureMod(t)
+			p.mods.entries[0].Name = name
+			keyboard(p.workspace, tcell.KeyF9)
+			manageOption(t, p.workspace, "Manage "+name)
+			p.paint(p.screen)
+			content := screenText(p.screen)
+			if p.mods.path != e.Path || !strings.Contains(content, name) || strings.Contains(content, "Recent runs") || strings.Contains(content, "Choose your assistant") {
+				t.Fatal("lost Mod identity in F9", screenText(p.screen))
+			}
+		})
+	}
+}

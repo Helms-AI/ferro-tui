@@ -135,9 +135,9 @@ func (w *workspace) drawMenu(p painter) {
 			caption = e.Name
 		}
 	}
-	if caption == "Welcome" {
+	if w.menu == "Welcome" {
 		caption = "Choose your assistant"
-	} else if caption == "Runs" {
+	} else if w.menu == "Runs" {
 		caption = "Recent runs"
 	}
 	p.line(r, 0, caption, p.Text, p.Canvas, true)
