@@ -150,3 +150,50 @@ func TestChatSummarizesGeneratedLayout(t *testing.T) {
 		t.Fatal("duplicate approval cues")
 	}
 }
+
+func TestLightCanvasAndWrappedHelp(t *testing.T) {
+	w := fixture(t)
+	s := tcell.NewSimulationScreen("UTF-8")
+	if err := s.Init(); err != nil {
+		t.Fatal(err)
+	}
+	defer s.Fini()
+	s.SetSize(50, 18)
+	w.paint(s)
+	w.prefs.Theme = "ferro-light"
+	w.paint(s)
+	cells, cols, _ := s.GetContents()
+	_, bg, _ := cells[0].Style.Decompose()
+	if bg != tcell.GetColor(w.prefs.palette().Canvas) {
+		t.Error("stale header background", bg)
+	}
+	w.menuAt("Shortcuts")
+	w.paint(s)
+	cells, _, _ = s.GetContents()
+	for y, row := range strings.Split(screenText(s), "\n") {
+		if strings.TrimSpace(row) == "layout" || strings.TrimSpace(row) == "pane" {
+			_, _, attrs := cells[y*cols+4].Style.Decompose()
+			if attrs&tcell.AttrBold != 0 {
+				t.Error("misstyled continuation", row)
+			}
+		}
+	}
+	w.menuAt("Welcome")
+	if !strings.Contains(w.footer(50), "Esc Offline") {
+		t.Error("misleading welcome shortcut")
+	}
+}
+
+func TestReviewAndWrappedSource(t *testing.T) {
+	w := fixture(t)
+	w.menuAt("Review")
+	if strings.Contains(w.footer(80), "Scroll") {
+		t.Error("scroll for empty review")
+	}
+	w.files = []string{"main.ferro"}
+	w.source = "// this is a very long comment that should wrap on multiple lines"
+	rows := w.content(painter{palette: w.prefs.palette()}, rect{0, 0, 40, 18}, "source")
+	if len(rows) < 2 || rows[0].color != rows[1].color {
+		t.Error("comment changes color on wrap")
+	}
+}

@@ -75,12 +75,14 @@ func (w *workspace) drawMenu(p painter) {
 		if w.menu == "Review" {
 			rows = w.content(p, r, "review")
 		} else {
-			for _, s := range wrap(shortcuts, r.w-4) {
+			for _, section := range strings.Split(shortcuts, "\n") {
 				fg := p.Muted
-				if !strings.Contains(s, " ") {
+				if !strings.Contains(section, " ") {
 					fg = p.Text
 				}
-				rows = append(rows, line{s, fg, fg == p.Text})
+				for _, part := range wrap(section, r.w-4) {
+					rows = append(rows, line{part, fg, fg == p.Text})
+				}
 			}
 		}
 		w.scroll = p.lines(r, rows, w.scroll, false)
@@ -127,7 +129,13 @@ func (w *workspace) footer(width int) string {
 	if w.menu == "Review" && w.proposal.kind != "" {
 		return "Enter Apply    d Discard    Esc Back"
 	}
-	if w.menu == "Shortcuts" || w.menu == "Review" {
+	if w.menu == "Welcome" {
+		return "↑ ↓ Select   Enter Use   Esc Offline"
+	}
+	if w.menu == "Review" {
+		return "Esc Back"
+	}
+	if w.menu == "Shortcuts" {
 		return "↑ ↓ Scroll    Esc Back"
 	}
 	if w.menu != "" {
@@ -166,7 +174,7 @@ func (w *workspace) paint(s tcell.Screen) {
 	p := painter{s, w.prefs.palette(), width, height}
 	s.HideCursor()
 	s.SetStyle(style(p.Text, p.Canvas, false))
-	s.Clear()
+	s.Fill(' ', style(p.Text, p.Canvas, false))
 	if width < 40 || height < 14 {
 		p.text(0, 0, width, "Resize to 40 × 14", p.Text, p.Canvas, false)
 		s.Show()

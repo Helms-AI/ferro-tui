@@ -165,7 +165,7 @@ func (w *workspace) content(p painter, r rect, kind string) []line {
 					prefix = fmt.Sprintf("%5d  ", i+1)
 				}
 				color := p.Text
-				if strings.HasPrefix(strings.TrimSpace(part), "//") {
+				if strings.HasPrefix(strings.TrimSpace(s), "//") {
 					color = p.Quiet
 				}
 				rows = append(rows, line{prefix + part, color, false})
