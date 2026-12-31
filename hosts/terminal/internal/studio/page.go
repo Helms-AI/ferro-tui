@@ -35,6 +35,8 @@ r in diagnostics   Toggle the complete output
 r in Recent runs   Request a fresh run
 PgUp / PgDn        Scroll content
 Ctrl+G             Attach source or output
+Ctrl+K             Ask selected agents with a preview
+Ctrl+Y             Restore interrupted message
 Ctrl+L             Refresh files and tools
 Ctrl+U             Clear input
 Esc                Cancel task or detach
@@ -60,6 +62,7 @@ PgUp / PgDn        Scroll chat history
 
 Agent panes
 F8                 Compare or open an agent
+Ctrl+G             Stage completed reply in Chat
 Esc                Cancel the focused answer
 /new               Clear this agent's thread
 
@@ -72,7 +75,8 @@ d                  Discard proposal
 
 Your selected agent can read the workspace.
 Only use trusted folders. Chat lives in memory.
-Auto edit applies verified .ferro changes on receipt.`
+F5 → Edit policy enables Auto edit for this session only.
+Agent handoffs still need review before editing.`
 
 func (w *workspace) menuBox(p painter) rect {
 	width := min(68, p.w-4)
@@ -102,6 +106,10 @@ func (w *workspace) drawMenu(p painter) {
 		caption = "Recent runs"
 	}
 	p.line(r, 0, caption, p.Text, p.Canvas, true)
+	if w.menu == "Ask agents" {
+		w.drawQuestion(p, r)
+		return
+	}
 	if w.menu == "Runs" {
 		w.drawRuns(p, r)
 		return
@@ -139,11 +147,16 @@ func (w *workspace) drawMenu(p painter) {
 		detail := "Use ↑ ↓ to select and Enter to change."
 		switch w.menu {
 		case "Agents":
-			detail = "Read-only conversations. Send separately."
+			detail = "Read only · Ctrl+K to ask together"
 		case "Welcome", "Agent":
 			detail = "Remember this choice on this device."
 		case "Settings":
-			detail = "Changes save automatically."
+			detail = "Auto edit lasts one session."
+			if w.prefs.Mode == "Auto edit" {
+				detail = "On restart · " + w.prefs.withoutApproval().Mode
+			}
+		case "Edit policy":
+			detail = "Choose how Chat handles edits."
 		case "Layout":
 			detail = "Adjust the focused pane or open a layout."
 		}
@@ -171,6 +184,12 @@ func (w *workspace) footer(width int) string {
 	}
 	if w.confirm != nil {
 		return "y Approve once   n Cancel   PgDn More"
+	}
+	if w.menu == "Ask agents" {
+		if width < 64 {
+			return "Tab Move  Space Mark  Enter Preview"
+		}
+		return "Tab Move   Space Toggle   Enter Preview   Esc Back"
 	}
 	if w.menu == "Review" && w.proposal.kind == "diff" && w.edits.pending != nil {
 		return w.edits.pending.footer(width)
@@ -203,13 +222,32 @@ func (w *workspace) footer(width int) string {
 		return "↑ ↓ Select    Enter Choose    Esc Back"
 	}
 	if w.active().Pane == "agent" {
-		if w.parallel.session(w.active().Agent).cancel != nil {
+		s := w.parallel.session(w.active().Agent)
+		if s.cancel != nil {
 			return "Esc Stop agent   Tab Next pane"
+		}
+		if s.failed != nil {
+			return "Ctrl+Y Restore    Enter Send"
+		}
+		if len(s.history) > 0 && !s.history[len(s.history)-1].incomplete {
+			if width < 72 {
+				return "Ctrl+G To Chat   Tab Next   Enter Send"
+			}
+			return "Ctrl+G Stage reply in Chat   Ctrl+K Ask together   Tab Next   Enter Send"
 		}
 		return "Enter Send   Ctrl+N Line   F8 Agents"
 	}
 	if w.busy != "" {
+		if w.runs.browsing && w.active().Pane == "output" {
+			if w.hasDiagnostics() {
+				return "F7 Live  Enter Open  Ctrl+G Attach"
+			}
+			return "Past run   F7 Live   Esc Stop task"
+		}
 		return "Esc Stop task    Tab Switch pane"
+	}
+	if w.active().Pane == "chat" && w.chatRetryAvailable() {
+		return "Ctrl+Y Restore    Enter Send"
 	}
 	if w.proposal.kind != "" {
 		return "F6 Review proposal    Tab Switch pane"
@@ -261,6 +299,9 @@ func (w *workspace) footer(width int) string {
 		hint = "↑ ↓ Scroll   Ctrl+G Attach   Tab Next"
 		if w.hasDiagnostics() {
 			hint = "↑ ↓ Select  Enter Open  Ctrl+G Attach"
+			if width >= 64 && len(w.agents) > 0 {
+				hint += "   Ctrl+K Ask agents"
+			}
 		}
 	}
 	for _, more := range []string{"    Ctrl+P Actions", "    F1 Help", "    Ctrl+C Quit"} {
@@ -322,7 +363,18 @@ func (w *workspace) paint(s tcell.Screen) {
 		p.text(tab.x, 0, len(tab.label), tab.label, fg, p.Canvas, active)
 		end = tab.x + len(tab.label)
 	}
-	if width >= 72 {
+	if w.prefs.Mode == "Auto edit" && w.provider().ID != "" {
+		label := "Auto edit · Session only"
+		if width >= 72 && w.menu != "Settings" && w.menu != "Edit policy" {
+			if width-end < len([]rune(label))+4 {
+				label = "Auto edit"
+			}
+			size := len([]rune(label))
+			p.text(width-size-2, 0, size, label, p.Warning, p.Canvas, true)
+		} else if w.menu == "" {
+			p.text(1, 1, width-12, label, p.Warning, p.Canvas, true)
+		}
+	} else if width >= 72 {
 		mode := w.prefs.Mode
 		if width >= 110 && mode == "Review" {
 			mode = "Ask to edit"
@@ -339,19 +391,38 @@ func (w *workspace) paint(s tcell.Screen) {
 	if w.busy != "" {
 		msg = fmt.Sprintf("Working · %s · %s", w.busy, time.Since(w.started).Round(time.Second))
 		tone = p.Warning
+		if w.runs.browsing && w.notice != "" && w.menu == "" {
+			msg = fit(msg, width-4) + "\n" + w.notice
+		}
+	}
+	if w.menu == "Runs" {
+		// Leave room for the live row and five reports at 40 × 14.
+		msg = fit(msg, width-4)
 	}
 	if w.confirm != nil {
 		w.pointer.cancel()
-		w.frame = layoutFrame{}
+		// A send may open a comparison. Keep the current size with no active hit targets.
+		w.frame = layoutFrame{area: rect{0, 2, width, height - 4}}
 		area := rect{0, 4, width, height - 6}
-		p.line(rect{0, 2, width, 1}, 0, "Confirm action", p.Warning, p.Canvas, true)
+		title := "Confirm action"
+		if w.approval == sendApproval {
+			title = "Preview shared request"
+		}
+		p.line(rect{0, 2, width, 1}, 0, title, p.Warning, p.Canvas, true)
 		var lines []line
 		for _, text := range wrap(w.question, width-4) {
 			lines = append(lines, line{text, p.Text, false})
 		}
 		w.approvalScroll = p.lines(area, lines, w.approvalScroll, false)
 		keys := "y Approve once    n Cancel"
-		if len(lines) > area.h {
+		if w.approval == sendApproval {
+			keys = "y Send    n Back"
+			if len(lines) > area.h {
+				keys += "    PgUp/PgDn Scroll"
+			}
+		} else if w.approval == policyApproval {
+			keys = "y Allow this session    n Cancel"
+		} else if len(lines) > area.h {
 			keys = w.footer(width)
 		}
 		p.fill(rect{0, height - 1, width, 1}, p.Rail)
@@ -429,6 +500,10 @@ func (w *workspace) mouse(s tcell.Screen, e *tcell.EventMouse) {
 			return
 		}
 		r := w.menuBox(painter{s, w.prefs.palette(), width, height})
+		if w.menu == "Ask agents" {
+			w.questionClick(r, x, y)
+			return
+		}
 		rows := w.options()
 		idx := rangeStart(len(rows), w.choice, r.h-4) + y - r.y - 4
 		if y >= r.y+4 && y < r.y+r.h && x >= r.x && x < r.x+r.w && idx >= 0 && idx < len(rows) {

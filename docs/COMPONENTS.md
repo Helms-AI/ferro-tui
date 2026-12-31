@@ -1,6 +1,6 @@
 # Ferro TUI component roadmap
 
-The workspace controls shipped in [0.3.0](https://github.com/Helms-AI/ferro-tui/releases/tag/v0.3.0). Version 0.4.0 completes the component roadmap with task history, live dashboards, selective edit review and independent agent panes.
+The workspace controls shipped in [0.3.0](https://github.com/Helms-AI/ferro-tui/releases/tag/v0.3.0). Version 0.4.0 added task history, dashboards, selective review and independent agent panes. Version 0.5.0 connects these controls in one review workflow.
 
 ## Workspace controls in 0.3.0
 
@@ -21,5 +21,15 @@ The workspace controls shipped in [0.3.0](https://github.com/Helms-AI/ferro-tui/
 | [Read-only bindings](WORKSPACE.md#generated-panels) | Show file counts, tool readiness or a recent compiler outcome. Check the observation time and stale state. AI notes are labeled separately. |
 | [Source edit review](WORKSPACE.md#reviewing-source-edits) | Select hunks with Space and inspect the result with p. Apply and undo both check the file again before writing. |
 | [Concurrent assistants](WORKSPACE.md#agent-panes) | F8 compares installed agents. Drafts, answers and cancellation stay separate. Only the main Chat can propose executable actions or edits. |
+
+## Comparison and recovery in 0.5.0
+
+| Component | How to try it |
+| --- | --- |
+| [Ask selected agents](WORKSPACE.md#ask-several-agents) | Select a diagnostic, press Ctrl+K, choose recipients and preview exactly what each will receive. |
+| [Bring a reply to Chat](WORKSPACE.md#agent-panes) | Press Ctrl+G in an agent pane. Check the source and destination before sending your instructions. |
+| [Interrupted requests](WORKSPACE.md#recover-an-interrupted-conversation) | Stop a request with Esc. Use Ctrl+Y to inspect the recovered draft. Ask a follow-up and reopen F6 to check your hunk selections. |
+| [Session permissions](WORKSPACE.md#reviewing-source-edits) | Enable Auto edit in F5. Restart and check that the prior Review or Read only setting returns. |
+| [Run history](WORKSPACE.md#recent-runs) | Open an older report while a command runs. Use F7 to return to live output. |
 
 See the [implementation plan](PLAN.md#next-milestones) for longer-term platform work.

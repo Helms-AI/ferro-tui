@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.0]
+
+- Press **Ctrl+K** to ask selected agents the same question about a diagnostic, source preview or tool result. Inspect recipients and context before sending.
+- Use **Ctrl+G** in an agent pane to stage a completed answer in Chat. The label shows its source and destination. Edits proposed from that answer always wait for review.
+- Keep pending changes and hunk selections through follow-ups. Confirm replacements. **Ctrl+Y** restores an interrupted draft and attachment without sending.
+- Enable **Auto edit** for one session in F5. Older saved Auto edit preferences reset to Review. A saved Read only preference stays in effect on restart.
+- Browse earlier reports in **F7** while a command runs. Return to the Live row or stay on your selected diagnostic through completion.
+
 ## [0.4.0]
 
 - Follow tool output as it arrives. Press F7 to inspect the last five runs and request a rerun with fresh permission checks.

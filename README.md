@@ -9,7 +9,7 @@ Inspect a Ferro project, run the compiler and ask a coding assistant about the r
 On Apple Silicon or Linux arm64 and amd64, download and run the [installer](install.sh).
 
 ```sh
-curl -fsSL https://github.com/Helms-AI/ferro-tui/releases/download/v0.4.0/install.sh -o install-ferro-tui.sh
+curl -fsSL https://github.com/Helms-AI/ferro-tui/releases/download/v0.5.0/install.sh -o install-ferro-tui.sh
 sh install-ferro-tui.sh
 ~/.local/bin/ferro-tui doctor
 ~/.local/bin/ferro-tui .
@@ -22,7 +22,7 @@ The TUI uses the agent CLIs you already have. The first launch offers Codex firs
 ## Try it in a trusted project
 
 1. Open **F3 Project**. Move through the Ferro files with the arrow keys. Press **Enter** to focus the source or **Ctrl+G** to attach the file preview to a message.
-2. Open **F4 Tools** and run **Check project**. Click an error to open its location. Use **Ctrl+G** on a selected error to attach just that diagnostic, then ask for a fix.
+2. Open **F4 Tools** and run **Check project**. Click an error to open its location. Select an error and press **Ctrl+K** to ask several agents. Press **Enter** to check the recipients and request, then **y** to send. In the pane you prefer, press **Ctrl+G** to attach its reply to Chat. Ask Chat to propose a fix.
 3. Open **F6 Review** to inspect a proposed change. Press **Enter** then **y** to accept, or **d** to discard. The default **Review** policy requires approval for edits.
 4. In **F2 Chat**, try `/layout put chat on the left and a panel with check, test and contrast actions on the right`. Review the proposed panes before applying them. **Ctrl+P → Save layout as** keeps the arrangement. Choose it in **F5 → Startup view**.
 
@@ -35,7 +35,9 @@ The TUI uses the agent CLIs you already have. The first launch offers Codex firs
 | F1 · Ctrl+P | Show shortcuts · find actions, tools and layouts |
 | F2 · F3 · F4 | Open Chat · Project · Tools |
 | F5 · F6 | Settings · review the pending proposal |
-| F7 · F8 | Recent runs · independent agent panes |
+| F7 · F8 | Recent runs and live output · independent agent panes |
+| Ctrl+K | Choose agents, edit one question and preview the shared context |
+| Ctrl+Y | Restore an interrupted message and its attachment for review |
 | ← and → · Space · p in diff review | Select a hunk · include or exclude · preview the result |
 | Tab · Shift+Tab | Focus the next or previous pane, including panes hidden at narrow widths |
 | Ctrl+B · Ctrl+J | Split side by side · stack vertically |
@@ -48,14 +50,14 @@ The TUI uses the agent CLIs you already have. The first launch offers Codex firs
 | Double-click a divider | Balance the two sides within their minimum sizes |
 | Alt + or − | Adjust the nearest divider by five percentage points |
 | Ctrl+W · Ctrl+F | Close the pane · toggle full size |
-| Ctrl+L · Ctrl+G | Refresh files and tools · attach selected file or output |
+| Ctrl+L · Ctrl+G | Refresh files and tools · attach a file, diagnostic, result or completed agent reply |
 | Esc · Ctrl+C | Back or stop work · cancel a task or quit when idle |
 
 Use **Ctrl+P** for layout actions if a terminal multiplexer intercepts a shortcut. The terminal must be at least 40 columns by 14 rows. **F5** also selects one of seven Ferro themes. Terminals that set `NO_COLOR` request monochrome output.
 
 ## Agents and permissions
 
-- **Read only** disables assistant edits. **Review** lets you choose hunks and preview the result. **Auto edit** is a persistent opt-in across projects and applies all validated hunks immediately. Each edit can modify one existing, writable, non-hidden `.ferro` file. In Chat, `/undo` offers one restore point in the current session and refuses to overwrite later changes.
+- **Read only** disables assistant edits. **Review** lets you choose hunks and preview the result. **Auto edit** requires confirmation each session. On restart, the saved Review or Read only policy returns. Older saved Auto edit settings reset to Review. An edit proposed from a staged agent answer always waits for review. Each edit can modify one existing, writable, non-hidden `.ferro` file. In Chat, `/undo` offers one restore point in the current session and refuses to overwrite later changes.
 - **F8 Agents** opens installed providers in separate read-only conversations. Each gets its own draft and history. Only the main Chat can propose actions, layouts or edits for approval. See [agent panes and review controls](docs/WORKSPACE.md#agent-panes).
 - The adapters invoke Codex in a read-only sandbox and Claude Code in restricted plan mode. Authenticate in your agent CLI separately. For Ollama, install a local model and set `FERRO_TUI_OLLAMA_MODEL` to its name. Ollama receives the prompt and attached context, with no filesystem tools.
 - Agents can read project data according to their own permissions and may send it to their providers. The TUI keeps conversation history in memory. A source or tool attachment goes into the next prompt. The provider may retain its own records. Switch agents or use `/new` to clear the local conversation.

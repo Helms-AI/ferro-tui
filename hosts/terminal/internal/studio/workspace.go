@@ -15,7 +15,10 @@ import (
 	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/runner"
 )
 
-type turn struct{ who, body string }
+type turn struct {
+	who, body  string
+	incomplete bool
+}
 type proposal struct{ kind, body string }
 type update struct {
 	progress string
@@ -47,7 +50,16 @@ func (e *editor) insert(r rune) bool {
 }
 func (e editor) text() string { return string(e.runes) }
 
+type approvalKind uint8
+
+const (
+	actionApproval approvalKind = iota
+	sendApproval
+	policyApproval
+)
+
 type workspace struct {
+	approval                                               approvalKind
 	scanned                                                time.Time
 	priorLayout                                            *layoutCheckpoint
 	edits                                                  sourceEdits
@@ -66,6 +78,7 @@ type workspace struct {
 	prefs                                                  preferences
 	layout                                                 node
 	proposal                                               proposal
+	chat                                                   chatRecovery
 	history                                                []turn
 	live                                                   strings.Builder
 	draft, query                                           editor
@@ -83,6 +96,7 @@ func newWorkspace(d, c, b string, p preferences, extra []runner.Command) *worksp
 	w := &workspace{dir: d, config: c, bin: b, prefs: p, agents: agent.Discover(), commands: append(slices.Clone(spec.Actions), extra...), updates: make(chan update, 128), ready: make(map[string]bool)}
 	w.open(p.Start)
 	w.refresh()
+	w.restoreEditPolicy()
 	if p.Agent == "" || w.provider().ID == "" && p.Agent != "offline" {
 		w.menu = "Welcome"
 	}
@@ -243,6 +257,7 @@ func (w *workspace) lookup(id string) (runner.Command, bool) {
 	return runner.Command{}, false
 }
 func (w *workspace) ask(label string, do func()) {
+	w.approval = actionApproval
 	w.question = label
 	w.confirm = do
 	w.approvalScroll = 0
@@ -321,11 +336,7 @@ func (w *workspace) startTool(cmd runner.Command) {
 	}
 	ctx := w.begin(cmd.Label)
 	w.runs.active = true
-	w.show("output")
-	w.resultName = cmd.Label
-	w.output = ""
-	w.setDiagnostics(nil)
-	w.scrollOutput(0)
+	w.showLive()
 	dir, bin, updates := w.dir, w.bin, w.updates
 	go func() {
 		result := runner.Stream(ctx, dir, bin, cmd, func(p runner.Progress) {
@@ -340,8 +351,11 @@ func (w *workspace) startTool(cmd runner.Command) {
 }
 func (w *workspace) receive(u update) {
 	if u.progress != "" {
-		w.output = u.progress
-		w.scrollOutput(len(w.output))
+		w.runs.progress = u.progress
+		if !w.runs.browsing {
+			w.output = u.progress
+			w.scrollOutput(len(w.output))
+		}
 		return
 	}
 	if u.chunk != "" {
@@ -350,21 +364,17 @@ func (w *workspace) receive(u update) {
 	if !u.done {
 		return
 	}
+	// Escape may arrive after the CLI has queued a successful final event.
+	// Honor that cancellation before the normal end-of-task cleanup.
+	if ctx := w.chat.ctx; ctx != nil && ctx.Err() != nil {
+		u.err = ctx.Err()
+	}
 	w.cancel()
 	w.cancel = nil
 	w.busy = ""
 	if u.result != nil {
-		w.runs.active = false
-		w.recordRun(u.command, *u.result, u.at)
-		w.displayReport(w.runs.latest[0])
+		w.finishTool(u.command, *u.result, u.at)
 		return
 	}
-	answer := w.live.String()
-	w.live.Reset()
-	if u.err != nil {
-		w.notice = u.err.Error()
-		return
-	}
-	w.history = append(w.history, turn{w.provider().Name, answer})
-	w.answer(answer)
+	w.finishChat(u.err)
 }

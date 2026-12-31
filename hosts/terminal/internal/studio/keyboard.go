@@ -51,7 +51,7 @@ func (w *workspace) key(k *tcell.EventKey) {
 			return
 		}
 		var e *editor
-		if w.input != nil || w.filterMenu() {
+		if w.input != nil || w.filterMenu() || w.menu == "Ask agents" && w.choice == 0 {
 			e = &w.query
 		} else if w.menu == "" && w.active().Pane == "chat" {
 			e = &w.draft
@@ -92,6 +92,11 @@ func (w *workspace) key(k *tcell.EventKey) {
 			w.confirm = nil
 			w.notice = "Canceled"
 		}
+		if w.confirm == nil && w.chat.deferred != nil {
+			candidate := w.chat.deferred
+			w.chat.deferred = nil
+			w.offerProposal(candidate, false)
+		}
 		return
 	}
 	if w.menu == "" && w.active().Pane == "agent" && (key == tcell.KeyEscape || key == tcell.KeyCtrlC) {
@@ -100,7 +105,10 @@ func (w *workspace) key(k *tcell.EventKey) {
 			return
 		}
 		if key == tcell.KeyEscape {
-			if w.zoom {
+			if s := w.parallel.session(w.active().Agent); s.retry != nil && s.retry.context.body != "" {
+				s.retry.context = contextItem{}
+				w.notice = "Context removed"
+			} else if w.zoom {
 				w.zoom = false
 			} else {
 				w.active().local().scroll = 0
@@ -168,6 +176,11 @@ func (w *workspace) key(k *tcell.EventKey) {
 	case tcell.KeyCtrlP:
 		w.menuAt("Commands")
 		return
+	case tcell.KeyCtrlK:
+		if w.menu != "Ask agents" {
+			w.askAgents()
+		}
+		return
 	}
 	if w.menu != "" {
 		w.menuKey(k)
@@ -208,6 +221,12 @@ func (w *workspace) key(k *tcell.EventKey) {
 		w.zoom = !w.zoom
 	case tcell.KeyCtrlG:
 		w.attach(w.active().Pane)
+	case tcell.KeyCtrlY:
+		if w.active().Pane == "agent" {
+			w.retrySide()
+		} else {
+			w.retryChat()
+		}
 	case tcell.KeyCtrlL:
 		w.refresh()
 	case tcell.KeyPgUp, tcell.KeyPgDn:
@@ -232,6 +251,10 @@ func (w *workspace) page(key tcell.Key) {
 	}
 }
 func (w *workspace) menuKey(k *tcell.EventKey) {
+	if w.menu == "Ask agents" {
+		w.questionKey(k)
+		return
+	}
 	if w.menu == "Runs" && k.Key() == tcell.KeyRune && k.Rune() == 'r' {
 		w.rerun()
 		return
