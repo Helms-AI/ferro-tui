@@ -197,3 +197,19 @@ func TestReviewAndWrappedSource(t *testing.T) {
 		t.Error("comment changes color on wrap")
 	}
 }
+
+func TestPanelShowsActionOnce(t *testing.T) {
+	w := fixture(t)
+	w.layout = node{Pane: "panel", Title: "Checks", Items: []item{{Label: "Check project", Action: "check"}}}
+	s := tcell.NewSimulationScreen("UTF-8")
+	if err := s.Init(); err != nil {
+		t.Fatal(err)
+	}
+	defer s.Fini()
+	s.SetSize(55, 20)
+	w.paint(s)
+	shown := screenText(s)
+	if strings.Count(shown, "Check project") != 1 || !strings.Contains(shown, "↵") {
+		t.Error("expected one label and a return cue")
+	}
+}

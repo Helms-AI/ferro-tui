@@ -268,6 +268,9 @@ func (w *workspace) drawTile(p painter, t tile) {
 			if it.Action != "" {
 				c, _ := w.lookup(it.Action)
 				v = c.Label + " ↵"
+				if strings.EqualFold(strings.TrimSpace(it.Label), c.Label) {
+					v = "↵"
+				}
 			}
 			rows[i] = option{label: it.Label, detail: v}
 		}
