@@ -25,6 +25,7 @@ type modEvent struct {
 }
 type modWorkspace struct {
 	formTarget                        stagedForm
+	workflow                          *workflowSelection
 	bindingRows                       []option
 	formChoices                       []option
 	pack                              []mod.Manifest

@@ -42,6 +42,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Dashboard discovery](MOD-DASHBOARDS.md) | Versioned dashboard contract | Search examples offline and edit one in Chat before provider review |
 | [Contextual revisions](MOD-DASHBOARDS.md#edit-the-dashboard-in-front-of-you) | Saved Mod identity and visible pane bindings | Edit a focused dashboard by verified identity and preserve its pane after approval |
 | [Local dashboard templates](MOD-DASHBOARDS.md#start-with-a-local-template) | Dashboard contract and draft history | Preview, review and register a fresh declarative template offline |
+| Multi-step briefs | Completed Chat prompts and bounded templates | Select steps by keyboard or mouse. Preserve conversation order, reject stale selections and exclude unmarked prompts. |
 | Reusable Chat prompts | Completed primary exchanges and local form previews | Choose one user prompt. Keep other turns and attachments out of the template. Review before saving or sharing. |
 | Pull request review workflow | Render-only form starter and host sharing controls | Create a reusable brief offline, save it after review, and stage it separately for Chat or comparison. |
 | Live request status from Chat | Public phases and read-only menu lifecycle | Answer locally while a reply runs, preserve attachments and follow-ups, and keep prompts and tool output private. |

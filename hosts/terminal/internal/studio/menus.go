@@ -35,6 +35,7 @@ func (w *workspace) menuAt(name string) {
 	w.mods.library = nil
 	w.mods.bindingRows = nil
 	w.mods.formChoices = nil
+	w.mods.workflow = nil
 	w.mods.pack = nil
 	w.menu = name
 	w.choiceProvider = providerPicker{}
