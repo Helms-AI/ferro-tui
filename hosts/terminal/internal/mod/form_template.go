@@ -8,6 +8,20 @@ func (e Entry) FormTemplate(title string) (Manifest, error) {
 	if !label(title) {
 		return Manifest{}, errors.New("Use a form title of 1–80 bytes")
 	}
+	current, err := e.currentRenderForm()
+	if err != nil {
+		return Manifest{}, err
+	}
+	preview := formDesignPreview(current, current)
+	preview.Title = title
+	var draft Draft
+	if err := draft.Push(preview); err != nil {
+		return Manifest{}, errors.New("Form cannot fit in a preview")
+	}
+	return preview, nil
+}
+
+func (e Entry) currentRenderForm() (Manifest, error) {
 	if e.CLI || e.Disabled || e.Problem != "" || !renderOnlyForm(e.Manifest) {
 		return Manifest{}, errors.New("Choose an enabled render-only form")
 	}
@@ -15,11 +29,5 @@ func (e Entry) FormTemplate(title string) (Manifest, error) {
 	if err != nil || current.CLI || current.ID != e.ID || !renderOnlyForm(current.Manifest) {
 		return Manifest{}, errors.New("Form changed · reopen")
 	}
-	preview := formDesignPreview(current.Manifest, current.Manifest)
-	preview.Title = title
-	var draft Draft
-	if err := draft.Push(preview); err != nil {
-		return Manifest{}, errors.New("Form cannot fit in a preview")
-	}
-	return preview, nil
+	return current.Manifest, nil
 }
