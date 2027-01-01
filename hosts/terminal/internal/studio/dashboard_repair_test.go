@@ -61,3 +61,22 @@ func TestRelinkWorkflowLocally(t *testing.T) {
 		t.Fatal(w.notice)
 	}
 }
+
+func TestDashboardRepairGuidance(t *testing.T) {
+	w, e := offlineRevisionFixture(t, "chat")
+	w.draft.set("Edit dashboard Quality: Add a link to dashboard old-gate")
+	w.submit()
+	b := &w.mods.builder
+	if b.history.Revision() != 2 {
+		t.Fatal(w.notice)
+	}
+	typeText(w, "Replace dashboard link old-gate with project-explorer")
+	keyboard(w, tcell.KeyEnter)
+	if b.history.Revision() != 3 || b.preview.entry.View[1].Value != "dashboard:project-explorer" {
+		t.Fatal(b.turns, w.notice)
+	}
+	keyboard(w, tcell.KeyCtrlZ)
+	if b.preview.entry.View[1].Value != "dashboard:old-gate" || !e.Current() || w.busy != "" || w.confirm != nil {
+		t.Fatal(w.notice)
+	}
+}
