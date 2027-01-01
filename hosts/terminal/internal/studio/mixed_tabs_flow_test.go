@@ -84,6 +84,22 @@ func TestMixedTabsFlow(t *testing.T) {
 				if w.menu != dashboardStarterMenu || w.draft.text() != request || w.notice == "" || b.history.Revision() != 0 {
 					t.Fatal("expected stale hidden source rejection without partial preview", w.menu, w.notice)
 				}
+				if !w.reviewingMarks() || w.choice != 1 || w.options()[w.choice].label != "Desk" {
+					t.Fatal("stale source hidden", w.notice)
+				}
+				keyboard(w, tcell.KeyTab)
+				if w.notice != "" {
+					t.Fatal("stale error after removal", w.notice)
+				}
+				keyboard(w, tcell.KeyEscape)
+				if w.query.text() != "Git dashboard" || len(w.options()) != 1 || w.choice != 0 {
+					t.Fatal("lost original search")
+				}
+				keyboard(w, tcell.KeyEnter)
+				if w.menu != builderMenu || !reflect.DeepEqual(b.preview.entry.Manifest, initial) {
+					t.Fatal("could not recover with remaining mark", w.notice)
+				}
+				checkLocal()
 				return
 			}
 			check := func(revision uint64, want mod.Manifest) {

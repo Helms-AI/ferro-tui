@@ -45,12 +45,12 @@ func ComposeDashboardTabs(req DashboardTabsRequest) (Draft, error) {
 	if err != nil {
 		return Draft{}, err
 	}
-	for _, m := range templates {
+	for i, m := range templates {
 		if m.ID != "preview" || m.Name != "Preview" || m.Menu != "Mods" || m.OpenKey != "" || m.Before != "" || m.After != "" {
-			return Draft{}, errors.New("Choose unregistered dashboard previews")
+			return Draft{}, &TabSourceError{Index: i, Err: errors.New("Choose unregistered dashboard previews")}
 		}
 		if hasDashboardComponent(m.View, func(c Component) bool { return c.Kind == dashboardTabs }) {
-			return Draft{}, errors.New("Choose dashboards without existing tabs")
+			return Draft{}, &TabSourceError{Index: i, Err: errors.New("Choose dashboards without existing tabs")}
 		}
 	}
 	return composeNamedTabs(req.Title, templates[0], sections)

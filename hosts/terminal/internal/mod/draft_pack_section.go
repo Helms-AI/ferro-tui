@@ -21,13 +21,13 @@ func NewDashboardSections(templates []Manifest) (DashboardSections, error) {
 		byTitle: make(map[string]dashboardTemplate, len(templates)),
 		titles:  make([]string, 0, len(templates)),
 	}
-	for _, m := range templates {
+	for i, m := range templates {
 		if m.SchemaVersion != dashboardVersion || Validate(m) != nil {
-			return DashboardSections{}, errors.New("Choose a valid dashboard pack")
+			return DashboardSections{}, &TabSourceError{Index: i, Err: errors.New("Choose a valid dashboard pack")}
 		}
 		key := dashboardTitleKey(m.Title)
 		if _, ok := sections.byTitle[key]; ok {
-			return DashboardSections{}, errors.New("Dashboard titles must be unique")
+			return DashboardSections{}, &TabSourceError{Index: i, Err: errors.New("Dashboard titles must be unique")}
 		}
 		sections.titles = append(sections.titles, m.Title)
 		sections.byTitle[key] = dashboardTemplate{Title: m.Title, View: cloneComponents(m.View)}

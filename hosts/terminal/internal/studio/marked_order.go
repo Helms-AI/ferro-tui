@@ -26,6 +26,22 @@ func (w *workspace) markedOptions() []option {
 	return rows
 }
 
+func (w *workspace) reviewMark(index int) {
+	l := &w.mods.launcher
+	if index < 0 || index >= len(l.marked) {
+		return
+	}
+	if len(l.review) == 0 {
+		l.review = w.markedOptions()
+		if len(l.review) == 0 {
+			w.notice = "Selection changed · reopen the picker"
+			return
+		}
+		l.back = w.choice
+	}
+	w.choice = index
+}
+
 func (w *workspace) markOrderKey(key tcell.Key) bool {
 	if !w.markingLibrary() {
 		return false
@@ -35,12 +51,7 @@ func (w *workspace) markOrderKey(key tcell.Key) bool {
 		if key != tcell.KeyCtrlR || len(l.marked) == 0 {
 			return false
 		}
-		l.review = w.markedOptions()
-		if len(l.review) == 0 {
-			w.notice = "Selection changed · reopen the picker"
-			return true
-		}
-		l.back, w.choice = w.choice, 0
+		w.reviewMark(0)
 		return true
 	}
 	if key == tcell.KeyEscape || key == tcell.KeyCtrlR {
@@ -61,6 +72,7 @@ func (w *workspace) markOrderKey(key tcell.Key) bool {
 			l.marked[i], l.marked[j] = l.marked[j], l.marked[i]
 			l.review[i], l.review[j] = l.review[j], l.review[i]
 			w.choice = j
+			w.notice = ""
 		}
 	case tcell.KeyTab:
 		search := &w.mods.librarySearch
@@ -69,6 +81,7 @@ func (w *workspace) markOrderKey(key tcell.Key) bool {
 		if j < 0 || j >= len(search.rows) {
 			return true
 		}
+		w.notice = ""
 		l.marked = slices.Delete(l.marked, i, i+1)
 		l.review = slices.Delete(l.review, i, i+1)
 		search.rows[j].label = ref.name
