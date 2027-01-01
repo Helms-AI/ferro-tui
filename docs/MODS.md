@@ -9,7 +9,7 @@ In **F2 Chat**, type `Create a mod called Project Checks. Put it in a new Qualit
 3. Enter the **Mods folder**. Use **Ctrl+U** to replace the suggestion. Paths can be absolute, relative to your project or start with `~/`. Ferro remembers the parent folder after a successful creation, including across restarts. Each new Mod gets a separate subfolder.
 4. Use the arrow keys to pick an existing destination or type a new name. Built-in destinations are **Mods**, **Tools**, **Settings**, **Commands**, **Agents**, **Layout** and **Choose pane**. A new menu appears under F9 and in Ctrl+P. Up to three custom menus also get F10–F12 shortcuts, shown when space permits.
 5. Place the item at the end, before or after a label. Enter the exact label for a relative position. If the label is missing, Ferro appends the item.
-6. Check the proposed file and actions. Press **Enter** to create and register, **Esc** to go back or **Ctrl+C** to leave. Ferro refuses to replace a pre-existing manifest.
+6. Review the destination, actions and fields or dashboard components. Use **↑↓** to scroll. Press **Tab** to inspect the full JSON manifest and **Tab** again to return to the summary. Press **Enter** to create and register, **Esc** to go back or **Ctrl+C** to leave. Ferro refuses to replace a pre-existing manifest.
 
 ## Check a Mod in Chat
 

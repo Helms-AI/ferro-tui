@@ -42,6 +42,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Dashboard discovery](MOD-DASHBOARDS.md) | Versioned dashboard contract | Search examples offline and edit one in Chat before provider review |
 | [Contextual revisions](MOD-DASHBOARDS.md#edit-the-dashboard-in-front-of-you) | Saved Mod identity and visible pane bindings | Edit a focused dashboard by verified identity and preserve its pane after approval |
 | [Local dashboard templates](MOD-DASHBOARDS.md#start-with-a-local-template) | Dashboard contract and draft history | Preview, review and register a fresh declarative template offline |
+| Review before creating a Mod | Host action labels and capability summaries | Inspect form fields, dashboard links and approval requirements. Tab switches to the full manifest. |
 | Agent controls in dashboard Mods | Host navigation catalog | Open live status or a blank question without supplying prompt data or triggering dispatch. |
 | Compare workflow results | Verified render-only snapshot | Review the rendered result as data and revalidate its source and output at preview and approval. |
 | Ask agents from Chat | Local selection and host preview | Stage a question for named or idle agents. Check the roster and draft again before dispatch. |

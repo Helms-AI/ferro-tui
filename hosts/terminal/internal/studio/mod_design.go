@@ -110,8 +110,15 @@ func (w *workspace) receiveModDesign(reply designReply) {
 }
 
 func (w *workspace) designFooter() string {
-	if z := w.mods.wizard; z.fromBuilder && z.step == 5 {
-		return "Enter Keep  ^E Edit  PgDn  Esc Back"
+	if z := w.mods.wizard; z.step == 5 && z.design.stage == designIdle {
+		toggle := "Tab JSON"
+		if z.showJSON {
+			toggle = "Tab Back"
+		}
+		if z.fromBuilder {
+			return "Enter Keep  " + toggle + "  ^E Edit  Esc"
+		}
+		return "Enter Create  " + toggle + "  ↑↓  Esc Back"
 	}
 	switch w.mods.wizard.design.stage {
 	case designEditing:
@@ -121,9 +128,7 @@ func (w *workspace) designFooter() string {
 	case designWorking:
 		return "Esc Cancel"
 	}
-	if w.mods.wizard.step == 5 && w.mods.wizard.kind == designTemplate {
-		return "Enter Create   PgDn More   Esc Back"
-	}
+
 	return ""
 }
 func (w *workspace) designKey(k *tcell.EventKey) {
