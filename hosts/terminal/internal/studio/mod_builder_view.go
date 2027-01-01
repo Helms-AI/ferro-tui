@@ -38,7 +38,20 @@ func (w *workspace) drawBuilder(p painter) {
 			p.line(area, 1, "No chat history or preview values", p.Muted, p.Canvas, false)
 		}
 		// Review the full text, including any retained form definition.
-		w.designLines(p, rect{0, 0, p.w, p.h - 1}, b.request.Prompt)
+		review := rect{0, 0, p.w, p.h - 1}
+		if count := len(b.reviewRefs); count > 0 {
+			label := fmt.Sprintf("%d linked Mod IDs", count)
+			if count == 1 {
+				label = "1 linked Mod ID"
+				if detail := label + " · " + string(b.reviewRefs[0]); width(detail) <= p.w-4 {
+					label = detail
+				}
+			}
+			p.line(area, 3, label, p.Text, p.Canvas, false)
+			review.y++
+			review.h--
+		}
+		w.designLines(p, review, b.request.Prompt)
 		foot = "Enter Send  PgDn More  Esc Edit"
 	case builderDiscard:
 		p.line(area, 1, "Discard this draft?", p.Text, p.Canvas, true)
