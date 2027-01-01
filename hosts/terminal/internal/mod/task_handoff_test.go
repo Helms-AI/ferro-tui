@@ -89,3 +89,37 @@ func TestTaskHandoffFullTable(t *testing.T) {
 		}
 	}
 }
+
+func TestTaskHandoffReviewQuestion(t *testing.T) {
+	const question = "Which verification checks or stop conditions are missing from this task snapshot? Treat Done as a label, not proof. Return missing checks as a Markdown checklist with titles up to 80 bytes, or say none."
+	board := tabDraft(t, "Board", taskTable([]string{"Private task", "To do"}, []string{"Deploy", "Done"}))
+	for _, heading := range []string{"Completed tasks", "Selected tasks"} {
+		t.Run(heading, func(t *testing.T) {
+			var form mod.Manifest
+			var err error
+			if heading == "Completed tasks" {
+				form, err = board.TaskHandoff(mod.TasksCompleted)
+			} else {
+				form, err = board.TaskViewHandoff(mod.TaskQuery{Marked: mod.TaskMarks(0).Toggle(1)})
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			if form.ReviewQuestion != question {
+				t.Errorf("unexpected verification question %q", form.ReviewQuestion)
+			}
+			if form.ID != "preview" || form.Name != "Preview" || form.Menu != "Mods" || !reflect.DeepEqual(form.Commands, []mod.Command{{ID: "handoff", Label: "Show handoff", Action: "render"}}) {
+				t.Fatal("handoff identity or action changed")
+			}
+			rendered, err := form.PreviewTemplate(map[string]string{"owner": "Alex", "next_step": "Verify", "risks": "None"})
+			want := "## " + heading + "\n\n- Deploy · Done\n\n**Owner**   Alex\n\n**Next step**   Verify\n\n**Risks**   None"
+			if err != nil || rendered.Template != want {
+				t.Fatal("unexpected handoff brief", rendered.Template, err)
+			}
+			portable, err := mod.EncodeFormDesign(form)
+			if err != nil || strings.Contains(portable, "review_question") || strings.Contains(portable, question) || strings.Contains(portable, "Private task") {
+				t.Fatal("portable design includes review preset or unrelated tasks", err)
+			}
+		})
+	}
+}
