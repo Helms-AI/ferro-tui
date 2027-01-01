@@ -251,7 +251,7 @@ func (w *workspace) key(k *tcell.EventKey) {
 	case tcell.KeyF2, tcell.KeyF3, tcell.KeyF4:
 		for _, v := range viewCatalog {
 			if v.key == key && slices.Contains(spec.Views, v.name) {
-				w.open(v.name)
+				w.openLayoutShortcut(v.name)
 				return
 			}
 		}

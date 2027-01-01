@@ -56,3 +56,13 @@ func (w *workspace) switchSavedLayout(name, request string) {
 		open()
 	}
 }
+
+// Keep direct navigation from temporary views such as Review. A picker
+// shortcut must honor the same discard rules as its highlighted row.
+func (w *workspace) openLayoutShortcut(name string) {
+	if w.menu == savedLayoutsMenu || w.hasPrivateStatusWork() {
+		w.switchSavedLayout(name, "")
+		return
+	}
+	w.open(name)
+}

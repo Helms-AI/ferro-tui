@@ -158,7 +158,7 @@ func (w *workspace) options() []option {
 		original := !w.binding(w.active()).active()
 		chat := !w.prefs.Panes["chat"].active()
 		for _, name := range slices.Sorted(maps.Keys(w.prefs.Layouts)) {
-			add("Open "+name, "Layout", func() { w.open(name) })
+			add("Open "+name, "Layout", func() { w.openLayoutShortcut(name) })
 		}
 		if w.priorLayout != nil {
 			add("Undo generated layout", "", w.undoDashboard)
