@@ -8,7 +8,13 @@ import (
 )
 
 func TestAgentLinkDiscovery(t *testing.T) {
-	for _, tc := range []struct{ label, id string }{{"Agent activity", "agents.status"}, {"Ask agents", "agents.ask"}, {"Project tasks", "tasks.local"}, {"Search tables", "tables.local"}} {
+	for _, tc := range []struct{ label, id string }{
+		{"Agent activity", "agents.status"},
+		{"Ask agents", "agents.ask"},
+		{"Project tasks", "tasks.local"},
+		{"Search tables", "tables.local"},
+		{"Project files", "project.files"},
+	} {
 		request := "Build a dashboard with a link to " + tc.label + "."
 		if _, matched, err := parseTableSearch(request); matched || err != nil {
 			t.Fatalf("table browser claimed %q", request)
