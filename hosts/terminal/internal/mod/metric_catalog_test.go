@@ -13,6 +13,7 @@ func TestMetricCatalog(t *testing.T) {
 		{"run.check", "Check", "Last check"},
 		{"run.test", "Tests", "Last test"},
 		{"run.build", "Build", "Last build"},
+		{"git.branch", "Branch", "Git branch"},
 	}
 	bindings := mod.DashboardCapabilities().Bindings
 	if len(bindings) != len(wanted) {

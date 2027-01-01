@@ -34,6 +34,8 @@ type observation struct {
 // prompts or private tools are available through a binding.
 func (w *workspace) observe(b panelBinding) observation {
 	switch b {
+	case panelBinding(mod.MetricBranch):
+		return observation{value: w.branchName, at: w.scanned}
 	case fileCount:
 		count := fmt.Sprintf("%d files", len(w.files))
 		if len(w.files) == 1 {

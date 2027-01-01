@@ -91,7 +91,7 @@ func (w *workspace) drawDashboardPreview(p painter) {
 	preview := workspace{
 		menu: "Review", layout: n, focus: index, dir: w.dir, prefs: w.prefs, agents: w.agents,
 		files: w.files, file: w.file, source: w.source, ready: w.ready, commands: spec.Actions,
-		scanned: w.scanned, runs: w.runs, resultName: w.resultName, output: w.output,
+		scanned: w.scanned, branchName: w.branchName, runs: w.runs, resultName: w.resultName, output: w.output,
 	}
 	frame := layoutFrame{area: w.frame.area}
 	frame.place(&n, frame.area, index, 0)
