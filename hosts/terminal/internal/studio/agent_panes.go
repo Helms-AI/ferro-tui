@@ -266,7 +266,7 @@ func (w *workspace) sendToAgent(id string, s *agentThread) {
 	request.text = s.draft.text()
 	provider := w.agents[idx]
 	send := func() {
-		if request.source != nil && !w.currentQuestionSource(comparisonForm{source: request.source, include: true}) {
+		if !w.currentQuestionSource(comparisonForm{source: request.source, include: request.source != nil, reviewOrigin: request.reviewOrigin}) {
 			return
 		}
 		s.fileStamps = nil
@@ -308,7 +308,8 @@ type comparisonSnapshot struct {
 }
 
 type sideRequest struct {
-	batch *comparisonBatch
+	reviewOrigin *libraryRef
+	batch        *comparisonBatch
 	// Local provenance for interrupted comparisons. Never serialize it into prompts.
 	source *questionSnapshot
 	comparisonSnapshot
