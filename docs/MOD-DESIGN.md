@@ -1,5 +1,17 @@
 # Designing a Mod with an assistant
 
+## Build and revise in Chat
+
+With an assistant selected, type `/mod build` or try `Build a Mod for release notes with a title and a Ready toggle`. Review the full request before each send. Press Enter to send or Esc to edit. Esc during generation cancels the request and keeps the last valid draft.
+
+Use Tab to move between the conversation and the interactive preview. Narrow terminals show one at a time. Try the fields, then switch back and ask `Add a notes field and include it below the title`. Each valid response replaces the preview. Type `Undo` or `Redo`, or use Ctrl+Z and Ctrl+Y, to navigate revisions locally.
+
+Follow-up requests include the current form definition and your new instruction. Preview values, field defaults, earlier messages and save locations stay local. Anything you type into an instruction is shared when you send it. The preview renders Markdown locally and cannot launch a command.
+
+Type `Keep it under Quality` to choose a menu or use Ctrl+S for the Mods menu. Review the path and manifest. Ctrl+E edits the save settings, Esc returns to the draft from review, and Enter confirms creation and opens the Mod. Unsaved drafts last only for this builder session.
+
+## Start from a template
+
 Type `Create a mod called Release Notes. Put it in a new Quality menu` in Chat. Ferro opens the six-step wizard and fills in **Release Notes** and **Quality**. The three local templates work offline. Opening the wizard sends nothing to a provider.
 
 ## Ask for a custom form

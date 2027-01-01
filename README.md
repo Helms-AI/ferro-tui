@@ -30,6 +30,8 @@ The TUI uses the agent CLIs you already have. The first launch offers Codex firs
 
 ## Create a Mod
 
+Try `Build a Mod for release notes with a title and a Ready toggle` in Chat. Review the request, press **Enter** to send it, then use **Tab** to try the form. Switch back and ask for changes such as `Add a notes field`. Type `Keep it under Quality` to review and save. See [the conversational builder](docs/MOD-DESIGN.md) for controls and sharing details.
+
 Type `Create a mod called Project Checks. Put it in a new Quality menu.` in Chat. Choose a template, folder and menu position. Ferro remembers the parent folder for future Mods. The new form opens in a dockable pane. Edit it with **Ctrl+E**, save with **Ctrl+S** and watch it reload.
 
 To [run a Mod from Chat](docs/CHAT-MODS.md), choose **F9 → Manage Project Checks → Enable in Chat**. Ask `Run the Project Checks Mod and show only errors containing "shipping".` Press **F6** to edit the filter, **Enter** to see the command and **y** to run once. Sharing results is a separate choice.

@@ -1,0 +1,275 @@
+package studio
+
+import (
+	"context"
+	"path/filepath"
+	"regexp"
+	"strings"
+
+	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/agent"
+	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
+	"github.com/gdamore/tcell/v2"
+)
+
+const builderMenu = "Build Mod"
+
+var keepIntent = regexp.MustCompile(`(?i)^(?:save|keep)(?: (?:this|it|this mod))?(?: (?:under|in) (.{1,64}))?$`)
+
+var buildIntent = regexp.MustCompile(`(?i)^(?:/mod build|(?:please )?(?:build|design) (?:a |a new |an |new )?(?:mod|plugin))(?:[ .:]|$)`)
+
+type builderStage uint8
+
+const (
+	builderChat builderStage = iota
+	builderReview
+	builderWaiting
+	builderDiscard
+)
+
+type modBuilder struct {
+	history     mod.Draft
+	preview     draftPreview
+	stage       builderStage
+	instruction editor
+	turns       []string
+	focus       bool
+	request     agent.Request
+	cancel      context.CancelFunc
+	replies     <-chan designReply
+	base        uint64
+}
+
+func (b *modBuilder) stop() {
+	if b.cancel != nil {
+		b.cancel()
+	}
+	b.cancel, b.replies = nil, nil
+	b.stage = builderChat
+	b.request = agent.Request{}
+}
+
+func (w *workspace) startBuilder(text string) bool {
+	prefix := buildIntent.FindString(text)
+	if prefix == "" || (strings.HasPrefix(text, "/mod ") && w.modByName(strings.TrimSpace(text[5:])) != nil) {
+		return false
+	}
+	if w.busy != "" || w.confirm != nil || w.chat.waiting {
+		w.notice = "Finish the current request first"
+		return true
+	}
+	if w.provider().ID == "" {
+		w.notice = "Choose an agent or use /mod new offline"
+		return true
+	}
+	b := &w.mods.builder
+	b.stop()
+	*b = modBuilder{}
+	w.draft.set("")
+	w.menuAt(builderMenu)
+	instruction := strings.TrimSpace(text[len(prefix):])
+	if instruction != "" {
+		b.instruction.set(instruction)
+		w.reviewBuilder()
+	}
+	return true
+}
+
+func (w *workspace) reviewBuilder() {
+	b := &w.mods.builder
+	var current *mod.Manifest
+	if m, ok := b.history.Current(); ok {
+		current = &m
+	}
+	prompt, err := draftPrompt(b.instruction.text(), current)
+	if err != nil {
+		w.notice = err.Error()
+		return
+	}
+	provider := w.provider()
+	b.request = agent.Request{Prompt: prompt, Provider: provider, Model: w.prefs.Models[provider.ID], Effort: w.prefs.requestEffort(provider.ID)}
+	b.base = b.history.Revision()
+	b.stage = builderReview
+	w.scroll = 0
+}
+
+func (w *workspace) builderCurrent() bool {
+	b := &w.mods.builder
+	p := w.provider()
+	return p.ID != "" && p == b.request.Provider && b.request.Model == w.prefs.Models[p.ID] && b.request.Effort == w.prefs.requestEffort(p.ID) && b.base == b.history.Revision()
+}
+
+func (w *workspace) receiveBuilder(reply designReply) {
+	b := &w.mods.builder
+	if w.menu != builderMenu || b.stage != builderWaiting {
+		return
+	}
+	defer b.stop()
+	if !w.builderCurrent() {
+		w.notice = "Draft or agent changed · Retry"
+		return
+	}
+	if reply.err != nil {
+		w.notice = reply.err.Error()
+		return
+	}
+	if err := b.history.Push(reply.proposal); err != nil {
+		w.notice = err.Error()
+		return
+	}
+	b.preview.update(reply.proposal)
+	b.turns = append(b.turns, b.instruction.text())
+	if len(b.turns) > 20 {
+		b.turns = b.turns[1:]
+	}
+	b.instruction.set("")
+	w.notice = ""
+}
+
+func (w *workspace) builderKey(k *tcell.EventKey) {
+	b := &w.mods.builder
+	key := k.Key()
+	if w.pasting {
+		if b.stage != builderChat {
+			return
+		}
+		e := &b.instruction
+		if b.focus {
+			e = b.preview.textField()
+		}
+		if e != nil {
+			switch key {
+			case tcell.KeyRune:
+				e.insert(k.Rune())
+			case tcell.KeyEnter, tcell.KeyCtrlJ, tcell.KeyTab:
+				e.insert(' ')
+			}
+		}
+		return
+	}
+	w.notice = ""
+	if key == tcell.KeyEscape || key == tcell.KeyCtrlC {
+		switch {
+		case b.stage != builderChat:
+			b.stop()
+		case b.focus:
+			b.focus = false
+		case b.history.Revision() > 0:
+			b.stage = builderDiscard
+		default:
+			w.draft.set("/mod build " + b.instruction.text())
+			*b = modBuilder{}
+			w.menuAt("")
+		}
+		return
+	}
+	switch b.stage {
+	case builderDiscard:
+		if key == tcell.KeyRune && k.Rune() == 'y' {
+			*b = modBuilder{}
+			w.menuAt("")
+		}
+		return
+	case builderWaiting:
+		return
+	case builderReview:
+		switch key {
+		case tcell.KeyPgUp, tcell.KeyPgDn:
+			w.page(key)
+		case tcell.KeyUp:
+			w.scroll = max(0, w.scroll-1)
+		case tcell.KeyDown:
+			w.scroll++
+		case tcell.KeyEnter:
+			if !w.builderCurrent() {
+				b.stop()
+				w.notice = "Agent changed · Review again"
+				return
+			}
+			ctx, cancel := context.WithCancel(context.Background())
+			b.cancel = cancel
+			b.stage = builderWaiting
+			b.replies = requestDraft(ctx, b.request, w.parallel.stream)
+		}
+		return
+	}
+	switch key {
+	case tcell.KeyTab, tcell.KeyBacktab:
+		if b.history.Revision() > 0 {
+			b.focus = !b.focus
+		}
+	case tcell.KeyCtrlZ, tcell.KeyCtrlY:
+		if key == tcell.KeyCtrlZ && !b.history.Undo() || key == tcell.KeyCtrlY && !b.history.Redo() {
+			w.notice = "No more revisions"
+			return
+		}
+		m, _ := b.history.Current()
+		b.preview.update(m)
+	case tcell.KeyCtrlS:
+		w.keepBuilder("Mods")
+	default:
+		if b.focus {
+			b.preview.key(k)
+			return
+		}
+		if key == tcell.KeyEnter {
+			if !w.localBuilderAction() {
+				w.reviewBuilder()
+			}
+			return
+		}
+		b.instruction.edit(k)
+	}
+}
+
+// Recognize only complete local instructions. These never leave the host.
+func (w *workspace) localBuilderAction() bool {
+	b := &w.mods.builder
+	if b.history.Revision() == 0 {
+		return false
+	}
+	text := strings.TrimSuffix(strings.TrimSpace(b.instruction.text()), ".")
+	switch strings.ToLower(text) {
+	case "undo", "undo that", "/undo":
+		b.instruction.set("")
+		w.builderKey(tcell.NewEventKey(tcell.KeyCtrlZ, 0, 0))
+	case "redo", "redo that", "/redo":
+		b.instruction.set("")
+		w.builderKey(tcell.NewEventKey(tcell.KeyCtrlY, 0, 0))
+	default:
+		matches := keepIntent.FindStringSubmatch(text)
+		if matches == nil {
+			return false
+		}
+		menu := strings.TrimSpace(matches[1])
+		if menu == "" {
+			menu = "Mods"
+		}
+		if len(menu) > 64 || clean(menu) != menu {
+			w.notice = "Choose a short menu name"
+			return true
+		}
+		b.instruction.set("")
+		w.keepBuilder(menu)
+	}
+	return true
+}
+
+func (w *workspace) keepBuilder(menu string) {
+	b := &w.mods.builder
+	m, ok := b.history.Current()
+	if !ok {
+		w.notice = "Design a form first"
+		return
+	}
+	name := m.Title
+	if len(name) > 64 || modID(name) == "mod" {
+		name = "My Mod"
+	}
+	folder := w.prefs.ModDirectory
+	if folder == "" {
+		folder = filepath.Join(w.config, "mods")
+	}
+	w.mods.wizard = modWizard{fromBuilder: true, name: name, menu: menu, folder: folder, kind: designTemplate, design: modDesign{proposal: m}}
+	w.menuAt(wizardMenu)
+	w.wizardStep(5)
+}
