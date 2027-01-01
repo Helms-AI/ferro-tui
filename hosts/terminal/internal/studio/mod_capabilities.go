@@ -1,6 +1,7 @@
 package studio
 
 import (
+	"iter"
 	"strings"
 
 	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
@@ -17,31 +18,76 @@ func dashboardQuestion(text string) bool {
 	return false
 }
 
-// Selecting an example only stages text. The normal builder still owns review.
-func (w *workspace) dashboardExamples() []option {
+type dashboardExample struct {
+	label, detail, request, search string
+	build                          func() (mod.Manifest, error)
+}
+
+// Enter stages prose and Tab opens the corresponding local design. Both
+// operations use the same filtered examples, including duplicate bindings.
+var dashboardExamples = dashboardExampleCatalog()
+
+func dashboardExampleCatalog() []dashboardExample {
 	c := mod.DashboardCapabilities()
-	var rows []option
-	add := func(label, detail, example string) {
-		rows = append(rows, option{label, detail, func() {
-			w.menuAt("")
-			w.draft.set("Build a dashboard " + example + ".")
-			w.notice = "Edit the example or press Enter to review"
-		}})
+	var rows []dashboardExample
+	add := func(label, detail, example string, build func() (mod.Manifest, error)) {
+		rows = append(rows, dashboardExample{label, detail, "Build a dashboard " + example + ".", strings.ToLower(label + " " + detail), build})
 	}
 	for _, name := range c.Bindings {
-		metric, _ := mod.LookupMetric(mod.MetricID(name))
-		add(metric.Discovery, name, "showing the "+name+" metric")
+		id := mod.MetricID(name)
+		metric, _ := mod.LookupMetric(id)
+		add(metric.Discovery, name, "showing the "+name+" metric", func() (mod.Manifest, error) { return mod.DashboardMetricExample(id) })
 	}
-	for _, id := range c.Destinations {
-		if label, ok := mod.DestinationLabel(mod.DestinationID(id)); ok {
-			add("Link · "+label, id, "with a link to "+label)
+	for _, name := range c.Destinations {
+		id := mod.DestinationID(name)
+		if label, ok := mod.DestinationLabel(id); ok {
+			add("Link · "+label, name, "with a link to "+label, func() (mod.Manifest, error) { return mod.DashboardLinkExample(id) })
 		}
 	}
 	for _, name := range c.Actions {
-		add("Button · "+name, "Reviewed action", "with a button to run "+name+" after approval")
+		add("Button · "+name, "Reviewed action", "with a button to run "+name+" after approval", func() (mod.Manifest, error) { return mod.DashboardActionExample(mod.DashboardActionID(name)) })
 	}
 	for _, name := range c.Components {
-		add("Component · "+name, "Layout and content", "using the "+name+" component")
+		add("Component · "+name, "Layout and content", "using the "+name+" component", func() (mod.Manifest, error) { return mod.DashboardComponentExample(name) })
 	}
 	return rows
+}
+
+func (w *workspace) matchingExamples() iter.Seq[dashboardExample] {
+	q := strings.ToLower(w.query.text())
+	return func(yield func(dashboardExample) bool) {
+		for _, sample := range dashboardExamples {
+			if strings.Contains(sample.search, q) && !yield(sample) {
+				return
+			}
+		}
+	}
+}
+
+func (w *workspace) dashboardExampleOptions() []option {
+	var rows []option
+	for sample := range w.matchingExamples() {
+		rows = append(rows, option{sample.label, sample.detail, func() {
+			w.menuAt("")
+			w.draft.set(sample.request)
+			w.notice = "Edit the example or press Enter to review"
+		}})
+	}
+	return rows
+}
+
+func (w *workspace) previewGuideExample() {
+	index := w.choice
+	for sample := range w.matchingExamples() {
+		if index == 0 {
+			m, err := sample.build()
+			if err != nil {
+				w.notice = "Example unavailable"
+				return
+			}
+			w.previewDashboardTemplate(m)
+			return
+		}
+		index--
+	}
 }

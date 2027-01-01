@@ -133,7 +133,7 @@ func (w *workspace) options() []option {
 	case modGuideMenu, formGuide, workflowMenu, designHistoryMenu:
 		rows = slices.Clone(w.mods.formChoices)
 	case dashboardGuide:
-		rows = w.dashboardExamples()
+		return w.dashboardExampleOptions()
 	case "Mods":
 		add("Create Mod", "Chat", func() { w.createMod("") })
 		add(dashboardLibrary, "Search", w.browseSavedDashboards)
