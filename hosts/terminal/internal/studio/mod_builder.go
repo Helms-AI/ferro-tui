@@ -547,7 +547,7 @@ func (w *workspace) applyDraftEdit(instruction string) bool {
 			w.reviewDraftLinks()
 			return true
 		}
-		resolved, err := w.resolveStatusLink(instruction)
+		resolved, err := w.resolveLocalLink(instruction)
 		if err != nil {
 			w.notice = err.Error()
 			return true
