@@ -75,6 +75,7 @@ func validateDashboard(m Manifest) error {
 }
 
 type dashboardSpec struct {
+	indices   [dashboardDepth]int
 	count     int
 	shortcuts [26]bool
 	commands  []Command
@@ -98,7 +99,19 @@ func (d *dashboardSpec) walk(nodes []Component, depth int, tabGroups bool) error
 		return fmt.Errorf("dashboard needs nonempty groups, at most %d levels and %d components", dashboardDepth, dashboardSize)
 	}
 	d.count += len(nodes)
-	for _, n := range nodes {
+	for i, n := range nodes {
+		d.indices[depth-1] = i
+		if tabGroups {
+			if n.Kind != dashboardGroup {
+				return d.compatibility(depth, "kind", "each tab must be a named group", nil)
+			}
+			if !label(n.Label) {
+				return errors.New("each tab must be a named group")
+			}
+		}
+		if !slices.Contains(dashboardKinds, n.Kind) {
+			return d.compatibility(depth, "kind", "unknown dashboard component", DashboardCapabilities().Components)
+		}
 		if !safe(n.Label, 80) || n.Label != "" && !label(n.Label) ||
 			n.Binding != "" && n.Kind != dashboardMetric ||
 			n.Action != "" && n.Kind != dashboardButton ||
@@ -134,11 +147,6 @@ func (d *dashboardSpec) walk(nodes []Component, depth int, tabGroups bool) error
 				if len(n.Children) > 8 {
 					return errors.New("use at most 8 tabs")
 				}
-				for _, tab := range n.Children {
-					if tab.Kind != dashboardGroup || !label(tab.Label) {
-						return errors.New("each tab must be a named group")
-					}
-				}
 			} else if n.Value != "" && n.Value != "vertical" && n.Value != "horizontal" {
 				return errors.New("choose horizontal or vertical for a group")
 			}
@@ -151,14 +159,14 @@ func (d *dashboardSpec) walk(nodes []Component, depth int, tabGroups bool) error
 			}
 		case dashboardMetric:
 			if !slices.Contains(dashboardBindings, n.Binding) {
-				return errors.New("unknown dashboard metric")
+				return d.compatibility(depth, "binding", "unknown dashboard metric", DashboardCapabilities().Bindings)
 			}
 		case dashboardList, dashboardTable:
 			if err := n.validateRows(); err != nil {
 				return err
 			}
 		case dashboardButton:
-			if err := d.button(n.Action); err != nil {
+			if err := d.button(n.Action, depth); err != nil {
 				return err
 			}
 		default:
@@ -197,7 +205,7 @@ func (n Component) validateRows() error {
 	return nil
 }
 
-func (d *dashboardSpec) button(action string) error {
+func (d *dashboardSpec) button(action string, depth int) error {
 	var name string
 	switch action {
 	case dashboardCheck:
@@ -207,7 +215,7 @@ func (d *dashboardSpec) button(action string) error {
 	case dashboardBuild:
 		name = "Build project"
 	default:
-		return errors.New("unknown dashboard action")
+		return d.compatibility(depth, "action", "unknown dashboard action", DashboardCapabilities().Actions)
 	}
 	if !slices.ContainsFunc(d.commands, func(c Command) bool { return c.ID == action }) {
 		d.commands = append(d.commands, Command{ID: action, Label: name, Action: action})

@@ -20,6 +20,7 @@ const (
 	dashboardBuild = "build"
 )
 
+var dashboardKinds = []string{dashboardGroup, dashboardTabs, dashboardText, dashboardMetric, dashboardList, dashboardTable, dashboardButton}
 var dashboardBindings = []string{"workspace.files", "tools.ready", "run.check", "run.test", "run.build"}
 
 // DashboardContract describes the host vocabulary for declarative dashboards.
@@ -36,7 +37,7 @@ type DashboardContract struct {
 func DashboardCapabilities() DashboardContract {
 	return DashboardContract{
 		SchemaVersion: dashboardVersion, MaxDepth: dashboardDepth, MaxComponents: dashboardSize,
-		Components: []string{dashboardGroup, dashboardTabs, dashboardText, dashboardMetric, dashboardList, dashboardTable, dashboardButton},
+		Components: slices.Clone(dashboardKinds),
 		Bindings:   slices.Clone(dashboardBindings),
 		Actions:    []string{dashboardCheck, dashboardTest, dashboardBuild},
 	}
