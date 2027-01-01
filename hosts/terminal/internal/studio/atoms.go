@@ -175,6 +175,10 @@ func (p painter) entry(r rect, label string, e editor, hint string, focused bool
 }
 func rangeStart(length, sel, room int) int { return min(max(0, length-room), max(0, sel-room/2)) }
 func (p painter) list(r rect, rows []option, sel int, focus bool) {
+	p.listWithPriority(r, rows, sel, focus, "")
+}
+
+func (p painter) listWithPriority(r rect, rows []option, sel int, focus bool, priority string) {
 	start := rangeStart(len(rows), sel, r.h)
 	for y := 0; y < r.h && start+y < len(rows); y++ {
 		i := start + y
@@ -188,7 +192,9 @@ func (p painter) list(r rect, rows []option, sel int, focus bool) {
 			}
 		}
 		detail := row.detail
-		if width(row.label)+width(detail)+6 > r.w {
+		if priority != "" && detail == priority {
+			row.label = fit(row.label, r.w-width(detail)-6)
+		} else if width(row.label)+width(detail)+6 > r.w {
 			detail = ""
 		}
 		p.line(r, y, row.label, fg, bg, i == sel)
