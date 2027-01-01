@@ -61,6 +61,12 @@ func (w *workspace) drawBuilder(p painter) {
 					placeholder = "Add a metric"
 				}
 			}
+			if b.preview.entry.SchemaVersion == 1 && len(b.preview.entry.Fields) < 12 {
+				hint = "Try “Add a text field called Owner”"
+				if w.provider().ID == "" {
+					placeholder = "Add a text field"
+				}
+			}
 			p.line(col, 0, heading, p.Text, p.Canvas, !b.focus)
 			var rows []line
 			if len(b.turns) == 0 {
@@ -72,7 +78,9 @@ func (w *workspace) drawBuilder(p painter) {
 						rows = append(rows, line{part, p.Text, false})
 					}
 				}
-				rows = append(rows, line{hint, p.Muted, false})
+				for _, part := range wrap(hint, left-5) {
+					rows = append(rows, line{part, p.Muted, false})
+				}
 			} else {
 				for _, s := range b.turns {
 					for _, part := range wrap("You  "+s.request, left-5) {

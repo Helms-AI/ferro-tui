@@ -293,6 +293,18 @@ func (w *workspace) builderKey(k *tcell.EventKey) {
 var savedSectionStart = regexp.MustCompile(`(?i)^(?:please )?add saved dashboard\b`)
 var savedSectionIntent = regexp.MustCompile(`(?i)^(?:please )?add saved dashboard ([\pL\pN][\pL\pN _-]{0,79}) as a section\.?$`)
 
+func (w *workspace) localDraftEdit(text string) (bool, error) {
+	b := &w.mods.builder
+	if b.preview.entry.SchemaVersion != 1 {
+		return w.localDashboardEdit(text)
+	}
+	label, matched, err := requestedTextField(text)
+	if !matched || err != nil {
+		return matched, err
+	}
+	return true, b.history.AddTextField(label)
+}
+
 func (w *workspace) localDashboardEdit(text string) (bool, error) {
 	b := &w.mods.builder
 	if b.preview.entry.SchemaVersion != mod.DashboardCapabilities().SchemaVersion {
@@ -347,7 +359,7 @@ func (w *workspace) localBuilderAction() bool {
 		return false
 	}
 	instruction := b.instruction.text()
-	if matched, err := w.localDashboardEdit(instruction); matched {
+	if matched, err := w.localDraftEdit(instruction); matched {
 		if err != nil {
 			w.notice = err.Error()
 			return true
