@@ -15,11 +15,10 @@ const (
 	TabRight TabPosition = "right"
 )
 
-// MoveDashboardTab moves an entire named tab, including its shortcut and content.
-func (d *Draft) MoveDashboardTab(title string, position TabPosition) error {
+func (d *Draft) dashboardTab(title string) (Manifest, int, error) {
 	m, ok := d.Current()
 	if !ok || m.SchemaVersion != dashboardVersion || len(m.View) != 1 || m.View[0].Kind != dashboardTabs {
-		return errors.New("Open a dashboard with a single top-level tab bar")
+		return Manifest{}, -1, errors.New("Open a dashboard with a single top-level tab bar")
 	}
 	tabs := m.View[0].Children
 	key := dashboardTitleKey(title)
@@ -29,13 +28,23 @@ func (d *Draft) MoveDashboardTab(title string, position TabPosition) error {
 			continue
 		}
 		if from >= 0 {
-			return errors.New("Multiple matching tabs · choose a unique name")
+			return Manifest{}, -1, errors.New("Multiple matching tabs · choose a unique name")
 		}
 		from = i
 	}
 	if from < 0 {
-		return errors.New("Choose an existing tab")
+		return Manifest{}, -1, errors.New("Choose an existing tab")
 	}
+	return m, from, nil
+}
+
+// MoveDashboardTab moves an entire named tab, including its shortcut and content.
+func (d *Draft) MoveDashboardTab(title string, position TabPosition) error {
+	m, from, err := d.dashboardTab(title)
+	if err != nil {
+		return err
+	}
+	tabs := m.View[0].Children
 	var to int
 	switch position {
 	case TabFirst:
