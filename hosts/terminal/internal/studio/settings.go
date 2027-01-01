@@ -36,6 +36,7 @@ func contract() manifest {
 
 var spec = contract()
 var identifier = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9._-]{0,39}$`)
+var layoutNamePattern = regexp.MustCompile(`^[a-zA-Z0-9]( ?[a-zA-Z0-9._-])*$`)
 var modes = []string{"Review", "Read only", "Auto edit"}
 var efforts = []string{"Default", "Low", "Medium", "High"}
 
@@ -121,6 +122,10 @@ func (p preferences) palette() palette {
 	}
 	return spec.Themes[0]
 }
+func validLayoutName(name string) bool {
+	return len(name) <= 40 && layoutNamePattern.MatchString(name)
+}
+
 func loadSettings(dir string) (preferences, error) {
 	b, err := os.ReadFile(filepath.Join(dir, "settings.json"))
 	if errors.Is(err, os.ErrNotExist) {
@@ -137,7 +142,7 @@ func loadSettings(dir string) (preferences, error) {
 		return defaults(), errors.New("invalid startup layout")
 	}
 	for name, n := range p.Layouts {
-		if !identifier.MatchString(name) || n.validate(0) != nil {
+		if !validLayoutName(name) || n.validate(0) != nil {
 			return defaults(), fmt.Errorf("invalid layout %q", name)
 		}
 	}
