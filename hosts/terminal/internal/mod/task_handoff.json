@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "task-handoff",
+  "name": "Task handoff",
+  "menu": "Mods",
+  "title": "Task handoff",
+  "review_question": "Which verification checks or stop conditions are missing from this task snapshot? Treat Done as a label, not proof. Return missing checks as a Markdown checklist with titles up to 80 bytes, or say none.",
+  "template": "**Owner**   {owner}\n\n**Next step**   {next_step}\n\n**Risks**   {risks}",
+  "fields": [
+    {"id": "owner", "label": "Owner", "kind": "text"},
+    {"id": "next_step", "label": "Next step", "kind": "text"},
+    {"id": "risks", "label": "Risks", "kind": "text"}
+  ],
+  "commands": [
+    {"id": "handoff", "label": "Show handoff", "action": "render"}
+  ]
+}

@@ -1,10 +1,16 @@
 package mod
 
 import (
+	_ "embed"
 	"errors"
 	"fmt"
 	"strings"
 )
+
+//go:embed task_handoff.json
+var taskHandoffSource string
+
+var bundledTaskHandoff = bundledForm("Task handoff", taskHandoffSource)
 
 // TaskHandoff snapshots a named task scope into a new render-only form draft.
 func (m Manifest) TaskHandoff(scope TaskScope) (Manifest, error) {
@@ -37,17 +43,13 @@ func taskHandoffForm(heading string, tasks []TaskSnapshot) (Manifest, error) {
 		}
 		fmt.Fprintf(&text, "- %s · %s\n", task.Title, task.Status)
 	}
-	text.WriteString("\n**Owner**   {owner}\n\n**Next step**   {next_step}\n\n**Risks**   {risks}")
-	form := Manifest{
-		SchemaVersion: formVersion, ID: "preview", Name: "Preview", Menu: "Mods", Title: "Task handoff",
-		Template: text.String(),
-		Fields: []Field{
-			{ID: "owner", Label: "Owner", Kind: fieldText},
-			{ID: "next_step", Label: "Next step", Kind: fieldText},
-			{ID: "risks", Label: "Risks", Kind: fieldText},
-		},
-		Commands: []Command{{ID: "handoff", Label: "Show handoff", Action: formRender}},
+	form, err := bundledTaskHandoff()
+	if err != nil {
+		return Manifest{}, err
 	}
+	text.WriteByte('\n')
+	text.WriteString(form.Template)
+	form.Template = text.String()
 	var draft Draft
 	if err := draft.Push(form); err != nil {
 		return Manifest{}, err
