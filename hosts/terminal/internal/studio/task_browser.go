@@ -37,18 +37,6 @@ func (w *workspace) browseTasks(text string) bool {
 	return true
 }
 
-func (w *workspace) openLinkedTasks(origin *mod.Entry) {
-	if !w.canPreviewTemplate() {
-		return
-	}
-	e, err := w.verifiedDashboardSource(origin.ID)
-	if err != nil || e != origin {
-		w.notice = "Reopen the saved dashboard"
-		return
-	}
-	w.openTaskList(e, false)
-}
-
 func (w *workspace) openTaskList(e *mod.Entry, fromChat bool) {
 	tasks, err := e.Manifest.DashboardTasks()
 	if err != nil && !errors.Is(err, mod.ErrNoTaskTable) {

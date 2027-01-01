@@ -121,7 +121,7 @@ The `view` array holds 1–64 components across the entire tree, up to six level
 | `metric` | One read-only `binding` from the list below. |
 | `list` | `rows` contains 1–32 single-cell arrays, such as `[["Plan"],["Ship"]]`. |
 | `table` | `columns` contains 1–8 nonempty names up to 80 bytes each. Supply 1–32 `rows` of matching width. |
-| `navigate` | Set `value` to `mods.paused`, `dashboards.saved`, `agents.menu`, `workflows.saved`, `runs.menu`, `agents.status`, `agents.ask`, `tasks.local` or `workflow:<id>`. Ferro supplies the label. |
+| `navigate` | Set `value` to `mods.paused`, `dashboards.saved`, `agents.menu`, `workflows.saved`, `runs.menu`, `agents.status`, `agents.ask`, `tasks.local`, `tables.local` or `workflow:<id>`. Ferro supplies the label. |
 | `button` | One `action` from the command table below. |
 
 List and table cells are single-line strings up to 160 bytes each.
@@ -355,3 +355,5 @@ New Project boards include **Project tasks** on the Work tab. For an existing bo
 ### Search saved tables
 
 Ask **Search tables on Project board** in Chat. Replace Project board with the name of any saved dashboard. Type part of a table label or cell value, including values from other tabs. The numbers beside each result identify the table and row in saved order. Enter opens all fields with wrapped values. Use the arrows or Page Up and Page Down to read, then Esc to return to the same search. Results stay local and do not modify the dashboard.
+
+In a dashboard editor, try **Add a link to Search tables**. The schema 2 destination `tables.local` opens a read-only search of that saved dashboard. It does not grant access to other Mods or share records with agents.

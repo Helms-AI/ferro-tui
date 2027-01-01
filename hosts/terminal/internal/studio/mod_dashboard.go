@@ -71,8 +71,8 @@ func (w *workspace) dashboardAction(e *mod.Entry, action string) {
 			return
 		}
 		switch destination {
-		case mod.DestinationProjectTasks:
-			w.openLinkedTasks(e)
+		case mod.DestinationProjectTasks, mod.DestinationSearchTables:
+			w.openLinkedTableView(e, destination)
 		case mod.DestinationRuns:
 			w.menuAt("Runs")
 		case mod.DestinationAgentStatus:
@@ -159,4 +159,21 @@ func (w *workspace) dashboardKey(n *node, e *mod.Entry, k *tcell.EventKey) {
 		state.reselect, f.reselect = false, false
 	}
 	w.dashboardAction(e, view.key(k))
+}
+
+func (w *workspace) openLinkedTableView(origin *mod.Entry, destination mod.DestinationID) {
+	if !w.canPreviewTemplate() {
+		return
+	}
+	e, err := w.verifiedDashboardSource(origin.ID)
+	if err != nil || e != origin {
+		w.notice = "Reopen the saved dashboard"
+		return
+	}
+	switch destination {
+	case mod.DestinationProjectTasks:
+		w.openTaskList(e, false)
+	case mod.DestinationSearchTables:
+		w.openTableSearch(e)
+	}
 }
