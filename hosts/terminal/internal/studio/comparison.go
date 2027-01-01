@@ -10,6 +10,7 @@ import (
 
 type contextItem struct{ label, body string }
 type comparisonForm struct {
+	linkedReview *workflowLinkSelection
 	reviewOrigin *libraryRef
 	taskBack     *taskReturn
 	source       *questionSnapshot

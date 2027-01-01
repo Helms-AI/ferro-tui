@@ -59,6 +59,10 @@ func (w *workspace) canAskAboutTasks(s taskSelection) bool {
 }
 
 func (w *workspace) comparisonAvailable(f comparisonForm) bool {
+	if f.linkedReview != nil {
+		// currentQuestionSource has already rechecked the dashboard and selection.
+		return !w.prefs.Panes["agent"].active()
+	}
 	if f.taskBack != nil {
 		return w.canAskAboutTasks(f.taskBack.target)
 	}

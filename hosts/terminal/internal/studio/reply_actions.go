@@ -13,6 +13,9 @@ func (w *workspace) eligibleReply() bool {
 }
 
 func (w *workspace) contextCommands() *contextActions {
+	if w.editableDashboard(w.active()) != nil {
+		return w.linkedWorkflowActions()
+	}
 	if w.active().Pane == "mod" {
 		return w.workflowActions()
 	}

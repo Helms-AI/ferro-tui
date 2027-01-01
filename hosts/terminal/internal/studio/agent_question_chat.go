@@ -100,6 +100,10 @@ func (w *workspace) openQuestionEditor(selected map[string]bool, source *questio
 }
 
 func (w *workspace) currentQuestionSource(f comparisonForm) bool {
+	if f.linkedReview != nil && !w.currentWorkflowLink(*f.linkedReview) {
+		w.notice = "Dashboard changed · Review the link again"
+		return false
+	}
 	if f.source == nil || !f.include {
 		// Excluding the rendered data does not detach a Mod-authored prompt.
 		if origin := f.reviewOrigin; origin != nil {
