@@ -429,6 +429,10 @@ func (w *workspace) menuKey(k *tcell.EventKey) {
 		w.tableFilterKey()
 		return
 	}
+	if w.menu == taskListMenu && k.Key() == tcell.KeyCtrlR {
+		w.handoffTaskView()
+		return
+	}
 	if w.menu == taskListMenu && k.Key() == tcell.KeyTab {
 		w.enterTask(w.mods.taskTarget, "")
 		return

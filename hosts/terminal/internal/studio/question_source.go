@@ -65,20 +65,16 @@ func (w *workspace) taskRowsSource(name string, scope mod.TaskScope, query strin
 		return questionSnapshot{}, errors.New("Multiple Mods share this file · Check F9")
 	}
 	var rows []mod.TaskSnapshot
-	if scope == "" {
-		rows, err = e.Manifest.DashboardTasks()
-	} else {
+	if scope != "" && query == "" {
 		rows, err = e.Manifest.ScopedDashboardTasks(scope)
+	} else {
+		rows, err = e.Manifest.QueryTasks(mod.TaskQuery{Scope: scope, Filter: query})
 	}
 	if err != nil {
 		return questionSnapshot{}, err
 	}
 	var body strings.Builder
-	needle := strings.ToLower(query)
 	for _, row := range rows {
-		if !matchesMenuFilter(row.Title, row.Status, needle) {
-			continue
-		}
 		if body.Len() != 0 {
 			body.WriteString("\n\n")
 		}

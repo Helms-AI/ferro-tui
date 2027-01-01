@@ -12,8 +12,24 @@ func (m Manifest) TaskHandoff(scope TaskScope) (Manifest, error) {
 	if err != nil {
 		return Manifest{}, err
 	}
+	return taskHandoffForm(string(scope), tasks)
+}
+
+// TaskViewHandoff snapshots only the tasks matching a saved task list view.
+func (m Manifest) TaskViewHandoff(q TaskQuery) (Manifest, error) {
+	tasks, err := m.QueryTasks(q)
+	if err != nil {
+		return Manifest{}, err
+	}
+	if len(tasks) == 0 {
+		return Manifest{}, errors.New("No matching tasks")
+	}
+	return taskHandoffForm("Selected tasks", tasks)
+}
+
+func taskHandoffForm(heading string, tasks []TaskSnapshot) (Manifest, error) {
 	var text strings.Builder
-	fmt.Fprintf(&text, "## %s\n\n", scope)
+	fmt.Fprintf(&text, "## %s\n\n", heading)
 	for _, task := range tasks {
 		// Saved titles must remain literal when the form is filled in.
 		if slot.MatchString(task.Title) {
