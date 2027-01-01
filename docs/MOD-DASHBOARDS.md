@@ -351,3 +351,7 @@ Type **Show tasks on Project board** in Chat. Substitute your saved dashboard na
 When a supported agent is available and Comparison is enabled, select **Ask agents** from the task actions. Enter your own question, choose recipients and press Enter to review. The optional task context contains its title and status. A title containing an @ sign stays plain text. Only your question can request file attachments. Changing the saved board invalidates a pending request that includes the task.
 
 New Project boards include **Project tasks** on the Work tab. For an existing board, say **Add a link to Project tasks** in its editor. The schema 2 destination `tasks.local` searches only the saved dashboard that contains it. An empty board opens the new task form. On a populated board, press Tab from the task list to add another title. Press Enter for a local preview, Ctrl+Z to undo or Ctrl+S to review saving. A standalone board can open a comparison from a selected row. The link leaves unrelated Chat drafts and attachments alone.
+
+### Search saved tables
+
+Ask **Search tables on Project board** in Chat. Replace Project board with the name of any saved dashboard. Type part of a table label or cell value, including values from other tabs. The numbers beside each result identify the table and row in saved order. Enter opens all fields with wrapped values. Use the arrows or Page Up and Page Down to read, then Esc to return to the same search. Results stay local and do not modify the dashboard.

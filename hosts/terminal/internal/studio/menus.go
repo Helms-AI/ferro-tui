@@ -37,6 +37,7 @@ func (w *workspace) menuAt(name string) {
 	w.mods.librarySearch = librarySearch{}
 	w.mods.bindingRows = nil
 	w.mods.formChoices = nil
+	w.mods.tables = nil
 	w.mods.taskTitle = ""
 	w.mods.taskTarget = taskSelection{}
 	w.mods.workflow = nil
@@ -101,6 +102,10 @@ func (w *workspace) options() []option {
 	var rows []option
 	add := func(name, value string, fn func()) { rows = append(rows, option{name, value, fn}) }
 	switch w.menu {
+	case tableSearchMenu:
+		return w.tableResults()
+	case tableRecordMenu:
+		return nil
 	case citationMenu:
 		for _, l := range w.links.choices {
 			add(l.label(), "", func() { w.previewLocation(l) })
@@ -303,7 +308,7 @@ func (w *workspace) options() []option {
 	return rows
 }
 func (w *workspace) filterMenu() bool {
-	return w.menu == taskListMenu || (w.menu == pausedModsMenu && len(w.mods.pausedRefs) > 0) || w.menu == templatePackMenu || (w.libraryMenu() && len(w.mods.library) > 0) || w.menu == savedLayoutsMenu || w.menu == modGuideMenu || w.menu == formGuide || w.menu == dashboardGuide || w.menu == "Commands" || w.menu == "Open file" || w.menu == "Open beside" || w.menu == promptMenu
+	return w.menu == tableSearchMenu || w.menu == taskListMenu || (w.menu == pausedModsMenu && len(w.mods.pausedRefs) > 0) || w.menu == templatePackMenu || (w.libraryMenu() && len(w.mods.library) > 0) || w.menu == savedLayoutsMenu || w.menu == modGuideMenu || w.menu == formGuide || w.menu == dashboardGuide || w.menu == "Commands" || w.menu == "Open file" || w.menu == "Open beside" || w.menu == promptMenu
 }
 func (w *workspace) agentName() string {
 	if name := w.provider().Name; name != "" {
@@ -472,7 +477,7 @@ func (w *workspace) submit() {
 		return
 	}
 	text := strings.TrimSpace(w.draft.text())
-	if w.browseTasks(text) || w.stageAgentQuestion(text) {
+	if w.browseTables(text) || w.browseTasks(text) || w.stageAgentQuestion(text) {
 		return
 	}
 	if agentStatusQuestion(text) {
