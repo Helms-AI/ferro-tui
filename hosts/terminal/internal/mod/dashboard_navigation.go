@@ -17,6 +17,7 @@ const (
 	DestinationAgentStatus     DestinationID = "agents.status"
 	DestinationAskAgents       DestinationID = "agents.ask"
 	DestinationProjectTasks    DestinationID = "tasks.local"
+	DestinationSearchTables    DestinationID = "tables.local"
 )
 
 type dashboardDestination struct {
@@ -33,6 +34,7 @@ var dashboardDestinations = [...]dashboardDestination{
 	{DestinationAgentStatus, "Agent activity"},
 	{DestinationAskAgents, "Ask agents"},
 	{DestinationProjectTasks, "Project tasks"},
+	{DestinationSearchTables, "Search tables"},
 }
 
 // DestinationLabel looks up the host label of a supported navigation link.
