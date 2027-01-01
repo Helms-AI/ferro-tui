@@ -23,6 +23,12 @@ Ask **Show me dashboard templates** or enter `/mod templates`. If a Mod already 
 
 Press **Tab** and type **Keep it under Quality**. Press **Enter** to review the destination and manifest, then confirm to register the Mod. You can also press **Ctrl+S** to review a save directly. This works offline. With an agent, try **Group the results into tabs** before saving and review the design request. Changes to saved copies leave the bundled originals intact.
 
+## Track tasks on a dashboard
+
+Open a dashboard draft, then type `Add task Review API`. Follow with `Start task Review API`, `Complete task Review API` or `Reopen task Review API`. Quote titles that include conjunctions, for example `Add task "Review API and CI"`. A dashboard can have one **Tasks** table with up to 32 distinct task names. Ferro creates the table on the first tab if needed.
+
+These are local status edits. Starting a task does not start a command or delegate work. Use Ctrl+Z and Ctrl+Y to review changes, then Ctrl+S to save. Task names and statuses become part of the manifest and its exports. Keep sensitive information out of task names.
+
 ## Add a metric without an agent
 
 Open the Tool Readiness template, switch to the instruction field with **Tab** and say **Add the last test result**. The builder adds a live metric at the end of the preview. It uses the latest available result and never starts a test. Say **Undo** or **Redo** to compare. Use **Ctrl+S** when you want to review a save.

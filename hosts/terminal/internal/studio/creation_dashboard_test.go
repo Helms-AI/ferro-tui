@@ -48,3 +48,13 @@ func TestDashboardReviewDetailsStatic(t *testing.T) {
 		t.Fatalf("unexpected form summary %q", got)
 	}
 }
+
+func TestTaskStorageReview(t *testing.T) {
+	m, err := mod.Dashboard("Board", []mod.Component{{Kind: "metric", Binding: "run.test"}, {Kind: "table", Label: "Tasks", Columns: []string{"Task", "Status"}, Rows: [][]string{{"Private", "Done"}}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := dashboardReviewDetails(m); !slices.Contains(got, "Tasks saved in manifest · 1") {
+		t.Fatal(got)
+	}
+}

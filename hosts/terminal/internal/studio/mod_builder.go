@@ -472,7 +472,7 @@ func (w *workspace) localDashboardEdit(text string) (bool, error) {
 
 func (w *workspace) applyDraftEdit(instruction string) bool {
 	b := &w.mods.builder
-	if w.applyTabEdit(instruction) {
+	if w.applyDashboardTask(instruction) || w.applyTabEdit(instruction) {
 		return true
 	}
 	if matched, err := w.localDraftEdit(instruction); matched {
