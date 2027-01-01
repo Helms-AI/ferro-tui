@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"os"
 	"regexp"
@@ -16,19 +17,27 @@ import (
 
 var dashboardIntent = regexp.MustCompile(`(?i)\b(dashboards?|project[ -]+pulse|tables?|metrics?|tabs|tabbed)\b`)
 
-const dashboardInstructions = `Design a declarative dashboard for Ferro TUI. Use only the request below. Do not access files, programs, tools or the network. Return one JSON object with title first, then view. No commentary, fences, fields, template, commands, paths or permissions.
-{"title":"Project Pulse","view":[{"kind":"metric","label":"Files","binding":"workspace.files"},{"kind":"button","label":"Check","action":"check"}]}
-Keep the complete design under 16 KiB. Use a nonempty title up to 80 bytes and 1–64 components total, at most six levels. Each component requires kind and may have a label up to 80 bytes. Use only the following properties for each kind:
+// Drafting and refining a dashboard share the host's public vocabulary.
+// No project observations or installed Mod data enter these instructions.
+var dashboardInstructions = dashboardDesignInstructions(mod.DashboardCapabilities())
+
+func dashboardDesignInstructions(contract mod.DashboardContract) string {
+	return fmt.Sprintf(`Design a declarative dashboard for Ferro TUI. Use only the request below. Do not access files, programs, tools or the network. Return one JSON object with title first, then view. No commentary, fences, fields, template, commands, paths or permissions.
+{"title":"Project Pulse","view":[{"kind":"metric","binding":%q},{"kind":"button","action":%q}]}
+Dashboard schema %d applies. Omit schema_version in the reply. Allowed kinds: %s.
+Keep the complete design under 16 KiB. Use a nonempty title up to 80 bytes and 1–%d components total, at most %d levels. Each component requires kind and may have a label up to 80 bytes. Use only the following properties for each kind:
 group: nonempty children, optional value "vertical" or "horizontal".
 tabs: children are 1–8 labeled groups.
 text: nonempty single-line value up to 512 bytes.
-metric: binding is workspace.files, tools.ready, run.check, run.test or run.build. Do not invent project data.
+metric: choose one binding from %s. Do not invent project data.
 list: rows of one string each, e.g. [["Task A"],["Task B"]].
 table: columns of 1–8 nonempty names up to 80 bytes each and rows of matching width. Lists and tables use 1–32 rows, cells up to 160 bytes.
 Text and named groups accept optional tone "default", "accent" or "muted". Direct child groups of tabs accept an optional shortcut of one lowercase ASCII letter unique in the dashboard.
-button: action is check, test or build. Preview never executes buttons.
+button: choose one action from %s. Preview never executes buttons.
 
-`
+`, contract.Bindings[0], contract.Actions[0], contract.SchemaVersion, strings.Join(contract.Components, ", "),
+		contract.MaxComponents, contract.MaxDepth, strings.Join(contract.Bindings, ", "), strings.Join(contract.Actions, ", "))
+}
 
 const dashboardDesignLimit = 16 << 10
 
