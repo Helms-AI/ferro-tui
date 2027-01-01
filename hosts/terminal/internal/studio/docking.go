@@ -54,6 +54,12 @@ func (d dockIntent) plan(w *workspace) dockPlan {
 		} else {
 			dest++
 		}
+		if d.request != "" && len(leaves) == 2 && w.layout.Split == axis {
+			anchor.Ratio = w.layout.Ratio
+			if focus != d.from {
+				anchor.Ratio = 100 - anchor.Ratio
+			}
+		}
 	default:
 		return dockPlan{blocked: "Target unavailable"}
 	}
@@ -77,6 +83,11 @@ func (w *workspace) applyDock(d *dockIntent) {
 	}
 	if d.request != "" && w.draft.text() != d.request {
 		w.notice = "Draft changed · Review the move again"
+		return
+	}
+	if d.request != "" && plan.focus == d.from && w.layout.Split == plan.root.Split && len(w.layout.leaves()) == 2 {
+		w.draft.set("")
+		w.notice = "Chat is already on this side"
 		return
 	}
 	w.layout, w.focus = plan.root, plan.focus

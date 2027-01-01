@@ -51,3 +51,52 @@ func TestChatDockWithoutVisibleTarget(t *testing.T) {
 		t.Fatal("single pane move lost request", w.notice)
 	}
 }
+
+func TestChatMoveKeepsPaneShare(t *testing.T) {
+	for _, tc := range []struct {
+		axis, side string
+		from       int
+	}{
+		{"row", "right", 0}, {"row", "left", 1}, {"column", "bottom", 0}, {"column", "top", 1},
+	} {
+		t.Run(tc.side, func(t *testing.T) {
+			p := newPointerTest(t, "Chat")
+			w := p.workspace
+			w.layout = node{Pane: "chat"}
+			w.layout.divide(tc.axis, "status")
+			if tc.from == 1 {
+				w.layout.A, w.layout.B = w.layout.B, w.layout.A
+			}
+			w.focus = tc.from
+			w.layout.Ratio = 73
+			p.screen.SetSize(155, 62)
+			p.paint(p.screen)
+			w.draft.set("Move Chat to the " + tc.side)
+			w.submit()
+			if w.pointer.dock == nil {
+				t.Fatal("no preview")
+			}
+			keyboard(w, tcell.KeyEnter)
+			if w.layout.Ratio != 27 || w.focus == tc.from || w.active().Pane != "chat" {
+				t.Fatal("lost split share", w.layout.Ratio)
+			}
+		})
+	}
+}
+
+func TestChatAlreadyOnSide(t *testing.T) {
+	p := newPointerTest(t, "Chat")
+	w := p.workspace
+	w.layout = node{Pane: "chat"}
+	w.layout.divide("row", "status")
+	w.layout.Ratio = 68
+	w.focus = 0
+	first := w.layout.A
+	p.paint(p.screen)
+	w.draft.set("Move Chat to the left")
+	w.submit()
+	keyboard(w, tcell.KeyEnter)
+	if w.layout.A != first || w.layout.Ratio != 68 || !strings.Contains(w.notice, "already") || w.draft.text() != "" {
+		t.Fatal("unnecessary reposition", w.notice, w.layout.Ratio)
+	}
+}

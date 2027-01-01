@@ -467,6 +467,7 @@ func (w *workspace) submit() {
 		w.dockFocused(side)
 		if d := w.pointer.dock; d != nil {
 			d.request = w.draft.text()
+			d.blocked = d.plan(w).blocked
 		}
 		return
 	}
