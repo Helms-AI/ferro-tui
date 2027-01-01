@@ -255,6 +255,8 @@ func (w *workspace) key(k *tcell.EventKey) {
 			w.filterColumns(w.mods.tables)
 		case w.menu == tableColumnMenu && w.mods.tables != nil:
 			w.restoreTableSearch(w.mods.tables, false, nil)
+		case w.menu == taskListMenu && w.mods.taskTarget.priorSearch != nil:
+			w.toggleMarkedReview()
 		case w.menu == taskListMenu && w.mods.taskTarget.boardQuery != nil:
 			w.returnToProjectBoards(w.mods.taskTarget)
 		case w.menu == "Ask agents" && w.parallel.form.taskBack != nil:
@@ -447,6 +449,10 @@ func (w *workspace) menuKey(k *tcell.EventKey) {
 	}
 	if w.menu == tableSearchMenu && k.Key() == tcell.KeyTab {
 		w.tableFilterKey()
+		return
+	}
+	if w.menu == taskListMenu && k.Key() == tcell.KeyCtrlG {
+		w.toggleMarkedReview()
 		return
 	}
 	if w.menu == taskListMenu && k.Key() == tcell.KeyCtrlT {

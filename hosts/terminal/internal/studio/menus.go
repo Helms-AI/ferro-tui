@@ -151,6 +151,13 @@ func (w *workspace) options() []option {
 		rows = w.promptOptions()
 	case queueMenu:
 		return w.queueOptions()
+	case taskListMenu:
+		rows = make([]option, 0, len(w.mods.formChoices))
+		for i, row := range w.mods.formChoices {
+			if w.mods.taskTarget.priorSearch == nil || w.mods.taskTarget.marks.Contains(i) {
+				rows = append(rows, row)
+			}
+		}
 	case templatePackMenu:
 		rows = w.packOptions()
 	case pausedModsMenu:
@@ -161,7 +168,7 @@ func (w *workspace) options() []option {
 		return w.templateOptions()
 	case savedLayoutsMenu:
 		rows = w.layoutChoices()
-	case contributionGuide, menuContributions, shortcutGuide, shortcutSlots, repairMenu, contractGuide, modGuideMenu, formGuide, workflowMenu, designHistoryMenu, projectFilesMenu, taskListMenu, taskActionsMenu, tableColumnMenu, tableValueMenu, replyTablesMenu:
+	case contributionGuide, menuContributions, shortcutGuide, shortcutSlots, repairMenu, contractGuide, modGuideMenu, formGuide, workflowMenu, designHistoryMenu, projectFilesMenu, taskActionsMenu, tableColumnMenu, tableValueMenu, replyTablesMenu:
 		rows = slices.Clone(w.mods.formChoices)
 	case planPickerMenu:
 		rows = w.planOptions()
