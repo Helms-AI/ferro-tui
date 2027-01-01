@@ -238,6 +238,11 @@ func (w *workspace) drawMenu(p painter) {
 			detail = "Local preview · Save to install"
 		case "Mods":
 			detail = "Create, load or manage Mods."
+		case "Bind Status":
+			detail = "Enter to apply across layouts"
+			if w.prefs.Panes["status"].Form != "" {
+				detail = "Changing clears form input"
+			}
 		case modDetailMenu:
 			detail = "Chat access and local settings."
 		case "Agents":
