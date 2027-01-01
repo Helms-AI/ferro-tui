@@ -10,6 +10,7 @@ type workflowStepInspection struct {
 	ref     libraryRef
 	fields  []string
 	problem string
+	reuse   bool
 }
 
 func (w *workspace) inspectWorkflowStep() {
@@ -40,6 +41,19 @@ func (w *workspace) inspectWorkflowStep() {
 	info := &workflowStepInspection{ref: ref, fields: formReviewDetails(source)[len(source.Commands):]}
 	if err := trial.AppendWorkflowStep(source); err != nil {
 		info.problem = err.Error()
+		if trial.AppendSharedWorkflowStep(source) == nil {
+			info.reuse = true
+			for i, field := range source.Fields {
+				action := "Add"
+				for _, existing := range current.Fields {
+					if existing.ID == field.ID {
+						action = "Reuse"
+						break
+					}
+				}
+				info.fields[i] = action + " · " + info.fields[i]
+			}
+		}
 	}
 	// Keep the frozen picker, including its selection and validation callback.
 	w.mods.stepDetail = info
@@ -59,7 +73,9 @@ func (w *workspace) drawWorkflowStep(p painter, r rect) {
 		}
 	}
 	add(info.ref.name, p.Text, true)
-	if info.problem != "" {
+	if info.reuse {
+		add("Cannot add duplicate fields · Reuse existing answers instead", p.Muted, false)
+	} else if info.problem != "" {
 		add("Cannot add · "+info.problem, p.Warning, false)
 	} else {
 		add("Ready · Adds fields and instructions", p.Muted, false)
