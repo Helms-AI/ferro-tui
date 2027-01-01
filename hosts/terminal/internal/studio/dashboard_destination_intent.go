@@ -18,6 +18,15 @@ func requestedDestinationEdit(text string) (id mod.DestinationID, remove, matche
 	if match == nil {
 		return "", false, false, nil
 	}
+	// Only the word “workflow” ignores case. Keep the exact ID even if
+	// the destination has not been installed in this workspace yet.
+	if kind, target, _ := strings.Cut(match[2], " "); strings.EqualFold(kind, "workflow") {
+		candidate := mod.DestinationID("workflow:" + target)
+		if _, ok := mod.WorkflowTarget(candidate); ok && clean(text) == text {
+			return candidate, strings.EqualFold(match[1], "remove"), true, nil
+		}
+		return "", false, true, errors.New("Use the exact workflow ID · try “Add a link to workflow release-gate”")
+	}
 	var labels []string
 	for _, value := range mod.DashboardCapabilities().Destinations {
 		candidate := mod.DestinationID(value)

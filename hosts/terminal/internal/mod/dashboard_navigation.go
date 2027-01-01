@@ -1,6 +1,11 @@
 package mod
 
-// DestinationID identifies a host-owned menu. Dashboards cannot supply its label or handler.
+import (
+	"slices"
+	"strings"
+)
+
+// DestinationID identifies a host-owned navigation target. Dashboards cannot supply its label or handler.
 type DestinationID string
 
 const (
@@ -22,12 +27,46 @@ var dashboardDestinations = [...]dashboardDestination{
 	{DestinationSavedWorkflows, "Saved workflows"},
 }
 
-// DestinationLabel looks up the host label of a supported menu link.
+// DestinationLabel looks up the host label of a supported navigation link.
 func DestinationLabel(id DestinationID) (string, bool) {
 	for _, dest := range dashboardDestinations {
 		if dest.ID == id {
 			return dest.Label, true
 		}
 	}
+	if target, ok := WorkflowTarget(id); ok {
+		return "Workflow · " + target, true
+	}
 	return "", false
+}
+
+// WorkflowTarget parses a local workflow ID without looking it up or granting access.
+func WorkflowTarget(id DestinationID) (string, bool) {
+	target, ok := strings.CutPrefix(string(id), "workflow:")
+	if !ok || !validID.MatchString(target) {
+		return "", false
+	}
+	return target, true
+}
+
+// DashboardDestinations lists host menus first, then the distinct workflow
+// references in the supplied views. No installed workflows are enumerated.
+func DashboardDestinations(manifests ...Manifest) []string {
+	destinations := make([]string, len(dashboardDestinations))
+	for i, dest := range dashboardDestinations {
+		destinations[i] = string(dest.ID)
+	}
+	var links []string
+	for _, m := range manifests {
+		hasDashboardComponent(m.View, func(node Component) bool {
+			if node.Kind == dashboardNavigate {
+				if _, ok := WorkflowTarget(DestinationID(node.Value)); ok {
+					links = append(links, node.Value)
+				}
+			}
+			return false
+		})
+	}
+	slices.Sort(links)
+	return append(destinations, slices.Compact(links)...)
 }

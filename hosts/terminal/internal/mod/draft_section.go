@@ -64,7 +64,7 @@ func (d *Draft) appendSection(current Manifest, title string, view []Component) 
 // by the new section, so its links can be edited by destination afterward.
 func checkSectionLinks(current, incoming []Component) error {
 	section := Manifest{View: incoming}
-	for _, value := range DashboardCapabilities().Destinations {
+	for _, value := range DashboardDestinations(section) {
 		found, multiple := section.findComponent(func(n *Component) bool {
 			return n.Kind == dashboardNavigate && n.Value == value
 		})

@@ -66,6 +66,10 @@ func (w *workspace) dashboardAction(e *mod.Entry, action string) {
 			w.notice = "Mod changed · Reopen the dashboard"
 			return
 		}
+		if id, ok := mod.WorkflowTarget(destination); ok {
+			w.openLinkedWorkflow(e, id)
+			return
+		}
 		switch destination {
 		case mod.DestinationAgents:
 			w.chooseAgents()

@@ -8,6 +8,7 @@ import (
 )
 
 func TestDraftSectionDuplicateNavigation(t *testing.T) {
+	workflow := mod.Component{Kind: "navigate", Value: "workflow:review"}
 	paused := mod.Component{Kind: "navigate", Value: "mods.paused"}
 	saved := mod.Component{Kind: "navigate", Value: "dashboards.saved"}
 	nested := func(link mod.Component) mod.Component {
@@ -22,6 +23,8 @@ func TestDraftSectionDuplicateNavigation(t *testing.T) {
 		incoming []mod.Component
 		label    string
 	}{
+		{"workflow", nested(workflow), []mod.Component{nested(workflow)}, "Workflow · review"},
+		{"inside workflow source", saved, []mod.Component{workflow, nested(workflow)}, "Workflow · review"},
 		{"bundled", nested(paused), nil, "Paused Mods"},
 		{"saved", nested(saved), []mod.Component{nested(saved)}, "Saved dashboards"},
 		{"inside source", saved, []mod.Component{paused, nested(paused)}, "Paused Mods"},
