@@ -20,7 +20,7 @@ func TestDashboardCapabilities(t *testing.T) {
 			{Component: "navigate", Prefix: "dashboard:", TargetSchema: 2},
 			{Component: "metrics", Prefix: "dashboard:", TargetSchema: 2, MaxHops: 1},
 		},
-		Destinations: []string{"mods.paused", "dashboards.saved", "agents.menu", "workflows.saved", "runs.menu", "agents.status", "agents.ask", "tasks.local", "tables.local", "project.files", "tasks.open", "tasks.active", "tasks.pending", "tasks.completed"},
+		Destinations: []string{"mods.paused", "dashboards.saved", "agents.menu", "workflows.saved", "runs.menu", "agents.status", "agents.ask", "tasks.local", "tables.local", "project.files", "themes.preview", "tasks.open", "tasks.active", "tasks.pending", "tasks.completed"},
 	}
 	got := mod.DashboardCapabilities()
 	if !reflect.DeepEqual(got, want) {
