@@ -9,8 +9,8 @@ import (
 
 func TestDashboardTemplates(t *testing.T) {
 	templates, err := DashboardTemplates()
-	if err != nil || len(templates) != 3 {
-		t.Fatalf("wanted three ready dashboards, got %d and %v", len(templates), err)
+	if err != nil || len(templates) != 4 {
+		t.Fatalf("wanted four ready dashboards, got %d and %v", len(templates), err)
 	}
 	expected := []struct {
 		title             string
@@ -19,6 +19,7 @@ func TestDashboardTemplates(t *testing.T) {
 		{"Project Pulse", []string{"run.build", "run.test"}, []string{"test"}},
 		{"Tool Readiness", []string{"tools.ready", "workspace.files"}, []string{"render"}},
 		{"Quality Checks", []string{"run.check", "run.test", "run.build"}, []string{"check", "test", "build"}},
+		{"Git dashboard", []string{"git.branch", "run.check", "run.test"}, []string{"render"}},
 	}
 	var draft Draft
 	for i, template := range templates {

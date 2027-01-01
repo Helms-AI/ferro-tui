@@ -11,7 +11,8 @@ func (w *workspace) localDashboardRequest(text string) bool {
 		return true
 	}
 	named := strings.TrimSuffix(text, ".")
-	return dashboardRestoreStart.MatchString(named) ||
+	return gitDashboardRequest.MatchString(text) ||
+		dashboardRestoreStart.MatchString(named) ||
 		dashboardInspectStart.MatchString(named) ||
 		dashboardCopyStart.MatchString(named) ||
 		dashboardQuestion(text) || w.dashboardLibraryRequest(text) || w.templateRequest(text) ||
