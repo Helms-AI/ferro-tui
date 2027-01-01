@@ -45,6 +45,7 @@ func (w *workspace) formExamples() []option {
 	}
 	add("Status report", "Text and choices", "Build me a status report form", "")
 	add("Greeting", "Text input", "Create a greeting form", "")
+	add("Pull request review", "Review workflow", "Build me a pull request review workflow", "")
 	add("Status pane", "Choose a form", "Show Status pane choices", "")
 	for _, e := range w.mods.entries {
 		if e.SchemaVersion != 1 || !canRevise(e) {

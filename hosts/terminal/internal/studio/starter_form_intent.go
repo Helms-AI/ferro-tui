@@ -5,7 +5,8 @@ import (
 	"strings"
 )
 
-const starterPattern = `(?i)^(?:please +)?(?:build|create|design) +(?:me +)?(?:an? +)?(?:new +)?(greeting|status +report) +form`
+const starterPattern = `(?i)^(?:please +)?(?:build|create|design) +(?:me +)?(?:an? +)?(?:new +)?` +
+	`((?:greeting|status +report) +form|(?:pr|pull +request) +review +(?:workflow|form)|mod +that +helps +me +review +pull +requests)`
 
 var starterFormPhrase = regexp.MustCompile(starterPattern + `\.?$`)
 var namedStarterPhrase = regexp.MustCompile(starterPattern + `(?s) +(?:called|named)\b(.*)$`)
@@ -19,10 +20,15 @@ func starterFormRequest(text string) (title string, matched bool) {
 	return starterTitle(match[1]), true
 }
 func starterTitle(kind string) string {
-	if strings.EqualFold(kind, "greeting") {
+	word, _, _ := strings.Cut(kind, " ")
+	switch strings.ToLower(word) {
+	case "greeting":
 		return "Greeting"
+	case "status":
+		return "Status report"
+	default:
+		return "Pull request review"
 	}
-	return "Status report"
 }
 
 func (w *workspace) namedStarter(text string) bool {

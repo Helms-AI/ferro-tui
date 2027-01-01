@@ -14,12 +14,19 @@ func starterFormDraft(title string) (mod.Manifest, error) {
 func namedFormDraft(starter, title string) (mod.Manifest, error) {
 	wizard := modWizard{name: title, menu: "Mods"}
 	switch starter {
+	case "Pull request review":
+		m, err := mod.PullRequestReviewTemplate()
+		if err != nil {
+			return mod.Manifest{}, err
+		}
+		m.Title = title
+		return m, nil
 	case "Greeting":
 		wizard.kind = 0
 	case "Status report":
 		wizard.kind = 2
 	default:
-		return mod.Manifest{}, errors.New("Choose Greeting or Status report")
+		return mod.Manifest{}, errors.New("Choose a supported starter form")
 	}
 	m := wizard.manifest()
 	m.ID, m.Name = "preview", "Preview"
