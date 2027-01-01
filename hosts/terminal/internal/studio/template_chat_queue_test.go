@@ -13,6 +13,9 @@ func TestTemplateFileFollowupPrivacy(t *testing.T) {
 		"Open dashboard templates from team views.json",
 		"Export dashboard Pulse to team.json",
 		"Export dashboard Pulse to team.json then run tests",
+		"Export a dashboard pack for Pulse to team.json",
+		"Export a dashboard pack to team.json",
+		"Export a dashboard pack for Pulse to team.json then run tests",
 	} {
 		for _, phase := range []string{"active", "finished"} {
 			t.Run(phase+"/"+request, func(t *testing.T) {

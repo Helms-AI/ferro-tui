@@ -68,9 +68,11 @@ func TestExportDashboardTemplate(t *testing.T) {
 
 func rejectExport(t *testing.T, e mod.Entry, path string) {
 	t.Helper()
-	err := e.ExportDashboardTemplate(path)
-	if err == nil || len(err.Error()) > 120 || strings.Contains(strings.ToLower(err.Error()), "private") || strings.ContainsAny(err.Error(), "\n\x1b/") {
-		t.Fatalf("expected safe refusal, got %v", err)
+	for _, export := range []func(string) error{e.ExportDashboardTemplate, e.ExportDashboardPack} {
+		err := export(path)
+		if err == nil || len(err.Error()) > 120 || strings.Contains(strings.ToLower(err.Error()), "private") || strings.ContainsAny(err.Error(), "\n\x1b/") {
+			t.Fatalf("expected safe refusal, got %v", err)
+		}
 	}
 }
 
@@ -175,5 +177,47 @@ func TestDashboardExportPath(t *testing.T) {
 	}
 	if files, err := os.ReadDir(dir); err != nil || len(files) != 0 {
 		t.Fatal("validation wrote files", err)
+	}
+}
+
+func TestExportDashboardPack(t *testing.T) {
+	c, e := exportSource(t, previousDesign(t))
+	if err := c.SetChatEnabled(e.Path, e.Digest, true); err != nil {
+		t.Fatal(err)
+	}
+	e = one(t, c)
+	dir := t.TempDir()
+	legacy := filepath.Join(dir, "legacy.json")
+	if err := e.ExportDashboardTemplate(legacy); err != nil {
+		t.Fatal(err)
+	}
+	array, err := os.ReadFile(legacy)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The saved design is authoritative, even after the caller edits the snapshot.
+	e.Title = "Private"
+	e.View[0].Children[0].Children[0].Binding = "private"
+	e.Commands[0].Action = "exec"
+	out := filepath.Join(dir, "versioned.json")
+	if err := e.ExportDashboardPack(out); err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile(out)
+	if err != nil || string(raw) != packHeader+strings.TrimSuffix(string(array), "\n")+"}\n" {
+		t.Fatal("expected only the exported title and view in a v1 pack", err)
+	}
+	if info, err := os.Stat(out); err != nil || info.Mode().Perm() != 0600 {
+		t.Fatal("expected private file", err)
+	}
+	if report, err := mod.CheckDashboardPack(out); err != nil || report != (mod.DashboardPackCheck{Valid: true, Templates: 1}) {
+		t.Fatal(report, err)
+	}
+	want := removalPreview(t, dashboardView())
+	if got, err := mod.LoadDashboardTemplates(out); err != nil || len(got) != 1 || !reflect.DeepEqual(got[0], want) {
+		t.Fatal("dashboard did not round trip", err)
+	}
+	if current := one(t, c); !current.ChatEnabled || current.Digest != e.Digest || current.CanRestore {
+		t.Fatal("changed registration or grants")
 	}
 }

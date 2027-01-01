@@ -8,9 +8,19 @@ import (
 	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
 )
 
+const packExportField = "Export dashboard pack"
 const templateExportField = "Export dashboard template"
 
 func (w *workspace) exportDashboard(e mod.Entry) {
+	w.reviewDashboardExport(e, templateExportField)
+}
+
+func (w *workspace) reviewDashboardExport(e mod.Entry, field string) {
+	kind, write := "template file", mod.Entry.ExportDashboardTemplate
+	if field == packExportField {
+		kind = fmt.Sprintf("dashboard pack v%d", mod.DashboardPackCapabilities().PackVersion)
+		write = mod.Entry.ExportDashboardPack
+	}
 	provider := w.provider()
 	source := func() *mod.Entry {
 		if !w.canPreviewTemplate() {
@@ -29,7 +39,7 @@ func (w *workspace) exportDashboard(e mod.Entry) {
 	}
 	var review func(string)
 	retry := func(value, notice string) {
-		w.field(templateExportField, review)
+		w.field(field, review)
 		w.query.set(value)
 		w.notice = notice
 	}
@@ -44,7 +54,7 @@ func (w *workspace) exportDashboard(e mod.Entry) {
 			return
 		}
 		w.notice = ""
-		question := fmt.Sprintf("Create template file for %q?\nIncludes static text, lists and table data.\nExcludes live readings and permissions.\n%s", current.Name, path)
+		question := fmt.Sprintf("Create %s for %q?\nIncludes static text, lists and table data.\nExcludes live readings and permissions.\n%s", kind, current.Name, path)
 		w.ask(question, func() {
 			current := source()
 			if current == nil {
@@ -60,11 +70,14 @@ func (w *workspace) exportDashboard(e mod.Entry) {
 				retry(value, "Folder changed · review the path")
 				return
 			}
-			if err := current.ExportDashboardTemplate(path); err != nil {
+			if err := write(*current, path); err != nil {
 				retry(value, err.Error())
 				return
 			}
 			w.notice = "Dashboard template exported"
+			if field == packExportField {
+				w.notice = "Dashboard pack exported"
+			}
 		})
 	}
 	retry("", "")
