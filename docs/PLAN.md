@@ -42,6 +42,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Dashboard discovery](MOD-DASHBOARDS.md) | Versioned dashboard contract | Search examples offline and edit one in Chat before provider review |
 | [Contextual revisions](MOD-DASHBOARDS.md#edit-the-dashboard-in-front-of-you) | Saved Mod identity and visible pane bindings | Edit a focused dashboard by verified identity and preserve its pane after approval |
 | [Local dashboard templates](MOD-DASHBOARDS.md#start-with-a-local-template) | Dashboard contract and draft history | Preview, review and register a fresh declarative template offline |
+| Compact dashboard request | Local two-column groups and draft history | Preserve sections, actions and undo while stacking pairs in narrow previews |
 | [Local metric edits](MOD-DASHBOARDS.md#add-a-metric-without-an-agent) | Validated dashboard tree and undo history | Add one missing metric offline, then undo and redo before saving |
 | [Offline revisions](MOD-DASHBOARDS.md#edit-the-dashboard-in-front-of-you) | Contextual revisions and local metric edits | Review and save a dashboard change without a provider while preserving stale-file guards |
 | [Template composition](MOD-DASHBOARDS.md#combine-dashboard-templates) | Bundled templates and draft validation | Combine dashboards as independently saved sections with one-step undo |

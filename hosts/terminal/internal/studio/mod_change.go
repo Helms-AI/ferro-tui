@@ -10,9 +10,9 @@ import (
 type designTurn struct{ request, result string }
 
 type designCounts struct {
-	metrics              map[mod.MetricID]int
-	totals               map[string]int
-	adjacent, sideBySide int
+	metrics                     map[mod.MetricID]int
+	totals                      map[string]int
+	adjacent, sideBySide, pairs int
 }
 
 func countDesign(m mod.Manifest) designCounts {
@@ -22,6 +22,9 @@ func countDesign(m mod.Manifest) designCounts {
 }
 
 func (counts *designCounts) visit(nodes []mod.Component, horizontal bool) {
+	if horizontal && len(nodes) == 2 && nodes[0].Kind == "metric" && nodes[1].Kind == "metric" {
+		counts.pairs++
+	}
 	for i, c := range nodes {
 		counts.totals[c.Kind]++
 		if c.Kind == "metric" {
@@ -88,6 +91,9 @@ func designSummary(before, after mod.Manifest) string {
 		default:
 			parts = append(parts, fmt.Sprintf("Side-by-side metrics %d → %d", old.sideBySide, next.sideBySide))
 		}
+	}
+	if len(parts) == 0 && old.totals["metric"] == next.totals["metric"] && old.pairs != next.pairs {
+		parts = append(parts, fmt.Sprintf("Metric pairs %d → %d", old.pairs, next.pairs))
 	}
 	for _, item := range []struct{ kind, label string }{
 		{"field", "Fields"}, {"metric", "Metrics"}, {"button", "Buttons"}, {"table", "Tables"}, {"list", "Lists"}, {"tabs", "Tab bars"}, {"text", "Text blocks"}, {"group", "Groups"},
