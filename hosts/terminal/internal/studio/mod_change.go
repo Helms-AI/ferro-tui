@@ -27,6 +27,9 @@ func (counts *designCounts) visit(nodes []mod.Component, horizontal bool) {
 	}
 	for i, c := range nodes {
 		counts.totals[c.Kind]++
+		if c.Kind == "navigate" {
+			counts.totals["link:"+c.Value]++
+		}
 		if c.Kind == "metric" {
 			counts.metrics[mod.MetricID(c.Binding)]++
 		}
@@ -103,6 +106,15 @@ func designSummary(before, after mod.Manifest) string {
 			continue
 		}
 		parts = append(parts, fmt.Sprintf("%s %d → %d", name, old.totals[k], next.totals[k]))
+	}
+	if old.totals["navigate"]+next.totals["navigate"] > 0 {
+		for _, id := range mod.DashboardCapabilities().Destinations {
+			key := "link:" + id
+			if old.totals[key] != next.totals[key] {
+				label, _ := mod.DestinationLabel(mod.DestinationID(id))
+				parts = append(parts, fmt.Sprintf("%s link %d → %d", label, old.totals[key], next.totals[key]))
+			}
+		}
 	}
 	if before.Title != after.Title {
 		parts = append(parts, "Title changed")
