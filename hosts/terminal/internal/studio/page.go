@@ -222,6 +222,8 @@ func (w *workspace) drawMenu(p painter) {
 		switch w.menu {
 		case queueMenu:
 			detail = w.queueStatus()
+		case dashboardTemplatesMenu:
+			detail = "Local preview · Save to install"
 		case "Mods":
 			detail = "Create, load or manage Mods."
 		case modDetailMenu:
@@ -361,6 +363,9 @@ func (w *workspace) footer(width int) string {
 			return "←→ Move  Enter Edit  Ctrl+D Remove"
 		}
 		return "↑↓ Select   ←→ Reorder   Enter Edit   Ctrl+D Remove   Esc Back"
+	}
+	if w.menu == dashboardTemplatesMenu {
+		return "↑↓ Select  Enter Preview  Esc Back"
 	}
 	if w.menu == dashboardGuide {
 		return "↑↓ Select  Enter Draft  Esc Back"

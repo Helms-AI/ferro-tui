@@ -31,6 +31,7 @@ func (w *workspace) menuAt(name string) {
 	if w.menu == "Runs" {
 		w.runs.held = nil
 	}
+	w.mods.templates = nil
 	w.menu = name
 	w.choiceProvider = providerPicker{}
 	w.choice = 0
@@ -106,6 +107,8 @@ func (w *workspace) options() []option {
 		rows = w.promptOptions()
 	case queueMenu:
 		return w.queueOptions()
+	case dashboardTemplatesMenu:
+		return w.templateOptions()
 	case dashboardGuide:
 		rows = w.dashboardExamples()
 	case "Mods":

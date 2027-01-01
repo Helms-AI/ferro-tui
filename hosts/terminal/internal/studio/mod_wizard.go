@@ -31,6 +31,9 @@ type modWizard struct {
 }
 
 func (w *workspace) modChat(text string) bool {
+	if w.browseTemplates(text) {
+		return true
+	}
 	if dashboardQuestion(text) || text == dashboardCommand && w.modByName("capabilities") == nil {
 		w.draft.set("")
 		w.menuAt(dashboardGuide)
