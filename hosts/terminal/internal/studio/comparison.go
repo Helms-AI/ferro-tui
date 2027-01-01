@@ -224,6 +224,12 @@ func (w *workspace) previewQuestion() {
 			}
 		}
 		w.compareProviders(selected)
+		if len(selected) > 1 {
+			q.batch = &comparisonBatch{}
+			for _, p := range selected {
+				q.batch.recipients = append(q.batch.recipients, p.ID)
+			}
+		}
 		for _, p := range selected {
 			w.launchSide(p, q)
 		}

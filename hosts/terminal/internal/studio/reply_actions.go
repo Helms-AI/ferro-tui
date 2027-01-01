@@ -18,10 +18,14 @@ func (w *workspace) replyCommands() *replyActions {
 		if !ok {
 			return nil
 		}
-		return w.designCommands(reply.body, func() bool {
+		actions := w.designCommands(reply.body, func() bool {
 			current, ok := w.selectedAgentReply()
 			return ok && current == reply
 		}, "Agent table")
+		if actions != nil {
+			w.offerCombinedBoard(actions, reply)
+		}
+		return actions
 	}
 	if !w.eligibleReply() {
 		return nil
