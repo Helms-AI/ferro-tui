@@ -12,6 +12,8 @@ The import preview lists unavailable dependencies from the local catalog. To che
 
 If the check flags an unavailable Mod, try `Repair layout Agent room: Replace Mod missing-monitor with release-gate`. Use exact Mod IDs. Choose a new layout name and review every affected pane and remaining issue. Approval saves a separate copy without opening it. The original remains available.
 
+For an uninstalled agent, try `Repair layout Agent room: Replace agent Claude Code with Codex`. The replacement must be installed and the built-in agent pane must be available. Ferro rejects duplicate panes for the replacement agent. Saving the copy starts no session and transfers no messages.
+
 ## Compare answers
 
 Type `Ask Codex and Claude Code: Compare the failure modes.` or `Ask agents: Suggest a regression test.` to select all idle agents. Review the recipients and edit the question. Existing context starts unchecked. Review any explicit file references before confirming. Press **Enter** for a preview, then **y** to send the question without conversation history. Cancel to keep the draft.
