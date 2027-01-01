@@ -1,8 +1,8 @@
 package studio
 
-// Only inspect the latest pair when the command palette opens. Filtering
-// and repainting the palette must never parse the reply again.
-type replyActions struct {
+// Only snapshot the active source when the command palette opens. Filtering
+// and repainting the palette must never parse replies or read files again.
+type contextActions struct {
 	options []option
 }
 
@@ -12,7 +12,10 @@ func (w *workspace) eligibleReply() bool {
 		w.draft.text() == "" && w.busy == "" && w.confirm == nil && !w.parallel.busy() && !w.chat.waiting && len(w.chat.queue) == 0 && w.chat.editing == nil && w.chat.priority == nil && completedExchange(&w.history[n-2], &w.history[n-1])
 }
 
-func (w *workspace) replyCommands() *replyActions {
+func (w *workspace) contextCommands() *contextActions {
+	if w.active().Pane == "mod" {
+		return w.workflowActions()
+	}
 	if w.active().Pane == "agent" {
 		reply, ok := w.selectedAgentReply()
 		if !ok {
@@ -37,12 +40,12 @@ func (w *workspace) replyCommands() *replyActions {
 	}, "Chat table")
 }
 
-func (w *workspace) designCommands(body string, current func() bool, title string) *replyActions {
-	a := &replyActions{}
+func (w *workspace) designCommands(body string, current func() bool, title string) *contextActions {
+	a := &contextActions{}
 	available := availableReplyDesigns(body)
 	add := func(label string, open func()) {
 		a.options = append(a.options, option{label, "Preview", func() {
-			if w.menu != "Commands" || w.mods.replyActions != a {
+			if w.menu != "Commands" || w.mods.contextActions != a {
 				return
 			}
 			if !current() {

@@ -32,7 +32,7 @@ type modWorkspace struct {
 	usageTarget                       mod.DestinationID
 	designPageRows                    int
 	repair                            linkRepair
-	replyActions                      *replyActions
+	contextActions                    *contextActions
 	tables                            *tableSearch
 	taskTarget                        taskSelection
 	taskTitle                         string

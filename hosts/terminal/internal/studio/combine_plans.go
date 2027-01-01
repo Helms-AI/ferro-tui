@@ -38,7 +38,7 @@ func (w *workspace) visibleBatch(batch *comparisonBatch) []agentReply {
 	return replies
 }
 
-func (w *workspace) offerCombinedBoard(actions *replyActions, focused agentReply) {
+func (w *workspace) offerCombinedBoard(actions *contextActions, focused agentReply) {
 	batch := focused.thread.batch
 	replies := w.visibleBatch(batch)
 	if len(replies) < 2 {
@@ -65,7 +65,7 @@ func (w *workspace) offerCombinedBoard(actions *replyActions, focused agentReply
 	}
 	add := func(label, detail string, run func()) {
 		actions.options = append(actions.options, option{label, detail, func() {
-			if w.menu == "Commands" && w.mods.replyActions == actions {
+			if w.menu == "Commands" && w.mods.contextActions == actions {
 				run()
 			}
 		}})

@@ -51,9 +51,9 @@ func (w *workspace) menuAt(name string) {
 	w.mods.pack = nil
 	w.layoutMap = layoutMapSelection{}
 	w.mods.plans = nil
-	w.mods.replyActions = nil
+	w.mods.contextActions = nil
 	if name == "Commands" {
-		w.mods.replyActions = w.replyCommands()
+		w.mods.contextActions = w.contextCommands()
 	}
 	w.menu = name
 	w.choiceProvider = providerPicker{}
@@ -241,7 +241,7 @@ func (w *workspace) options() []option {
 				add("Jump to latest", "Ctrl+End", w.jumpToLatest)
 			}
 			add("Create Mod", "", func() { w.createMod("") })
-			if a := w.mods.replyActions; a != nil {
+			if a := w.mods.contextActions; a != nil {
 				rows = append(rows, a.options...)
 			}
 			add("Manage Mods", "F9", func() { w.menuAt("Mods") })
