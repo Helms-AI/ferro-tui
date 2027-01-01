@@ -137,6 +137,7 @@ func (w *workspace) nextTheme() {
 		return
 	}
 	w.prefs = next
+	w.refreshAppearance()
 }
 
 func (w *workspace) chooseProvider() {

@@ -18,6 +18,8 @@ The [component roadmap](COMPONENTS.md) tracks subsequent workspace, review and m
 
 The [Ferro core](../src/) builds a versioned manifest of public actions, permissions, starting views and terminal colors. It consumes [Ferro Theme v0.2.0](https://github.com/Helms-AI/ferro-theme/tree/v0.2.0). The generated JSON is checked in so users can build the terminal host with Go alone. CI rebuilds and compares the manifest.
 
+For live colors, the host embeds the published [Ferro Theme v0.5.0](https://github.com/Helms-AI/ferro-theme/releases/tag/v0.5.0) `theme.wasm` and checks its SHA-256 digest before compilation. Both built-in and installed themes use `resolve_theme_snapshot_json`. The host sends original package bytes to a fresh instance and reads resolved terminal tokens. To update the engine, verify the release assets against `SHA256SUMS.txt`, update the embedded file and digest in `theme_runtime.go`, and run `make check`. The Midnight test fixture matches the release and the [public catalog](https://ferro-theme-catalog.killacoda.workers.dev/v1/catalog.json).
+
 The [Go terminal host](../hosts/terminal/) owns the event loop, responsive layout tree, rendering, preferences and OS subprocesses. The UI reads typed updates on one event loop. Process adapters accept argument arrays and support cancellation. The assistant proposes an operation which the host validates against the action catalog, layout grammar or patch rules. Private executables have a separate storage and permission path.
 
 ## Build from source

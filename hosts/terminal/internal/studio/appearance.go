@@ -17,13 +17,17 @@ import (
 // requested installed variant. The host never interprets package tokens.
 type themeProjection func(appearance) (palette, bool)
 
+type themeSources struct {
+	builtin, installed themeProjection
+}
+
 type appearance struct {
 	Schema   int    `json:"schema_version"`
 	Theme    string `json:"theme"`
 	Mode     string `json:"mode"`
 	Density  string `json:"density"`
 	Motion   string `json:"motion"`
-	Revision int64  `json:"revision"`
+	Revision uint64 `json:"revision"`
 }
 
 func appearancePath() string {
@@ -56,8 +60,16 @@ func readAppearance(path string) (appearance, bool) {
 	}
 	d := json.NewDecoder(bytes.NewReader(raw))
 	d.DisallowUnknownFields()
-	a := appearance{Revision: -1}
-	if d.Decode(&a) != nil || a.Schema != 1 || a.Theme == "" || a.Revision < 0 ||
+	var doc struct {
+		appearance
+		RequiredRevision *uint64 `json:"revision"`
+	}
+	if d.Decode(&doc) != nil || doc.RequiredRevision == nil {
+		return appearance{}, false
+	}
+	a := doc.appearance
+	a.Revision = *doc.RequiredRevision
+	if a.Schema != 1 || a.Theme == "" ||
 		!slices.Contains([]string{"system", "dark", "light", "high-contrast"}, a.Mode) ||
 		!slices.Contains([]string{"compact", "comfortable", "touch"}, a.Density) ||
 		!slices.Contains([]string{"system", "reduced", "full"}, a.Motion) {
@@ -67,12 +79,20 @@ func readAppearance(path string) (appearance, bool) {
 	return a, err == io.EOF
 }
 
-var installedThemeID = regexp.MustCompile(`^[a-z0-9-]+\.[a-z0-9-]{1,64}$`)
+var themeSlug = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
 var themeColor = regexp.MustCompile(`^#[a-fA-F0-9]{6}$`)
 
+func validInstalledThemeID(id string) bool {
+	author, slug, ok := strings.Cut(id, ".")
+	return ok && len(author) <= 64 && len(slug) <= 64 && themeSlug.MatchString(author) && themeSlug.MatchString(slug)
+}
+
+func validThemeName(name string) bool {
+	return strings.TrimSpace(name) != "" && utf8.ValidString(name) && utf8.RuneCountInString(name) <= 80 && clean(name) == name
+}
+
 func (p palette) validProjection(id string) bool {
-	if p.ID != id || strings.TrimSpace(p.Name) == "" || !utf8.ValidString(p.Name) ||
-		utf8.RuneCountInString(p.Name) > 80 || clean(p.Name) != p.Name {
+	if p.ID != id || !validThemeName(p.Name) {
 		return false
 	}
 	for _, value := range [...]string{p.Canvas, p.Rail, p.Surface, p.Edge, p.Text, p.Muted,
@@ -85,46 +105,88 @@ func (p palette) validProjection(id string) bool {
 }
 
 func (w *workspace) installedPalette(a appearance) (palette, bool) {
-	if w.projectTheme != nil && installedThemeID.MatchString(a.Theme) {
-		if p, found := w.projectTheme(a); found && p.validProjection(a.Theme) {
-			return p, true
+	if w.themeSources.installed != nil && validInstalledThemeID(a.Theme) {
+		if p, found := w.themeSources.installed(a); found {
+			_, fallback := catalogPalette(p.ID)
+			if (p.ID == a.Theme || fallback) && p.validProjection(p.ID) {
+				return p, true
+			}
 		}
 	}
 	return palette{}, false
 }
 
-func (w *workspace) refreshAppearance() {
-	a, ok := readAppearance(appearancePath())
-	if !ok {
-		return
+func defaultAppearance() appearance {
+	return appearance{Schema: 1, Theme: "ferro", Mode: "system", Density: "comfortable", Motion: "system"}
+}
+
+// Local selections identify an exact built-in palette. Shared preferences
+// instead ask the engine for the variant matching their appearance mode.
+func pinnedAppearance(a appearance, id string) appearance {
+	a.Theme = id
+	switch id {
+	case "paper", "ferro-light", "cobalt-light":
+		a.Mode = "light"
+	case "high-contrast":
+		a.Mode = "high-contrast"
+	case "ferro", "obsidian", "cobalt":
+		a.Mode = "dark"
 	}
-	// The published catalog contains discrete palette IDs. Mode selection for
-	// installed variants belongs to the producer, including system appearance.
-	p, found := catalogPalette(a.Theme)
-	if !found {
-		p, found = w.installedPalette(a)
-	}
-	if found {
-		w.sharedPalette = p
-	}
-	// Keep an unavailable override on disk. An installation can arrive after
-	// the preference, even when the shared revision stays unchanged.
-	if id := w.prefs.Theme; id != "" && id != a.Theme {
-		a.Theme = id
-		if local, ok := w.installedPalette(a); ok {
-			w.localPalette = local
+	return a
+}
+
+func (w *workspace) resolvePalette(a appearance) (palette, bool) {
+	if p, ok := catalogPalette(a.Theme); ok {
+		if w.themeSources.builtin != nil {
+			return w.themeSources.builtin(a)
 		}
-	} else if id != "" && found && installedThemeID.MatchString(id) {
-		w.localPalette = p
+		return p, true
+	}
+	return w.installedPalette(a)
+}
+
+func (w *workspace) activeAppearance() appearance {
+	if w.selection.Schema == 0 {
+		return defaultAppearance()
+	}
+	return w.selection
+}
+
+func (w *workspace) refreshAppearance() {
+	if a, ok := readAppearance(appearancePath()); ok {
+		w.selection = a
+	}
+	a := w.activeAppearance()
+	if w.selection.Schema != 0 || w.themeSources.builtin != nil {
+		if p, found := w.resolvePalette(a); found {
+			w.sharedPalette = p
+		} else if w.themeSources.builtin != nil && (w.sharedPalette.ID == "" || w.sharedPalette.ID == a.Theme) {
+			w.sharedPalette, _ = w.resolvePalette(defaultAppearance())
+		}
+	}
+	if w.menu == themeMenu && w.choice >= 0 && w.choice < len(w.themeChoices) {
+		choice := &w.themeChoices[w.choice]
+		if current, ok := w.resolvePalette(pinnedAppearance(a, choice.ID)); ok {
+			choice.rendered = current
+		} else {
+			choice.rendered = w.sharedPalette
+		}
+	}
+	if id := w.prefs.Theme; id != "" {
+		if local, ok := w.resolvePalette(pinnedAppearance(a, id)); ok {
+			w.localThemeID, w.localPalette = id, local
+		} else {
+			w.localThemeID, w.localPalette = "", palette{}
+		}
 	}
 }
 
 func (w *workspace) currentPalette() palette {
+	if w.prefs.Theme != "" && w.localThemeID == w.prefs.Theme {
+		return w.localPalette
+	}
 	if p, found := catalogPalette(w.prefs.Theme); found {
 		return p
-	}
-	if w.prefs.Theme != "" && w.localPalette.ID == w.prefs.Theme {
-		return w.localPalette
 	}
 	if w.sharedPalette.ID != "" {
 		return w.sharedPalette

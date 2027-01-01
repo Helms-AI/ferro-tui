@@ -28,6 +28,9 @@ func (w *workspace) menuAt(name string) {
 		w.refreshSources()
 	}
 	w.themeRequest = ""
+	if name != themeMenu {
+		w.themeChoices = nil
+	}
 	w.mods.reselect = false
 	if w.menu == "Runs" {
 		w.runs.held = nil
@@ -124,10 +127,13 @@ func (w *workspace) options() []option {
 	switch w.menu {
 	case themeMenu:
 		current := w.currentPalette().ID
-		for _, theme := range w.previewPalettes() {
+		for _, theme := range w.themeChoices {
 			detail := ""
 			if theme.ID == current {
 				detail = "Current"
+			}
+			if validInstalledThemeID(theme.ID) {
+				detail = theme.ID
 			}
 			add(theme.Name, detail, func() { w.applyTheme(theme.ID) })
 		}
