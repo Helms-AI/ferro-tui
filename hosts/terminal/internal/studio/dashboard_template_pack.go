@@ -18,7 +18,16 @@ func (w *workspace) packOptions() []option {
 		template := &w.mods.pack[i]
 		rows = append(rows, option{template.Title, "", func() {
 			if w.menu == templatePackMenu && i < len(w.mods.pack) && &w.mods.pack[i] == template {
-				w.previewDashboardTemplate(*template)
+				pack := w.mods.pack
+				sections, err := mod.NewDashboardSections(pack)
+				if err != nil {
+					w.notice = err.Error()
+					return
+				}
+				if w.previewDashboardTemplate(*template) {
+					w.mods.builder.sections = sections
+					w.mods.builder.fromPack = len(pack) > 1
+				}
 			}
 		}})
 	}

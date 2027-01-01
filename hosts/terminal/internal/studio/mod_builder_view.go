@@ -75,6 +75,11 @@ func (w *workspace) drawBuilder(p painter) {
 				if example := dashboardMetricHint(b.preview.entry.Manifest); example != "" {
 					rows = append(rows, line{"Try “" + example + "”", p.Text, false})
 				}
+				if b.fromPack {
+					for _, part := range wrap(`Add pack template "Name" as a section`, left-5) {
+						rows = append(rows, line{part, p.Text, false})
+					}
+				}
 				if example := b.preview.sectionExample; example != "" {
 					for _, part := range wrap("“"+example+"”", left-5) {
 						rows = append(rows, line{part, p.Text, false})
