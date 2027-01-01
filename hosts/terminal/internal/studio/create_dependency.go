@@ -6,11 +6,10 @@ func (r linkRepair) canCreate() bool {
 }
 
 func (w *workspace) missingDependencyCurrent(r linkRepair) bool {
-	d := w.mods.dependencies
-	if d == nil || d.owner != r.source || w.dependencyOwner(d) == nil {
+	if w.dependencyOwner(r.source) == nil {
 		return false
 	}
-	target, status := w.repairTarget(d.owner.id, r.broken)
+	target, status := w.repairTarget(r.source.id, r.broken)
 	if target != nil || status != r.status || r.provider != w.provider() {
 		w.notice = "Links changed · Check dependencies again"
 		return false
@@ -22,6 +21,13 @@ func (w *workspace) createDependency() {
 	r, ok := w.selectedRepair(w.options())
 	if !ok || !r.canCreate() || !w.missingDependencyCurrent(r) {
 		return
+	}
+	if r.broken.dashboard && !r.broken.metrics {
+		e := w.bindingEntry(r.source.id, r.source.path, dashboardSchema)
+		r = w.missingReference(e, r.from)
+		if !r.canCreate() {
+			return
+		}
 	}
 	back := w.mods.dependencies
 	back.query, back.choice = w.query.text(), w.choice

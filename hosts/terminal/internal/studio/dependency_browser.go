@@ -61,7 +61,7 @@ func (w *workspace) showDependencies(e *mod.Entry) {
 			if w.menu != dependenciesMenu || w.mods.dependencies != d {
 				return
 			}
-			if w.dependencyOwner(d) == nil {
+			if w.dependencyOwner(d.owner) == nil {
 				return
 			}
 			d.query, d.choice = w.query.text(), w.choice
@@ -71,9 +71,9 @@ func (w *workspace) showDependencies(e *mod.Entry) {
 	})
 }
 
-func (w *workspace) dependencyOwner(d *dependencyBrowser) *mod.Entry {
-	e := w.bindingEntry(d.owner.id, d.owner.path, dashboardSchema)
-	if e == nil || !d.owner.matches(e) || !e.Current() {
+func (w *workspace) dependencyOwner(owner libraryRef) *mod.Entry {
+	e := w.bindingEntry(owner.id, owner.path, dashboardSchema)
+	if e == nil || !owner.matches(e) || !e.Current() {
 		w.notice = "Dashboard changed · Check dependencies again"
 		return nil
 	}
@@ -81,7 +81,7 @@ func (w *workspace) dependencyOwner(d *dependencyBrowser) *mod.Entry {
 }
 
 func (w *workspace) restoreDependencies(d *dependencyBrowser) {
-	if e := w.dependencyOwner(d); e != nil {
+	if e := w.dependencyOwner(d.owner); e != nil {
 		w.showDependencies(e)
 		w.mods.dependencies.parent = d.parent
 		w.query.set(d.query)

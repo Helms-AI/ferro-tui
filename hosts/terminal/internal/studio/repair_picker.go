@@ -73,7 +73,7 @@ func (w *workspace) repairSource(r linkRepair) *mod.Entry {
 	}
 	var e *mod.Entry
 	if d := w.mods.dependencies; d != nil && (w.menu == dependenciesMenu || w.menu == replacementMenu) {
-		e = w.dependencyOwner(d)
+		e = w.dependencyOwner(d.owner)
 		if e == nil {
 			return nil
 		}
