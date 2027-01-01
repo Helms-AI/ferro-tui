@@ -63,8 +63,12 @@ func (d *Draft) EditDashboardTask(edit TaskEdit, title string) error {
 	return d.Push(m)
 }
 
+func isTaskTable(c *Component) bool {
+	return c.Kind == dashboardTable && dashboardTitleKey(c.Label) == dashboardTitleKey(taskTableLabel)
+}
+
 func (m *Manifest) dashboardTasks(create bool) (*Component, error) {
-	pos, multiple := m.findComponent(func(c *Component) bool { return c.Kind == dashboardTable && dashboardTitleKey(c.Label) == "tasks" })
+	pos, multiple := m.findComponent(isTaskTable)
 	if multiple {
 		return nil, errors.New("Choose a dashboard with only one Tasks table")
 	}

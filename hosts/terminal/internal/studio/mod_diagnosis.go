@@ -28,6 +28,7 @@ func (w *workspace) diagnoseMod(text string) bool {
 	w.mods.path = e.Path
 	w.mods.diagnosis = libraryRef{name: e.Name, id: e.ID, path: e.Path, digest: e.Digest}
 	w.menuAt(diagnosisMenu)
+	w.inspectTaskTable(e)
 	w.draft.set("")
 	return true
 }
@@ -47,6 +48,10 @@ func (w *workspace) diagnosisSource() *mod.Entry {
 func (w *workspace) diagnosisKey(k *tcell.EventKey) {
 	switch k.Key() {
 	case tcell.KeyRune:
+		if k.Rune() == 't' && k.Modifiers() == tcell.ModNone {
+			w.reviewTaskRepair()
+			return
+		}
 		if k.Rune() == 'r' && k.Modifiers() == tcell.ModNone {
 			w.chooseBrokenLink()
 		}
@@ -104,6 +109,12 @@ func (w *workspace) drawDiagnosis(p painter, r rect) {
 	var rows []line
 	details := []line{{e.Name, p.Text, true}, {title, tone, true}, {access, p.Muted, false}, {hint, p.Text, false}}
 	if e.SchemaVersion == 2 && e.Problem == "" {
+		if issue := w.mods.taskDiagnosis.issue; issue != "" {
+			details = append(details, line{issue, p.Warning, false})
+			if w.canRepairTasks(e) {
+				details = append(details, line{"t Repair tasks · Preview", p.Text, true})
+			}
+		}
 		section := ""
 		for _, dest := range mod.DashboardDestinations(e.Manifest) {
 			link, ok := linkedDestination(mod.DestinationID(dest))

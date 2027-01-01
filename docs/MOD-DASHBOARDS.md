@@ -33,6 +33,8 @@ Press **Tab** to edit the draft and type `Add task Review API`. Use **Ctrl+S** t
 
 Run `ferro-tui mod task-capabilities` to inspect the supported Tasks table and matching statuses for each destination. Add `--json` for version 1 of the contract. The output describes the host vocabulary and reads no personal boards. Dashboard design instructions use this mapping so a provider can generate compatible task links.
 
+If an imported table has inconsistent capitalization or spacing, try **Diagnose Mod Desk**. Press **t** to preview a suggested correction or say **Edit dashboard Desk: Repair task table**. Only headings and known statuses change. Task titles remain intact. Unknown statuses require a decision about the row, and ambiguous tables remain unchanged. Press Ctrl+Z to undo the repair or Ctrl+S to review saving.
+
 Open a dashboard draft, then type `Add task Review API`. Follow with `Start task Review API`, `Complete task Review API` or `Reopen task Review API`. Quote titles that include conjunctions, for example `Add task "Review API and CI"`. A dashboard can have one **Tasks** table with up to 32 distinct task names. Ferro creates the table on the first tab if needed.
 
 Long task names wrap within their column. Very narrow tables stack the fields in each row. Scroll to read additional rows.
