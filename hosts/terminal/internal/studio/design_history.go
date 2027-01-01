@@ -8,8 +8,13 @@ import (
 
 const designHistoryMenu = "Design history"
 
-func (w *workspace) stageDashboardHistory(text string) bool {
+func (w *workspace) stageDesignHistory(text string) bool {
 	name, matched, err := parseDashboardHistory(text)
+	lookup := w.verifiedDashboardSource
+	if !matched {
+		name, matched, err = parseWorkflowHistory(text)
+		lookup = w.verifiedWorkflowSource
+	}
 	if !matched {
 		return false
 	}
@@ -17,20 +22,20 @@ func (w *workspace) stageDashboardHistory(text string) bool {
 		w.notice = err.Error()
 		return true
 	}
-	e, err := w.verifiedDashboardSource(name)
+	e, err := lookup(name)
 	if err != nil {
 		w.notice = err.Error()
 		return true
 	}
-	w.showDashboardHistory(*e, w.draft.text())
+	w.showDesignHistory(*e, w.draft.text())
 	return true
 }
 
-func (w *workspace) showDashboardHistory(e mod.Entry, request string) {
+func (w *workspace) showDesignHistory(e mod.Entry, request string) {
 	if !w.canPreviewTemplate() {
 		return
 	}
-	versions, err := e.DashboardHistory()
+	versions, err := e.DesignHistory()
 	if err != nil {
 		w.notice = err.Error()
 		return
@@ -48,7 +53,7 @@ func (w *workspace) showDashboardHistory(e mod.Entry, request string) {
 		}
 		title := version.Title
 		if title == "" {
-			title = "Untitled dashboard"
+			title = "Untitled design"
 		}
 		rows[i] = option{label: title, detail: label, choose: func() {
 			if w.menu != designHistoryMenu || i >= len(w.mods.formChoices) || &w.mods.formChoices[i] != &rows[i] || !w.canPreviewTemplate() {
@@ -59,10 +64,13 @@ func (w *workspace) showDashboardHistory(e mod.Entry, request string) {
 				w.notice = revisionChanged
 				return
 			}
-			prior, err := current.DashboardAt(version)
+			prior, err := current.DesignAt(version)
 			if err != nil {
 				w.notice = err.Error()
 				return
+			}
+			if prior.SchemaVersion == 1 {
+				retainFormSettings(&prior, current.Manifest)
 			}
 			if w.openVersion(*current, &prior, label) {
 				if request != "" && w.draft.text() == request {

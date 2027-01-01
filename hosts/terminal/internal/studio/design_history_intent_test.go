@@ -36,3 +36,40 @@ func TestParseDashboardHistory(t *testing.T) {
 		}
 	}
 }
+
+func TestParseWorkflowHistory(t *testing.T) {
+	for text, want := range map[string]string{
+		"Show history for workflow Release gate":    "Release gate",
+		"Show workflow history for Release gate":    "Release gate",
+		"Compare versions of workflow Daily":        "Daily",
+		"Show history for form Daily":               "Daily",
+		"Please show form history for Équipe  QA.":  "Équipe  QA",
+		"  Compare versions of FORM daily-check.  ": "daily-check",
+	} {
+		if name, matched, err := parseWorkflowHistory(text); !matched || name != want || err != nil {
+			t.Errorf("%q returned %q, %t, %v", text, name, matched, err)
+		}
+		if _, matched, _ := parseDashboardHistory(text); matched {
+			t.Errorf("dashboard collision for %q", text)
+		}
+		if _, matched, _ := parseFormRestore(text); matched {
+			t.Errorf("restore collision for %q", text)
+		}
+	}
+	for _, text := range []string{
+		"Show history for workflow", "Show workflow history", "Show form history: Private", "Show history for form: Private",
+		"Compare versions of workflow Private and save", "Show workflow history for Private; publish", "Show form history for Private\nrun", "Compare versions of form Private then save",
+	} {
+		if name, matched, err := parseWorkflowHistory(text); !matched || name != "" || err == nil || strings.Contains(err.Error(), "Private") {
+			t.Errorf("missing safe correction for %q", text)
+		}
+	}
+	for _, text := range []string{
+		"Compare workflow Daily", "Preview previous workflow Daily", "Restore form Daily", "Show history for dashboard Quality", "Compare versions of dashboard Quality", "Show dashboard history for Quality",
+		"Show history for workflow.yml", "Compare versions of forms", "Show my saved workflows", "Show form Mod capabilities", "How do I show workflow history for Daily?", "/history", "/mod workflows",
+	} {
+		if name, matched, err := parseWorkflowHistory(text); matched || name != "" || err != nil {
+			t.Errorf("claimed %q", text)
+		}
+	}
+}

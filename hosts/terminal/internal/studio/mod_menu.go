@@ -201,8 +201,8 @@ func (w *workspace) modActions() []option {
 		}
 		if e.CanRestore {
 			if canRevise(*e) && e.Supports(w.provider().ID) && !w.mods.catalogIndex().duplicatePaths[e.Path] {
-				if e.SchemaVersion == 2 {
-					add(designHistoryMenu, "Preview", func() { w.showDashboardHistory(*e, "") })
+				if e.SchemaVersion == 2 || e.DesignCount() > 1 {
+					add(designHistoryMenu, "Preview", func() { w.showDesignHistory(*e, "") })
 				} else {
 					add("Compare previous", "Preview", func() { w.previewPreviousWorkflow(*e) })
 				}
