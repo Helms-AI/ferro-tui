@@ -225,6 +225,10 @@ func (w *workspace) key(k *tcell.EventKey) {
 		}
 		return
 	}
+	if w.menu == tableRecordMenu {
+		w.tableRecordKey(key)
+		return
+	}
 	if w.menu == workflowMenu && w.workflowReaderKey(k) {
 		return
 	}

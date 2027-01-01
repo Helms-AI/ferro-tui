@@ -24,6 +24,7 @@ type modEvent struct {
 	err       error
 }
 type modWorkspace struct {
+	tables                            *tableSearch
 	taskTarget                        taskSelection
 	taskTitle                         string
 	diagnosis                         libraryRef

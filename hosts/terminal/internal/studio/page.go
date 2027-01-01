@@ -173,6 +173,10 @@ func (w *workspace) drawMenu(p painter) {
 		w.drawAgentStatus(p, r)
 		return
 	}
+	if w.menu == tableRecordMenu {
+		w.drawTableRecord(p, r)
+		return
+	}
 	if w.menu == dashboardInspector {
 		w.drawDashboardInspector(p, r)
 		return
@@ -334,6 +338,14 @@ func (w *workspace) drawMenu(p painter) {
 	if w.menu == workflowMenu && w.mods.workflow != nil {
 		w.mods.workflow.display.fitVisible(rows, r, w.choice)
 	}
+	if w.menu == tableSearchMenu {
+		rows = slices.Clone(rows)
+		start := rangeStart(len(rows), w.choice, r.h)
+		for i := start; i < min(len(rows), start+r.h); i++ {
+			rows[i].detail = taskRowLabel(rows[i].detail, r.w/2)
+			rows[i].label = taskRowLabel(rows[i].label, r.w-width(rows[i].detail)-6)
+		}
+	}
 	if w.menu == taskListMenu {
 		for i := range rows {
 			rows[i].label = taskRowLabel(rows[i].label, r.w-width(rows[i].detail)-6)
@@ -406,6 +418,9 @@ func (w *workspace) footer(width int) string {
 			return "Esc Back"
 		}
 		return "↑↓ Scroll  Enter Manage  Esc Back"
+	}
+	if w.menu == tableRecordMenu {
+		return "↑↓ Scroll  Esc Results"
 	}
 	if w.menu == layoutCheckMenu || w.menu == agentStatusMenu || w.menu == modProblem || w.menu == dashboardInspector {
 		return "↑↓ Scroll   Esc Back"
