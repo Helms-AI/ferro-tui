@@ -43,6 +43,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Contextual revisions](MOD-DASHBOARDS.md#edit-the-dashboard-in-front-of-you) | Saved Mod identity and visible pane bindings | Edit a focused dashboard by verified identity and preserve its pane after approval |
 | [Local dashboard templates](MOD-DASHBOARDS.md#start-with-a-local-template) | Dashboard contract and draft history | Preview, review and register a fresh declarative template offline |
 | Extend a saved board from a reply table | Reply picker and verified board revision | Add one named searchable table, undo the insertion and review the exact change before saving. |
+| Find dashboards that use a Mod | Typed reference discovery and verified diagnosis | Search direct dependents by workflow or dashboard ID, even after a target disappears. |
 | Inspect shared metrics before saving | Local catalog and public metric descriptions | Show how each available source maps to host metrics without fetching readings or copying author labels. |
 | Combine live metrics from several dashboards | Verified direct sources and bounded projections | Resolve all sources locally, keep their order and preview one reusable Mod. |
 | Share metrics with a selected tab | Verified projection sources and tab edits | Choose a named or active tab and keep the source live without copying its labels or controls. |

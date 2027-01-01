@@ -32,6 +32,9 @@ type modWizard struct {
 }
 
 func (w *workspace) modChat(text string) bool {
+	if w.browseDashboardUsage(text) {
+		return true
+	}
 	if linkHealthRequest(text) {
 		w.browseBrokenLinks()
 		return true
