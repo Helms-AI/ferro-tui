@@ -67,6 +67,8 @@ Select **Open Agents** on a saved monitor to see the same choices as F8. Busy si
 
 Ask **Turn this conversation into a reusable workflow**. Press Enter on a completed prompt to preview it alone. To combine instructions, mark prompts with Space or click their checkboxes. Enter previews just the marked prompts, numbered in conversation order. Repeated prompts appear once at their latest position. Replies, attachments and other turns stay out. Press Esc in the picker to cancel.
 
+Press **Right** to read the highlighted prompt in full before keeping it. Scroll with the arrow keys or Page Up and Page Down. Home and End jump to the first and last passages. Space changes the mark. Esc or Left returns to the same row. Enter only previews from the list.
+
 The preview adds **Target** and **Notes** fields. Check the prompt for private details before saving. Ctrl+S opens the save review. Asking a provider to revise the draft includes its template text and requires a separate send review. Prompts with existing field placeholders or content above the form limits cannot be reused directly.
 
 To return later, ask **Open workflow Reusable workflow** or **Open my saved form Release gate**. If names overlap, use the exact Mod ID. Ferro checks the source, then opens or focuses the pane without running it. Existing answers remain in place.

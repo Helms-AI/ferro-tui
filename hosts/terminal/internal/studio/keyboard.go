@@ -221,6 +221,9 @@ func (w *workspace) key(k *tcell.EventKey) {
 		}
 		return
 	}
+	if w.menu == workflowMenu && w.workflowReaderKey(k) {
+		return
+	}
 	if key == tcell.KeyEscape && w.menu == "" && w.active().Pane == "chat" && w.cancelFollowupAction() {
 		return
 	}
