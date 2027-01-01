@@ -263,47 +263,6 @@ func (d *dashboardView) tabStrip(p painter, sections []mod.Component, id string,
 	}
 }
 
-func (d *dashboardView) table(p painter, c mod.Component, x, y, cols int) int {
-	n := len(c.Columns)
-	if n == 0 {
-		return y
-	}
-	if d.taskTitle != "" && c.Label == "Tasks" {
-		for i, row := range c.Rows {
-			if len(row) == 2 && sameTask(row[0], d.taskTitle) {
-				first, last := y+i+1, y+i+1
-				if cols < 10*n {
-					first, last = y+i*n, y+i*n+n-1
-				}
-				d.scroll = max(0, max(last-d.height+1, min(d.scroll, first)))
-				break
-			}
-		}
-	}
-	if cols < 10*n {
-		for _, record := range c.Rows {
-			for i, value := range record {
-				if i >= n {
-					break
-				}
-				d.cells = append(d.cells, dashboardCell{x: x, y: y, cols: cols, text: c.Columns[i] + " · " + value, color: p.Text})
-				y++
-			}
-		}
-		return y
-	}
-	for i, header := range c.Columns {
-		start, end := i*cols/n, (i+1)*cols/n
-		d.cells = append(d.cells, dashboardCell{x: x + start, y: y, cols: end - start, text: header, color: p.Muted, bold: true})
-		for j, record := range c.Rows {
-			if i < len(record) {
-				d.cells = append(d.cells, dashboardCell{x: x + start, y: y + j + 1, cols: end - start, text: record[i], color: p.Text})
-			}
-		}
-	}
-	return y + 1 + len(c.Rows)
-}
-
 func (d *dashboardView) visible(c dashboardCell) bool {
 	return c.y >= d.scroll && c.y < d.scroll+d.height
 }

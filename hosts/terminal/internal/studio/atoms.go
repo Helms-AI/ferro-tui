@@ -63,6 +63,18 @@ func wrap(s string, limit int) []string {
 					space = cut
 				}
 			}
+			if cut == 0 {
+				// A single cluster may be wider than a compact cell. Consume
+				// it whole so an unrenderable label cannot stall the event loop.
+				_, end := g.Positions()
+				if end == len(line) {
+					line = "…"
+					break
+				}
+				out = append(out, "…")
+				line = line[end:]
+				continue
+			}
 			if cut == len(line) {
 				break
 			}
