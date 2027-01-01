@@ -19,7 +19,7 @@ func (w *workspace) followDependency() {
 		return
 	}
 	d := w.mods.dependencies
-	if w.dependencyOwner(d) == nil {
+	if w.dependencyOwner(d.owner) == nil {
 		return
 	}
 	depth := 0
