@@ -1,0 +1,80 @@
+package studio
+
+import (
+	"regexp"
+	"strings"
+
+	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
+)
+
+const dependenciesMenu = "Dashboard dependencies"
+
+var dependencyStart = regexp.MustCompile(`(?i)^(?:please +)?(?:(?:show|list) +dependencies +(?:for|of) +(?:the +)?dashboard\b|what +does +(?:the +)?dashboard\b.* +depend +on\b)`)
+var dependencyTargetName = regexp.MustCompile(`(?i)^(?:please +)?(?:(?:show|list) +dependencies +(?:for|of) +(?:the +)?dashboard +` + sectionTitlePattern + `|what +does +(?:the +)?dashboard +` + sectionTitlePattern + ` +depend +on)[?.]?$`)
+
+type dependencyBrowser struct {
+	owner  libraryRef
+	query  string
+	choice int
+}
+
+func (w *workspace) browseDependencies(text string) bool {
+	text = strings.TrimSpace(text)
+	if !dependencyStart.MatchString(text) {
+		return false
+	}
+	match := dependencyTargetName.FindStringSubmatch(text)
+	if match != nil && clean(text) == text {
+		if name, ok := sectionTitle(match[1] + match[2]); ok {
+			e, err := w.verifiedDashboardSource(name)
+			if err != nil {
+				w.notice = err.Error()
+				return true
+			}
+			if !w.mods.catalogIndex().duplicatePaths[e.Path] {
+				w.showDependencies(e)
+				return true
+			}
+		}
+	}
+	w.notice = "Try “Show dependencies for dashboard Desk” with a unique dashboard"
+	return true
+}
+
+func (w *workspace) showDependencies(e *mod.Entry) {
+	w.menuAt(dependenciesMenu)
+	d := &dependencyBrowser{owner: libraryRef{name: e.Name, id: e.ID, path: e.Path, digest: e.Digest}}
+	w.mods.dependencies = d
+	w.visitDependencies(e.Manifest, func(target mod.DestinationID, link linkedMod, _ *mod.Entry, status string) {
+		w.mods.formChoices = append(w.mods.formChoices, option{link.label() + " · " + link.id, status, func() {
+			if w.menu != dependenciesMenu || w.mods.dependencies != d {
+				return
+			}
+			if w.dependencyOwner(d) == nil {
+				return
+			}
+			d.query, d.choice = w.query.text(), w.choice
+			w.showDashboardUsage(target)
+			w.mods.dependencies = d
+		}})
+	})
+}
+
+func (w *workspace) dependencyOwner(d *dependencyBrowser) *mod.Entry {
+	e := w.bindingEntry(d.owner.id, d.owner.path, dashboardSchema)
+	if e == nil || !d.owner.matches(e) || !e.Current() {
+		w.notice = "Dashboard changed · Check dependencies again"
+		return nil
+	}
+	return e
+}
+
+func (w *workspace) restoreDependencies(d *dependencyBrowser) {
+	if e := w.dependencyOwner(d); e != nil {
+		w.showDependencies(e)
+		w.query.set(d.query)
+		w.choice = max(0, min(d.choice, len(w.options())-1))
+	} else {
+		w.dismissMenuTo("")
+	}
+}
