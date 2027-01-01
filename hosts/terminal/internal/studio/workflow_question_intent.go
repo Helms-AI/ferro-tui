@@ -20,9 +20,8 @@ func parseWorkflowQuestion(text string) (names []string, workflow, question stri
 		return nil, "", "", false, nil
 	}
 	hint := errors.New("Try “Ask agents using workflow Release gate: What is missing?”")
-	raw := header[marker[1]:]
-	workflow = strings.TrimSpace(raw)
-	if !hasColon || clean(header) != header || !strings.HasPrefix(raw, " ") || len(workflow) > 80 || !repairModName.MatchString(workflow) || repairModContinuation.MatchString(workflow) || workflowQuestionMarker.MatchString(raw) {
+	workflow, valid := workflowSelector(header, marker[1])
+	if !hasColon || !valid {
 		return nil, "", "", true, hint
 	}
 	names, question, matched, err = parseAgentQuestion(header[:marker[0]] + ":" + body)
@@ -30,4 +29,13 @@ func parseWorkflowQuestion(text string) (names []string, workflow, question stri
 		return nil, "", "", true, hint
 	}
 	return names, workflow, question, true, nil
+}
+
+func workflowSelector(header string, end int) (string, bool) {
+	raw := header[end:]
+	workflow := strings.TrimSpace(raw)
+	if clean(header) != header || !strings.HasPrefix(raw, " ") || len(workflow) > 80 || !repairModName.MatchString(workflow) || repairModContinuation.MatchString(workflow) || workflowQuestionMarker.MatchString(raw) {
+		return "", false
+	}
+	return workflow, true
 }

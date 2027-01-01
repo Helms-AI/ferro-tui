@@ -7,7 +7,7 @@ import (
 	"unicode/utf8"
 )
 
-var missionStart = regexp.MustCompile(`(?i)^(?:please,? +)?plan +(?:a +)?mission(?: +with\b| *:|$)`)
+var missionStart = regexp.MustCompile(`(?i)^(?:please,? +)?plan +(?:a +)?mission(?:\s+using\s+workflow\b| +with\b| *:|$)`)
 var missionHeader = regexp.MustCompile(`(?i)^(?:please,? +)?plan +(?:a +)?mission(?: +with +(.+))?$`)
 
 const missionBrief = `Plan only. Do not execute tasks or edit files.
@@ -25,6 +25,19 @@ func parseMission(text string) (comparisonQuestion, bool, error) {
 	}
 	hint := errors.New("Try “Plan a mission with Codex and Claude Code: Add offline search”")
 	header, goal, ok := strings.Cut(text, ":")
+	var q comparisonQuestion
+	if marker := workflowQuestionMarker.FindStringIndex(header); marker != nil {
+		source, valid := workflowSelector(header, marker[1])
+		if !valid || ok && strings.TrimSpace(goal) == "" {
+			return comparisonQuestion{}, true, errors.New("Try “Plan a mission using workflow Release plan”")
+		}
+		q.source = source
+		header = header[:marker[0]]
+		if !ok {
+			goal = "Use the attached workflow brief as the mission objective."
+			ok = true
+		}
+	}
 	parts := missionHeader.FindStringSubmatch(strings.TrimSpace(header))
 	goal = strings.TrimSpace(goal)
 	if !ok || parts == nil || goal == "" || clean(header) != header {
@@ -33,7 +46,6 @@ func parseMission(text string) (comparisonQuestion, bool, error) {
 	if utf8.RuneCountInString(goal)+len(missionBrief) > inputLimit {
 		return comparisonQuestion{}, true, errors.New("Shorten the mission objective to fit the planning prompt")
 	}
-	var q comparisonQuestion
 	if parts[1] != "" {
 		names, _, matched, err := parseAgentQuestion("Ask " + parts[1] + ": plan")
 		if !matched || err != nil {
