@@ -24,6 +24,7 @@ var menuNames = mod.Contributions().Menus
 var placements = []string{"At end", "Before", "After"}
 
 type modWizard struct {
+	saveBlocked                               string
 	showJSON                                  bool
 	fromBuilder, named                        bool
 	design                                    modDesign
@@ -193,6 +194,7 @@ func (w *workspace) createMod(intent string) {
 }
 func (w *workspace) wizardStep(index int) {
 	z := &w.mods.wizard
+	z.saveBlocked = ""
 	z.step = index
 	z.showJSON = false
 	w.scroll = 0
@@ -389,11 +391,17 @@ func (w *workspace) wizardKey(k *tcell.EventKey) {
 			return
 		}
 	case 5:
+		if warning := w.dependencyWarning(); warning != "" {
+			w.notice = "Return to the preview with Esc"
+			return
+		}
 		if z.named && !w.availableModName(z.name) {
 			return
 		}
 		m := z.manifest()
 		if z.fromBuilder && !w.checkDependencySave(w.mods.builder.missing, m.ID, m) {
+			z.saveBlocked, _, _ = strings.Cut(w.notice, " · ")
+			w.notice = "Return to the preview with Esc"
 			return
 		}
 		if err := w.modCatalog().Create(filepath.Join(z.folder, m.ID), m); err != nil {
@@ -445,6 +453,9 @@ func (w *workspace) drawWizard(p painter, r rect) {
 		title = "Save Mod"
 	}
 	p.line(r, 0, title, p.Text, p.Canvas, true)
+	if warning := w.dependencyWarning(); warning != "" {
+		p.line(r, 1, warning, p.Warning, p.Canvas, true)
+	}
 	if z.design.stage != designIdle {
 		w.drawDesign(p, r)
 		return
