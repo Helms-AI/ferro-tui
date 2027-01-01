@@ -75,10 +75,11 @@ func validateDashboard(m Manifest) error {
 }
 
 type dashboardSpec struct {
-	indices   [dashboardDepth]int
-	count     int
-	shortcuts [26]bool
-	commands  []Command
+	indices    [dashboardDepth]int
+	count      int
+	references int
+	shortcuts  [26]bool
+	commands   []Command
 }
 
 func dashboardActions(view []Component) ([]Command, string, error) {
@@ -115,8 +116,8 @@ func (d *dashboardSpec) walk(nodes []Component, depth int, tabGroups bool) error
 		if !safe(n.Label, 80) || n.Label != "" && !label(n.Label) ||
 			n.Binding != "" && n.Kind != dashboardMetric ||
 			n.Action != "" && n.Kind != dashboardButton ||
-			n.Value != "" && n.Kind != dashboardGroup && n.Kind != dashboardText && n.Kind != dashboardNavigate ||
-			n.Label != "" && n.Kind == dashboardNavigate ||
+			n.Value != "" && n.Kind != dashboardGroup && n.Kind != dashboardText && n.Kind != dashboardNavigate && n.Kind != dashboardMetricsRef ||
+			n.Label != "" && (n.Kind == dashboardNavigate || n.Kind == dashboardMetricsRef) ||
 			n.Columns != nil && n.Kind != dashboardTable ||
 			n.Rows != nil && n.Kind != dashboardTable && n.Kind != dashboardList ||
 			n.Children != nil && n.Kind != dashboardTabs && n.Kind != dashboardGroup {
@@ -161,6 +162,14 @@ func (d *dashboardSpec) walk(nodes []Component, depth int, tabGroups bool) error
 		case dashboardMetric:
 			if _, ok := LookupMetric(MetricID(n.Binding)); !ok {
 				return d.compatibility(depth, "binding", "unknown dashboard metric", DashboardCapabilities().Bindings)
+			}
+		case dashboardMetricsRef:
+			if _, ok := DashboardTarget(DestinationID(n.Value)); !ok {
+				return d.compatibility(depth, "value", "use dashboard:<id> for shared metrics", nil)
+			}
+			d.references++
+			if d.references > dashboardReferenceLimit {
+				return fmt.Errorf("use at most %d shared metric references per dashboard", dashboardReferenceLimit)
 			}
 		case dashboardNavigate:
 			if _, ok := DestinationLabel(DestinationID(n.Value)); !ok {

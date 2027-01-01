@@ -12,6 +12,7 @@ import (
 // All positions are relative to the pane, before scrolling. A component's
 // tree path stays the same when a horizontal group collapses into a stack.
 type dashboardView struct {
+	owner                 string
 	taskTitle             string
 	links                 map[linkedMod]libraryRef
 	collapsed             bool
@@ -51,6 +52,7 @@ func (d *dashboardView) draw(w *workspace, p painter, r rect, e *mod.Entry, focu
 	if d.tabs == nil {
 		d.tabs = make(map[string]int)
 	}
+	d.owner = e.ID
 	d.total = d.layout(w, p, e.View, "", 0, 0, r.w-1, false, preview)
 	d.taskTitle = ""
 	d.scroll = min(d.scroll, max(0, d.total-d.height))
@@ -134,6 +136,30 @@ func (d *dashboardView) layout(w *workspace, p painter, items []mod.Component, p
 			for _, line := range wrap(c.Value, size-1) {
 				row(line, dashboardTone(p, c.Tone, p.Text), false)
 			}
+		case "metrics":
+			ref, ok := mod.DashboardTarget(mod.DestinationID(c.Value))
+			if !ok {
+				mutedRows("Unavailable")
+				break
+			}
+			mutedRows("Metrics · " + ref)
+			if preview {
+				mutedRows("Preview")
+				break
+			}
+			source, _ := w.resolveLink(linkedMod{id: ref, dashboard: true})
+			if source == nil || ref == d.owner {
+				mutedRows("Unavailable")
+				break
+			}
+			// ProjectedMetrics only emits built-in metrics. Never render
+			// the referenced tree or forward its interactive elements.
+			metrics := source.ProjectedMetrics()
+			if len(metrics) == 0 {
+				mutedRows("No metrics")
+				break
+			}
+			top = d.layout(w, p, metrics, id, left, top, size, false, false)
 		case "metric":
 			b := panelBinding(c.Binding)
 			fact := w.observe(b)

@@ -1,6 +1,7 @@
 package mod_test
 
 import (
+	"encoding/json"
 	"reflect"
 	"testing"
 
@@ -10,7 +11,8 @@ import (
 func TestDashboardCapabilities(t *testing.T) {
 	want := mod.DashboardContract{
 		SchemaVersion: 2, MaxDepth: 6, MaxComponents: 64,
-		Components:   []string{"group", "tabs", "text", "metric", "list", "table", "button", "navigate"},
+		MaxMetricReferences: 4, MaxProjectedMetrics: 3,
+		Components:   []string{"group", "tabs", "text", "metric", "list", "table", "button", "navigate", "metrics"},
 		Bindings:     []string{"workspace.files", "tools.ready", "run.check", "run.test", "run.build", "git.branch", "agents.running", "git.operation", "mods.ready", "mods.paused", "mods.disabled", "agents.activity"},
 		Actions:      []string{"check", "test", "build"},
 		Destinations: []string{"mods.paused", "dashboards.saved", "agents.menu", "workflows.saved", "runs.menu", "agents.status", "agents.ask", "tasks.local", "tables.local", "project.files"},
@@ -84,5 +86,19 @@ func TestGitOperationIsHostReported(t *testing.T) {
 		if _, err := mod.Dashboard("Git", []mod.Component{component}); err == nil {
 			t.Errorf("unexpected permission for %+v", component)
 		}
+	}
+}
+
+func TestDashboardMetricLimitsJSON(t *testing.T) {
+	payload, err := json.Marshal(mod.DashboardCapabilities())
+	if err != nil {
+		t.Fatal(err)
+	}
+	var limits struct {
+		References int `json:"max_metric_references"`
+		Projected  int `json:"max_projected_metrics"`
+	}
+	if err := json.Unmarshal(payload, &limits); err != nil || limits.References != 4 || limits.Projected != 3 {
+		t.Fatalf("unexpected metric limits %+v: %v", limits, err)
 	}
 }

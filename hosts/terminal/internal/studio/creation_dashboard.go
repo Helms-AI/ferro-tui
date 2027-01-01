@@ -44,6 +44,12 @@ func dashboardReviewDetails(m mod.Manifest) []string {
 	if len(metrics) > 0 {
 		lines = append(lines, "Metrics · "+strings.Join(metrics, ", "))
 	}
+	if counts.totals["metrics"] > 0 {
+		sources := reviewMetricSources(m.View)
+		lines = append(lines, "Shared metrics · "+strings.Join(sources, ", "),
+			fmt.Sprintf("First %d distinct host metrics per dashboard in layout order", caps.MaxProjectedMetrics),
+			"Direct sources only · preview does not load them")
+	}
 	for _, dest := range mod.DashboardDestinations(m) {
 		if counts.totals["link:"+dest] > 0 {
 			label, _ := mod.DestinationLabel(mod.DestinationID(dest))
@@ -84,4 +90,17 @@ func reviewTaskCount(view []mod.Component) int {
 		count += reviewTaskCount(c.Children)
 	}
 	return count
+}
+
+func reviewMetricSources(view []mod.Component) []string {
+	var sources []string
+	for _, c := range view {
+		if c.Kind == "metrics" {
+			if id, ok := mod.DashboardTarget(mod.DestinationID(c.Value)); ok {
+				sources = append(sources, id)
+			}
+		}
+		sources = append(sources, reviewMetricSources(c.Children)...)
+	}
+	return sources
 }

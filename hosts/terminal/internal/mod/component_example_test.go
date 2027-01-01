@@ -36,6 +36,10 @@ func TestDashboardComponentExample(t *testing.T) {
 				if len(n.Children) != 2 || n.Children[0].Shortcut != "g" || n.Children[1].Shortcut != "c" || !mod.HasDashboardMetric(n.Children[0].Children, "git.branch") || !mod.HasDashboardMetric(n.Children[1].Children, "run.check") {
 					t.Fatal("expected keyboard-accessible Git and Checks tabs")
 				}
+			case "metrics":
+				if n.Value != "dashboard:project-pulse" {
+					t.Fatal("expected a dashboard metric reference")
+				}
 			case "metric":
 				if n.Binding != "git.branch" {
 					t.Fatal("expected current branch binding")

@@ -431,3 +431,15 @@ Focus the agent whose latest completed reply contains a Markdown checklist. Pres
 If the default save name belongs to a registered Mod, the review suggests a numbered name such as **Project board 2**. Check the new title and location, press Ctrl+E to edit them, or Esc to return to the draft. Explicit save names still require a unique name. Saving a new board never replaces an existing registration.
 
 To extend a saved dashboard from Chat or a comparison, use **Ctrl+P → Add checklist to board**. Filter by dashboard name or ID and press Enter. Only checklist tasks enter the revision. Ctrl+Z undoes the addition, and Ctrl+S opens a save review.
+
+## Share live metrics between dashboards
+
+A saved dashboard can follow another dashboard’s metric choices. For example, place this component in a schema 2 view to follow a dashboard with the ID `pulse`.
+
+```json
+{"kind":"metrics","value":"dashboard:pulse"}
+```
+
+The host shows the first three distinct metric bindings in document order, including metrics in inactive tabs. It uses the standard metric names. Child text, labels, tables, buttons, links and nested references stay out of the parent. A dashboard supports up to four such references.
+
+Change the metrics in Pulse and the next successful catalog scan updates every open parent. A draft shows the reference without resolving it. A missing, ambiguous, disabled, incompatible or self-referencing target shows **Unavailable**. A target with no direct metrics shows **No metrics**. Neither condition affects the rest of the dashboard.
