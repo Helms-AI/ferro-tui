@@ -45,6 +45,8 @@ Ferro copies the selected template into a named group. It creates no dependency 
 
 To keep later edits, say **Remove section Tool Readiness**. Quote names with punctuation, as in **Remove section "Build and Test"**. Ferro removes one uniquely named group and keeps buttons used elsewhere. A group cannot be the only item in its container. Undo restores the removed section.
 
+If you remove a neighboring tab, the preview keeps the current tab open through undo and redo. Use unique tab names. When the selected heading disappears or becomes ambiguous, Ferro resets that strip.
+
 ## Design and refine
 
 In Chat, try **Build a project dashboard with file count, last check and a Check project button.** Review the request and press **Enter** to send it. As complete components arrive, Ferro can preview them beside Chat. Preview buttons never run commands.
