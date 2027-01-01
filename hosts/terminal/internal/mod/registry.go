@@ -178,7 +178,11 @@ func (r *registry) register(path string) {
 }
 
 func (c *Catalog) checkID(r registry, id, editingPath string) error {
-	for _, candidate := range r.discover(context.Background()) {
+	return c.checkIDIn(r.discover(context.Background()), id, editingPath)
+}
+
+func (c *Catalog) checkIDIn(entries []Entry, id, editingPath string) error {
+	for _, candidate := range entries {
 		if candidate.Path == editingPath {
 			continue
 		}
@@ -273,14 +277,18 @@ func (c *Catalog) SetEnabled(path string, enabled bool) error {
 		return errors.New("invalid Mod path")
 	}
 	return c.change(func(r *registry) error {
-		if enabled {
-			r.Disabled = remove(r.Disabled, path)
-		} else {
-			r.Disabled = add(r.Disabled, path)
-			r.forgetChat(path)
-		}
+		r.setEnabled(path, enabled)
 		return nil
 	})
+}
+
+func (r *registry) setEnabled(path string, enabled bool) {
+	if enabled {
+		r.Disabled = remove(r.Disabled, path)
+	} else {
+		r.Disabled = add(r.Disabled, path)
+		r.forgetChat(path)
+	}
 }
 
 // Unregister leaves the user's files untouched. Remember exclusions so a
