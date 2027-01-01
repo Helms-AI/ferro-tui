@@ -110,6 +110,21 @@ func (m Manifest) DashboardTasks() ([]TaskSnapshot, error) {
 	return tasks, nil
 }
 
+// OpenDashboardTasks returns the remaining tasks in saved row order.
+func (m Manifest) OpenDashboardTasks() ([]TaskSnapshot, error) {
+	tasks, err := m.DashboardTasks()
+	if err != nil {
+		return nil, err
+	}
+	open := slices.DeleteFunc(tasks, func(task TaskSnapshot) bool {
+		return task.Status != taskToDo && task.Status != taskInProgress
+	})
+	if len(open) == 0 {
+		return nil, errors.New("No open tasks · Add or reopen a task first")
+	}
+	return open, nil
+}
+
 // DashboardTask reads one unambiguous task without creating a table.
 func (m Manifest) DashboardTask(title string) (TaskSnapshot, error) {
 	table, err := m.savedTasks()
