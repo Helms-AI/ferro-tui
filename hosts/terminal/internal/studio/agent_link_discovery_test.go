@@ -19,6 +19,7 @@ func TestAgentLinkDiscovery(t *testing.T) {
 		{"Search tables", "tables.local"},
 		{"Project files", "project.files"},
 		{"Preview theme", "themes.preview"},
+		{"Saved layouts", "layouts.saved"},
 	} {
 		request := "Build a dashboard with a link to " + tc.label + "."
 		if _, matched, err := parseTableSearch(request); matched || err != nil {

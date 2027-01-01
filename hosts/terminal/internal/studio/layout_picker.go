@@ -19,6 +19,7 @@ func (w *workspace) openLayoutRequest(text string) bool {
 	}
 	if name == "" {
 		w.menuAt(savedLayoutsMenu)
+		w.layoutMap.request = w.draft.text()
 		return true
 	}
 	w.switchSavedLayout(name, w.draft.text())
@@ -27,7 +28,7 @@ func (w *workspace) openLayoutRequest(text string) bool {
 
 func (w *workspace) layoutChoices() []option {
 	rows := make([]option, 0, len(w.prefs.Layouts))
-	request := w.draft.text()
+	request := w.layoutMap.request
 	for _, name := range slices.Sorted(maps.Keys(w.prefs.Layouts)) {
 		layout := w.prefs.Layouts[name]
 		detail := "1 pane"

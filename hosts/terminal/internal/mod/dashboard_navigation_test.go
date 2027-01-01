@@ -21,6 +21,7 @@ func TestDashboardNavigation(t *testing.T) {
 		{Kind: "navigate", Value: "tables.local"},
 		{Kind: "navigate", Value: "project.files"},
 		{Kind: "navigate", Value: "themes.preview"},
+		{Kind: "navigate", Value: "layouts.saved"},
 		{Kind: "navigate", Value: "tasks.open"},
 		{Kind: "navigate", Value: "tasks.active"},
 		{Kind: "navigate", Value: "tasks.pending"},
@@ -47,6 +48,7 @@ func TestDashboardNavigation(t *testing.T) {
 		{Depth: 1, Label: "Search tables", Detail: "Navigation"},
 		{Depth: 1, Label: "Project files", Detail: "Navigation"},
 		{Depth: 1, Label: "Preview theme", Detail: "Navigation"},
+		{Depth: 1, Label: "Saved layouts", Detail: "Navigation"},
 		{Depth: 1, Label: "Open tasks", Detail: "Navigation"},
 		{Depth: 1, Label: "Active tasks", Detail: "Navigation"},
 		{Depth: 1, Label: "Pending tasks", Detail: "Navigation"},
@@ -62,10 +64,10 @@ func TestDashboardNavigation(t *testing.T) {
 }
 
 func TestDashboardNavigationClosedVocabulary(t *testing.T) {
-	for _, value := range []string{"", "MODS.PAUSED", "agents.running", "agents.menu ", "workflows.saved ", "WORKFLOWS.SAVED", "runs.menu ", "RUNS.MENU", "THEMES.PREVIEW", "themes.preview ", "themes.preview:cobalt", "PROJECT.FILES", "project.files ", "project.files/private", "TABLES.LOCAL", "tables.local ", "tables.local/private", "TASKS.OPEN", "tasks.completed/private", "tasks.active ", "tasks.pending:other", "TASKS.LOCAL", "tasks.local ", "tasks.local/private", "AGENTS.ASK", "agents.ask ", "AGENTS.STATUS", "agents.status ", "mods.paused ", "/private/file", "https://private", "build", "mods.paused\x1b"} {
+	for _, value := range []string{"", "MODS.PAUSED", "agents.running", "agents.menu ", "workflows.saved ", "WORKFLOWS.SAVED", "runs.menu ", "RUNS.MENU", "layouts.saved:Chat", "LAYOUTS.SAVED", "layouts.saved ", "THEMES.PREVIEW", "themes.preview ", "themes.preview:cobalt", "PROJECT.FILES", "project.files ", "project.files/private", "TABLES.LOCAL", "tables.local ", "tables.local/private", "TASKS.OPEN", "tasks.completed/private", "tasks.active ", "tasks.pending:other", "TASKS.LOCAL", "tasks.local ", "tasks.local/private", "AGENTS.ASK", "agents.ask ", "AGENTS.STATUS", "agents.status ", "mods.paused ", "/private/file", "https://private", "build", "mods.paused\x1b"} {
 		_, err := mod.Dashboard("Library", []mod.Component{{Kind: "navigate", Value: value}})
 		var problem *mod.DashboardCompatibilityError
-		if !errors.As(err, &problem) || problem.Error() != "view[0].value choose mods.paused dashboards.saved agents.{menu,status,ask} workflows.saved runs.menu tasks.{local,open,active,pending,completed} tables.local project.files themes.preview" {
+		if !errors.As(err, &problem) || problem.Error() != "view[0].value · unknown destination · see ferro-tui mod capabilities" {
 			t.Fatalf("unexpected diagnostic: %v", err)
 		}
 	}
@@ -90,6 +92,7 @@ func TestDestinationLabels(t *testing.T) {
 		mod.DestinationSearchTables:    "Search tables",
 		mod.DestinationProjectFiles:    "Project files",
 		"themes.preview":               "Preview theme",
+		"layouts.saved":                "Saved layouts",
 		"unknown":                      "",
 	} {
 		if label, ok := mod.DestinationLabel(id); label != want || ok != (want != "") {

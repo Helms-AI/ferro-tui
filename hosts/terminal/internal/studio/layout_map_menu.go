@@ -8,8 +8,8 @@ import (
 const layoutMapMenu = "Layout preview"
 
 type layoutMapSelection struct {
-	name, filter string
-	fromPicker   bool
+	name, filter, request string
+	fromPicker            bool
 }
 
 func (w *workspace) previewLayoutRequest(text string) bool {
@@ -35,7 +35,7 @@ func (w *workspace) previewLayoutChoice() {
 	if w.choice < 0 || w.choice >= len(rows) {
 		return
 	}
-	selection := layoutMapSelection{name: rows[w.choice].label, filter: w.query.text(), fromPicker: true}
+	selection := layoutMapSelection{name: rows[w.choice].label, filter: w.query.text(), request: w.layoutMap.request, fromPicker: true}
 	w.menuAt(layoutMapMenu)
 	w.layoutMap = selection
 }
@@ -43,6 +43,7 @@ func (w *workspace) previewLayoutChoice() {
 func (w *workspace) restoreLayoutPicker() {
 	previous := w.layoutMap
 	w.menuAt(savedLayoutsMenu)
+	w.layoutMap.request = previous.request
 	w.query.set(previous.filter)
 	for i, row := range w.options() {
 		if row.label == previous.name {
