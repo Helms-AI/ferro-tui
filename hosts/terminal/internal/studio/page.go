@@ -293,6 +293,9 @@ func (w *workspace) drawMenu(p painter) {
 		if w.menu == "Mods" {
 			p.line(r, 1, "Chat · Show Mod shortcuts", p.Muted, p.Canvas, false)
 		}
+		if w.menu == planPickerMenu && w.mods.plans != nil {
+			p.line(r, 1, fmt.Sprintf("%d marked · In mark order", len(w.mods.plans.marked)), p.Muted, p.Canvas, false)
+		}
 		if w.menu == dashboardGuide {
 			hint := "^T Mark metrics"
 			if n := len(w.mods.metricMarks); n > 0 {
@@ -373,7 +376,7 @@ func (w *workspace) drawMenu(p painter) {
 	if w.menu == workflowMenu && w.mods.workflow != nil {
 		w.mods.workflow.display.fitVisible(rows, r, w.choice)
 	}
-	if w.menu == replyTablesMenu || w.menu == tableSearchMenu || w.menu == tableColumnMenu || w.menu == tableValueMenu {
+	if w.menu == planPickerMenu || w.menu == replyTablesMenu || w.menu == tableSearchMenu || w.menu == tableColumnMenu || w.menu == tableValueMenu {
 		rows = slices.Clone(rows)
 		start := rangeStart(len(rows), w.choice, r.h)
 		for i := start; i < min(len(rows), start+r.h); i++ {
@@ -609,6 +612,9 @@ func (w *workspace) footer(width int) string {
 	}
 	if w.menu == savedLayoutsMenu {
 		return "Tab Preview  Enter Open  Esc Back"
+	}
+	if w.menu == planPickerMenu {
+		return "^T Mark   Enter Preview   Esc Back"
 	}
 	if w.menu == dashboardGuide {
 		return "Tab Preview  Enter Draft  Esc Back"

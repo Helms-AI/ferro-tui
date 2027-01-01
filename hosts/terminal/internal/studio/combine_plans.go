@@ -44,7 +44,7 @@ func (w *workspace) offerCombinedBoard(actions *replyActions, focused agentReply
 	if len(replies) < 2 {
 		return
 	}
-	var tasks []mod.TaskSnapshot
+	p := &planPicker{batch: batch, replies: replies, focus: focused.pane, sources: make(map[mod.TaskSnapshot][]string)}
 	for _, r := range replies {
 		if len(r.body) > 128<<10 {
 			return
@@ -55,28 +55,26 @@ func (w *workspace) offerCombinedBoard(actions *replyActions, focused agentReply
 		}
 		// Preserve disagreements so the normal board validator can reject them.
 		for _, task := range rows {
-			if !slices.Contains(tasks, task) {
-				tasks = append(tasks, task)
+			if len(p.sources[task]) == 0 {
+				p.tasks = append(p.tasks, task)
+			}
+			if !slices.Contains(p.sources[task], r.author) {
+				p.sources[task] = append(p.sources[task], r.author)
 			}
 		}
 	}
-	actions.options = append(actions.options, option{"Combine agent checklists", "Preview", func() {
-		if w.menu != "Commands" || w.mods.replyActions != actions {
-			return
+	add := func(label, detail string, run func()) {
+		actions.options = append(actions.options, option{label, detail, func() {
+			if w.menu == "Commands" && w.mods.replyActions == actions {
+				run()
+			}
+		}})
+	}
+	add("Combine agent checklists", "Preview", func() { w.previewPlans(p, p.tasks) })
+	add("Choose tasks from agents", "Select", func() {
+		if w.currentPlans(p) {
+			w.menuAt(planPickerMenu)
+			w.mods.plans = p
 		}
-		if w.active() != focused.pane || !slices.Equal(replies, w.visibleBatch(batch)) {
-			w.notice = "Comparison changed · Reopen commands"
-			return
-		}
-		if !w.canPreviewTemplate() {
-			return
-		}
-		board, err := mod.ProjectBoardWithTasks("Project board", tasks)
-		if err != nil {
-			w.notice = "Check task conflicts or choose up to 32 tasks"
-			return
-		}
-		w.menuAt("")
-		w.previewDashboardTemplate(board)
-	}})
+	})
 }

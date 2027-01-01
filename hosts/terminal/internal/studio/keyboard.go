@@ -453,6 +453,19 @@ func (w *workspace) menuKey(k *tcell.EventKey) {
 		w.previewLayoutChoice()
 		return
 	}
+	if w.menu == planPickerMenu && w.mods.plans != nil {
+		switch k.Key() {
+		case tcell.KeyCtrlT:
+			rows := w.options()
+			if w.choice < len(rows) {
+				rows[w.choice].choose()
+			}
+			return
+		case tcell.KeyEnter:
+			w.previewPlans(w.mods.plans, w.mods.plans.marked)
+			return
+		}
+	}
 	if w.menu == dashboardGuide && k.Key() == tcell.KeyCtrlT {
 		w.toggleMetricMark()
 		return
