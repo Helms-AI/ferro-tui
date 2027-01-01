@@ -12,14 +12,6 @@ type DashboardPart struct {
 	Label, Detail string
 }
 
-var metricTitles = map[string]string{
-	"workspace.files": "Ferro files",
-	"tools.ready":     "Tools",
-	"run.check":       "Last check",
-	"run.test":        "Last test",
-	"run.build":       "Last build",
-}
-
 var partTitles = map[string]string{
 	dashboardGroup: "Group",
 	dashboardTabs:  "Tabs",
@@ -46,7 +38,8 @@ func DashboardOutline(m Manifest) ([]DashboardPart, error) {
 			row := DashboardPart{Depth: depth}
 			switch n.Kind {
 			case dashboardMetric:
-				row.Label, row.Detail = metricTitles[n.Binding], "Live metric"
+				metric, _ := LookupMetric(MetricID(n.Binding))
+				row.Label, row.Detail = metric.Discovery, "Live metric"
 			case dashboardButton:
 				row.Label, row.Detail = actions[n.Action], "Action button"
 			default:

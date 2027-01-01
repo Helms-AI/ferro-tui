@@ -1,0 +1,35 @@
+package mod_test
+
+import (
+	"testing"
+
+	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
+)
+
+func TestMetricCatalog(t *testing.T) {
+	wanted := []mod.MetricDescriptor{
+		{"workspace.files", "Ferro files", "Ferro files"},
+		{"tools.ready", "Tools", "Tools"},
+		{"run.check", "Check", "Last check"},
+		{"run.test", "Tests", "Last test"},
+		{"run.build", "Build", "Last build"},
+	}
+	bindings := mod.DashboardCapabilities().Bindings
+	if len(bindings) != len(wanted) {
+		t.Fatal(bindings)
+	}
+	for i, want := range wanted {
+		got, ok := mod.LookupMetric(mod.MetricID(bindings[i]))
+		if !ok || got != want {
+			t.Fatalf("binding %s got %#v", bindings[i], got)
+		}
+		got.Title = "changed"
+		again, _ := mod.LookupMetric(want.ID)
+		if again != want {
+			t.Fatal("caller changed catalog")
+		}
+	}
+	if _, ok := mod.LookupMetric("run.unknown"); ok {
+		t.Fatal("unknown binding")
+	}
+}
