@@ -46,8 +46,27 @@ func (w *workspace) previewDashboardTemplate(m mod.Manifest) bool {
 			break
 		}
 	}
+	w.openTemplatePreview(next)
+	return true
+}
+
+func (w *workspace) previewStarterForm(title string) {
+	if !w.canPreviewTemplate() {
+		return
+	}
+	m, err := starterFormDraft(title)
+	next := modBuilder{focus: true}
+	if err != nil || next.history.Push(m) != nil {
+		w.notice = "Starter form unavailable"
+		return
+	}
+	next.preview.update(m)
+	w.openTemplatePreview(next)
+	w.draft.set("")
+}
+
+func (w *workspace) openTemplatePreview(next modBuilder) {
 	w.mods.builder = next
 	w.menuAt(builderMenu)
 	w.notice = ""
-	return true
 }
