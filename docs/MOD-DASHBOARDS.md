@@ -26,6 +26,12 @@ Open the Tool Readiness template, switch to the instruction field with **Tab** a
 
 Other local requests include **Add the file count**, **Add tool readiness**, **Add build status**, **Add the latest check result** and **Add run.test**. These work in dashboard drafts. A duplicate, including one inside another tab, leaves your draft and undo history untouched. Requests that also change the layout or ask for multiple edits go through the usual provider review when an agent is available.
 
+## Combine dashboard templates
+
+Open Project Pulse from **Show me dashboard templates**, press **Tab** and type **Add Tool Readiness as a section**. The preview now includes the tool and file counts beneath the build and test results. Say **Undo** to remove the whole section or **Redo** to put it back.
+
+Ferro copies the selected template into a named group. It creates no dependency on another installation. Adding Quality Checks can introduce buttons. Review them before saving. Previewing a button never runs its command. A duplicate section or a composition that exceeds dashboard limits leaves the previous draft in place.
+
 ## Design and refine
 
 In Chat, try **Build a project dashboard with file count, last check and a Check project button.** Review the request and press **Enter** to send it. As complete components arrive, Ferro can preview them beside Chat. Preview buttons never run commands.
