@@ -17,6 +17,7 @@ func TestDashboardGuidePreview(t *testing.T) {
 		{"Button · test", false, "button", "", "test", ""},
 		{"Component · table", false, "table", "", "", ""},
 		{"Component · tabs", false, "tabs", "", "", ""},
+		{"Component · metrics", false, "metrics", "", "", "dashboard:project-pulse"},
 	} {
 		t.Run(tc.kind, func(t *testing.T) {
 			w, _ := templatePreviewFixture(t)

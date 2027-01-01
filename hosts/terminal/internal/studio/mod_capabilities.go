@@ -48,7 +48,11 @@ func dashboardExampleCatalog() []dashboardExample {
 		add("Button · "+name, "Reviewed action", "with a button to run "+name+" after approval", func() (mod.Manifest, error) { return mod.DashboardActionExample(mod.DashboardActionID(name)) })
 	}
 	for _, name := range c.Components {
-		add("Component · "+name, "Layout and content", "using the "+name+" component", func() (mod.Manifest, error) { return mod.DashboardComponentExample(name) })
+		detail, example := "Layout and content", "using the "+name+" component"
+		if name == "metrics" {
+			detail, example = "Shared metrics from a saved dashboard", "showing metrics from dashboard project-pulse"
+		}
+		add("Component · "+name, detail, example, func() (mod.Manifest, error) { return mod.DashboardComponentExample(name) })
 	}
 	return rows
 }

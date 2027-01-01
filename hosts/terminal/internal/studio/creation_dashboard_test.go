@@ -58,3 +58,14 @@ func TestTaskStorageReview(t *testing.T) {
 		t.Fatal(got)
 	}
 }
+
+func TestDashboardReviewSharedMetrics(t *testing.T) {
+	m := mod.Manifest{SchemaVersion: 2, View: []mod.Component{
+		{Kind: "group", Children: []mod.Component{{Kind: "metrics", Value: "dashboard:release"}}},
+		{Kind: "metrics", Value: "dashboard:quality"},
+	}}
+	want := []string{"Shared metrics · release, quality", "First 3 distinct host metrics per dashboard in layout order", "Direct sources only · preview does not load them"}
+	if got := dashboardReviewDetails(m); !slices.Equal(got, want) {
+		t.Fatalf("review %q, want %q", got, want)
+	}
+}

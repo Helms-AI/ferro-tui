@@ -133,3 +133,18 @@ func TestDashboardGuideLinkAndMetricStayDistinct(t *testing.T) {
 		t.Fatal("lost generic example", w.draft.text())
 	}
 }
+
+func TestDashboardGuideSharedMetrics(t *testing.T) {
+	w, _ := templatePreviewFixture(t)
+	w.layout, w.focus = node{Pane: "chat"}, 0
+	w.draft.set("/mod capabilities")
+	w.submit()
+	typeText(w, "shared metrics")
+	if rows := w.options(); len(rows) != 1 || rows[0].label != "Component · metrics" || !strings.Contains(rows[0].detail, "Shared metrics") {
+		t.Fatalf("missing shared metrics example: %v", rows)
+	}
+	keyboard(w, tcell.KeyEnter)
+	if got := w.draft.text(); got != "Build a dashboard showing metrics from dashboard project-pulse." || w.busy != "" || len(w.history) > 0 {
+		t.Fatal(got, w.busy)
+	}
+}

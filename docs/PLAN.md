@@ -43,6 +43,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Contextual revisions](MOD-DASHBOARDS.md#edit-the-dashboard-in-front-of-you) | Saved Mod identity and visible pane bindings | Edit a focused dashboard by verified identity and preserve its pane after approval |
 | [Local dashboard templates](MOD-DASHBOARDS.md#start-with-a-local-template) | Dashboard contract and draft history | Preview, review and register a fresh declarative template offline |
 | Extend a saved board from a reply table | Reply picker and verified board revision | Add one named searchable table, undo the insertion and review the exact change before saving. |
+| Reuse live dashboard metrics | Schema 2 metrics references and local catalog | Reload the child without rewriting the parent. Render host metric values only and never inherit controls. |
 | Extend a board from a comparison | Focused checklist and saved dashboard picker | Filter by name or ID, recheck both sources and undo the entire addition in one step. |
 | Search a comparison table | Focused agent reply and shared table chooser | Open a single table directly or select by heading. Recheck the agent before previewing. |
 | Avoid name collisions on save | Local registry and editable save review | Suggest a numbered name for a repeated dashboard, preserve original content and recheck before saving. |

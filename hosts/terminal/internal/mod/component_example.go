@@ -21,6 +21,9 @@ func DashboardComponentExample(kind string) (Manifest, error) {
 	case dashboardText:
 		title = "Review reminder"
 		node.Value = "Before requesting review, explain how to reproduce the bug and verify the fix."
+	case dashboardMetricsRef:
+		title = "Shared metrics"
+		node.Value = "dashboard:project-pulse"
 	case dashboardMetric:
 		title = "Current branch"
 		node = metric(MetricBranch)

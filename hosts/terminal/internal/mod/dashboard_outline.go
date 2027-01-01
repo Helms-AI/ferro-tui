@@ -40,6 +40,9 @@ func DashboardOutline(m Manifest) ([]DashboardPart, error) {
 			case dashboardMetric:
 				metric, _ := LookupMetric(MetricID(n.Binding))
 				row.Label, row.Detail = metric.Discovery, "Live metric"
+			case dashboardMetricsRef:
+				row.Label, _ = DestinationLabel(DestinationID(n.Value))
+				row.Detail = "Live metrics"
 			case dashboardNavigate:
 				row.Label, _ = DestinationLabel(DestinationID(n.Value))
 				row.Detail = "Navigation"
