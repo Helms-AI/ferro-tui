@@ -11,6 +11,10 @@ func (w *workspace) stageTemplateRequest(text string) bool {
 		w.notice = request.Problem
 		return true
 	}
+	if request.Pack && request.Source == "" {
+		w.chooseLauncher(packSelectionMenu)
+		return true
+	}
 	field := templateFileField
 	if request.Source == "" {
 		w.chooseTemplateFile()

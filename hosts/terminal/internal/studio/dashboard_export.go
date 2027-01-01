@@ -50,18 +50,37 @@ func (w *workspace) reviewTemplateExport(e mod.Entry, plan templateExport) {
 		}
 		return current
 	}
-	if source() == nil {
+	w.reviewFileExport(plan.field, plan.success, func() (fileExport, bool) {
+		current := source()
+		if current == nil {
+			return fileExport{}, false
+		}
+		return fileExport{
+			summary: fmt.Sprintf("Create %s for %q?\n%s", plan.kind, current.Name, plan.disclosure),
+			write:   func(path string) error { return plan.write(*current, path) },
+		}, true
+	})
+}
+
+type fileExport struct {
+	summary string
+	write   func(string) error
+}
+
+// Refresh the source before staging a path, before review and at approval.
+func (w *workspace) reviewFileExport(field, success string, prepare func() (fileExport, bool)) {
+	if _, ok := prepare(); !ok {
 		return
 	}
 	var review func(string)
 	retry := func(value, notice string) {
-		w.field(plan.field, review)
+		w.field(field, review)
 		w.query.set(value)
 		w.notice = notice
 	}
 	review = func(value string) {
-		current := source()
-		if current == nil {
+		current, ok := prepare()
+		if !ok {
 			return
 		}
 		path, err := w.templateExportDestination(value)
@@ -70,10 +89,10 @@ func (w *workspace) reviewTemplateExport(e mod.Entry, plan templateExport) {
 			return
 		}
 		w.notice = ""
-		question := fmt.Sprintf("Create %s for %q?\n%s\n%s", plan.kind, current.Name, plan.disclosure, path)
+		question := current.summary + "\n" + path
 		w.ask(question, func() {
-			current := source()
-			if current == nil {
+			approved, ok := prepare()
+			if !ok {
 				return
 			}
 			// A home directory or symlinked parent may have changed during review.
@@ -86,11 +105,11 @@ func (w *workspace) reviewTemplateExport(e mod.Entry, plan templateExport) {
 				retry(value, "Folder changed · review the path")
 				return
 			}
-			if err := plan.write(*current, path); err != nil {
+			if err := approved.write(path); err != nil {
 				retry(value, err.Error())
 				return
 			}
-			w.notice = plan.success
+			w.notice = success
 		})
 	}
 	retry("", "")
