@@ -201,6 +201,17 @@ func (n *node) minHeight() int {
 	}
 }
 
+// dockingTree copies the split structure so a proposed move can be validated
+// without moving the live panes. Leaf state follows each pane on acceptance.
+// Use clone instead when saving or duplicating a layout.
+func (n node) dockingTree() node {
+	if n.Split != "" {
+		a, b := n.A.dockingTree(), n.B.dockingTree()
+		n.A, n.B = &a, &b
+	}
+	return n
+}
+
 // clone keeps each named layout independent, including nested panels.
 func (n node) clone() node {
 	if n.state != nil {

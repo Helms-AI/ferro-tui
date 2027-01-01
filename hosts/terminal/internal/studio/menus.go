@@ -293,15 +293,15 @@ func (w *workspace) agentName() string {
 }
 func (w *workspace) split(axis string) {
 	w.menu = ""
-	backup := w.layout.clone()
 	n := w.active()
+	backup := *n
 	kind := "tools"
 	if n.Pane == "tools" {
 		kind = "chat"
 	}
 	n.divide(axis, kind)
 	if w.layout.validate(0) != nil {
-		w.layout = backup
+		*n = backup
 		w.notice = "Layout limit reached"
 		return
 	}
