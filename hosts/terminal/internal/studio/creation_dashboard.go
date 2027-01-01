@@ -10,7 +10,7 @@ import (
 
 // Summarize the design, including inactive tabs, without reading live data
 // or using the author's labels to describe host actions.
-func dashboardReviewDetails(m mod.Manifest) []string {
+func (review dependencyReview) dashboardReviewDetails(m mod.Manifest) []string {
 	caps := mod.DashboardCapabilities()
 	if m.SchemaVersion != caps.SchemaVersion {
 		return nil
@@ -46,12 +46,19 @@ func dashboardReviewDetails(m mod.Manifest) []string {
 		lines = append(lines, "Metrics · "+strings.Join(metrics, ", "))
 	}
 	if counts.totals["metrics"] > 0 {
-		sources := slices.Collect(m.MetricReferences())
-		lines = append(lines, "Shared metrics · "+strings.Join(sources, ", "),
-			fmt.Sprintf("First %d distinct host metrics per dashboard in layout order", caps.MaxProjectedMetrics),
-			"Direct sources only · preview does not load them")
+		sources := slices.DeleteFunc(slices.Collect(m.MetricReferences()), func(id string) bool {
+			return review.unavailable[linkedMod{id: id, dashboard: true, metrics: true}]
+		})
+		if len(sources) > 0 {
+			lines = append(lines, "Shared metrics · "+strings.Join(sources, ", "),
+				fmt.Sprintf("First %d distinct host metrics per dashboard in layout order", caps.MaxProjectedMetrics),
+				"Direct sources only · preview does not load them")
+		}
 	}
 	for _, dest := range mod.DashboardDestinations(m) {
+		if link, ok := linkedDestination(mod.DestinationID(dest)); ok && review.unavailable[link] {
+			continue
+		}
 		if counts.totals["link:"+dest] > 0 {
 			label, _ := mod.DestinationLabel(mod.DestinationID(dest))
 			lines = append(lines, "Opens · "+label)
