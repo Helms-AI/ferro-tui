@@ -3,9 +3,14 @@ package studio
 import (
 	"regexp"
 	"strings"
+
+	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
 )
 
-var namedDockPhrase = regexp.MustCompile(`(?i)^(?:please +)?move +(?:the +)?chat +(?:pane +)?(?:(?:to +the +)?(left|right) +of|(above|below|underneath)) +(?:the +)?(project|tools|output|diagnostics|source|status|review)(?: +pane)?\.?$`)
+const dockPrefix = `(?i)^(?:please +)?move +(?:the +)?chat +(?:pane +)?(?:(?:to +the +)?(left|right) +of|(above|below|underneath)) +(?:the +)?`
+
+var modDockStart = regexp.MustCompile(dockPrefix + `(dashboard|workflow)(?:\s+|[:;,!?.]|$)`)
+var namedDockPhrase = regexp.MustCompile(dockPrefix + `(project|tools|output|diagnostics|source|status|review)(?: +pane)?\.?$`)
 
 type dockTarget struct {
 	node    *node
@@ -13,11 +18,35 @@ type dockTarget struct {
 	binding paneBinding
 }
 
-func (w *workspace) visibleDockTarget(kind string) (dockTarget, int, string) {
+type dockMod struct {
+	name   string
+	schema int
+	ref    libraryRef
+}
+
+func (w *workspace) visibleDockTarget(kind string, selector *dockMod) (dockTarget, int, string) {
+	var e *mod.Entry
+	if selector != nil {
+		const missing = "Choose an enabled dashboard or render-only workflow · F9 to browse"
+		entry, err := w.uniqueModSource(selector.name, missing)
+		if err != nil {
+			return dockTarget{}, -1, err.Error()
+		}
+		if w.bindingEntry(entry.ID, entry.Path, selector.schema) != entry || !entry.Current() || (selector.ref.id != "" && !selector.ref.matches(entry)) {
+			return dockTarget{}, -1, missing
+		}
+		e = entry
+		selector.ref = libraryRef{e.Name, e.ID, e.Path, e.Digest}
+	}
+
 	var target dockTarget
 	index := -1
 	for _, t := range w.layout.tiles(w.frame.area, w.focus) {
-		if t.pane.Pane != kind {
+		if e != nil {
+			if !(t.pane.Pane == "mod" && t.pane.Mod == e.ID) && w.boundForm(t.pane) != e && w.boundDashboard(t.pane) != e {
+				continue
+			}
+		} else if t.pane.Pane != kind {
 			continue
 		}
 		if index >= 0 {
@@ -27,7 +56,7 @@ func (w *workspace) visibleDockTarget(kind string) (dockTarget, int, string) {
 		if binding.Disabled {
 			continue
 		}
-		target = dockTarget{t.pane, kind, binding}
+		target = dockTarget{t.pane, t.pane.Pane, binding}
 		index = t.index
 	}
 	if index < 0 {
@@ -38,8 +67,21 @@ func (w *workspace) visibleDockTarget(kind string) (dockTarget, int, string) {
 
 func (w *workspace) namedChatDock(text string) bool {
 	m := namedDockPhrase.FindStringSubmatch(strings.TrimSpace(text))
+	var selector *dockMod
 	if m == nil {
-		return false
+		m = modDockStart.FindStringSubmatch(strings.TrimSpace(text))
+		if m == nil {
+			return false
+		}
+		name, _, err := namedModRequest(text, modDockStart, "Move Chat below workflow Daily")
+		if err != nil {
+			w.notice = err.Error()
+			return true
+		}
+		selector = &dockMod{name: name, schema: mod.FormCapabilities().SchemaVersion}
+		if strings.EqualFold(m[3], "dashboard") {
+			selector.schema = mod.DashboardCapabilities().SchemaVersion
+		}
 	}
 	if w.active().Pane != "chat" || w.menu != "" || w.confirm != nil || w.pointer.dock != nil || w.zoom || w.frame.area.w <= 0 {
 		w.notice = "Show Chat and the target pane first"
@@ -55,12 +97,12 @@ func (w *workspace) namedChatDock(text string) bool {
 	case "diagnostics":
 		kind = "output"
 	}
-	target, to, problem := w.visibleDockTarget(kind)
+	target, to, problem := w.visibleDockTarget(kind, selector)
 	if problem != "" {
 		w.notice = problem
 		return true
 	}
-	d := &dockIntent{source: w.active(), from: w.focus, to: to, side: side, keyboard: true, request: w.draft.text(), target: target}
+	d := &dockIntent{source: w.active(), from: w.focus, to: to, side: side, keyboard: true, request: w.draft.text(), target: target, selector: selector}
 	if plan := d.plan(w); plan.blocked != "" {
 		w.notice = plan.blocked
 		return true

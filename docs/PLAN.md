@@ -43,6 +43,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Contextual revisions](MOD-DASHBOARDS.md#edit-the-dashboard-in-front-of-you) | Saved Mod identity and visible pane bindings | Edit a focused dashboard by verified identity and preserve its pane after approval |
 | [Local dashboard templates](MOD-DASHBOARDS.md#start-with-a-local-template) | Dashboard contract and draft history | Preview, review and register a fresh declarative template offline |
 | Extend a saved board from a reply table | Reply picker and verified board revision | Add one named searchable table, undo the insertion and review the exact change before saving. |
+| Dock Chat against a visible Mod | Named docking and verified Mod registrations | Resolve one visible dashboard or render-only workflow by name or ID and recheck its file and binding before placement |
 | Move Chat and diagnostics together | Validated docking and reversible pane order | Review one compound placement, reuse Output when available and restore prior geometry and live state with one undo.
 | Dock Chat beside a named pane | Live layout validation and reversible docking | Preview a specific visible target, reject ambiguous or changed targets and undo the placement.
 | Edit a saved workflow from Chat | Verified workflow identity and draft revisions | Preview field edits directly, keep unrecognized requests editable and review the exact change before saving.
