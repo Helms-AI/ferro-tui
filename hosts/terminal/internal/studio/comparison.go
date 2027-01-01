@@ -196,7 +196,7 @@ func (w *workspace) previewQuestion() {
 		return
 	}
 	var selectedStamps map[string]sourceStamp
-	if w.active().Pane == "chat" {
+	if w.active().Pane == "chat" && !w.binding(w.active()).active() {
 		selectedStamps = w.chat.files
 	}
 	files, ok := w.resolveFiles(q.text, selectedStamps)
@@ -209,7 +209,7 @@ func (w *workspace) previewQuestion() {
 			return
 		}
 		if f.roster != nil {
-			if !slices.Equal(f.roster, w.agents) || !w.canAskAgents() {
+			if !slices.Equal(f.roster, w.agents) || !w.comparisonAvailable(f) {
 				w.notice = "Agents changed · reopen the question"
 				return
 			}

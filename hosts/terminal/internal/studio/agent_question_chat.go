@@ -76,7 +76,7 @@ func (w *workspace) openQuestionEditor(selected map[string]bool, source *questio
 		f := &w.parallel.form
 		f.selected = selected
 		f.include = f.source != nil
-		if w.active().Pane == "chat" && (source == nil || source.component == 0) {
+		if w.active().Pane == "chat" && !w.binding(w.active()).active() && (source == nil || source.component == 0) {
 			f.original = w.draft.text()
 		}
 		f.roster = slices.Clone(w.agents)

@@ -10,11 +10,12 @@ const taskListMenu = "Project tasks"
 const taskActionsMenu = "Task actions"
 
 type taskSelection struct {
-	scope    mod.TaskScope
-	board    libraryRef
-	row      mod.TaskSnapshot
-	draft    string
-	fromChat bool
+	boundPane string
+	scope     mod.TaskScope
+	board     libraryRef
+	row       mod.TaskSnapshot
+	draft     string
+	fromChat  bool
 }
 
 func (w *workspace) browseTasks(text string) bool {
@@ -55,6 +56,9 @@ func (w *workspace) openTaskList(e *mod.Entry, fromChat bool, scope mod.TaskScop
 		return
 	}
 	target := taskSelection{scope: scope, board: libraryRef{e.Name, e.ID, e.Path, e.Digest}, draft: w.draft.text(), fromChat: fromChat}
+	if !fromChat && w.binding(w.active()).active() {
+		target.boundPane = w.active().Pane
+	}
 	if len(tasks) == 0 {
 		w.enterTask(target, "")
 		w.notice = "Add a task first"
@@ -103,7 +107,7 @@ func (w *workspace) chooseTask(s taskSelection) {
 	if s.row.Status != "To do" {
 		add("Reopen task", mod.TaskReopen)
 	}
-	if _, err := w.questionTargets(nil); err == nil && w.canAskAgents() && w.taskOriginCurrent(s) {
+	if _, err := w.questionTargets(nil); err == nil && w.canAskAboutTasks(s) {
 		index := len(rows)
 		rows = append(rows, option{"Ask agents", "Review", func() {
 			if current(index) {
