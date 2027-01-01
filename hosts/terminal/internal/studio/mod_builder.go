@@ -606,9 +606,12 @@ func (w *workspace) stageNewMod(menu, requestedName string) {
 	named := requestedName != ""
 	if named {
 		name = requestedName
-	} else if m.SchemaVersion == dashboardSchema {
-		suggested := suggestedDashboardName(name, w.mods.entries)
+	} else {
+		suggested := suggestedModName(name, w.mods.entries)
 		named = suggested != name
+		if named {
+			m.Title = suggested
+		}
 		name = suggested
 	}
 	folder := w.prefs.ModDirectory
