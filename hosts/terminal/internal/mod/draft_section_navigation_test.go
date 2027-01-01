@@ -77,3 +77,26 @@ func TestDraftSectionKeepsExistingDuplicateNavigation(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestLauncherConflictsFollowIncomingOrder(t *testing.T) {
+	initial := removalPreview(t, []mod.Component{
+		{Kind: "navigate", Value: "dashboards.saved"},
+		{Kind: "navigate", Value: "themes.preview"},
+		{Kind: "navigate", Value: "layouts.saved"},
+	})
+	var draft mod.Draft
+	future := draftForm("Later")
+	if draft.Push(initial) != nil || draft.Push(future) != nil || !draft.Undo() {
+		t.Fatal("invalid history fixture")
+	}
+	err := draft.AddDashboardSection("Workspace launcher")
+	if err == nil || err.Error() != "Duplicate link to Saved layouts · keep only one" {
+		t.Errorf("expected the first conflict in launcher order, got %v", err)
+	}
+	if got, ok := draft.Current(); !ok || !reflect.DeepEqual(got, initial) || draft.Revision() != 3 || !draft.Redo() {
+		t.Fatal("rejection changed history")
+	}
+	if got, _ := draft.Current(); !reflect.DeepEqual(got, future) {
+		t.Fatal("rejection changed the next draft")
+	}
+}

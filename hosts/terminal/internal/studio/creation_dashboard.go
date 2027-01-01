@@ -59,13 +59,17 @@ func (review dependencyReview) dashboardReviewDetails(m mod.Manifest) []string {
 				"Direct sources only · preview does not load them")
 		}
 	}
-	for _, dest := range mod.DashboardDestinations(m) {
-		if link, ok := linkedDestination(mod.DestinationID(dest)); ok && review.unavailable[link] {
+	seen := make(map[mod.DestinationID]bool)
+	for dest := range m.NavigationLinks() {
+		if seen[dest] {
 			continue
 		}
-		if counts.totals["link:"+dest] > 0 {
-			label, _ := mod.DestinationLabel(mod.DestinationID(dest))
-			lines = append(lines, "Opens · "+dashboardLinkLabels(mod.DestinationID(dest), label, "").surface)
+		seen[dest] = true
+		if link, ok := linkedDestination(dest); ok && review.unavailable[link] {
+			continue
+		}
+		if label, ok := mod.DestinationLabel(dest); ok {
+			lines = append(lines, "Opens · "+dashboardLinkLabels(dest, label, "").surface)
 		}
 	}
 	if len(lines) == 0 {

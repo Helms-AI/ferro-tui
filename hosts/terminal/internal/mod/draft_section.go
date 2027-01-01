@@ -79,20 +79,16 @@ func (d *Draft) appendSection(current Manifest, title string, view []Component, 
 // Existing dashboards may repeat links. Only reject repetitions introduced
 // by the new section, so its links can be edited by destination afterward.
 func checkSectionLinks(current, incoming []Component) error {
-	section := Manifest{View: incoming}
-	for _, value := range DashboardDestinations(section) {
-		found, multiple := section.findComponent(func(n *Component) bool {
-			return n.Kind == dashboardNavigate && n.Value == value
-		})
-		if !multiple && found.siblings == nil {
-			continue
-		}
-		if multiple || hasDashboardComponent(current, func(n Component) bool {
-			return n.Kind == dashboardNavigate && n.Value == value
-		}) {
-			label, _ := DestinationLabel(DestinationID(value))
+	seen := make(map[DestinationID]bool, len(incoming))
+	for id := range (Manifest{View: current}).NavigationLinks() {
+		seen[id] = true
+	}
+	for id := range (Manifest{View: incoming}).NavigationLinks() {
+		if seen[id] {
+			label, _ := DestinationLabel(id)
 			return errors.New("Duplicate link to " + label + " · keep only one")
 		}
+		seen[id] = true
 	}
 	return nil
 }

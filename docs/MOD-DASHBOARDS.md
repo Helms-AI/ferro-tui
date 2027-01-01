@@ -39,6 +39,8 @@ Ask **Build a workspace launcher** or choose **Workspace launcher** from **Show 
 
 Press **Tab** and type **Remove the link to Agent activity**. Try **Add a link to theme Cobalt** to include a specific palette. Use **Ctrl+Z** and **Ctrl+Y** to compare revisions. Type **Keep as My desk** and review the destinations before saving. Activating a saved link opens its host screen. You still choose whether to apply a palette or switch layouts.
 
+The review lists each available destination once, where it first appears in the draft, including links inside tabs. When you add a section, Ferro reports the first duplicate it encounters in the incoming section and preserves the current draft and redo history.
+
 ## Create a project board
 
 Say `Build a project management workspace` or select **Project board** from `Show Mod commands`. This local dashboard starts with three tabs. **w** opens Work with the Git branch and saved workflows. **a** shows agent activity and a shortcut to ask agents. **c** shows check, test and build status with a Runs link and a test button.
