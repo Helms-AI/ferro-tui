@@ -43,6 +43,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Contextual revisions](MOD-DASHBOARDS.md#edit-the-dashboard-in-front-of-you) | Saved Mod identity and visible pane bindings | Edit a focused dashboard by verified identity and preserve its pane after approval |
 | [Local dashboard templates](MOD-DASHBOARDS.md#start-with-a-local-template) | Dashboard contract and draft history | Preview, review and register a fresh declarative template offline |
 | Extend a saved board from a reply table | Reply picker and verified board revision | Add one named searchable table, undo the insertion and review the exact change before saving. |
+| Name a dashboard and choose its starting point | Shared template picker and verified dashboard snapshots | Search bundled and eligible saved views. Reject changed sources and drafts before opening an independent preview. |
 | Match link review to the draft | Ordered dashboard traversal | List each available destination once in preview order. Flag the first conflicting shortcut encountered during composition. |
 | Build a workspace launcher | Dashboard starters and host navigation | Preview and edit six local shortcuts offline, then inspect all targets before registration. |
 | Open layouts from a dashboard | Host navigation and saved layouts | Filter, inspect and switch layouts without consuming an unrelated Chat draft. |
