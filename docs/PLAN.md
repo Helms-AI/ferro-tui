@@ -52,6 +52,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Metric catalog](MOD-DASHBOARDS.md#add-a-metric-by-its-display-name) | Schema 2 bindings and host observations | Recognize compact and discovery names for the same live metric |
 | [Design rollback](MOD-DASHBOARDS.md#preview-a-previous-design) | Session history and revision review | Compare the prior view with the installed design before applying it |
 | [Local request routing](MOD-DASHBOARDS.md#keep-dashboard-requests-local) | Chat command detection and follow-up editor | Keep local requests out of queued messages and preserve attachments on missing dashboards |
+| [Template requests in Chat](MOD-DASHBOARDS.md#start-a-template-transfer-from-chat) | File picker, reviewed export and local request classification | Stage paths without opening or writing files on Chat submission |
 | [Template export](MOD-DASHBOARDS.md#export-a-reusable-template) | Verified saved dashboard and portable template validation | Create a reusable local file after review without overwriting another file |
 | [Portable template files](MOD-DASHBOARDS.md#open-a-local-template-file) | Bounded local reads and schema 2 validation | Preview a reusable library without installation |
 | [Saved dashboard picker](MOD-DASHBOARDS.md#find-saved-dashboards) | Catalog snapshots and Manage Mod | Find available dashboards by name or ID without retargeting a stale selection |
