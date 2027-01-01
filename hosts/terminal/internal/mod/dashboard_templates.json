@@ -1,0 +1,58 @@
+[
+  {
+    "title": "Project Pulse",
+    "view": [
+      {
+        "kind": "group",
+        "value": "horizontal",
+        "children": [
+          {"kind": "metric", "binding": "run.build"},
+          {"kind": "metric", "binding": "run.test"}
+        ]
+      },
+      {"kind": "button", "action": "test"}
+    ]
+  },
+  {
+    "title": "Tool Readiness",
+    "view": [
+      {
+        "kind": "group",
+        "value": "horizontal",
+        "children": [
+          {"kind": "metric", "binding": "tools.ready"},
+          {"kind": "metric", "binding": "workspace.files"}
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Quality Checks",
+    "view": [
+      {
+        "kind": "group",
+        "value": "horizontal",
+        "children": [
+          {"kind": "metric", "binding": "run.check"},
+          {"kind": "button", "action": "check"}
+        ]
+      },
+      {
+        "kind": "group",
+        "value": "horizontal",
+        "children": [
+          {"kind": "metric", "binding": "run.test"},
+          {"kind": "button", "action": "test"}
+        ]
+      },
+      {
+        "kind": "group",
+        "value": "horizontal",
+        "children": [
+          {"kind": "metric", "binding": "run.build"},
+          {"kind": "button", "action": "build"}
+        ]
+      }
+    ]
+  }
+]

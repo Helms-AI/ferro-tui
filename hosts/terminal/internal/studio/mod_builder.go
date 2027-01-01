@@ -86,6 +86,11 @@ func (w *workspace) startBuilder(text string) bool {
 }
 
 func (w *workspace) reviewBuilder() {
+	provider := w.provider()
+	if provider.ID == "" {
+		w.notice = "Edits need an agent · Ctrl+S to keep"
+		return
+	}
 	b := &w.mods.builder
 	instruction := strings.TrimSpace(b.instruction.text())
 	if parts := builderDestination.FindStringSubmatch(instruction); parts != nil {
@@ -105,7 +110,6 @@ func (w *workspace) reviewBuilder() {
 		w.notice = err.Error()
 		return
 	}
-	provider := w.provider()
 	b.request = agent.Request{Prompt: prompt, Provider: provider, Model: w.prefs.Models[provider.ID], Effort: w.prefs.requestEffort(provider.ID)}
 	b.issue = nil
 	b.base = b.history.Revision()

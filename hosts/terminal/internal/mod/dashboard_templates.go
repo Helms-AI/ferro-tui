@@ -1,0 +1,53 @@
+package mod
+
+import (
+	_ "embed"
+	"errors"
+	"fmt"
+	"strings"
+)
+
+//go:embed dashboard_templates.json
+var dashboardTemplateSource string
+
+// Templates describe only the view. The host derives the command list and
+// assigns preview identity through the same validation used for Chat designs.
+type dashboardTemplate struct {
+	Title string      `json:"title"`
+	View  []Component `json:"view"`
+}
+
+type dashboardTemplateSet []dashboardTemplate
+
+// DashboardTemplates returns independent, unregistered previews in menu order.
+func DashboardTemplates() ([]Manifest, error) {
+	return decodeDashboardTemplates([]byte(dashboardTemplateSource))
+}
+
+func decodeDashboardTemplates(raw []byte) ([]Manifest, error) {
+	if len(raw) > sourceLimit {
+		return nil, errors.New("dashboard templates exceed 16 KiB")
+	}
+	var templates dashboardTemplateSet
+	if err := decode(raw, &templates); err != nil {
+		return nil, err
+	}
+	if len(templates) == 0 {
+		return nil, errors.New("no dashboard templates available")
+	}
+	seen := make(map[string]bool, len(templates))
+	previews := make([]Manifest, 0, len(templates))
+	for i, t := range templates {
+		m, err := Dashboard(t.Title, t.View)
+		if err != nil {
+			return nil, fmt.Errorf("dashboard template %d · %w", i+1, err)
+		}
+		key := strings.ToLower(strings.TrimSpace(m.Title))
+		if seen[key] {
+			return nil, errors.New("dashboard template titles must be unique")
+		}
+		seen[key] = true
+		previews = append(previews, m)
+	}
+	return previews, nil
+}

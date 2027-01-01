@@ -24,6 +24,7 @@ type modEvent struct {
 	err       error
 }
 type modWorkspace struct {
+	templates                         []mod.Manifest
 	index                             modIndex
 	builder                           modBuilder
 	openTarget                        *savedMod

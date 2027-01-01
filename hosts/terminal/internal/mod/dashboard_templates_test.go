@@ -1,0 +1,94 @@
+package mod
+
+import (
+	"reflect"
+	"slices"
+	"strings"
+	"testing"
+)
+
+func TestDashboardTemplates(t *testing.T) {
+	templates, err := DashboardTemplates()
+	if err != nil || len(templates) != 3 {
+		t.Fatalf("wanted three ready dashboards, got %d and %v", len(templates), err)
+	}
+	expected := []struct {
+		title             string
+		bindings, actions []string
+	}{
+		{"Project Pulse", []string{"run.build", "run.test"}, []string{"test"}},
+		{"Tool Readiness", []string{"tools.ready", "workspace.files"}, []string{"render"}},
+		{"Quality Checks", []string{"run.check", "run.test", "run.build"}, []string{"check", "test", "build"}},
+	}
+	var draft Draft
+	for i, template := range templates {
+		want := expected[i]
+		if template.Title != want.title || template.SchemaVersion != 2 {
+			t.Fatalf("template %d: %s, v%d", i, template.Title, template.SchemaVersion)
+		}
+		if err := draft.Push(template); err != nil {
+			t.Fatalf("%s invalid preview: %v", template.Title, err)
+		}
+		var bindings, actions []string
+		var visit func([]Component)
+		visit = func(nodes []Component) {
+			for _, node := range nodes {
+				if node.Binding != "" {
+					bindings = append(bindings, node.Binding)
+				}
+				visit(node.Children)
+			}
+		}
+		visit(template.View)
+		for _, cmd := range template.Commands {
+			if cmd.Program != "" || cmd.Args != nil || cmd.SHA256 != "" {
+				t.Fatalf("executable in %s", want.title)
+			}
+			actions = append(actions, cmd.Action)
+		}
+		if !slices.Equal(bindings, want.bindings) || !slices.Equal(actions, want.actions) {
+			t.Errorf("%s has bindings %v and actions %v", template.Title, bindings, actions)
+		}
+	}
+}
+
+func TestDashboardTemplatesIndependent(t *testing.T) {
+	first, err := DashboardTemplates()
+	if err != nil || len(first) == 0 || len(first[0].View) == 0 || len(first[0].View[0].Children) == 0 || len(first[0].Commands) == 0 {
+		t.Fatal("missing live metrics or buttons", err)
+	}
+	expected := copyPreview(first[0])
+	first[0].Title = "Altered"
+	first[0].View[0].Children[0].Binding = "private"
+	first[0].Commands[0].Action = "exec"
+	next, err := DashboardTemplates()
+	if err != nil || len(next) == 0 || !reflect.DeepEqual(next[0], expected) {
+		t.Fatal("caller mutated a subsequent preview", err)
+	}
+}
+
+func TestDashboardTemplatesStrict(t *testing.T) {
+	const good = `{"title":"Available","view":[{"kind":"text","value":"Hello"}]}`
+	valid, err := decodeDashboardTemplates([]byte("[" + good + "]"))
+	if err != nil || len(valid) != 1 || valid[0].Title != "Available" {
+		t.Errorf("valid source failed: %v", err)
+	}
+	for name, raw := range map[string]string{
+		"empty":                  "[]",
+		"null":                   "null",
+		"trailing":               "[" + good + "] true",
+		"duplicate property":     `[{"title":"A","Title":"B","view":[{"kind":"button","action":"check"}]}]`,
+		"unknown property":       `[{"title":"A","view":[{"kind":"button","action":"check","program":"run"}]}]`,
+		"manifest fields":        `[{"title":"A","view":[{"kind":"button","action":"check"}],"commands":[]}]`,
+		"invalid later template": "[" + good + `,{"title":"B","view":[{"kind":"button","action":"exec"}]}]`,
+		"duplicate title":        "[" + good + "," + good + "]",
+		"over limit":             "[" + good + "]" + strings.Repeat(" ", sourceLimit),
+	} {
+		t.Run(name, func(t *testing.T) {
+			templates, err := decodeDashboardTemplates([]byte(raw))
+			if err == nil || templates != nil {
+				t.Fatal("invalid template source returned a partial catalog")
+			}
+		})
+	}
+}
