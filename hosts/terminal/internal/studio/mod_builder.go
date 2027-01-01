@@ -74,10 +74,32 @@ type modBuilder struct {
 	base          uint64
 }
 
-// Revision is monotonic, including undo. Only the initial saved
-// dashboard can close without losing design history or form input.
-func (b *modBuilder) originalDashboard() bool {
-	return b.original != nil && b.original.SchemaVersion == dashboardSchema && b.history.Revision() == 1
+// Revision advances on undo and redo, even when the design looks unchanged.
+func (b *modBuilder) originalDesign() bool {
+	return b.original != nil && b.history.Revision() == 1 &&
+		(b.original.SchemaVersion == dashboardSchema || b.original.SchemaVersion == formSchema)
+}
+
+func (b *modBuilder) canCloseOriginal() bool {
+	if !b.originalDesign() || len(b.instruction.runes) != 0 || len(b.turns) != 0 || b.issue != nil {
+		return false
+	}
+	if b.original.SchemaVersion == dashboardSchema {
+		return true
+	}
+	// Painting updates the preview's last rendered answers. Compare its
+	// editors directly with the saved defaults, independent of live panes.
+	f := b.preview.form
+	if f == nil || len(f.fields) != len(b.original.Fields) {
+		return false
+	}
+	for _, field := range b.original.Fields {
+		input := f.fields[field.ID]
+		if input == nil || f.kinds[field.ID] != field.Kind || input.text() != field.Initial() {
+			return false
+		}
+	}
+	return true
 }
 
 func (b *modBuilder) stop() {
@@ -257,7 +279,7 @@ func (w *workspace) builderKey(k *tcell.EventKey) {
 			b.stop()
 		case b.focus:
 			b.focus = false
-		case b.originalDashboard() && len(b.instruction.runes) == 0 && len(b.turns) == 0 && b.issue == nil:
+		case b.canCloseOriginal():
 			*b = modBuilder{}
 			w.menuAt("")
 		case b.history.Revision() > 0:

@@ -124,7 +124,7 @@ func (w *workspace) drawBuilder(p painter) {
 			}
 			v := &b.preview
 			label := version
-			if label == "" && b.originalDashboard() {
+			if label == "" && b.originalDesign() {
 				label = "Original"
 			}
 			if label == "" {

@@ -45,9 +45,19 @@ func TestEditMyStatusForm(t *testing.T) {
 	if b.preview.form == nil || b.preview.form.fields["who"].text() != "" || b.preview.form.result != "" || b.request.Prompt != "" || b.replies != nil {
 		t.Fatal("Status answer leaked or request dispatched")
 	}
+	keyboard(w, tcell.KeyTab)
+	keyboard(w, tcell.KeyDown)
+	w.paint(screen)
+	if shown := screenText(screen); !strings.Contains(shown, "Original · "+e.Title) || strings.Contains(shown, "private-answer") {
+		t.Error("expected the original form without the live Status answer")
+	}
 	keyboard(w, tcell.KeyEscape)
-	if b.stage == builderDiscard {
-		typeText(w, "y")
+	if w.menu != builderMenu || b.focus || b.stage != builderChat {
+		t.Fatal("expected Escape to return to the instruction")
+	}
+	keyboard(w, tcell.KeyEscape)
+	if w.menu != "" || b.original != nil || b.history.Revision() != 0 {
+		t.Fatal("untouched form did not close directly", w.menu, b.stage)
 	}
 	w.paint(screen)
 	if current := w.paintedStatusForm(w.layout.B, &e); w.menu != "" || current != form || current.fields["who"].text() != "private-answer" || current.result != result || !e.Current() {
