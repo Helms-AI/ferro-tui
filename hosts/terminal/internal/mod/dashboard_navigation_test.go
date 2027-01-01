@@ -14,6 +14,7 @@ func TestDashboardNavigation(t *testing.T) {
 		{Kind: "navigate", Value: "dashboards.saved"},
 		{Kind: "navigate", Value: "agents.menu"},
 		{Kind: "navigate", Value: "workflows.saved"},
+		{Kind: "navigate", Value: "runs.menu"},
 	}}}
 	m, err := mod.Dashboard("Library", view)
 	if err != nil {
@@ -29,6 +30,7 @@ func TestDashboardNavigation(t *testing.T) {
 		{Depth: 1, Label: "Saved dashboards", Detail: "Navigation"},
 		{Depth: 1, Label: "Agents", Detail: "Navigation"},
 		{Depth: 1, Label: "Saved workflows", Detail: "Navigation"},
+		{Depth: 1, Label: "Runs", Detail: "Navigation"},
 	}
 	if err != nil || !reflect.DeepEqual(outline, want) {
 		t.Fatalf("outline %v: %v", outline, err)
@@ -40,10 +42,10 @@ func TestDashboardNavigation(t *testing.T) {
 }
 
 func TestDashboardNavigationClosedVocabulary(t *testing.T) {
-	for _, value := range []string{"", "MODS.PAUSED", "agents.running", "agents.menu ", "workflows.saved ", "WORKFLOWS.SAVED", "mods.paused ", "/private/file", "https://private", "build", "mods.paused\x1b"} {
+	for _, value := range []string{"", "MODS.PAUSED", "agents.running", "agents.menu ", "workflows.saved ", "WORKFLOWS.SAVED", "runs.menu ", "RUNS.MENU", "mods.paused ", "/private/file", "https://private", "build", "mods.paused\x1b"} {
 		_, err := mod.Dashboard("Library", []mod.Component{{Kind: "navigate", Value: value}})
 		var problem *mod.DashboardCompatibilityError
-		if !errors.As(err, &problem) || problem.Error() != "view[0].value · unknown dashboard destination · choose mods.paused, dashboards.saved, agents.menu, workflows.saved" {
+		if !errors.As(err, &problem) || problem.Error() != "view[0].value · unknown dashboard destination · choose mods.paused, dashboards.saved, agents.menu, workflows.saved, runs.menu" {
 			t.Fatalf("unexpected diagnostic: %v", err)
 		}
 	}
@@ -61,6 +63,7 @@ func TestDestinationLabels(t *testing.T) {
 		mod.DestinationSavedDashboards: "Saved dashboards",
 		mod.DestinationAgents:          "Agents",
 		mod.DestinationSavedWorkflows:  "Saved workflows",
+		mod.DestinationRuns:            "Runs",
 		"unknown":                      "",
 	} {
 		if label, ok := mod.DestinationLabel(id); label != want || ok != (want != "") {

@@ -42,6 +42,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Dashboard discovery](MOD-DASHBOARDS.md) | Versioned dashboard contract | Search examples offline and edit one in Chat before provider review |
 | [Contextual revisions](MOD-DASHBOARDS.md#edit-the-dashboard-in-front-of-you) | Saved Mod identity and visible pane bindings | Edit a focused dashboard by verified identity and preserve its pane after approval |
 | [Local dashboard templates](MOD-DASHBOARDS.md#start-with-a-local-template) | Dashboard contract and draft history | Preview, review and register a fresh declarative template offline |
+| Test monitor | Public suite outcome, Runs navigation and reviewed test action | Build locally, inspect status and open the reports without adding logs to the dashboard. |
 | Review Mod Chat access locally | Version-bound descriptions and registry consent | Show shared details before granting, confirm revocation separately and reject changes since review. |
 | Compose a workflow dashboard | Filtered catalog snapshot and typed workflow links | Mark forms across searches, revalidate selected sources and preview links in selection order. |
 | Clarify blank workflow inputs | Draft-only field labels and bounded template expansion | Show where values go while editing, preserve real answers and reject oversized renders before joining them. |

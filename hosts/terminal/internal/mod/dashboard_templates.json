@@ -90,6 +90,14 @@
         {"kind": "metric", "binding": "mods.disabled"},
         {"kind": "navigate", "value": "mods.paused"}
       ]
+    },
+    {
+      "title": "Test monitor",
+      "view": [
+        {"kind": "metric", "binding": "run.test"},
+        {"kind": "navigate", "value": "runs.menu"},
+        {"kind": "button", "action": "test"}
+      ]
     }
   ]
 }

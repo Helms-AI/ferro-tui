@@ -107,12 +107,14 @@ The `view` array holds 1–64 components across the entire tree, up to six level
 | `metric` | One read-only `binding` from the list below. |
 | `list` | `rows` contains 1–32 single-cell arrays, such as `[["Plan"],["Ship"]]`. |
 | `table` | `columns` contains 1–8 nonempty names up to 80 bytes each. Supply 1–32 `rows` of matching width. |
-| `navigate` | Set `value` to `mods.paused`, `dashboards.saved`, `agents.menu`, `workflows.saved` or `workflow:<id>`. Ferro supplies the label. |
+| `navigate` | Set `value` to `mods.paused`, `dashboards.saved`, `agents.menu`, `workflows.saved`, `runs.menu` or `workflow:<id>`. Ferro supplies the label. |
 | `button` | One `action` from the command table below. |
 
 List and table cells are single-line strings up to 160 bytes each.
 
 ### Metrics
+
+Ask **Build a test monitor** or **Add a panel showing failing tests**. The panel shows the latest public test run outcome for this workspace. It reports the suite status only. Choose **Runs** for recent reports or **Run tests** to review a new run. Previews cannot start tests. Add the same history link elsewhere with **Add a link to Runs**.
 
 Ask “Build a Mod health dashboard” for a local preview. To add one count to a saved dashboard, try “Edit dashboard Pulse: Add paused Mods”. Ask “Which Mods are paused?” to find a specific registration.
 
