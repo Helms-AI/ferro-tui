@@ -19,6 +19,8 @@ func (w *workspace) markingLibrary() bool {
 }
 
 type modLauncher struct {
+	review  []option
+	back    int
 	tabs    bool
 	request string
 	marked  []libraryRef

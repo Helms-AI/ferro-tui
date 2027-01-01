@@ -103,6 +103,9 @@ func (w *workspace) selectProvider(id string) {
 	w.persist()
 }
 func (w *workspace) options() []option {
+	if w.reviewingMarks() {
+		return w.mods.launcher.review
+	}
 	if c := w.choiceProvider; c.setting != "" && w.menu == c.title() {
 		return w.providerChoices(c)
 	}
@@ -345,6 +348,9 @@ func (w *workspace) options() []option {
 	return rows
 }
 func (w *workspace) filterMenu() bool {
+	if w.reviewingMarks() {
+		return false
+	}
 	return (w.menu == dependenciesMenu && len(w.mods.formChoices) > 0) || w.menu == planPickerMenu || w.menu == contributionGuide || w.menu == menuContributions || w.menu == shortcutGuide || w.menu == "Mods" || w.menu == projectFilesMenu || w.menu == replyTablesMenu || w.menu == tableColumnMenu || w.menu == tableValueMenu || w.menu == tableSearchMenu || w.menu == taskListMenu || (w.menu == pausedModsMenu && len(w.mods.pausedRefs) > 0) || w.menu == templatePackMenu || (w.libraryMenu() && len(w.mods.library) > 0) || w.menu == savedLayoutsMenu || w.menu == contractGuide || w.menu == modGuideMenu || w.menu == formGuide || w.menu == dashboardGuide || w.menu == "Commands" || w.menu == "Open file" || w.menu == "Open beside" || w.menu == promptMenu
 }
 func (w *workspace) agentName() string {

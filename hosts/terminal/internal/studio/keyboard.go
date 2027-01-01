@@ -243,6 +243,9 @@ func (w *workspace) key(k *tcell.EventKey) {
 	if !bound && w.menu == "" && w.active().Pane == "chat" && w.active().local().finder == nil && w.completeKey(k) {
 		return
 	}
+	if w.markOrderKey(key) {
+		return
+	}
 	if key == tcell.KeyEscape {
 		switch {
 		case w.menu == dependenciesMenu && w.mods.dependencies != nil && w.mods.dependencies.parent != nil:
