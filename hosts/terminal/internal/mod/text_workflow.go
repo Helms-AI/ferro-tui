@@ -24,7 +24,7 @@ func TextWorkflow(title string, labels []string) (Manifest, error) {
 			return Manifest{}, err
 		}
 		m = next
-		m.Template += fieldLine(name, placeholder)
+		m.Template += "\n\n" + fieldLine(name, placeholder)
 	}
 	var draft Draft
 	if err := draft.Push(m); err != nil {
