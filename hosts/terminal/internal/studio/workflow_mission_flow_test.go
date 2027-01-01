@@ -11,7 +11,8 @@ import (
 	"github.com/gdamore/tcell/v2"
 )
 
-func TestWorkflowMissionFromChat(t *testing.T) {
+func renderedMission(t *testing.T) (*workspace, mod.Entry, string, *atomic.Int32) {
+	t.Helper()
 	m, err := mod.PromptWorkflow("Plan offline search")
 	if err != nil {
 		t.Fatal(err)
@@ -34,14 +35,13 @@ func TestWorkflowMissionFromChat(t *testing.T) {
 	if !strings.Contains(brief, "@missing.ferro") {
 		t.Fatal("expected rendered Daily brief", w.notice)
 	}
-	keyboard(w, tcell.KeyF2)
-	const request = "Plan a mission with Codex and Claude Code using workflow Daily"
-	w.draft.set(request)
-	w.attachment = "private notes"
-	w.history = []turn{{who: "You", body: "private history"}}
-	keyboard(w, tcell.KeyEnter)
+	return w, saved, brief, &calls
+}
+
+func checkMissionReview(t *testing.T, w *workspace, brief string, calls *atomic.Int32) {
+	t.Helper()
 	f := w.parallel.form
-	if w.menu != "Ask agents" || !w.localDashboardRequest(request) || w.confirm != nil || !f.selected["codex"] || !f.selected["claude"] || calls.Load() != 0 {
+	if w.menu != "Ask agents" || w.confirm != nil || !f.selected["codex"] || !f.selected["claude"] || calls.Load() != 0 {
 		t.Fatal("expected unsent two-agent mission editor", w.menu, w.notice)
 	}
 	prompt := w.query.text()
@@ -60,6 +60,20 @@ func TestWorkflowMissionFromChat(t *testing.T) {
 		t.Fatal("cancel lost edited question or brief")
 	}
 	keyboard(w, tcell.KeyEscape)
+}
+
+func TestWorkflowMissionFromChat(t *testing.T) {
+	w, saved, brief, calls := renderedMission(t)
+	keyboard(w, tcell.KeyF2)
+	const request = "Plan a mission with Codex and Claude Code using workflow Daily"
+	w.draft.set(request)
+	w.attachment = "private notes"
+	w.history = []turn{{who: "You", body: "private history"}}
+	keyboard(w, tcell.KeyEnter)
+	if !w.localDashboardRequest(request) {
+		t.Fatal("mission escaped local routing")
+	}
+	checkMissionReview(t, w, brief, calls)
 	if w.menu != "" || w.draft.text() != request || w.attachment != "private notes" || len(w.history) != 1 || calls.Load() != 0 || w.parallel.busy() || w.busy != "" || !saved.Current() {
 		t.Fatal("cancel dispatched work or changed the original Chat or workflow", w.notice)
 	}

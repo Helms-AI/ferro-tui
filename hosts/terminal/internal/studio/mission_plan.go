@@ -10,6 +10,8 @@ import (
 var missionStart = regexp.MustCompile(`(?i)^(?:please,? +)?plan +(?:a +)?mission(?:\s+using\s+workflow\b| +with\b| *:|$)`)
 var missionHeader = regexp.MustCompile(`(?i)^(?:please,? +)?plan +(?:a +)?mission(?: +with +(.+))?$`)
 
+const workflowObjective = "Use the attached workflow brief as the mission objective."
+
 const missionBrief = `Plan only. Do not execute tasks or edit files.
 Return one Markdown checklist in dependency order. Use 3–12 unique, single-line tasks, each starting with "- [ ] " and a plain title of at most 80 bytes. Include verification and a clear stop condition. No nested lists or code fences.
 
@@ -34,7 +36,7 @@ func parseMission(text string) (comparisonQuestion, bool, error) {
 		q.source = source
 		header = header[:marker[0]]
 		if !ok {
-			goal = "Use the attached workflow brief as the mission objective."
+			goal = workflowObjective
 			ok = true
 		}
 	}
