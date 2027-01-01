@@ -412,7 +412,7 @@ func (w *workspace) localDashboardEdit(text string) (bool, error) {
 		}
 		return true, b.history.AddPackSection(b.sections, title)
 	}
-	if from, to, matched, err := requestedWorkflowRelink(text); matched {
+	if from, to, matched, err := requestedModRelink(text); matched {
 		if err != nil {
 			return true, err
 		}

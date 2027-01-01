@@ -409,3 +409,5 @@ A schema 2 link such as `{"kind":"navigate","value":"dashboard:project-explorer"
 ### Build a dashboard launcher
 
 Ask **Build a dashboard launcher** in Chat. Search by dashboard name or ID and press Tab to mark each destination in the order you want. Clear the filter with Ctrl+U to find the next one. Press Enter to preview the links. With no marks, Enter uses the highlighted dashboard. Ctrl+S opens the save review. If a selected dashboard changes, reopen the picker to review the current versions.
+
+To repair one dashboard reference, ask **Edit dashboard Operations: Replace dashboard link old-gate with project-explorer**. Use the exact old and new IDs. The editor previews one change and keeps the link in its original position. Ctrl+Z undoes the repair. Ctrl+S reviews the update. A link may refer to a Mod you plan to install later, so check **Diagnose Mod Operations** for availability.
