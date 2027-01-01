@@ -18,17 +18,21 @@ func workflowSources(history []turn) []string {
 	seen := make(map[string]bool)
 	for i := len(history) - 1; i > 0; i-- {
 		q, a := &history[i-1], &history[i]
-		if q.who != "You" || q.incomplete || a.incomplete || a.who == "You" || strings.TrimSpace(a.who) == "" {
-			continue
-		}
-		if r := a.report; r != nil && (r.side || r.state != requestComplete) {
-			continue
-		}
-		if strings.TrimSpace(q.body) == "" || strings.TrimSpace(a.body) == "" || seen[q.body] {
+		if !completedExchange(q, a) || seen[q.body] {
 			continue
 		}
 		seen[q.body] = true
 		prompts = append(prompts, q.body)
 	}
 	return prompts
+}
+
+func completedExchange(q, a *turn) bool {
+	if q.who != "You" || q.incomplete || a.incomplete || a.who == "You" || strings.TrimSpace(a.who) == "" {
+		return false
+	}
+	if r := a.report; r != nil && (r.side || r.state != requestComplete) {
+		return false
+	}
+	return strings.TrimSpace(q.body) != "" && strings.TrimSpace(a.body) != ""
 }
