@@ -518,6 +518,10 @@ func (w *workspace) menuKey(k *tcell.EventKey) {
 		w.toggleMetricMark()
 		return
 	}
+	if w.menu == starterGuideMenu && k.Key() == tcell.KeyTab {
+		w.previewGuideStarter()
+		return
+	}
 	if w.menu == dashboardGuide && k.Key() == tcell.KeyTab {
 		w.previewGuideExample()
 		return

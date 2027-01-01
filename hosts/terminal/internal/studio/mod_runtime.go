@@ -45,6 +45,7 @@ type modWorkspace struct {
 	bindingParent                     string
 	bindingRows                       []option
 	formChoices                       []option
+	starters                          starterGuideState
 	pack                              []mod.Manifest
 	templateDetail                    *templateInspection
 	launcher                          modLauncher

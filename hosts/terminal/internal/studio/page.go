@@ -710,7 +710,7 @@ func (w *workspace) footer(width int) string {
 		}
 		return "^T Mark   Enter Preview   Esc Back"
 	}
-	if w.menu == dashboardGuide {
+	if w.menu == starterGuideMenu || w.menu == dashboardGuide {
 		return "Tab Preview  Enter Draft  Esc Back"
 	}
 	if w.menu == contributionGuide || w.menu == shortcutSlots || w.menu == contractGuide || w.menu == modGuideMenu || w.menu == formGuide {

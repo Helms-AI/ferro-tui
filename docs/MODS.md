@@ -87,6 +87,10 @@ The **Agent activity** row shows how many requests are reading, searching, using
 
 Select **Open Agents** on a saved monitor to see the same choices as F8. Busy side agents show their current phase. Select one to focus its pane. Opening the menu sends no request.
 
+## Find a starter
+
+Ask **Show starter templates** in Chat. Search by title, kind or ID. For example, type **mission-planning**. Press **Tab** to preview the built-in design or **Enter** to place an editable creation request in Chat. Edit the name and press Enter to open the draft. **Esc** leaves the original request intact.
+
 ## Combine workflow templates
 
 Ask **Create a workflow called Release from a template** to mix built-in and saved workflows. Press **Tab** to mark up to four, **Ctrl+U** to clear the search and **Ctrl+R** to review. Reorder with **←→**, remove with **Tab** and preview with **Enter**. A conflicting or changed workflow is selected for correction. Source instructions travel with the design. Saved defaults, live answers and grants stay behind. Review the text before saving or sharing it.
