@@ -159,13 +159,18 @@ func (w *workspace) receiveBuilder(reply designReply) {
 		w.notice = err.Error()
 		return
 	}
-	b.turns = append(b.turns, designTurn{b.instruction.text(), designSummary(b.preview.entry.Manifest, reply.proposal)})
-	b.preview.update(reply.proposal)
+	b.recordRevision(reply.proposal)
+	w.notice = ""
+}
+
+func (b *modBuilder) recordRevision(next mod.Manifest) {
+	b.issue = nil
+	b.turns = append(b.turns, designTurn{b.instruction.text(), designSummary(b.preview.entry.Manifest, next)})
+	b.preview.update(next)
 	if len(b.turns) > 20 {
 		b.turns = b.turns[1:]
 	}
 	b.instruction.set("")
-	w.notice = ""
 }
 
 func (w *workspace) builderKey(k *tcell.EventKey) {
@@ -277,7 +282,17 @@ func (w *workspace) localBuilderAction() bool {
 	if b.history.Revision() == 0 {
 		return false
 	}
-	text := strings.TrimSuffix(strings.TrimSpace(b.instruction.text()), ".")
+	instruction := b.instruction.text()
+	if binding, ok := requestedDashboardMetric(instruction); ok && b.preview.entry.SchemaVersion == mod.DashboardCapabilities().SchemaVersion {
+		if err := b.history.AddDashboardMetric(binding); err != nil {
+			w.notice = err.Error()
+			return true
+		}
+		next, _ := b.history.Current()
+		b.recordRevision(next)
+		return true
+	}
+	text := strings.TrimSuffix(strings.TrimSpace(instruction), ".")
 	switch strings.ToLower(text) {
 	case "undo", "undo that", "/undo":
 		b.instruction.set("")

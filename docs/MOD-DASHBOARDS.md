@@ -20,6 +20,12 @@ Ask **Show me dashboard templates** or enter `/mod templates`. If a Mod already 
 
 Press **Tab** and type **Keep it under Quality**. Press **Enter** to review the destination and manifest, then confirm to register the Mod. You can also press **Ctrl+S** to review a save directly. This works offline. With an agent, try **Group the results into tabs** before saving and review the design request. Changes to saved copies leave the bundled originals intact.
 
+## Add a metric without an agent
+
+Open the Tool Readiness template, switch to the instruction field with **Tab** and say **Add the last test result**. The builder adds a live metric at the end of the preview. It uses the latest available result and never starts a test. Say **Undo** or **Redo** to compare. Use **Ctrl+S** when you want to review a save.
+
+Other local requests include **Add the file count**, **Add tool readiness**, **Add build status**, **Add the latest check result** and **Add run.test**. These work in dashboard drafts. A duplicate, including one inside another tab, leaves your draft and undo history untouched. Requests that also change the layout or ask for multiple edits go through the usual provider review when an agent is available.
+
 ## Design and refine
 
 In Chat, try **Build a project dashboard with file count, last check and a Check project button.** Review the request and press **Enter** to send it. As complete components arrive, Ferro can preview them beside Chat. Preview buttons never run commands.

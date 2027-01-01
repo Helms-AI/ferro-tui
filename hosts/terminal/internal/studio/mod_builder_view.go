@@ -55,6 +55,9 @@ func (w *workspace) drawBuilder(p painter) {
 			p.line(col, 0, heading, p.Text, p.Canvas, !b.focus)
 			var rows []line
 			if len(b.turns) == 0 {
+				if example := dashboardMetricHint(b.preview.entry.Manifest); example != "" {
+					rows = append(rows, line{"Try “" + example + "”", p.Text, false})
+				}
 				rows = append(rows, line{hint, p.Muted, false})
 			} else {
 				for _, s := range b.turns {
