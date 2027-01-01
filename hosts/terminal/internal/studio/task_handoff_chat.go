@@ -96,31 +96,3 @@ func (w *workspace) buildTaskHandoff(text string) bool {
 	w.draft.set("")
 	return true
 }
-
-func (w *workspace) handoffTaskView() {
-	target := w.mods.taskTarget
-	if target.marks == 0 && len(w.options()) == 0 {
-		w.notice = "No matching tasks · Check the filter"
-		return
-	}
-	if !w.taskOriginCurrent(target) {
-		w.notice = "Task pane changed · Open tasks again"
-		return
-	}
-	board := w.taskBoard(target)
-	if board == nil {
-		return
-	}
-	form, err := board.Manifest.TaskViewHandoff(target.query(w.query.text()))
-	if err != nil {
-		w.notice = err.Error()
-		return
-	}
-	if !w.previewFormTemplate(form) {
-		w.notice = "Cannot preview the task handoff"
-		return
-	}
-	if target.fromChat {
-		w.draft.set("")
-	}
-}

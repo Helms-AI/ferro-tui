@@ -611,7 +611,7 @@ func (w *workspace) footer(width int) string {
 		if (w.menu == starterMenu || w.menu == dashboardStarterMenu) && w.markingLibrary() {
 			return "Tab Mark  Enter Preview  Esc Back"
 		}
-		if w.menu == dashboardStarterMenu || w.menu == starterMenu || w.menu == boardChoiceMenu || w.menu == replacementMenu {
+		if w.menu == dashboardStarterMenu || w.menu == starterMenu || w.menu == boardChoiceMenu || w.menu == handoffMenu || w.menu == replacementMenu {
 			return "Enter Preview  Esc Back"
 		}
 		if w.menu == packSelectionMenu {
@@ -685,28 +685,7 @@ func (w *workspace) footer(width int) string {
 	}
 	if w.menu == taskListMenu {
 		if w.mods.taskTarget.marks != 0 || len(w.options()) > 0 {
-			if _, err := w.questionTargets(nil); err == nil && w.canAskAboutTasks(w.mods.taskTarget) {
-				const actions = "^K Ask  ^L Plan  ^R Handoff"
-				target := "results"
-				if w.mods.taskTarget.marks != 0 {
-					target = "marks"
-				}
-				full := "Tab New task  ^K Ask about " + target + "  ^L Plan  ^R Handoff  Enter Actions  Esc Back"
-				if len(full)+2 <= width {
-					return full
-				}
-				if width >= 67 {
-					return "Tab New task  " + actions + "  Enter Actions  Esc"
-				}
-				if width >= 48 {
-					return "Tab New task  " + actions + "  Esc"
-				}
-				return actions + "  Esc"
-			}
-			if width >= 54 {
-				return "Tab New task  ^R Handoff  Enter Actions  Esc Back"
-			}
-			return "Tab New task  ^R Handoff  Enter Pick"
+			return w.taskHandoffFooter(width)
 		}
 		if width < 52 {
 			return "Tab New task  Enter Actions  Esc Back"
@@ -1225,4 +1204,36 @@ func (w *workspace) mouse(s tcell.Screen, e *tcell.EventMouse) {
 		}
 		return
 	}
+}
+
+func (w *workspace) taskHandoffFooter(cols int) string {
+	handoff := "^R Handoff"
+	if w.availablePaneCounts()[formSchema] > 0 {
+		handoff += "  ^O Workflow"
+	}
+	actions, compact := handoff, handoff
+	if _, err := w.questionTargets(nil); err == nil && w.canAskAboutTasks(w.mods.taskTarget) {
+		target := "results"
+		if w.mods.taskTarget.marks != 0 {
+			target = "marks"
+		}
+		full := "Tab New task  ^K Ask about " + target + "  ^L Plan  " + handoff + "  Enter Actions  Esc Back"
+		if len(full)+2 <= cols {
+			return full
+		}
+		actions = "^K Ask  ^L Plan  " + handoff
+		compact = "^K Ask  " + handoff
+	}
+	const newTask = "Tab New task  "
+	for _, suffix := range []string{"  Enter Actions  Esc Back", "  Enter Actions  Esc", "  Esc"} {
+		if len(newTask)+len(actions)+len(suffix)+2 <= cols {
+			return newTask + actions + suffix
+		}
+	}
+	for _, short := range []string{actions, compact, "^R Handoff"} {
+		if len(short)+len("  Esc")+2 <= cols {
+			return short + "  Esc"
+		}
+	}
+	return "Esc"
 }

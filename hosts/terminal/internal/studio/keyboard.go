@@ -290,6 +290,8 @@ func (w *workspace) key(k *tcell.EventKey) {
 			w.restoreDependencies(w.mods.dependencies.parent)
 		case (w.menu == dashboardUsageMenu || w.menu == replacementMenu || w.menu == starterMenu || w.menu == dashboardStarterMenu) && w.mods.dependencies != nil:
 			w.restoreDependencies(w.mods.dependencies)
+		case w.menu == handoffMenu:
+			w.leaveHandoffPicker()
 		case w.menu == boardChoiceMenu && w.mods.plans != nil:
 			w.returnToPlans(w.mods.plans)
 		case w.menu == shortcutSlots:
@@ -520,8 +522,8 @@ func (w *workspace) menuKey(k *tcell.EventKey) {
 		w.markTask()
 		return
 	}
-	if w.menu == taskListMenu && k.Key() == tcell.KeyCtrlR {
-		w.handoffTaskView()
+	if w.menu == taskListMenu && (k.Key() == tcell.KeyCtrlR || k.Key() == tcell.KeyCtrlO) {
+		w.openTaskHandoff(k.Key() == tcell.KeyCtrlO)
 		return
 	}
 	if w.menu == taskListMenu && k.Key() == tcell.KeyTab {
