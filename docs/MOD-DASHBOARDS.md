@@ -249,6 +249,8 @@ The new section is a snapshot. Its metrics stay live, but editing the source lat
 
 Ask “Explain dashboard Pulse” or select **Explain dashboard** from Manage Mod. Use the registered name or exact ID. Scroll the outline to see which live metrics and action buttons each group or tab contains, even for inactive tabs. Esc returns to your previous screen.
 
+On an open dashboard, press **?** to explain the selected action, link or active tab. Esc returns to the same pane. This also works when a dashboard replaces a built-in pane.
+
 Press ↑ or ↓ to select a component. Home and End jump to the first or last item. The selected row explains the component, including whether a button is available and requires approval. Inactive tabs are included.
 
 When **/ Remove…** appears, press **/** to stage a removal in the dashboard editor. The preview opens to the selected item’s tab, including nested tabs. Edit the request or press Enter to preview it. Ctrl+Z undoes the preview, and Ctrl+S opens a save review. The shortcut appears for a unique button, metric, shared metric source or link with a sibling.
