@@ -45,6 +45,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | Extend a saved board from a reply table | Reply picker and verified board revision | Add one named searchable table, undo the insertion and review the exact change before saving. |
 | Readable dashboard tabs | Terminal cell widths and shortcuts | Redistribute space between titles before collapsing to one active name with arrow navigation. |
 | Faster repeated template previews | Immutable embedded catalog | Decode once per process and test isolated edits under concurrent access. Local template files continue to reload. |
+| Review a linked workflow | Painted dashboard link, rendered standalone form and approved question | Stage the selected review from a standalone or bound dashboard and reject a changed selection, registration or brief. |
 | Verify detached review questions | Saved workflow source snapshots | Recheck the originating workflow for a preset even after excluding its context, including approval and retry. |
 | Reuse formatted brief rows | Active draft preview and styled Markdown rows | Scroll without reparsing unchanged text. Check simulated cells after edits, question changes and resizing against fresh previews. |
 | Compare workflow questions | Session design history and form preview | Keep question-only revisions available locally. Compare the literal question independently of rendered context, and inspect the diff before saving. |

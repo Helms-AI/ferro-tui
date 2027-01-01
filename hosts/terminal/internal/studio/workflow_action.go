@@ -20,14 +20,8 @@ func (w *workspace) workflowActions() *contextActions {
 				w.notice = "Workspace changed · Reopen commands"
 				return
 			}
-			current, err := w.workflowQuestionSource(brief.id)
-			if err != nil || current != brief {
-				w.notice = "Workflow changed · Render and reopen commands"
-				return
-			}
-			selected, err := w.questionTargets(nil)
-			if err != nil {
-				w.notice = err.Error()
+			selected, ok := w.workflowRecipients(brief)
+			if !ok {
 				return
 			}
 			open(selected, &brief)
@@ -47,4 +41,18 @@ func (w *workspace) openWorkflowReview(selected map[string]bool, brief *question
 	if w.menu == "Ask agents" && w.parallel.form.source == brief {
 		w.parallel.form.reviewOrigin = &libraryRef{id: brief.id, path: brief.path, digest: brief.digest}
 	}
+}
+
+func (w *workspace) workflowRecipients(brief questionSnapshot) (map[string]bool, bool) {
+	current, err := w.workflowQuestionSource(brief.id)
+	if err != nil || current != brief {
+		w.notice = "Workflow changed · Render and reopen commands"
+		return nil, false
+	}
+	selected, err := w.questionTargets(nil)
+	if err != nil {
+		w.notice = err.Error()
+		return nil, false
+	}
+	return selected, true
 }
