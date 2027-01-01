@@ -65,7 +65,7 @@ func (review dependencyReview) dashboardReviewDetails(m mod.Manifest) []string {
 		}
 		if counts.totals["link:"+dest] > 0 {
 			label, _ := mod.DestinationLabel(mod.DestinationID(dest))
-			lines = append(lines, "Opens · "+label)
+			lines = append(lines, "Opens · "+dashboardLinkLabels(mod.DestinationID(dest), label, "").surface)
 		}
 	}
 	if len(lines) == 0 {

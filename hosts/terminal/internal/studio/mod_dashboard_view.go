@@ -212,13 +212,12 @@ func (d *dashboardView) layout(w *workspace, p painter, items []mod.Component, p
 				mutedRows("Widen pane")
 				break
 			}
-			action := "Open " + label
-			scope, taskLink := mod.TaskDestination(mod.DestinationID(c.Value))
-			if taskLink && scope != "" {
-				action = "Show " + strings.ToLower(label)
-			}
+			dest := mod.DestinationID(c.Value)
+			scope, taskLink := mod.TaskDestination(dest)
+			labels := dashboardLinkLabels(dest, label, scope)
+			action := labels.action
 			if preview {
-				if full := action + " · Preview"; width(full) < size {
+				if full := labels.preview + " · Preview"; width(full) < size {
 					label = full
 				}
 				row(label, p.Muted, false)
