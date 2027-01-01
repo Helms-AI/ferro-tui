@@ -22,10 +22,14 @@ var dashboardIntent = regexp.MustCompile(`(?i)\b(dashboards?|project[ -]+pulse|t
 var dashboardInstructions = dashboardDesignInstructions(mod.DashboardCapabilities())
 
 func dashboardDesignInstructions(contract mod.DashboardContract) string {
+	navigation := make([]string, len(contract.Destinations))
+	for i, destination := range contract.Destinations {
+		navigation[i] = fmt.Sprintf(`{"kind":"navigate","value":%q}`, destination)
+	}
 	return fmt.Sprintf(`Design a declarative dashboard for Ferro TUI. Use only the request below. Do not access files, programs, tools or the network. Return one JSON object with title first, then view. No commentary, fences, fields, template, commands, paths or permissions.
 {"title":"Project Pulse","view":[{"kind":"metric","binding":%q},{"kind":"button","action":%q}]}
 Dashboard schema %d applies. Omit schema_version in the reply. Allowed kinds: %s.
-Keep the complete design under 16 KiB. Use a nonempty title up to 80 bytes and 1–%d components total, at most %d levels. Each component requires kind and may have a label up to 80 bytes. Use only the following properties for each kind:
+Keep the complete design under 16 KiB. Use a nonempty title up to 80 bytes and 1–%d components total, at most %d levels. Each component requires kind. All kinds except navigate may have a label up to 80 bytes. Use only the following properties for each kind:
 group: nonempty children, optional value "vertical" or "horizontal".
 tabs: children are 1–8 labeled groups.
 text: nonempty single-line value up to 512 bytes.
@@ -34,9 +38,10 @@ list: rows of one string each, e.g. [["Task A"],["Task B"]].
 table: columns of 1–8 nonempty names up to 80 bytes each and rows of matching width. Lists and tables use 1–32 rows, cells up to 160 bytes.
 Text and named groups accept optional tone "default", "accent" or "muted". Direct child groups of tabs accept an optional shortcut of one lowercase ASCII letter unique in the dashboard.
 button: choose one action from %s. Preview never executes buttons.
+navigate: local host navigation only. Use one of these exact objects: %s. No labels, paths, or commands. Preview never opens a destination.
 
 `, contract.Bindings[0], contract.Actions[0], contract.SchemaVersion, strings.Join(contract.Components, ", "),
-		contract.MaxComponents, contract.MaxDepth, strings.Join(contract.Bindings, ", "), strings.Join(contract.Actions, ", "))
+		contract.MaxComponents, contract.MaxDepth, strings.Join(contract.Bindings, ", "), strings.Join(contract.Actions, ", "), strings.Join(navigation, " or "))
 }
 
 const dashboardDesignLimit = 16 << 10

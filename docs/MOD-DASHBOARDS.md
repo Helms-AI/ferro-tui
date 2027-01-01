@@ -101,6 +101,7 @@ The `view` array holds 1–64 components across the entire tree, up to six level
 | `metric` | One read-only `binding` from the list below. |
 | `list` | `rows` contains 1–32 single-cell arrays, such as `[["Plan"],["Ship"]]`. |
 | `table` | `columns` contains 1–8 nonempty names up to 80 bytes each. Supply 1–32 `rows` of matching width. |
+| `navigate` | Set `value` to `mods.paused` or `dashboards.saved`. Ferro supplies the label. |
 | `button` | One `action` from the command table below. |
 
 List and table cells are single-line strings up to 160 bytes each.
@@ -118,6 +119,10 @@ Ask “Build a Mod health dashboard” for a local preview. To add one count to 
 - `run.check`, `run.test` and `run.build` show the last recorded outcome for each action.
 
 Bindings expose no paths, logs, prompts or private tools. Viewing a metric never launches a run. Missing observations show **No result**. Observations become **Stale** after five minutes or when a recorded run predates the current revision.
+
+### Local navigation
+
+The Mod health template includes `{"kind":"navigate","value":"mods.paused"}`. Save it, then press Enter on **Paused Mods** or click the row to inspect registrations. Use `dashboards.saved` to open **Saved dashboards**. The preview is inert. Navigation opens a local picker and adds no executable commands. Paths, URLs and custom labels are invalid.
 
 ### Commands
 
