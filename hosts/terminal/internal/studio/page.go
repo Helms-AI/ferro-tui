@@ -618,16 +618,22 @@ func (w *workspace) footer(width int) string {
 	if w.menu == taskListMenu {
 		if w.mods.taskTarget.marks != 0 || len(w.options()) > 0 {
 			if _, err := w.questionTargets(nil); err == nil && w.canAskAboutTasks(w.mods.taskTarget) {
-				if width >= 76 {
-					if w.mods.taskTarget.marks != 0 {
-						return "Tab New task  ^K Ask about marks  ^R Handoff  Enter Actions  Esc Back"
-					}
-					return "Tab New task  ^K Ask about results  ^R Handoff  Enter Actions  Esc Back"
+				const actions = "^K Ask  ^L Plan  ^R Handoff"
+				target := "results"
+				if w.mods.taskTarget.marks != 0 {
+					target = "marks"
 				}
-				if width >= 57 {
-					return "Tab New task  ^K Ask  ^R Handoff  Enter Actions  Esc"
+				full := "Tab New task  ^K Ask about " + target + "  ^L Plan  ^R Handoff  Enter Actions  Esc Back"
+				if len(full)+2 <= width {
+					return full
 				}
-				return "Tab New task  ^K Ask  ^R Handoff  Esc"
+				if width >= 67 {
+					return "Tab New task  " + actions + "  Enter Actions  Esc"
+				}
+				if width >= 48 {
+					return "Tab New task  " + actions + "  Esc"
+				}
+				return actions + "  Esc"
 			}
 			if width >= 54 {
 				return "Tab New task  ^R Handoff  Enter Actions  Esc Back"

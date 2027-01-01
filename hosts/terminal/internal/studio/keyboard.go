@@ -327,7 +327,7 @@ func (w *workspace) key(k *tcell.EventKey) {
 		return
 	case tcell.KeyCtrlK:
 		if w.menu == taskListMenu {
-			w.askAboutTaskView()
+			w.askAboutTaskView("")
 			return
 		}
 		if !w.canAskAgents() {
@@ -449,6 +449,10 @@ func (w *workspace) menuKey(k *tcell.EventKey) {
 	}
 	if w.menu == tableSearchMenu && k.Key() == tcell.KeyTab {
 		w.tableFilterKey()
+		return
+	}
+	if w.menu == taskListMenu && k.Key() == tcell.KeyCtrlL {
+		w.askAboutTaskView(missionBrief + taskMissionObjective)
 		return
 	}
 	if w.menu == taskListMenu && k.Key() == tcell.KeyCtrlG {
