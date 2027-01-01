@@ -115,3 +115,11 @@ In **F5 → Agent list**, choose whether to show each provider's configured mode
 ## Performance checks
 
 From `hosts/terminal`, run `FERRO_TUI_CAPACITY=1 go test -count=1 -v ./internal/studio -run '^TestModCapacity$'` to measure a simulated terminal through the screen update. The test exercises typing with streaming Chat and command progress, then draft rendering. It reports catalog registration, rescan, heap deltas and filtering at 100 and 1,000 Mods. Model latency and terminal transport are outside the frame budgets. The regular test suite also runs 100 edit and rollback cycles.
+
+## Fix an unsupported component
+
+If the design uses an unknown component, metric or button action, Ferro shows its position and the choices the host supports. For example, `view[0].children[1].binding` means the metric on the second child of the first component. Indices start at zero.
+
+In the builder, revise the instruction to say **Use run.test for the last test result**. Review the new request before sending it. The rejected design stays out of the retry, and the last valid preview remains available.
+
+For an installed Mod, open **F9 → Manage → View details** on the paused entry to read its own error. Scroll for the manifest path. Press **Esc** to return to that Mod and choose **Edit Mod** when available. The global Mod activity view still lists all registrations.

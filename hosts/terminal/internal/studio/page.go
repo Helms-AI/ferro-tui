@@ -152,6 +152,10 @@ func (w *workspace) drawMenu(p painter) {
 		w.drawWizard(p, r)
 		return
 	}
+	if w.menu == modProblem {
+		w.drawModProblem(p, r)
+		return
+	}
 	if w.menu == modSetup {
 		w.drawModActivity(p, r)
 		return
@@ -283,6 +287,9 @@ func (w *workspace) footer(width int) string {
 			return "Enter Create Mod    Esc Back"
 		}
 		return "Enter Next    Esc Back   Ctrl+C Exit"
+	}
+	if w.menu == modProblem {
+		return "↑↓ Scroll   Esc Back"
 	}
 	if w.menu == modSetup {
 		if w.mods.manual {

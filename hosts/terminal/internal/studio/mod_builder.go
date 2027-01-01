@@ -2,6 +2,7 @@ package studio
 
 import (
 	"context"
+	"errors"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -31,6 +32,7 @@ const (
 
 type modBuilder struct {
 	original    *mod.Entry
+	issue       *mod.DashboardCompatibilityError
 	destination string
 	progress    chan mod.Manifest
 	partial     *draftPreview
@@ -104,6 +106,7 @@ func (w *workspace) reviewBuilder() {
 	}
 	provider := w.provider()
 	b.request = agent.Request{Prompt: prompt, Provider: provider, Model: w.prefs.Models[provider.ID], Effort: w.prefs.requestEffort(provider.ID)}
+	b.issue = nil
 	b.base = b.history.Revision()
 	b.stage = builderReview
 	w.scroll = 0
@@ -126,6 +129,11 @@ func (w *workspace) receiveBuilder(reply designReply) {
 		return
 	}
 	if reply.err != nil {
+		// Keep host guidance separate from the conversation and the next prompt.
+		if errors.As(reply.err, &b.issue) {
+			w.notice = "Revise request · Enter to review"
+			return
+		}
 		w.notice = reply.err.Error()
 		return
 	}
@@ -238,6 +246,7 @@ func (w *workspace) builderKey(k *tcell.EventKey) {
 			w.notice = "No more revisions"
 			return
 		}
+		b.issue = nil
 		m, _ := b.history.Current()
 		b.preview.update(m)
 	case tcell.KeyCtrlS:

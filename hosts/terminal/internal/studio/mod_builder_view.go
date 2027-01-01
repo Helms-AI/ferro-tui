@@ -57,6 +57,11 @@ func (w *workspace) drawBuilder(p painter) {
 					}
 				}
 			}
+			if b.issue != nil {
+				for _, part := range wrap(b.issue.Error(), left-5) {
+					rows = append(rows, line{part, p.Warning, false})
+				}
+			}
 			p.lines(rect{0, 2, left, p.h - 6}, rows, 0, true)
 			if b.stage == builderWaiting {
 				p.line(col, p.h-3, "Designing with "+b.request.Provider.Name+"…", p.Good, p.Canvas, true)

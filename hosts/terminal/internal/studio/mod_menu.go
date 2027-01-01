@@ -211,7 +211,14 @@ func (w *workspace) modActions() []option {
 		toggle = "Enable"
 	}
 	add(toggle, "", func() { w.modChanged(w.modCatalog().SetEnabled(e.Path, e.Disabled)) })
-	add("View details", filepath.Base(e.Path), func() { w.mods.details = true; w.menuAt(modSetup) })
+	add("View details", filepath.Base(e.Path), func() {
+		if e.Problem != "" {
+			w.menuAt(modProblem)
+			return
+		}
+		w.mods.details = true
+		w.menuAt(modSetup)
+	})
 	add("Unregister", "Keep files", func() {
 		w.ask("Unregister "+e.Path+"? Files will stay on disk.", func() { w.modChanged(w.modCatalog().Unregister(e.Path)) })
 	})
