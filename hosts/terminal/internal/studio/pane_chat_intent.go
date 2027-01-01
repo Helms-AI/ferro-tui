@@ -8,6 +8,7 @@ import (
 )
 
 var (
+	paneGuideRequest   = regexp.MustCompile(`(?i)^(?:please +)?(?:which panes can i customize|show pane bindings)[?.]?$`)
 	panePickerPhrase   = regexp.MustCompile(`(?i)^(?:please\s+)?(?:show\s+([a-z]+)\s+pane\s+choices|restore\s+built-in\s+([a-z]+))(?:$|[\s;,:!?]|\.\s)`)
 	paneDashboardStart = regexp.MustCompile(`(?i)^(?:please\s+)?use\s+dashboard(?:\s+|:)`)
 	paneDestination    = regexp.MustCompile(`(?i)(?:^|\s)in\s+([^\s;,:!?]+)`)

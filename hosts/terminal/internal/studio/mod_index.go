@@ -15,6 +15,8 @@ type modIndex struct {
 	byPath         map[string]int
 	duplicatePaths map[string]bool
 	groups         []string
+	paneProvider   string
+	paneCounts     map[int]int
 }
 
 func (m *modWorkspace) catalogIndex() *modIndex {

@@ -241,6 +241,15 @@ func (w *workspace) drawMenu(p painter) {
 			detail = "Local preview · Save to install"
 		case "Mods":
 			detail = "Create, load or manage Mods."
+		case "Pane bindings":
+			if w.choice >= 0 && w.choice < len(builtins) {
+				slot := builtins[w.choice]
+				detail = "Accepts dashboards"
+				if slot.FormSchema > 0 {
+					detail = "Accepts dashboards and forms"
+				}
+				p.line(r, 2, w.paneAvailability(slot), p.Text, p.Canvas, false)
+			}
 		case "Bind Status":
 			detail = "Enter to apply across layouts"
 			if w.prefs.Panes["status"].Form != "" {

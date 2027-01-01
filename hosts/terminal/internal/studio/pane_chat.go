@@ -3,6 +3,10 @@ package studio
 // Chat can only stage a reviewed Settings choice. The picker verifies the
 // selected revision again at Enter, even if the catalog has since reloaded.
 func (w *workspace) stagePaneRequest(text string) bool {
+	if paneGuideRequest.MatchString(text) {
+		w.menuAt("Pane bindings")
+		return true
+	}
 	pane, name, matched, err := parsePaneRequest(text)
 	if !matched {
 		return false
