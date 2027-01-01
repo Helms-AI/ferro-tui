@@ -188,6 +188,8 @@ Run `go test -run '^$' -bench '^BenchmarkDashboardLinkScan$' -benchtime=100x ./i
 
 ## Open a Mod with a shortcut
 
+Ask **Show Mod shortcuts** in Chat. Search by name, ID or key. Press Enter to choose a free key or clear the existing assignment. Esc returns to the search. Selecting an option drafts a request by Mod ID. Press Enter in Chat to review the change.
+
 Ask **Set shortcut Alt+3 for dashboard Desk** or **Clear shortcut for workflow Daily**. Review the old and new keys and destination before approving. Ferro updates the registered file across projects and turns off its Chat permission. Your conversation stays open. If scanning is paused, use **F9 → Rescan**.
 
 Add `"open_key": "3"` at the top level of a dashboard or a render-only form with fields. Choose one digit from 1 through 9. After the next scan, press **F9** and then **Alt+3** to open the pane without running its commands. Plain digits search the menu. The shortcut is local to the Mods menu. It does not grant Chat access or change action approvals.

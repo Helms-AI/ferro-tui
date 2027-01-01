@@ -290,6 +290,9 @@ func (w *workspace) drawMenu(p painter) {
 		if w.menu == tableSearchMenu && w.mods.tables != nil && w.mods.tables.facetLabel != "" {
 			p.line(r, 1, taskRowLabel(w.mods.tables.facetLabel, r.w-4), p.Muted, p.Canvas, false)
 		}
+		if w.menu == "Mods" {
+			p.line(r, 1, "Chat · Show Mod shortcuts", p.Muted, p.Canvas, false)
+		}
 		if w.menu == dashboardGuide {
 			hint := "^T Mark metrics"
 			if n := len(w.mods.metricMarks); n > 0 {
@@ -323,8 +326,7 @@ func (w *workspace) drawMenu(p painter) {
 			}
 		case dashboardTemplatesMenu:
 			detail = "Local preview · Save to install"
-		case "Mods":
-			detail = "Create, load or manage Mods."
+
 		case "Pane bindings":
 			if w.choice >= 0 && w.choice < len(builtins) {
 				slot := builtins[w.choice]
@@ -611,7 +613,7 @@ func (w *workspace) footer(width int) string {
 	if w.menu == dashboardGuide {
 		return "Tab Preview  Enter Draft  Esc Back"
 	}
-	if w.menu == contractGuide || w.menu == modGuideMenu || w.menu == formGuide {
+	if w.menu == shortcutSlots || w.menu == contractGuide || w.menu == modGuideMenu || w.menu == formGuide {
 		return "↑↓ Select  Enter Draft  Esc Back"
 	}
 	if w.menu == "Pane bindings" && w.revealTarget() != "" {
