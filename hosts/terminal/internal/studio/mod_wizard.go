@@ -24,7 +24,7 @@ var menuNames = []string{"Mods", "Tools", "Settings", "Commands", "Agents", "Lay
 var placements = []string{"At end", "Before", "After"}
 
 type modWizard struct {
-	fromBuilder                               bool
+	fromBuilder, named                        bool
 	design                                    modDesign
 	step, kind, placement                     int
 	name, folder, menu, neighbor, description string
@@ -185,6 +185,9 @@ func (z modWizard) manifest() mod.Manifest {
 		d := z.design.proposal
 		m.SchemaVersion, m.View = d.SchemaVersion, d.View
 		m.Title, m.Template, m.Fields, m.Commands = d.Title, d.Template, d.Fields, d.Commands
+		if z.named && d.SchemaVersion == 2 {
+			m.Title = z.name
+		}
 	case 1:
 		m.Fields = []mod.Field{{ID: "filter", Kind: "text", Label: "Filter diagnostics"}, {ID: "failures", Label: "Failures only", Kind: "toggle"}}
 		m.Commands = []mod.Command{{ID: "check", Label: "Check project", Action: "check"}, {ID: "test", Label: "Run tests", Action: "test"}, {ID: "build", Label: "Build project", Action: "build"}}
@@ -269,6 +272,12 @@ func (w *workspace) wizardKey(k *tcell.EventKey) {
 			w.notice = "Enter a name with letters or numbers"
 			return
 		}
+		if z.fromBuilder && z.design.proposal.SchemaVersion == 2 && v != z.name {
+			if !w.availableModName(v) {
+				return
+			}
+			z.named = true
+		}
 		z.name = v
 	case 1:
 		if z.kind == 2 {
@@ -312,6 +321,9 @@ func (w *workspace) wizardKey(k *tcell.EventKey) {
 			return
 		}
 	case 5:
+		if z.named && !w.availableModName(z.name) {
+			return
+		}
 		m := z.manifest()
 		if err := w.modCatalog().Create(filepath.Join(z.folder, m.ID), m); err != nil {
 			w.notice = err.Error()
