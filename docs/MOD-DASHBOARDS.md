@@ -137,6 +137,8 @@ Ask **Edit dashboard Quality: Add a link to Saved workflows** using the register
 
 To open a specific form, ask **Edit dashboard Quality: Add a link to workflow release-gate**. Use the exact ID from Saved workflows. This adds `{"kind":"navigate","value":"workflow:release-gate"}`. Press Enter on the saved link to open or refocus the form. The dashboard still works if the workflow is missing. Ferro shows **Unavailable** until a unique enabled render-only form with that ID supports the selected provider. It checks both files again on activation. Say **Remove the link to workflow release-gate** during editing to remove just the reference.
 
+Ask **Diagnose Mod Quality** to check every linked workflow against the latest scan. If a workflow moved to a new ID, use **Edit dashboard Quality: Replace workflow link old-gate with release-gate**. This keeps the link in its original tab or group. Undo with **Ctrl+Z** or review with **Ctrl+S**. A replacement can reference a workflow that is still missing. Check the status after saving.
+
 The Mod health template includes `{"kind":"navigate","value":"mods.paused"}`. Save it, then press Enter on **Paused Mods** or click the row to inspect registrations. Use `dashboards.saved` to open **Saved dashboards**. Say **Add a link to Agents** for the `agents.menu` destination. The preview is inert. Menu navigation opens a local picker and adds no executable commands. Paths, URLs and custom labels are invalid.
 
 ### Commands

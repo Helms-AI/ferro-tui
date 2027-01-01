@@ -96,7 +96,27 @@ func (w *workspace) drawDiagnosis(p painter, r rect) {
 	}
 	p.line(r, 0, diagnosisMenu, p.Text, p.Canvas, true)
 	var rows []line
-	for _, row := range []line{{e.Name, p.Text, true}, {title, tone, true}, {access, p.Muted, false}, {hint, p.Text, false}} {
+	details := []line{{e.Name, p.Text, true}, {title, tone, true}, {access, p.Muted, false}, {hint, p.Text, false}}
+	if e.SchemaVersion == 2 && e.Problem == "" {
+		first := true
+		for _, dest := range mod.DashboardDestinations(e.Manifest) {
+			id, ok := mod.WorkflowTarget(mod.DestinationID(dest))
+			if !ok {
+				continue
+			}
+			if first {
+				details = append(details, line{"Workflow links", p.Text, true})
+				first = false
+			}
+			target, status := w.resolveWorkflowLink(id)
+			color := p.Muted
+			if target == nil {
+				color = p.Warning
+			}
+			details = append(details, line{id + " · " + status, color, false})
+		}
+	}
+	for _, row := range details {
 		for _, part := range wrap(clean(row.s), max(1, r.w-4)) {
 			row.s = part
 			rows = append(rows, row)
