@@ -8,6 +8,10 @@ import (
 // AddDashboardSection copies a bundled template into the preview as one
 // named group. No template reference or registration survives the edit.
 func (d *Draft) AddDashboardSection(title string) error {
+	return d.addBundledSection(title, false)
+}
+
+func (d *Draft) addBundledSection(title string, asTab bool) error {
 	current, ok := d.Current()
 	if !ok || current.SchemaVersion != dashboardVersion {
 		return errors.New("Open a dashboard preview first")
@@ -22,12 +26,16 @@ func (d *Draft) AddDashboardSection(title string) error {
 	if i < 0 {
 		return errors.New("Unknown dashboard template")
 	}
-	return d.appendSection(current, templates[i].Title, templates[i].View)
+	return d.appendSection(current, templates[i].Title, templates[i].View, asTab)
 }
 
 // AddSavedSection validates a saved dashboard, then copies only the title
 // and view. The resulting draft has no link to the source registration.
 func (d *Draft) AddSavedSection(source Manifest) error {
+	return d.addSavedSection(source, false)
+}
+
+func (d *Draft) addSavedSection(source Manifest, asTab bool) error {
 	current, ok := d.Current()
 	if !ok || current.SchemaVersion != dashboardVersion {
 		return errors.New("Open a dashboard preview first")
@@ -35,10 +43,10 @@ func (d *Draft) AddSavedSection(source Manifest) error {
 	if source.SchemaVersion != dashboardVersion || Validate(source) != nil {
 		return errors.New("Choose a valid saved dashboard")
 	}
-	return d.appendSection(current, source.Title, source.View)
+	return d.appendSection(current, source.Title, source.View, asTab)
 }
 
-func (d *Draft) appendSection(current Manifest, title string, view []Component) error {
+func (d *Draft) appendSection(current Manifest, title string, view []Component, asTab bool) error {
 	key := dashboardTitleKey(title)
 	if dashboardTitleKey(current.Title) == key {
 		return errors.New("Cannot add a dashboard to itself")
@@ -52,8 +60,16 @@ func (d *Draft) appendSection(current Manifest, title string, view []Component) 
 		return err
 	}
 	section := Component{Kind: dashboardGroup, Label: title, Children: view}
+	if asTab {
+		current.View = appendDashboardTab(current, section)
+		if duplicateGroupNames(current.View) {
+			return errors.New("Choose distinct names for tabs and sections")
+		}
+	} else {
+		current.View = append(current.View, section)
+	}
 	// Derive the combined command list from validated buttons only.
-	next, err := Dashboard(current.Title, append(current.View, section))
+	next, err := Dashboard(current.Title, current.View)
 	if err != nil {
 		return err
 	}
