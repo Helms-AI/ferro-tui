@@ -15,17 +15,16 @@ func TextWorkflow(title string, labels []string) (Manifest, error) {
 	}
 	m := Manifest{
 		SchemaVersion: formVersion, ID: "preview", Name: "Preview", Menu: "Mods", Title: title,
-		Template: "## " + title,
 		Commands: []Command{{ID: "brief", Label: "Show brief", Action: formRender}},
 	}
 	for _, name := range labels {
-		next, placeholder, err := m.withDraftField(Field{Label: name, Kind: fieldText})
+		next, _, err := m.withDraftField(Field{Label: name, Kind: fieldText})
 		if err != nil {
 			return Manifest{}, err
 		}
 		m = next
-		m.Template += "\n\n" + fieldLine(name, placeholder)
 	}
+	m.Template = m.generatedFieldTemplate()
 	var draft Draft
 	if err := draft.Push(m); err != nil {
 		return Manifest{}, err
