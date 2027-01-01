@@ -31,7 +31,7 @@ function fit(box: HTMLElement): void {
   const rows = Number(style.getPropertyValue('--rows'));
   const inside = getComputedStyle(box);
   const width = box.clientWidth - parseFloat(inside.paddingLeft) - parseFloat(inside.paddingRight);
-  const height = box.dataset['size'] ? box.clientHeight : Infinity;
+  const height = box.dataset['size'] ? box.clientHeight - parseFloat(inside.paddingTop) : Infinity;
   pre.style.fontSize = `${Math.min((width * 0.97) / cols / 0.6, (height * 0.97) / rows / 1.3).toFixed(3)}px`;
 }
 
@@ -45,7 +45,7 @@ const says: Readonly<Record<string, string>> = {
 };
 
 const upright = matchMedia('(max-aspect-ratio: 1/1)');
-const narrow = matchMedia('(max-width: 1199px)');
+const narrow = matchMedia('(max-width: 1799px)');
 const size = (): string => (upright.matches ? 'phone' : narrow.matches ? 'mid' : 'wide');
 
 const chosen = (root: ParentNode, name: string): string => root.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`)?.value ?? '';

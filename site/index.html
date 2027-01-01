@@ -21,10 +21,6 @@
           <h1>Fix it without leaving the terminal</h1>
           <div><p class="lead">Your project, your tools and your coding agents in one window.</p><a class="button" href="#install">Install</a></div>
         </div>
-        <figure class="machine" data-screens>
-          <picture><source media="(max-aspect-ratio: 1/1)" srcset="/images/terminal-tall.avif" /><img src="/images/terminal.avif" alt="A terminal milled from one block of steel, with Ferro TUI running on its screen." width="1680" height="945" fetchpriority="high" /></picture>
-          <div class="screen" aria-hidden="true"><pre></pre></div>
-        </figure>
         <div class="console">
           <fieldset class="views">
             <legend class="hidden">Screen to show</legend>
@@ -37,6 +33,11 @@
           </fieldset>
           <p id="says" aria-live="polite">The check fails: type mismatch in function return.</p>
         </div>
+        <figure class="machine" data-screens>
+          <picture><source media="(max-aspect-ratio: 1/1)" srcset="/images/screen-tall.avif" type="image/avif" width="900" height="1600" /><img src="/images/screen-wide.avif" alt="A small worker with a steel prompt sign for a head sits on top of a big screen and looks down at Ferro TUI." width="1664" height="936" fetchpriority="high" /></picture>
+          <div class="screen" aria-hidden="true"><pre></pre></div>
+          <picture><source media="(max-aspect-ratio: 1/1)" srcset="/images/boots-up.avif" type="image/avif" /><img class="boots" src="/images/boots-right.avif" alt="" width="130" height="43" /></picture>
+        </figure>
       </section>
 
       <section class="story">
@@ -50,24 +51,25 @@
       </section>
 
       <section class="keys" data-scene>
-        <picture><source media="(max-aspect-ratio: 1/1)" srcset="/images/keys-tall.avif" /><img src="/images/keys.avif" alt="A row of blank steel keys. One is pressed down and glowing hot." width="1664" height="936" loading="lazy" /></picture>
         <div class="words">
           <h2>One key for each view</h2>
-          <dl>
-            <div><dt><kbd>F2</kbd></dt><dd>Chat</dd></div>
-            <div><dt><kbd>F3</kbd></dt><dd>Project</dd></div>
-            <div><dt><kbd>F4</kbd></dt><dd>Tools</dd></div>
-            <div><dt><kbd>F6</kbd></dt><dd>Review a change</dd></div>
-            <div><dt><kbd>F7</kbd></dt><dd>Recent runs</dd></div>
-            <div><dt><kbd>F8</kbd></dt><dd>Agents</dd></div>
-          </dl>
           <p>Forgot one? <kbd>Ctrl</kbd> <kbd>P</kbd> finds any action by name.</p>
           <p><a href="docs/keys/">Every key</a></p>
         </div>
+        <img src="/images/six-keys.avif" alt="The worker jumps onto the third of six giant steel keys, and it glows red." width="1664" height="936" loading="lazy" />
+        <dl>
+          <div><dt>F2</dt><dd>Chat</dd></div>
+          <div><dt>F3</dt><dd>Project</dd></div>
+          <div><dt>F4</dt><dd>Tools</dd></div>
+          <div><dt>F6</dt><dd>Review</dd></div>
+          <div><dt>F7</dt><dd>Recent runs</dd></div>
+          <div><dt>F8</dt><dd>Agents</dd></div>
+        </dl>
       </section>
 
       <section class="agents" id="agents">
         <div class="words"><h2>Agents propose. You approve.</h2><p>Ferro TUI uses the agents you already have: Codex, Claude Code or a local Ollama model. Without one, choose Offline and the tools still work.</p><p><a href="docs/agents/">Connect an agent</a></p></div>
+        <img class="scene" src="/images/gate.avif" alt="Codex and Claude each hold up a page. The worker raises one hand to stop them, and holds a stamp in the other." width="1664" height="936" loading="lazy" />
         <div class="policy">
           <article><h3>Read only</h3><p>The agent can read your project and answer. It can’t propose an edit.</p></article>
           <article class="usual"><h3>Review</h3><p>You see each part of a change, keep the parts you want and preview the finished file. Press <kbd>y</kbd> to save it, and not before.</p></article>
@@ -109,10 +111,12 @@
 
       <section class="mods" data-theme="light">
         <div class="words"><h2>Ask for the pane you need</h2><p>Type this in Chat. A short wizard asks where to put it, and the new pane opens beside your work.</p><p>Press <kbd>Ctrl</kbd> <kbd>E</kbd> to edit the file behind it. When you save, the pane reloads.</p><p><a href="docs/mods/">Make a Mod</a></p></div>
+        <img class="scene" src="/images/pane.avif" alt="The worker fits one more glass pane into a wall of panes." width="1536" height="1024" loading="lazy" />
         <blockquote>Create a mod called Project Checks. Put it in a new Quality menu.</blockquote>
       </section>
 
-      <section class="install" id="install">
+      <section class="install" id="install" data-scene>
+        <img class="carry" src="/images/plug.avif" alt="The worker walks in with a small terminal under one arm." width="1664" height="936" loading="lazy" />
         <div class="words"><h2>Install</h2><p>One line for Apple silicon Macs and for Linux on arm64 or amd64. It needs no GitHub account.</p></div>
         <div class="get">
           <div class="line"><pre tabindex="0"><code>curl -fsSL https://github.com/Helms-AI/ferro-tui/releases/latest/download/install.sh | sh</code></pre><button type="button" data-copy>Copy</button></div>
