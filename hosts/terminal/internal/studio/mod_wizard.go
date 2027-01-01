@@ -95,6 +95,10 @@ func (w *workspace) modChat(text string) bool {
 		w.browsePausedMods()
 		return true
 	}
+	if w.workflowLibraryRequest(text) {
+		w.browseSavedWorkflows()
+		return true
+	}
 	if w.dashboardLibraryRequest(text) {
 		w.browseSavedDashboards()
 		return true
