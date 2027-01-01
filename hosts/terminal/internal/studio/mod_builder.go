@@ -14,6 +14,9 @@ import (
 
 const builderMenu = "Build Mod"
 
+var sectionIntent = regexp.MustCompile(`(?i)^(?:please )?add ([\pL\pN][\pL\pN _-]{0,79}) as a section\.?$`)
+var compoundSection = regexp.MustCompile(`(?i)\b(and|then|or|after|before|with|also)\b`)
+
 var keepIntent = regexp.MustCompile(`(?i)^(?:save|keep)(?: (?:this|it|this mod))?(?: (?:under|in) (.{1,64}))?$`)
 
 var buildIntent = regexp.MustCompile(`(?i)^(?:/mod build|(?:please )?(?:build|design) (?:a |a new |an |new )?(?:mod|plugin))(?:[ .:]|$)`)
@@ -164,13 +167,18 @@ func (w *workspace) receiveBuilder(reply designReply) {
 }
 
 func (b *modBuilder) recordRevision(next mod.Manifest) {
+	b.showRevision(b.instruction.text(), next)
+	b.instruction.set("")
+}
+
+// Keyboard history navigation can happen while the next instruction is being typed.
+func (b *modBuilder) showRevision(request string, next mod.Manifest) {
 	b.issue = nil
-	b.turns = append(b.turns, designTurn{b.instruction.text(), designSummary(b.preview.entry.Manifest, next)})
+	b.turns = append(b.turns, designTurn{request, designSummary(b.preview.entry.Manifest, next)})
 	b.preview.update(next)
 	if len(b.turns) > 20 {
 		b.turns = b.turns[1:]
 	}
-	b.instruction.set("")
 }
 
 func (w *workspace) builderKey(k *tcell.EventKey) {
@@ -256,9 +264,12 @@ func (w *workspace) builderKey(k *tcell.EventKey) {
 			w.notice = "No more revisions"
 			return
 		}
-		b.issue = nil
+		action := "Undo"
+		if key == tcell.KeyCtrlY {
+			action = "Redo"
+		}
 		m, _ := b.history.Current()
-		b.preview.update(m)
+		b.showRevision(action, m)
 	case tcell.KeyCtrlS:
 		w.keepBuilder("")
 	default:
@@ -276,6 +287,19 @@ func (w *workspace) builderKey(k *tcell.EventKey) {
 	}
 }
 
+func (b *modBuilder) localDashboardEdit(text string) (bool, error) {
+	if b.preview.entry.SchemaVersion != mod.DashboardCapabilities().SchemaVersion {
+		return false, nil
+	}
+	if match := sectionIntent.FindStringSubmatch(strings.TrimSpace(text)); match != nil && !compoundSection.MatchString(match[1]) {
+		return true, b.history.AddDashboardSection(match[1])
+	}
+	if binding, ok := requestedDashboardMetric(text); ok {
+		return true, b.history.AddDashboardMetric(binding)
+	}
+	return false, nil
+}
+
 // Recognize only complete local instructions. These never leave the host.
 func (w *workspace) localBuilderAction() bool {
 	b := &w.mods.builder
@@ -283,8 +307,8 @@ func (w *workspace) localBuilderAction() bool {
 		return false
 	}
 	instruction := b.instruction.text()
-	if binding, ok := requestedDashboardMetric(instruction); ok && b.preview.entry.SchemaVersion == mod.DashboardCapabilities().SchemaVersion {
-		if err := b.history.AddDashboardMetric(binding); err != nil {
+	if matched, err := b.localDashboardEdit(instruction); matched {
+		if err != nil {
 			w.notice = err.Error()
 			return true
 		}
