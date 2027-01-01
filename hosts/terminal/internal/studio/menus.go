@@ -315,7 +315,7 @@ func (w *workspace) options() []option {
 	rows = w.includeMods(rows)
 	if w.filterMenu() && w.query.text() != "" {
 		q := strings.ToLower(w.query.text())
-		rows = slices.DeleteFunc(rows, func(r option) bool { return !strings.Contains(strings.ToLower(r.label+" "+r.detail), q) })
+		rows = slices.DeleteFunc(rows, func(r option) bool { return !matchesMenuFilter(r.label, r.detail, q) })
 	}
 	return rows
 }
@@ -578,4 +578,8 @@ func (w *workspace) submit() {
 			w.notice = fmt.Sprintf("Unknown command /%s · Ctrl+P for actions", name)
 		}
 	}
+}
+
+func matchesMenuFilter(label, detail, lowerQuery string) bool {
+	return lowerQuery == "" || strings.Contains(strings.ToLower(label+" "+detail), lowerQuery)
 }

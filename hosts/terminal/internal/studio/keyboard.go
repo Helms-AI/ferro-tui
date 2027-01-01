@@ -305,6 +305,10 @@ func (w *workspace) key(k *tcell.EventKey) {
 		w.menuAt("Commands")
 		return
 	case tcell.KeyCtrlK:
+		if w.menu == taskListMenu {
+			w.askAboutTaskView()
+			return
+		}
 		if !w.canAskAgents() {
 			w.notice = "Restore the original pane and Comparison in F5"
 			return

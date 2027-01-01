@@ -562,6 +562,14 @@ func (w *workspace) footer(width int) string {
 		return "Tab Next  Shift+Tab Prev  Esc Back"
 	}
 	if w.menu == taskListMenu {
+		if w.canAskAgents() && len(w.options()) > 0 {
+			if _, err := w.questionTargets(nil); err == nil {
+				if width < 62 {
+					return "Tab New task  ^K Ask  Enter Pick  Esc"
+				}
+				return "Tab New task  ^K Ask about results  Enter Actions  Esc Back"
+			}
+		}
 		if width < 52 {
 			return "Tab New task  Enter Actions  Esc Back"
 		}
