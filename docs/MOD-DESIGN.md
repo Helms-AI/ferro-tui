@@ -29,6 +29,8 @@ For a subset, ask **Add field Status from workflow Status report** or **Add fiel
 Use **Add fields from workflow Status report** in the builder to append the fields from a saved render-only workflow. The copy keeps field IDs, types, order and choices. Its output uses labeled lines. Original answers, defaults, commands and template text stay behind. If any ID or label conflicts or the result exceeds 12 fields, the entire edit is rejected. Ctrl+Z removes the whole addition.
 
 In the builder, try **Rename field Owner to Reviewer**. You can also select Owner in the preview, press Tab and ask **Rename this field to Reviewer**. The field ID and entered answer stay the same. Matching generated output labels change too. Custom prose stays untouched.
+Ask **Change choices for Status to Queued, Active, Ready**. For the selected field, try **Change choices for this field to Queued, Active, Ready**. Provide at least two distinct options. If the current selection disappears, the preview selects the first new option. Ctrl+Z restores the old choices and the displaced answer.
+
 Use **Remove field Owner** or select the field in the preview, press Tab and type **Remove this field**. Ferro removes the field and its generated output line together. It preserves at least one field and refuses to rewrite custom prose. Ctrl+Z restores the field and its preview answer while the edit is in history. Ctrl+Y repeats the removal.
 
 Use **Move field Owner first** or **Move this field up** to rearrange inputs. You can also move a field down or last. For a generated brief, the output follows the new order. Ferro leaves custom templates untouched. Renaming a generated workflow also renames its output heading, including on copies.

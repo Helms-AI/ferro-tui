@@ -24,6 +24,14 @@ func (d *Draft) AddToggleField(name string) error {
 
 // AddChoiceField preserves the order of the choices, initially selecting the first.
 func (d *Draft) AddChoiceField(name string, options []string) error {
+	if err := checkDraftChoices(options); err != nil {
+		return err
+	}
+	// Push copies the options into the new snapshot.
+	return d.addField(Field{Label: name, Kind: fieldSelect, Options: options})
+}
+
+func checkDraftChoices(options []string) error {
 	if len(options) < 2 || len(options) > formMaxOptions {
 		return fmt.Errorf("Use 2 to %d choices", formMaxOptions)
 	}
@@ -37,10 +45,8 @@ func (d *Draft) AddChoiceField(name string, options []string) error {
 			}
 		}
 	}
-	// Push copies the options into the new snapshot.
-	return d.addField(Field{Label: name, Kind: fieldSelect, Options: options})
+	return nil
 }
-
 func (d *Draft) addField(field Field) error {
 	m, placeholder, err := d.formWithField(field)
 	if err != nil {
