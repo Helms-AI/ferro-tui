@@ -11,13 +11,12 @@ import (
 var (
 	scopedTaskQuestionMarker = regexp.MustCompile(`(?i)\s+about\s+` + taskScopePattern + `\s+tasks\b`)
 	scopedTaskQuestionTarget = regexp.MustCompile(`(?i)^ +on +` + sectionTitlePattern + ` *:`)
-	errScopedTaskQuestion    = errors.New("Try “Ask agents about open tasks on Project board: Which should we tackle first?”")
 )
 
 func parseScopedTaskQuestion(text string) (names []string, board, question string, scope mod.TaskScope, matched bool, err error) {
 	text = strings.TrimSpace(text)
 	header, _, _ := strings.Cut(text, ":")
-	if !agentQuestionStart.MatchString(header) {
+	if !sourceQuestionStart.MatchString(header) {
 		return nil, "", "", "", false, nil
 	}
 	marker := scopedTaskQuestionMarker.FindStringSubmatchIndex(header)
@@ -26,22 +25,22 @@ func parseScopedTaskQuestion(text string) (names []string, board, question strin
 	}
 	// A quoted board name may contain a colon. Only the one after the
 	// complete name separates the recipient selector from the question.
+	scope = taskScopeFor(header[marker[2]:marker[3]])
+	hint := func() error {
+		return errors.New("Try “Ask agents about " + strings.ToLower(string(scope)) + " on Project board: What stands out?”")
+	}
 	target := scopedTaskQuestionTarget.FindStringSubmatch(text[marker[1]:])
 	if target == nil {
-		return nil, "", "", "", true, errScopedTaskQuestion
+		return nil, "", "", "", true, hint()
 	}
 	end := marker[1] + len(target[0])
 	board, ok := taskQuestionName(target[1])
 	if !ok || clean(text[:end]) != text[:end] {
-		return nil, "", "", "", true, errScopedTaskQuestion
+		return nil, "", "", "", true, hint()
 	}
 	names, question, matched, err = parseAgentQuestion(text[:marker[0]] + text[end-1:])
 	if !matched || err != nil {
-		return nil, "", "", "", true, errScopedTaskQuestion
-	}
-	scope = taskScopeFor(header[marker[2]:marker[3]])
-	if scope == "" {
-		return nil, "", "", "", true, errScopedTaskQuestion
+		return nil, "", "", "", true, hint()
 	}
 	return names, board, question, scope, true, nil
 }

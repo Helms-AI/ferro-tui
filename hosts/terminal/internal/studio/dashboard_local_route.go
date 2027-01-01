@@ -29,16 +29,7 @@ func (w *workspace) localDashboardRequest(text string) bool {
 	if _, matched, _ := parseTaskBrowser(text); matched {
 		return true
 	}
-	if _, _, _, _, matched, _ := parseTaskQuestion(text); matched {
-		return true
-	}
-	if _, _, _, _, matched, _ := parseScopedTaskQuestion(text); matched {
-		return true
-	}
-	if _, _, _, matched, _ := parseWorkflowQuestion(text); matched {
-		return true
-	}
-	if _, _, matched, _ := parseAgentQuestion(text); matched {
+	if _, matched, _ := parseComparisonQuestion(text); matched {
 		return true
 	}
 	if _, _, matched, _ := parseModConsent(text); matched {

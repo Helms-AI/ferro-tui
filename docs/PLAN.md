@@ -43,6 +43,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Contextual revisions](MOD-DASHBOARDS.md#edit-the-dashboard-in-front-of-you) | Saved Mod identity and visible pane bindings | Edit a focused dashboard by verified identity and preserve its pane after approval |
 | [Local dashboard templates](MOD-DASHBOARDS.md#start-with-a-local-template) | Dashboard contract and draft history | Preview, review and register a fresh declarative template offline |
 | Extend a saved board from a reply table | Reply picker and verified board revision | Add one named searchable table, undo the insertion and review the exact change before saving. |
+| Route task and workflow questions | Shared local comparison parser | Quoted board names keep their original status selection. Malformed requests stay local with a matching example. |
 | Return from a task comparison | Task list identity and review navigation | Escape returns to the previous status, search and selection after rechecking the board. |
 | Ask agents about filtered tasks | Local search and reviewed task context | Ctrl+K includes all matching rows, checks the saved identity again before dispatch and keeps the search text local. |
 | Browse tasks by status | Shared task scopes and saved boards | Start a local list from Chat and search within one status without losing the filter during task actions. |
