@@ -42,6 +42,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Dashboard discovery](MOD-DASHBOARDS.md) | Versioned dashboard contract | Search examples offline and edit one in Chat before provider review |
 | [Contextual revisions](MOD-DASHBOARDS.md#edit-the-dashboard-in-front-of-you) | Saved Mod identity and visible pane bindings | Edit a focused dashboard by verified identity and preserve its pane after approval |
 | [Local dashboard templates](MOD-DASHBOARDS.md#start-with-a-local-template) | Dashboard contract and draft history | Preview, review and register a fresh declarative template offline |
+| Local link edits | Destination catalog and draft history | Add or remove a named local link without changing commands. Include destinations in the change summary. |
 | Declarative navigation | Schema 2 destination catalog and existing pickers | Keep previews inert, verify the current registration on activation and reject external destinations. |
 | Mod health dashboard | Schema 2 metrics and cached registration counts | Count each entry once, use the latest successful scan and keep names and errors private. |
 | Paused Mods in Chat | Catalog and provider binding status | Search paused entries by name or folder, exclude disabled entries and reject changed selections. |

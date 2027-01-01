@@ -337,6 +337,15 @@ func (w *workspace) localDashboardEdit(text string) (bool, error) {
 		return false, nil
 	}
 	text = strings.TrimSpace(text)
+	if id, remove, matched, err := requestedDestinationEdit(text); matched {
+		if err != nil {
+			return true, err
+		}
+		if remove {
+			return true, b.history.RemoveDashboardDestination(id)
+		}
+		return true, b.history.AddDashboardDestination(id)
+	}
 	if id, matched, err := requestedMetricRemoval(text); matched {
 		if err != nil {
 			return true, err
