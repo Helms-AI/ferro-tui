@@ -26,6 +26,7 @@ Press Tab to edit and ask **Add a toggle called Reviewed**. Ctrl+Z undoes that e
 
 In the builder, try **Rename field Owner to Reviewer**. You can also select Owner in the preview, press Tab and ask **Rename this field to Reviewer**. The field ID and entered answer stay the same. Matching generated output labels change too. Custom prose stays untouched.
 Use **Move field Owner first** or **Move this field up** to rearrange inputs. You can also move a field down or last. For a generated brief, the output follows the new order. Ferro leaves custom templates untouched. Renaming a generated workflow also renames its output heading, including on copies.
+For a dedicated pane, ask **Build a workflow called Release check with fields Branch and Owner in Status**. Review the form and save with Ctrl+S and Enter. In **Bind Status**, press Enter to apply the selected form or Esc to keep your current pane. The saved workflow stays available either way.
 In the saved form, use ↑ and ↓ to switch fields. Tab switches panes. **Enter Preview** renders the selected action locally. **Enter Run** identifies an executable action on a Mod that provides one. If a reload replaces the selected action, choose an action again before pressing Enter.
 ## Ask for a custom form
 
