@@ -375,3 +375,5 @@ Build a searchable table called Services
 Review the preview, then press Ctrl+S to review saving. To extend an existing dashboard, paste a block starting with **Add a searchable table called Clients** in its editor. Each insertion is one undoable change. Tabbed boards place the table in the first tab. Existing Search tables links are reused.
 
 Use simple pipe tables with up to eight columns and 32 data rows. Include a divider with at least three dashes per column. Cell text stays literal. Escaped pipes are unsupported. Invalid requests remain local for correction.
+
+When the latest completed Chat reply contains one top-level Markdown table, type **Turn this table into a searchable Mod called Services**. Or use **Make the last table searchable** for the default name Chat table. Ferro previews just the table locally. It ignores surrounding prose and fenced code. With multiple tables, paste the one you want using the example above. The existing save review still applies.

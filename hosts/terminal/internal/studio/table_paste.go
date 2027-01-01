@@ -34,6 +34,11 @@ func parseTablePaste(text string) (table mod.TableSnapshot, matched bool, err er
 	if !ok {
 		return table, true, errTablePaste
 	}
+	return parseTableBody(label, body)
+}
+
+func parseTableBody(label, body string) (table mod.TableSnapshot, matched bool, err error) {
+	body = strings.ReplaceAll(body, "\r\n", "\n")
 	lines := strings.SplitN(strings.Trim(body, " \n"), "\n", 35)
 	if len(lines) < 3 {
 		return table, true, errTablePaste
