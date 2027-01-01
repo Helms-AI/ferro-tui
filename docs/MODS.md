@@ -48,6 +48,8 @@ To customize a form before saving, press Tab to focus Ask and type “Add a text
 
 Try “Add a toggle called Reviewed” or “Add a choice field called Priority with Low, Medium, High”. Tab back to the preview, move to the field with ↑ or ↓, then use ← or → to change its value. A new toggle starts off and a choice starts at the first option. Trying a value leaves those defaults unchanged.
 
+To use an installed form as a template, ask “Copy form Status report as Weekly”. Try or change the new form in the preview and press Ctrl+S to review a separate save. The copy keeps field definitions, choice options and report text. It starts without saved defaults, temporary answers, menu placement or Chat permissions. Review the report text for anything specific to your project before sharing.
+
 To reopen a local form offline, ask “Edit my saved form Status report”. Add a field, then press Ctrl+S to review the changes before applying them. The editor starts with the saved defaults. Temporary answers in the live pane stay private. F9 offers the previous version after a save.
 
 To compare a form with its previous design from this session, ask “Preview previous form Status report” or “Restore form Status report”. Both open a draft. Ctrl+Z shows the current design and Ctrl+Y returns to the earlier one. Ctrl+S opens the diff. Review removed fields before confirming, since their temporary answers will be cleared. Compatible defaults come from the current form.

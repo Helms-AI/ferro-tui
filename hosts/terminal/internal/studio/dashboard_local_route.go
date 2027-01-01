@@ -23,7 +23,7 @@ func (w *workspace) localDashboardRequest(text string) bool {
 	return agentMonitorRequest.MatchString(text) || gitDashboardRequest.MatchString(text) ||
 		dashboardRestoreStart.MatchString(named) ||
 		dashboardInspectStart.MatchString(named) ||
-		dashboardCopyStart.MatchString(named) ||
+		modCopyStart.MatchString(named) ||
 		formQuestion(text) || text == formGuideCommand || dashboardQuestion(text) || w.dashboardLibraryRequest(text) || w.templateRequest(text) ||
 		dashboardEntryIntent.MatchString(text) || buildIntent.MatchString(text) ||
 		createIntent.MatchString(text) || w.savedEditRequest(text)
