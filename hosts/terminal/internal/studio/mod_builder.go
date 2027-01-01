@@ -315,6 +315,9 @@ func (w *workspace) builderKey(k *tcell.EventKey) {
 			b.redoAnswers = append(b.redoAnswers, b.preview.removedAnswers(m))
 		}
 		tab := b.preview.movedHistoryTab(m)
+		if tab < 0 {
+			tab = b.preview.renamedHistoryTab(m)
+		}
 		b.showRevision(action, m)
 		if tab >= 0 && b.preview.dashboard.selected == "" {
 			b.preview.selectRootTab(tab)

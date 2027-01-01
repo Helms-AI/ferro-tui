@@ -42,6 +42,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Dashboard discovery](MOD-DASHBOARDS.md) | Versioned dashboard contract | Search examples offline and edit one in Chat before provider review |
 | [Contextual revisions](MOD-DASHBOARDS.md#edit-the-dashboard-in-front-of-you) | Saved Mod identity and visible pane bindings | Edit a focused dashboard by verified identity and preserve its pane after approval |
 | [Local dashboard templates](MOD-DASHBOARDS.md#start-with-a-local-template) | Dashboard contract and draft history | Preview, review and register a fresh declarative template offline |
+| Rename a dashboard tab | Targeted edits and history | Preserve shortcut, contents and selection through an exact rename and undo. |
 | Assign dashboard tab shortcuts | Named tab selection and validated draft history | Set or clear a shortcut in Chat, then try it in the preview. |
 | Preview saved arrangements | Live split geometry with inactive pane labels | Cycle collapsed panes and restore the filtered picker without mounting any content. |
 | Replace an unavailable agent | Installed agent roster and portable pane references | Review a separate copy. Refuse ambiguous replacements and recheck the roster before saving. |
