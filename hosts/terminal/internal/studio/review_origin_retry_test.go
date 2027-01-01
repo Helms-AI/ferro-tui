@@ -13,11 +13,17 @@ import (
 )
 
 func TestReviewOriginRetry(t *testing.T) {
+	for _, question := range []string{"Which blockers remain?", "/new", "/help"} {
+		t.Run(question, func(t *testing.T) { checkReviewOriginRetry(t, question) })
+	}
+}
+
+func checkReviewOriginRetry(t *testing.T, question string) {
 	m, err := mod.PromptWorkflow("private workflow instructions")
 	if err != nil {
 		t.Fatal(err)
 	}
-	const question = "Which blockers remain?"
+
 	m.ID, m.Name, m.ReviewQuestion = "daily", "Daily", question
 	w, saved := withMod(t, m, nil)
 	t.Cleanup(w.mods.stop)
@@ -66,6 +72,7 @@ func TestReviewOriginRetry(t *testing.T) {
 	if thread.draft.text() != question {
 		t.Fatal("expected original question restored")
 	}
+	history := len(thread.history)
 	changed := strings.Replace(saved.Source, question, "Who verifies the fix?", 1)
 	if err := os.WriteFile(saved.Path, []byte(changed), 0600); err != nil {
 		t.Fatal(err)
@@ -75,7 +82,7 @@ func TestReviewOriginRetry(t *testing.T) {
 	}
 	keyboard(w, tcell.KeyEnter)
 	finishSideRequests(t, w)
-	if len(calls) != 0 || thread.draft.text() != question || w.confirm != nil || !strings.Contains(strings.ToLower(w.notice), "changed") {
+	if len(thread.history) != history || w.menu != "" || len(calls) != 0 || thread.draft.text() != question || w.confirm != nil || !strings.Contains(strings.ToLower(w.notice), "changed") {
 		t.Fatalf("stale preset retry made %d extra calls, notice %q", len(calls), w.notice)
 	}
 }
