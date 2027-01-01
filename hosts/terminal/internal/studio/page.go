@@ -228,7 +228,7 @@ func (w *workspace) drawMenu(p painter) {
 		p.line(r, 2, "No paused Mods", p.Text, p.Canvas, true)
 		return
 	}
-	if w.menu == workflowLibrary && len(w.mods.library) == 0 {
+	if (w.menu == workflowLibrary || w.menu == launcherMenu) && len(w.mods.library) == 0 {
 		p.line(r, 2, "No available workflows", p.Text, p.Canvas, true)
 		p.line(r, 4, "Try /mod forms in Chat", p.Muted, p.Canvas, false)
 		return
@@ -245,6 +245,9 @@ func (w *workspace) drawMenu(p painter) {
 			if w.menu == workflowFileField || w.menu == templateFileField || w.menu == workflowExportField || w.menu == templateExportField || w.menu == packExportField {
 				label = "Path"
 			}
+		}
+		if w.menu == launcherMenu && len(w.mods.launcher.marked) > 0 {
+			p.line(r, 1, fmt.Sprintf("%d marked · In mark order", len(w.mods.launcher.marked)), p.Muted, p.Canvas, false)
 		}
 		p.entry(rect{r.x, r.y + 2, r.w, 1}, label, w.query, "", true)
 		if w.input != nil {
@@ -440,6 +443,9 @@ func (w *workspace) footer(width int) string {
 	if w.libraryMenu() {
 		if !w.libraryMatch() {
 			return "Esc Back"
+		}
+		if w.menu == launcherMenu {
+			return "Tab Mark  Enter Preview  Esc Back"
 		}
 		if w.menu == workflowLibrary {
 			return "↑↓ Select  Enter Open  Esc Back"

@@ -23,6 +23,8 @@ func (w *workspace) libraryResults() []option {
 	if search.first != &refs[0] || len(search.rows) != len(refs) || search.menu != w.menu {
 		*search = librarySearch{first: &refs[0], menu: w.menu}
 		switch w.menu {
+		case launcherMenu:
+			search.rows = w.libraryOptions(launcherMenu, w.previewLauncher)
 		case workflowLibrary:
 			search.rows = w.workflowOptions()
 		case dashboardLibrary:
@@ -43,8 +45,8 @@ func (w *workspace) libraryResults() []option {
 	}
 	if search.keys == nil {
 		search.keys = make([]string, len(search.rows))
-		for i, row := range search.rows {
-			search.keys[i] = strings.ToLower(row.label + " " + row.detail)
+		for i, ref := range refs {
+			search.keys[i] = strings.ToLower(ref.name + " " + ref.id)
 		}
 	}
 	needle := strings.ToLower(query)

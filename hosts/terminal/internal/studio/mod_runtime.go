@@ -31,6 +31,7 @@ type modWorkspace struct {
 	bindingRows                       []option
 	formChoices                       []option
 	pack                              []mod.Manifest
+	launcher                          workflowLauncher
 	library                           []libraryRef
 	pausedRefs                        []pausedModRef
 	inspection                        dashboardInspection

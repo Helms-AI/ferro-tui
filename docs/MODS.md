@@ -97,6 +97,12 @@ Ask **Show my saved workflows** or choose **Saved workflows** from F9. Type part
 
 To return later, ask **Open workflow Reusable workflow** or **Open my saved form Release gate**. If names overlap, use the exact Mod ID. Ferro checks the source, then opens or focuses the pane without running it. Existing answers remain in place.
 
+## Build a workflow dashboard
+
+Ask **Build a workflow dashboard**. Filter by name or ID and press **Tab** to mark workflows in the order you want them. Clear the filter with **Ctrl+U**. Press **Enter** to preview the marked set or just the highlighted form if nothing is marked. **Esc** returns to your request.
+
+The dashboard contains links to up to 64 saved workflows. Answers, grants and prompt text stay out of the dashboard. Review the preview with **Ctrl+S**. A link opens the form without submitting it.
+
 ## Export a workflow
 
 Ask **Export workflow Release gate to team.json**. Use the registered ID if the name is ambiguous. Edit the path and press Enter to review the destination, then confirm to create a new file. Existing files are never replaced.
