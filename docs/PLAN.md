@@ -56,6 +56,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Template requests in Chat](MOD-DASHBOARDS.md#start-a-template-transfer-from-chat) | File picker, reviewed export and local request classification | Stage paths without opening or writing files on Chat submission |
 | [Template export](MOD-DASHBOARDS.md#export-a-reusable-template) | Verified saved dashboard and portable template validation | Create a reusable local file after review without overwriting another file |
 | [Portable template files](MOD-DASHBOARDS.md#open-a-local-template-file) | Bounded local reads and schema 2 validation | Preview a reusable library without installation |
+| Reopen saved forms | Verified registration, local draft edits and revision review | Update a render-only form offline and retain access to rollback |
 | Local form editing | Schema 1 draft validation and field identity | Add a text field and its output together, with undo and redo |
 | Offline form creation | Render-only wizard starters and interactive draft history | Try a greeting or status report in Chat before saving and binding it |
 | Status selection from Chat | Local name lookup and shared Status picker | Stage a verified form or the built-in summary for explicit confirmation |
