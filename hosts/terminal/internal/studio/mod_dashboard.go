@@ -36,7 +36,7 @@ func (w *workspace) dashboardAction(e *mod.Entry, action string) {
 	if action == "" {
 		return
 	}
-	if w.menu != "" || w.confirm != nil || w.active().Mod != e.ID || !e.Supports(w.provider().ID) || !w.ready[action] {
+	if w.menu != "" || w.confirm != nil || (w.active().Mod != e.ID && w.boundDashboard(w.active()) != e) || !e.Supports(w.provider().ID) || !w.ready[action] {
 		w.notice = "Dashboard action unavailable"
 		return
 	}
@@ -72,4 +72,28 @@ func (w *workspace) previewDashboard(m mod.Manifest) {
 	}
 	b.partial = &draftPreview{}
 	b.partial.update(m)
+}
+
+func (w *workspace) dashboardKey(n *node, e *mod.Entry, k *tcell.EventKey) {
+	f := w.mods.forms[e.ID]
+	if f == nil {
+		return
+	}
+	if !e.Supports(w.provider().ID) {
+		w.notice = "Mod paused · F9 for details"
+		return
+	}
+
+	view := n.dashboardFor(e)
+	state := n.local().dashboard
+	switch k.Key() {
+	case tcell.KeyEnter:
+		if state.reselect || f.reselect {
+			w.notice = "Mod changed · Choose an action with ↑ ↓"
+			return
+		}
+	case tcell.KeyUp, tcell.KeyDown, tcell.KeyLeft, tcell.KeyRight:
+		state.reselect, f.reselect = false, false
+	}
+	w.dashboardAction(e, view.key(k))
 }

@@ -267,6 +267,9 @@ func (w *workspace) key(k *tcell.EventKey) {
 		w.menuAt("Commands")
 		return
 	case tcell.KeyCtrlK:
+		if w.menu == "" && w.boundKey(k) {
+			return
+		}
 		if w.menu != "Ask agents" {
 			w.askAgents()
 		}
@@ -280,7 +283,7 @@ func (w *workspace) key(k *tcell.EventKey) {
 		w.jumpToLatest()
 		return
 	}
-	if w.diagnosticKey(k) {
+	if w.boundKey(k) || w.diagnosticKey(k) {
 		return
 	}
 	if k.Modifiers()&tcell.ModAlt != 0 && key == tcell.KeyRune {
@@ -446,6 +449,9 @@ func (w *workspace) menuKey(k *tcell.EventKey) {
 	}
 }
 func (w *workspace) paneKey(k *tcell.EventKey) {
+	if w.boundKey(k) {
+		return
+	}
 	if w.diagnosticKey(k) {
 		return
 	}

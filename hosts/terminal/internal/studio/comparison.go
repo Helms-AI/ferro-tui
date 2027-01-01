@@ -18,6 +18,9 @@ type comparisonForm struct {
 }
 
 func (w *workspace) comparisonContext() contextItem {
+	if w.binding(w.active()).active() {
+		return contextItem{}
+	}
 	switch n := w.active(); n.Pane {
 	case "mod":
 		return w.modContext(n.Mod)

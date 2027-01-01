@@ -89,30 +89,6 @@ func (w *workspace) summarizeOperations(body string) string {
 		return doc
 	})
 }
-func (w *workspace) toolbox(p painter, r rect, focus bool) {
-	c := w.commands[w.tool]
-	rows := make([]option, len(w.commands))
-	for i, a := range w.commands {
-		info := ""
-		if !w.ready[a.ID] {
-			info = "Missing"
-		} else if a.Risk == "private" {
-			info = "Private"
-		}
-		rows[i] = option{label: a.Label, detail: info}
-	}
-	info := c.Detail
-	if !w.ready[c.ID] {
-		info = "Unavailable · Run ferro-tui setup"
-	}
-	foot := wrap(info, r.w-4)
-	count := min(len(foot), max(1, r.h-5))
-	p.list(rect{r.x, r.y, r.w, r.h - count - 2}, rows, w.tool, focus)
-	p.line(r, r.h-count-1, filepath.Base(c.Program), p.Text, p.Canvas, true)
-	for i := 0; i < count; i++ {
-		p.line(r, r.h-count+i, foot[i], p.Muted, p.Canvas, false)
-	}
-}
 func (w *workspace) stats(p painter, r rect) []line {
 	provider := w.agentName()
 	if id := w.provider().ID; id != "" && w.prefs.Models[id] != "" {
@@ -169,11 +145,7 @@ func (w *workspace) content(p painter, r rect, kind string) []line {
 		}
 		rows, _ = sourceLines(p, r, w.source, 0)
 	case "output":
-		if w.resultName == "" {
-			block("Select a tool and press Enter to see its output.", p.Muted)
-		} else {
-			block(w.output, p.Text)
-		}
+		return w.outputSnapshot().lines(p, r)
 	case "review":
 		if w.proposal.kind == "" {
 			block("No pending proposal. Ask for a change, an action or a new layout in Chat.", p.Muted)
@@ -244,13 +216,15 @@ func (w *workspace) drawTile(p painter, t tile) {
 	case "source":
 		h = w.sourceTitle(t.pane.local())
 	case "output":
-		if r := w.runs.displayed; r != nil && w.staleReport(*r) {
-			h = "Stale · " + r.label
-		} else if w.resultName != "" {
-			h = w.resultName
-		}
+		h = w.outputSnapshot().title()
 	case "panel":
 		h = t.pane.Title
+	}
+	if w.binding(t.pane).active() {
+		h = title(kind)
+		if e := w.boundDashboard(t.pane); e != nil {
+			h = e.Title
+		}
 	}
 	header := rect{r.x, r.y, r.w, 1}
 	p.fill(header, p.Rail)
@@ -262,7 +236,12 @@ func (w *workspace) drawTile(p painter, t tile) {
 	p.line(header, 0, h, fg, p.Rail, true)
 	r.y += 2
 	r.h -= 2
-	if kind == "output" && w.drawDiagnostics(p, r, focus) {
+	if w.binding(t.pane).active() {
+		w.drawBound(p, r, t.pane, focus)
+		return
+	}
+	if c, ok := contribution(kind); ok {
+		c.draw(w, p, r, t.pane, focus)
 		return
 	}
 	switch kind {
@@ -274,8 +253,7 @@ func (w *workspace) drawTile(p painter, t tile) {
 		w.drawAgent(p, r, t.pane, focus)
 	case "source":
 		w.drawSource(p, r, t.pane.local())
-	case "tools":
-		w.toolbox(p, r, focus)
+
 	case "files":
 		if len(w.files) == 0 {
 			p.line(r, 0, "No Ferro files", p.Muted, p.Canvas, false)
@@ -286,8 +264,7 @@ func (w *workspace) drawTile(p painter, t tile) {
 			rows[i].label = name
 		}
 		p.list(r, rows, w.file, focus)
-	case "panel":
-		w.drawPanel(p, r, t.pane, focus)
+
 	default:
 		s := t.pane.local()
 		s.scroll = p.lines(r, w.content(p, r, kind), s.scroll, false)

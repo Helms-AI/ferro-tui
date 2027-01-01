@@ -12,6 +12,8 @@ type Component struct {
 	Kind     string      `json:"kind"`
 	Label    string      `json:"label,omitempty"`
 	Value    string      `json:"value,omitempty"`
+	Tone     string      `json:"tone,omitempty"`
+	Shortcut string      `json:"shortcut,omitempty"`
 	Binding  string      `json:"binding,omitempty"`
 	Action   string      `json:"action,omitempty"`
 	Columns  []string    `json:"columns,omitempty"`
@@ -72,13 +74,14 @@ func validateDashboard(m Manifest) error {
 }
 
 type dashboardSpec struct {
-	count    int
-	commands []Command
+	count     int
+	shortcuts [26]bool
+	commands  []Command
 }
 
 func dashboardActions(view []Component) ([]Command, string, error) {
 	var spec dashboardSpec
-	if err := spec.walk(view, 1); err != nil {
+	if err := spec.walk(view, 1, false); err != nil {
 		return nil, "", err
 	}
 	if len(spec.commands) == 0 {
@@ -89,7 +92,7 @@ func dashboardActions(view []Component) ([]Command, string, error) {
 
 // Check depth and total nodes before copying or serializing, including for
 // cyclic Go values that could never have come from a JSON manifest.
-func (d *dashboardSpec) walk(nodes []Component, depth int) error {
+func (d *dashboardSpec) walk(nodes []Component, depth int, tabGroups bool) error {
 	if depth > 6 || len(nodes) == 0 || len(nodes) > 64-d.count {
 		return errors.New("dashboard needs nonempty groups, at most 6 levels and 64 components")
 	}
@@ -103,6 +106,26 @@ func (d *dashboardSpec) walk(nodes []Component, depth int) error {
 			n.Rows != nil && n.Kind != "table" && n.Kind != "list" ||
 			n.Children != nil && n.Kind != "tabs" && n.Kind != "group" {
 			return errors.New("invalid label or unrelated component property")
+		}
+		if n.Tone != "" {
+			if n.Kind != "text" && (n.Kind != "group" || n.Label == "") {
+				return errors.New("tone applies only to text and group headings")
+			}
+			switch n.Tone {
+			case "default", "accent", "muted":
+			default:
+				return errors.New("choose default, accent or muted for tone")
+			}
+		}
+		if key := n.Shortcut; key != "" {
+			if !tabGroups || len(key) != 1 || key[0] < 'a' || key[0] > 'z' {
+				return errors.New("only tabs accept a single lowercase shortcut from a to z")
+			}
+			index := key[0] - 'a'
+			if d.shortcuts[index] {
+				return errors.New("tab shortcuts must be unique across the dashboard")
+			}
+			d.shortcuts[index] = true
 		}
 		switch n.Kind {
 		case "group", "tabs":
@@ -118,7 +141,7 @@ func (d *dashboardSpec) walk(nodes []Component, depth int) error {
 			} else if n.Value != "" && n.Value != "vertical" && n.Value != "horizontal" {
 				return errors.New("choose horizontal or vertical for a group")
 			}
-			if err := d.walk(n.Children, depth+1); err != nil {
+			if err := d.walk(n.Children, depth+1, n.Kind == "tabs"); err != nil {
 				return err
 			}
 		case "text":
