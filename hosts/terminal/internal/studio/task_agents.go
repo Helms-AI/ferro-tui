@@ -3,8 +3,8 @@ package studio
 // Task titles are data. Pass the exact row to the comparison editor without
 // interpolating it into Chat text, where mentions could resolve as files.
 func (w *workspace) askAboutSelection(s taskSelection) {
-	if w.active().Pane != "chat" || !w.canAskAgents() || w.busy != "" || w.confirm != nil || w.chat.waiting || len(w.chat.queue) > 0 {
-		w.notice = "Return to idle Chat and open tasks again"
+	if !w.taskOriginCurrent(s) || !w.canAskAgents() || w.busy != "" || w.confirm != nil || w.chat.waiting || len(w.chat.queue) > 0 {
+		w.notice = "Finish pending work and open tasks again"
 		return
 	}
 	selected, err := w.questionTargets(nil)
@@ -18,4 +18,11 @@ func (w *workspace) askAboutSelection(s taskSelection) {
 		return
 	}
 	w.openQuestionEditor(selected, &source, "")
+}
+
+func (w *workspace) taskOriginCurrent(s taskSelection) bool {
+	if s.fromChat {
+		return w.active().Pane == "chat"
+	}
+	return s.board.matches(w.dashboardEntry(w.active()))
 }

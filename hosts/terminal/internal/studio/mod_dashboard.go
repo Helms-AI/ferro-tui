@@ -71,6 +71,8 @@ func (w *workspace) dashboardAction(e *mod.Entry, action string) {
 			return
 		}
 		switch destination {
+		case mod.DestinationProjectTasks:
+			w.openLinkedTasks(e)
 		case mod.DestinationRuns:
 			w.menuAt("Runs")
 		case mod.DestinationAgentStatus:

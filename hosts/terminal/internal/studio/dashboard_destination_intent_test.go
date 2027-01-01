@@ -18,6 +18,8 @@ func TestRequestedDestinationEdit(t *testing.T) {
 		{"Add a link to Saved workflows", mod.DestinationSavedWorkflows, false},
 		{"Remove the link to Saved workflows", mod.DestinationSavedWorkflows, true},
 		{"Add a link to Agents", mod.DestinationAgents, false},
+		{"Add a link to Project tasks", "tasks.local", false},
+		{"Remove the link to Project tasks", "tasks.local", true},
 		{"Remove the link to Paused Mods", mod.DestinationPausedMods, true},
 		{" Please remove link to SAVED DASHBOARDS. ", mod.DestinationSavedDashboards, true},
 	} {

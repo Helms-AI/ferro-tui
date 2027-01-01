@@ -8,7 +8,7 @@ import (
 )
 
 func TestAgentLinkDiscovery(t *testing.T) {
-	for _, tc := range []struct{ label, id string }{{"Agent activity", "agents.status"}, {"Ask agents", "agents.ask"}} {
+	for _, tc := range []struct{ label, id string }{{"Agent activity", "agents.status"}, {"Ask agents", "agents.ask"}, {"Project tasks", "tasks.local"}} {
 		request := "Build a dashboard with a link to " + tc.label + "."
 		t.Run(tc.id+"/prompt", func(t *testing.T) {
 			prompt, err := dashboardPrompt(request, nil)

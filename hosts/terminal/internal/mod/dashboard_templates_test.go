@@ -93,6 +93,7 @@ func TestProjectBoardTemplate(t *testing.T) {
 		{Kind: "group", Label: "Work", Shortcut: "w", Children: []Component{
 			{Kind: "metric", Binding: "git.branch"},
 			{Kind: "navigate", Value: "workflows.saved"},
+			{Kind: "navigate", Value: "tasks.local"},
 		}},
 		{Kind: "group", Label: "Agents", Shortcut: "a", Children: []Component{
 			{Kind: "metric", Binding: "agents.activity"},

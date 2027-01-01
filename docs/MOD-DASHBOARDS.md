@@ -121,7 +121,7 @@ The `view` array holds 1–64 components across the entire tree, up to six level
 | `metric` | One read-only `binding` from the list below. |
 | `list` | `rows` contains 1–32 single-cell arrays, such as `[["Plan"],["Ship"]]`. |
 | `table` | `columns` contains 1–8 nonempty names up to 80 bytes each. Supply 1–32 `rows` of matching width. |
-| `navigate` | Set `value` to `mods.paused`, `dashboards.saved`, `agents.menu`, `workflows.saved`, `runs.menu`, `agents.status`, `agents.ask` or `workflow:<id>`. Ferro supplies the label. |
+| `navigate` | Set `value` to `mods.paused`, `dashboards.saved`, `agents.menu`, `workflows.saved`, `runs.menu`, `agents.status`, `agents.ask`, `tasks.local` or `workflow:<id>`. Ferro supplies the label. |
 | `button` | One `action` from the command table below. |
 
 List and table cells are single-line strings up to 160 bytes each.
@@ -349,3 +349,5 @@ The branch is read at startup and on refresh. Press Ctrl+L in the workspace afte
 Type **Show tasks on Project board** in Chat. Substitute your saved dashboard name. Filter by title or status, press Enter and choose a change. Back to tasks keeps the filter. Review the preview and use Ctrl+S to review saving. If the board changed, reopen the list. No provider is needed.
 
 When a supported agent is available and Comparison is enabled, select **Ask agents** from the task actions. Enter your own question, choose recipients and press Enter to review. The optional task context contains its title and status. A title containing an @ sign stays plain text. Only your question can request file attachments. Changing the saved board invalidates a pending request that includes the task.
+
+New Project boards include **Project tasks** on the Work tab. For an existing board, say **Add a link to Project tasks** in its editor. The schema 2 destination `tasks.local` searches only the saved dashboard that contains it. Add a task before using the link. A standalone board can open a comparison from a selected row. The link leaves unrelated Chat drafts and attachments alone.
