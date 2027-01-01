@@ -221,6 +221,9 @@ func (w *workspace) drawMenu(p painter) {
 		label := "Search"
 		if w.input != nil {
 			label = "Value"
+			if w.menu == templateFileField {
+				label = "Path"
+			}
 		}
 		p.entry(rect{r.x, r.y + 2, r.w, 1}, label, w.query, "", true)
 		if w.input != nil {
@@ -382,7 +385,10 @@ func (w *workspace) footer(width int) string {
 		}
 		return "↑↓ Select  Enter Manage  Esc Back"
 	}
-	if w.menu == dashboardTemplatesMenu {
+	if w.menu == templateFileField {
+		return "Enter Open    Esc Cancel"
+	}
+	if w.menu == dashboardTemplatesMenu || w.menu == templatePackMenu {
 		return "↑↓ Select  Enter Preview  Esc Back"
 	}
 	if w.menu == dashboardGuide {
