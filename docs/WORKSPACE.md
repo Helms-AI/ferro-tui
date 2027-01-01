@@ -4,7 +4,13 @@
 
 ## Preview a theme
 
-Type **Show themes** or **Preview theme Cobalt** in Chat. You can also choose **Ctrl+P → Preview theme** while keeping another draft. Use ↑ and ↓ to compare palettes and their sample status colors. Enter saves the selected theme. Esc restores your original colors.
+The terminal reads `~/.config/ferro/ui/theme/appearance.json` on startup, once a second and on **Ctrl+L**. Set `FERRO_THEME_HOME` to use a different directory. Installed themes live under `themes/` in that directory. For example, select `ferro.midnight` to use `themes/ferro.midnight.ferro-theme.json`. Replacing a package refreshes the colors even when the theme ID and preference revision stay the same. The terminal makes no catalog requests.
+
+Type **Show themes** or **Preview theme Cobalt** in Chat. You can also choose **Ctrl+P → Preview theme** while keeping another draft. Use ↑ and ↓ to compare palettes and their sample status colors. Enter saves a terminal override. Esc returns to the active theme, including any changes received during the preview.
+
+A saved terminal choice takes priority, including Ferro saved by earlier versions. Choose **Use shared theme** in the preview or cycle **F5 → Theme** past High Contrast to **Shared**. Both controls leave the shared file untouched. If you remove a local override’s package, the terminal keeps its ID and follows the shared choice until you reinstall it.
+
+The shared engine chooses variants and supplies a built-in fallback when a package lacks the requested mode. The terminal passes appearance, contrast and reduced-motion preferences from macOS or GNOME to the engine. Headless sessions default to dark. Explicit built-in selections keep their own light or dark mode. System high contrast still takes priority. Set `NO_COLOR=1` for monochrome output.
 
 ## Layouts
 

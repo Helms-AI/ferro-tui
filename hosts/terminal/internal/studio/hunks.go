@@ -23,7 +23,7 @@ type hunkReview struct {
 	result  bool
 	cached  []line
 	columns int
-	theme   string
+	theme   palette
 }
 
 func (w *workspace) undoSource() {
@@ -137,10 +137,10 @@ func (h *hunkReview) footer(cols int) string {
 func (h *hunkReview) rows(p painter, cols int) []line {
 	// A source preview can be up to 1 MiB. Rewrap only on navigation,
 	// selection, theme or size changes, never for every scroll step.
-	if h.cached != nil && h.columns == cols && h.theme == p.ID {
+	if h.cached != nil && h.columns == cols && h.theme == p.palette {
 		return h.cached
 	}
-	h.columns, h.theme = cols, p.ID
+	h.columns, h.theme = cols, p.palette
 	h.cached = nil
 	text := h.review.Hunk(h.index).Diff
 	if h.result {
