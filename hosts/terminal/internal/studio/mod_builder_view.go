@@ -51,6 +51,10 @@ func (w *workspace) drawBuilder(p painter) {
 			}
 			if b.original != nil {
 				heading = "Edit · " + b.original.Name
+				if w.provider().ID == "" {
+					hint = "Offline · Review with Ctrl+S"
+					placeholder = "Add a metric"
+				}
 			}
 			p.line(col, 0, heading, p.Text, p.Canvas, !b.focus)
 			var rows []line

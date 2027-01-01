@@ -165,6 +165,8 @@ func (w *workspace) modActions() []option {
 		add("Edit Mod", "mod.json", func() { w.editMod(*e) })
 		if canRevise(*e) && w.provider().ID != "" {
 			add("Edit with Chat", e.Name, func() { w.reviseMod(*e) })
+		} else if canRevise(*e) && e.SchemaVersion == 2 {
+			add("Edit locally", e.Name, func() { w.reviseMod(*e) })
 		}
 		if e.Problem == "" {
 			add("Move menu entry", e.Menu, func() {
