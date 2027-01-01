@@ -105,6 +105,11 @@ func (d *dashboardView) layout(w *workspace, p painter, items []mod.Component, p
 			d.cells = append(d.cells, dashboardCell{x: left, y: top, cols: size, text: text, color: color, bold: bold})
 			top++
 		}
+		mutedRows := func(text string) {
+			for _, part := range wrap(text, size-1) {
+				row(part, p.Muted, false)
+			}
+		}
 		if c.Label != "" && c.Kind != "button" && c.Kind != "metric" && c.Kind != "navigate" {
 			row(c.Label, dashboardTone(p, c.Tone, p.Text), true)
 		}
@@ -152,20 +157,18 @@ func (d *dashboardView) layout(w *workspace, p painter, items []mod.Component, p
 		case "navigate":
 			label, ok := mod.DestinationLabel(mod.DestinationID(c.Value))
 			if !ok {
-				continue
+				break
 			}
 			if width(label)+3 > size {
-				for _, line := range wrap("Widen pane", size-1) {
-					row(line, p.Muted, false)
-				}
-				continue
+				mutedRows("Widen pane")
+				break
 			}
 			if preview {
 				if full := "Open " + label + " · Preview"; width(full) < size {
 					label = full
 				}
 				row(label, p.Muted, false)
-				continue
+				break
 			}
 			if width("↵ Open "+label) < size {
 				label = "Open " + label
@@ -182,10 +185,14 @@ func (d *dashboardView) layout(w *workspace, p painter, items []mod.Component, p
 				continue
 			}
 			label := cmd.Label
-			if preview {
-				row(label+" · Preview", p.Muted, false)
-			} else if !w.ready[c.Action] {
-				row(label+" · Unavailable", p.Muted, false)
+			if preview || !w.ready[c.Action] {
+				status := "Unavailable"
+				if preview {
+					status = "Preview"
+				}
+				mutedRows(label + " · " + status)
+			} else if width("↵ "+label) >= size {
+				mutedRows("Widen pane")
 			} else {
 				if !strings.EqualFold(c.Label, label) && c.Label != "" && width(label)+width(c.Label)+6 <= size {
 					label += " · " + c.Label
