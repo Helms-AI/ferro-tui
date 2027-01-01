@@ -42,7 +42,7 @@ navigate: local host navigation only. Built-in destinations: %s. No labels, path
 %s
 `, contract.Bindings[0], contract.Actions[0], contract.SchemaVersion, strings.Join(contract.Components, ", "),
 		contract.MaxComponents, contract.MaxDepth, strings.Join(contract.Bindings, ", "),
-		strings.Join(contract.Actions, ", "), strings.Join(navigation, " or "), dashboardReferenceInstructions(contract))
+		strings.Join(contract.Actions, ", "), strings.Join(navigation, " or "), taskDesignInstructions(contract, mod.TaskCapabilities())+dashboardReferenceInstructions(contract))
 }
 
 func dashboardReferenceInstructions(contract mod.DashboardContract) string {

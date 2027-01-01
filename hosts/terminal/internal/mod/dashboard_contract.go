@@ -4,6 +4,7 @@ import "slices"
 
 const (
 	dashboardVersion         = 2
+	dashboardMaxRows         = 32
 	workflowPrefix           = "workflow:"
 	dashboardPrefix          = "dashboard:"
 	dashboardDepth           = 6
