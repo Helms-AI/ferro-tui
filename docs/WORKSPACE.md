@@ -133,3 +133,9 @@ Choose **F5 → Edit policy** to change permissions. **Auto edit** applies eligi
 Use `/undo` in Chat or Ctrl+P → **Undo last source edit** and confirm to restore the last edit. The restore point lives in memory until used, replaced or the app exits. Applying or undoing rechecks the file, including metadata. If it changed since review or application, Ferro TUI stops to protect intervening work.
 
 One [`ferro-mod` block](CHAT-MODS.md) can request a command from a Mod you enabled for Chat. One fenced `ferro-action` block can suggest one public action. A fenced `diff` block can propose one file edit using `--- a/path`, `+++ b/path` and numbered unified hunks. Ambiguous responses with multiple operation blocks stay in chat. The patcher rejects path traversal, links, hidden paths, new files, deletions, metadata changes, stale context and non-UTF-8 sources. Only LF-terminated source files up to 1 MiB and diffs up to 256 KiB are supported.
+
+## Plan a mission with agents
+
+Ask **Plan a mission: Ship offline search** to select idle agents, or **Plan a mission with Codex and Claude Code: Ship offline search**. Edit the objective and planning instructions, choose recipients, then press Enter to review before sending. The request asks for a dependency-ordered checklist with verification and a stopping condition. Existing conversation and attachments are excluded by default. Explicit file mentions use normal file review.
+
+Focus a completed checklist reply and use **Ctrl+P → Create board from checklist**. Inspect the proposed tasks before saving a dashboard. Only that reply supplies tasks. Planning and preview do not start an execution loop.
