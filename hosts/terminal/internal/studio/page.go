@@ -255,6 +255,16 @@ func (w *workspace) drawMenu(p painter) {
 		p.line(r, 4, "Try /mod forms in Chat", p.Muted, p.Canvas, false)
 		return
 	}
+	if w.menu == projectBoardsMenu && len(w.mods.library) == 0 {
+		title, hint := "No available project boards", "Try “Build a project board”"
+		if scope := w.mods.taskTarget.scope; scope != "" {
+			title = "No boards with " + strings.ToLower(string(scope))
+			hint = "Try “Show project boards”"
+		}
+		p.line(r, 2, title, p.Text, p.Canvas, true)
+		p.line(r, 4, hint, p.Muted, p.Canvas, false)
+		return
+	}
 	if (w.menu == boardChoiceMenu || w.menu == dashboardLibrary || w.menu == dashboardLauncherMenu) && len(w.mods.library) == 0 {
 		p.line(r, 2, "No available dashboards", p.Text, p.Canvas, true)
 		p.line(r, 4, "Try /mod templates in Chat", p.Muted, p.Canvas, false)
@@ -522,6 +532,9 @@ func (w *workspace) footer(width int) string {
 		}
 		if w.menu == dashboardUsageMenu || w.menu == linkHealthMenu {
 			return "Enter Diagnose  Esc Back"
+		}
+		if w.menu == projectBoardsMenu {
+			return "Enter Open tasks  Esc Back"
 		}
 		if w.menu == boardChoiceMenu || w.menu == replacementMenu {
 			return "Enter Preview  Esc Back"

@@ -29,6 +29,9 @@ func (w *workspace) localDashboardRequest(text string) bool {
 	if _, _, matched, _ := parseTaskHandoff(text); matched {
 		return true
 	}
+	if boardPickerRequest.MatchString(strings.TrimSpace(text)) {
+		return true
+	}
 	if _, matched, _ := parseTaskBrowser(text); matched {
 		return true
 	}
