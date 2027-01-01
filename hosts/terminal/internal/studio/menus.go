@@ -43,6 +43,7 @@ func (w *workspace) menuAt(name string) {
 	w.mods.bindingParent = ""
 	w.mods.bindingRows = nil
 	w.mods.formChoices = nil
+	w.mods.shortcutBack = shortcutSearch{}
 	w.mods.tables = nil
 	w.mods.taskTitle = ""
 	w.mods.taskTarget = taskSelection{}
@@ -148,7 +149,7 @@ func (w *workspace) options() []option {
 		return w.templateOptions()
 	case savedLayoutsMenu:
 		rows = w.layoutChoices()
-	case repairMenu, contractGuide, modGuideMenu, formGuide, workflowMenu, designHistoryMenu, projectFilesMenu, taskListMenu, taskActionsMenu, tableColumnMenu, tableValueMenu, replyTablesMenu:
+	case shortcutGuide, shortcutSlots, repairMenu, contractGuide, modGuideMenu, formGuide, workflowMenu, designHistoryMenu, projectFilesMenu, taskListMenu, taskActionsMenu, tableColumnMenu, tableValueMenu, replyTablesMenu:
 		rows = slices.Clone(w.mods.formChoices)
 	case dashboardGuide:
 		return w.dashboardExampleOptions()
@@ -321,7 +322,7 @@ func (w *workspace) options() []option {
 	return rows
 }
 func (w *workspace) filterMenu() bool {
-	return w.menu == "Mods" || w.menu == projectFilesMenu || w.menu == replyTablesMenu || w.menu == tableColumnMenu || w.menu == tableValueMenu || w.menu == tableSearchMenu || w.menu == taskListMenu || (w.menu == pausedModsMenu && len(w.mods.pausedRefs) > 0) || w.menu == templatePackMenu || (w.libraryMenu() && len(w.mods.library) > 0) || w.menu == savedLayoutsMenu || w.menu == contractGuide || w.menu == modGuideMenu || w.menu == formGuide || w.menu == dashboardGuide || w.menu == "Commands" || w.menu == "Open file" || w.menu == "Open beside" || w.menu == promptMenu
+	return w.menu == shortcutGuide || w.menu == "Mods" || w.menu == projectFilesMenu || w.menu == replyTablesMenu || w.menu == tableColumnMenu || w.menu == tableValueMenu || w.menu == tableSearchMenu || w.menu == taskListMenu || (w.menu == pausedModsMenu && len(w.mods.pausedRefs) > 0) || w.menu == templatePackMenu || (w.libraryMenu() && len(w.mods.library) > 0) || w.menu == savedLayoutsMenu || w.menu == contractGuide || w.menu == modGuideMenu || w.menu == formGuide || w.menu == dashboardGuide || w.menu == "Commands" || w.menu == "Open file" || w.menu == "Open beside" || w.menu == promptMenu
 }
 func (w *workspace) agentName() string {
 	if name := w.provider().Name; name != "" {

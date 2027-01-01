@@ -5,6 +5,8 @@ const modGuideMenu = "Mod commands"
 // Chat dispatch and follow-up editing must agree on which questions stay local.
 func (w *workspace) guideFor(text string) string {
 	switch {
+	case shortcutQuestion(text):
+		return shortcutGuide
 	case w.contractRequest(text):
 		return contractGuide
 	case w.modGuideRequest(text):
@@ -21,6 +23,10 @@ func (w *workspace) openGuide(text string) bool {
 	guide := w.guideFor(text)
 	if guide == "" {
 		return false
+	}
+	if guide == shortcutGuide {
+		w.browseShortcuts()
+		return true
 	}
 	w.menuAt(guide)
 	switch guide {
