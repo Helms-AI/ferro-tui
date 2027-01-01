@@ -128,7 +128,7 @@ func (w *workspace) localDashboardRequest(text string) bool {
 		return true
 	}
 	named := strings.TrimSuffix(text, ".")
-	return linkHealthRequest(text) || dashboardLauncherRequest(text) || workflowLauncherRequest(text) || workflowRequest(text) || agentStatusQuestion(text) || pausedModsRequest(text) || paneGuideRequest.MatchString(text) ||
+	return dashboardUsageStart.MatchString(strings.TrimSpace(text)) || linkHealthRequest(text) || dashboardLauncherRequest(text) || workflowLauncherRequest(text) || workflowRequest(text) || agentStatusQuestion(text) || pausedModsRequest(text) || paneGuideRequest.MatchString(text) ||
 		isNewExplorerReplacement(text) || requestedDashboardStarter(text) != "" ||
 		dashboardRestoreStart.MatchString(named) ||
 		dashboardInspectStart.MatchString(named) ||

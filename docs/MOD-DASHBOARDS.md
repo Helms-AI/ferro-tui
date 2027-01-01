@@ -438,6 +438,8 @@ To repair one dashboard reference, ask **Edit dashboard Operations: Replace dash
 
 Ask **Diagnose Mod Operations**. If the dashboard has unresolved links, press **r**. Choose a link, search the compatible saved Mods, and press Enter to preview one replacement. Existing links and the source itself are excluded. If the missing target becomes available again, reopen Mod status. Press Ctrl+Z to undo or Ctrl+S to review saving. A repeated destination needs a unique match before it can be repaired this way.
 
+Before changing a Mod, ask **Which dashboards use saved workflow Weekly Review?** or **What uses dashboard pulse?**. For removed targets, use the exact ID, such as **Which dashboards use workflow lost?**. Results include available dashboards with direct links or shared metrics, including inactive tabs. Each appears once. Filter by dashboard name or ID and press Enter to diagnose its dependencies. Ask again after a rescan.
+
 Ask **Which dashboards have broken links?** or choose **Broken links** in **Show Mod commands**. The local list includes each available dashboard with missing or incompatible references once. Filter by name or ID, press Enter for Mod status, then **r** to choose a repair. Reopen the list after a catalog change.
 
 ### Compare plans for unfinished work

@@ -25,7 +25,7 @@ func (w *workspace) libraryResults() []option {
 		switch w.menu {
 		case boardChoiceMenu:
 			search.rows = w.libraryOptions(w.menu, w.mods.boardChoice)
-		case linkHealthMenu:
+		case dashboardUsageMenu, linkHealthMenu:
 			search.rows = w.libraryOptions(w.menu, w.diagnoseBrokenLink)
 		case replacementMenu:
 			search.rows = w.libraryOptions(w.menu, w.previewReplacement)

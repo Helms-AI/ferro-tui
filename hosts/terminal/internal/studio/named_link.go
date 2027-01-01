@@ -29,13 +29,27 @@ func (w *workspace) resolveSavedLink(instruction string) (string, error) {
 		}
 		raw, tail = raw[:suffix[0]], raw[suffix[0]:]
 	}
+	id, err := w.savedLinkID(kind, raw)
+	if err != nil {
+		return "", err
+	}
+	resolved := match[1] + " a link to " + kind + " " + id + tail
+	if tail != "" {
+		if _, _, matched, err := requestedTabComponent(resolved); !matched || err != nil {
+			return "", hint
+		}
+	}
+	return resolved, nil
+}
+
+func (w *workspace) savedLinkID(kind, raw string) (string, error) {
 	name := tabMoveTitle.FindStringSubmatch(raw)
 	if name == nil {
-		return "", hint
+		return "", errors.New("Use one saved " + kind + " name or ID")
 	}
 	source, ok := sectionTitle(name[1])
 	if !ok {
-		return "", hint
+		return "", errors.New("Use one saved " + kind + " name or ID")
 	}
 	verify := w.verifiedWorkflowSource
 	if kind == "dashboard" {
@@ -45,11 +59,5 @@ func (w *workspace) resolveSavedLink(instruction string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	resolved := match[1] + " a link to " + kind + " " + e.ID + tail
-	if tail != "" {
-		if _, _, matched, err := requestedTabComponent(resolved); !matched || err != nil {
-			return "", hint
-		}
-	}
-	return resolved, nil
+	return e.ID, nil
 }
