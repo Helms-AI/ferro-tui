@@ -152,20 +152,20 @@ func (d *dashboardView) layout(w *workspace, p painter, items []mod.Component, p
 		case "navigate":
 			label, ok := mod.DestinationLabel(mod.DestinationID(c.Value))
 			if !ok {
-				continue
+				break
 			}
 			if width(label)+3 > size {
 				for _, line := range wrap("Widen pane", size-1) {
 					row(line, p.Muted, false)
 				}
-				continue
+				break
 			}
 			if preview {
 				if full := "Open " + label + " · Preview"; width(full) < size {
 					label = full
 				}
 				row(label, p.Muted, false)
-				continue
+				break
 			}
 			if width("↵ Open "+label) < size {
 				label = "Open " + label
