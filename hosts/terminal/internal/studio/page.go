@@ -443,6 +443,9 @@ func (w *workspace) footer(width int) string {
 		return "↑↓ Select  Tab Filter  Enter Read  Esc Back"
 	}
 	if w.menu == dashboardInspector {
+		if w.outlineSuggestion() != "" {
+			return "↑↓ Select  / Remove…  Esc Back"
+		}
 		return "↑↓ Select  Esc Back"
 	}
 	if w.menu == layoutCheckMenu || w.menu == agentStatusMenu || w.menu == modProblem {

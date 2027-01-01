@@ -251,6 +251,8 @@ Ask “Explain dashboard Pulse” or select **Explain dashboard** from Manage Mo
 
 Press ↑ or ↓ to select a component. Home and End jump to the first or last item. The selected row explains the component, including whether a button is available and requires approval. Inactive tabs are included.
 
+When **/ Remove…** appears, press **/** to stage a removal in the dashboard editor. Edit the request or press Enter to preview it. Ctrl+Z undoes the preview, and Ctrl+S opens a save review. The shortcut appears for a unique button, metric, shared metric source or link with a sibling.
+
 The outline is local and read-only. Opening it never runs actions or sends the dashboard to an agent. It leaves out table data, text values, and current readings. If the Mod reloads while you read, reopen the outline to inspect the new version.
 
 ## Add a metric by its display name

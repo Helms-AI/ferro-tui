@@ -43,6 +43,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Contextual revisions](MOD-DASHBOARDS.md#edit-the-dashboard-in-front-of-you) | Saved Mod identity and visible pane bindings | Edit a focused dashboard by verified identity and preserve its pane after approval |
 | [Local dashboard templates](MOD-DASHBOARDS.md#start-with-a-local-template) | Dashboard contract and draft history | Preview, review and register a fresh declarative template offline |
 | Extend a saved board from a reply table | Reply picker and verified board revision | Add one named searchable table, undo the insertion and review the exact change before saving. |
+| Stage an edit from an outline | Typed selection and local edit commands | Stage a unique removal without applying it. Reject changed dashboards and preserve drafts. |
 | Inspect individual dashboard components | Typed dashboard outline and host capabilities | Select nested items across inactive tabs and check approval behavior without running a command. |
 | Repair live metric sources | Dashboard diagnosis and typed draft replacement | Identify missing sources or dashboards with no direct metrics. Replace a source without changing navigation. |
 | Edit shared metrics in Chat | Local dashboard lookup and draft history | Resolve an enabled source by name, review its ID and allow removal by ID after uninstall. |
