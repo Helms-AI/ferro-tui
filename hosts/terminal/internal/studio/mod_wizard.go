@@ -31,6 +31,24 @@ type modWizard struct {
 }
 
 func (w *workspace) modChat(text string) bool {
+	if name, matched, err := parseWorkflowOpen(text); matched {
+		if err != nil {
+			w.notice = err.Error()
+			return true
+		}
+		if !w.canPreviewTemplate() {
+			return true
+		}
+		entry, err := w.verifiedWorkflowSource(name)
+		if err != nil {
+			w.notice = err.Error()
+			return true
+		}
+		if w.openMod(entry.ID) {
+			w.draft.set("")
+		}
+		return true
+	}
 	if w.recoverManifest(text) {
 		return true
 	}
