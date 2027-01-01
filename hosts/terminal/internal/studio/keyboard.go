@@ -396,6 +396,10 @@ func (w *workspace) menuKey(k *tcell.EventKey) {
 		w.providerKey(k)
 		return
 	}
+	if w.menu == workflowMenu && k.Key() == tcell.KeyRune && k.Rune() == ' ' {
+		w.toggleWorkflowStep(w.choice)
+		return
+	}
 	if w.menu == queueMenu && w.queueKey(k) {
 		return
 	}

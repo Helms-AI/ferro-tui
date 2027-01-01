@@ -65,7 +65,7 @@ Select **Open Agents** on a saved monitor to see the same choices as F8. Busy si
 
 ## Reuse an instruction from Chat
 
-Ask **Turn this conversation into a reusable workflow**. Pick one of your completed prompts. Only that instruction becomes part of the form. Replies, attachments and other turns stay out. Press Esc in the picker to cancel.
+Ask **Turn this conversation into a reusable workflow**. Press Enter on a completed prompt to preview it alone. To combine instructions, mark prompts with Space or click their checkboxes. Enter previews just the marked prompts, numbered in conversation order. Repeated prompts appear once at their latest position. Replies, attachments and other turns stay out. Press Esc in the picker to cancel.
 
 The preview adds **Target** and **Notes** fields. Check the prompt for private details before saving. Ctrl+S opens the save review. Asking a provider to revise the draft includes its template text and requires a separate send review. Prompts with existing field placeholders or content above the form limits cannot be reused directly.
 

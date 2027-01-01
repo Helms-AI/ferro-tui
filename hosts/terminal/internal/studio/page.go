@@ -247,6 +247,9 @@ func (w *workspace) drawMenu(p painter) {
 			detail = w.queueStatus()
 		case workflowMenu:
 			detail = "Local preview · Save keeps text"
+			if selection := w.mods.workflow; selection != nil && selection.count() > 0 {
+				detail = fmt.Sprintf("%d marked · Oldest first", selection.count())
+			}
 		case dashboardTemplatesMenu:
 			detail = "Local preview · Save to install"
 		case "Mods":
@@ -422,7 +425,10 @@ func (w *workspace) footer(width int) string {
 	if w.menu == templateFileField {
 		return "Enter Open    Esc Cancel"
 	}
-	if w.menu == workflowMenu || w.menu == dashboardTemplatesMenu || w.menu == templatePackMenu {
+	if w.menu == workflowMenu {
+		return "Space Mark  Enter Preview  Esc Back"
+	}
+	if w.menu == dashboardTemplatesMenu || w.menu == templatePackMenu {
 		return "↑↓ Select  Enter Preview  Esc Back"
 	}
 	if w.menu == savedLayoutsMenu {
@@ -827,6 +833,10 @@ func (w *workspace) mouse(s tcell.Screen, e *tcell.EventMouse) {
 		idx := rangeStart(len(rows), w.choice, r.h-4) + y - r.y - 4
 		if y >= r.y+4 && y < r.y+r.h && x >= r.x && x < r.x+r.w && idx >= 0 && idx < len(rows) {
 			w.choice = idx
+			if w.menu == workflowMenu && x >= r.x+2 && x < r.x+5 {
+				w.toggleWorkflowStep(idx)
+				return
+			}
 			rows[idx].choose()
 		}
 		return
