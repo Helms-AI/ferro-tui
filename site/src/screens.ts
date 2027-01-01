@@ -69,7 +69,8 @@ export function startScreens(): void {
   for (const input of document.querySelectorAll('input[name="theme"]')) input.addEventListener('change', () => paint(true));
   for (const query of [upright, narrow]) query.addEventListener('change', () => show(false));
   const watch = new ResizeObserver(entries => {
-    for (const { target } of entries) if (target instanceof HTMLElement) fit(target);
+    // In the next frame: fitting the text changes sizes, and the watcher may not do that itself.
+    requestAnimationFrame(() => { for (const { target } of entries) if (target instanceof HTMLElement) fit(target); });
   });
   watch.observe(machine);
   watch.observe(sample);
