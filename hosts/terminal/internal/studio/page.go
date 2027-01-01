@@ -250,7 +250,7 @@ func (w *workspace) drawMenu(p painter) {
 		p.line(r, 4, "Try /mod forms in Chat", p.Muted, p.Canvas, false)
 		return
 	}
-	if (w.menu == dashboardLibrary || w.menu == dashboardLauncherMenu) && len(w.mods.library) == 0 {
+	if (w.menu == boardChoiceMenu || w.menu == dashboardLibrary || w.menu == dashboardLauncherMenu) && len(w.mods.library) == 0 {
 		p.line(r, 2, "No available dashboards", p.Text, p.Canvas, true)
 		p.line(r, 4, "Try /mod templates in Chat", p.Muted, p.Canvas, false)
 		return
@@ -503,7 +503,7 @@ func (w *workspace) footer(width int) string {
 		if w.menu == linkHealthMenu {
 			return "Enter Diagnose  Esc Back"
 		}
-		if w.menu == replacementMenu {
+		if w.menu == boardChoiceMenu || w.menu == replacementMenu {
 			return "Enter Preview  Esc Back"
 		}
 		if w.choosingLauncher() {

@@ -56,6 +56,9 @@ func (w *workspace) designCommands(body string, current func() bool, title strin
 		add("Make reply table searchable", func() { w.offerReplyTables(replyTableDesign{title: title}, body, current) })
 	}
 	if available.checklist {
+		if len(w.dashboardChoices(1)) > 0 {
+			add("Add checklist to board", func() { w.chooseChecklistBoard(body, current) })
+		}
 		add("Create board from checklist", func() { w.previewChecklist("Project board", body, false) })
 	}
 	if len(a.options) == 0 {
