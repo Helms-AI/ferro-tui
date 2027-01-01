@@ -24,12 +24,16 @@ var menuNames = []string{"Mods", "Tools", "Settings", "Commands", "Agents", "Lay
 var placements = []string{"At end", "Before", "After"}
 
 type modWizard struct {
+	fromBuilder                               bool
 	design                                    modDesign
 	step, kind, placement                     int
 	name, folder, menu, neighbor, description string
 }
 
 func (w *workspace) modChat(text string) bool {
+	if w.startBuilder(text) {
+		return true
+	}
 	if hit := createIntent.FindString(text); hit != "" {
 		w.draft.set("")
 		w.createMod(strings.TrimSpace(text[len(hit):]))
@@ -160,6 +164,17 @@ func (w *workspace) wizardKey(k *tcell.EventKey) {
 		return
 	}
 	key := k.Key()
+	if z.fromBuilder {
+		if key == tcell.KeyEscape || key == tcell.KeyBacktab || key == tcell.KeyCtrlC {
+			w.mods.wizard = modWizard{}
+			w.menuAt(builderMenu)
+			return
+		}
+		if z.step == 5 && key == tcell.KeyCtrlE {
+			w.wizardStep(0)
+			return
+		}
+	}
 	if key == tcell.KeyEscape || key == tcell.KeyBacktab {
 		if z.step == 0 {
 			w.menuAt("")
@@ -252,6 +267,9 @@ func (w *workspace) wizardKey(k *tcell.EventKey) {
 			w.notice = err.Error()
 			return
 		}
+		if z.fromBuilder {
+			w.mods.builder = modBuilder{}
+		}
 		w.prefs.ModDirectory = z.folder
 		w.persist()
 		path, err := filepath.EvalSymlinks(filepath.Join(z.folder, m.ID, "mod.json"))
@@ -263,6 +281,20 @@ func (w *workspace) wizardKey(k *tcell.EventKey) {
 		source, _ := json.MarshalIndent(m, "", "  ") // Create validated and serialized the same value.
 		w.reloadSavedMod(m.ID, path, string(source)+"\n")
 		return
+	}
+	if z.fromBuilder {
+		if z.step == 0 {
+			w.wizardStep(2)
+			return
+		}
+		if z.step == 3 {
+			if err := mod.Validate(z.manifest()); err != nil {
+				w.notice = err.Error()
+				return
+			}
+			w.wizardStep(5)
+			return
+		}
 	}
 	w.wizardStep(z.step + 1)
 }

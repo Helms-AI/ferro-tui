@@ -29,11 +29,23 @@ func (w *workspace) reconcileForm(e mod.Entry) {
 	if w.mods.forms == nil {
 		w.mods.forms = make(map[string]*modForm)
 	}
-	f := &modForm{path: e.Path, fields: make(map[string]*editor), kinds: make(map[string]string)}
 	prev := w.mods.forms[e.ID]
 	if prev != nil && prev.path != e.Path {
 		prev = nil
 	}
+	f := reconcileModInputs(e, prev)
+	if prev != nil {
+		if id := prev.renderID; id != "" && slices.ContainsFunc(e.Commands, func(c mod.Command) bool { return c.ID == id && c.Action == "render" }) {
+			if v, err := e.Invoke(w.provider().ID, id, f.values()); err == nil {
+				f.setTemplate(id, v.Template, f.values())
+			}
+		}
+	}
+	w.mods.forms[e.ID] = f
+}
+
+func reconcileModInputs(e mod.Entry, prev *modForm) *modForm {
+	f := &modForm{path: e.Path, fields: make(map[string]*editor), kinds: make(map[string]string)}
 	for _, field := range e.Fields {
 		f.order = append(f.order, "field."+field.ID)
 		buf := new(editor)
@@ -66,14 +78,10 @@ func (w *workspace) reconcileForm(e mod.Entry) {
 		} else {
 			f.primary = e.Commands[j]
 		}
-		if id := prev.renderID; id != "" && slices.ContainsFunc(e.Commands, func(c mod.Command) bool { return c.ID == id && c.Action == "render" }) {
-			if v, err := e.Invoke(w.provider().ID, id, f.values()); err == nil {
-				f.setTemplate(id, v.Template, f.values())
-			}
-		}
 	}
-	w.mods.forms[e.ID] = f
+	return f
 }
+
 func (n *node) addMod(id string) *node {
 	n.divide("row", "mod")
 	n.B.Mod = id
@@ -130,28 +138,33 @@ func (w *workspace) modKey(k *tcell.EventKey) {
 		w.notice = "Mod changed · Choose an action with ↑ ↓"
 		return
 	}
+	if k.Key() != tcell.KeyEnter {
+		f.editKey(e, k)
+		return
+	}
+	if !e.Supports(w.provider().ID) {
+		w.notice = "Mod paused · F9 for details"
+		return
+	}
+	action := f.primary
+	v, err := e.Invoke(w.provider().ID, action.ID, f.values())
+	if err != nil {
+		w.notice = err.Error()
+		return
+	}
+	if v.Action == "render" {
+		w.renderMod(f, action.ID, v)
+		return
+	}
+	w.runMod(*e, action.ID, v, f.values())
+}
+
+func (f *modForm) editKey(e *mod.Entry, k *tcell.EventKey) {
 	switch k.Key() {
 	case tcell.KeyDown:
 		f.chosen = min(len(e.Fields)+len(e.Commands)-1, f.chosen+1)
 	case tcell.KeyUp:
 		f.chosen = max(0, f.chosen-1)
-	case tcell.KeyEnter:
-		if !e.Supports(w.provider().ID) {
-			w.notice = "Mod paused · F9 for details"
-			return
-		}
-		action := f.primary
-		v, err := e.Invoke(w.provider().ID, action.ID, f.values())
-		if err != nil {
-			w.notice = err.Error()
-			return
-		}
-		if v.Action == "render" {
-			w.renderMod(f, action.ID, v)
-			return
-		}
-		w.runMod(*e, action.ID, v, f.values())
-		return
 	default:
 		if f.chosen >= len(e.Fields) {
 			return
@@ -235,6 +248,30 @@ func (w *workspace) drawModForm(p painter, r rect, n *node, focus bool) {
 		p.line(r, 0, "Unavailable · F9 to manage", p.Muted, p.Canvas, false)
 		return
 	}
+	body := f.drawControls(p, r, e, focus)
+	if !e.Supports(w.provider().ID) {
+		msg := e.Problem
+		if msg == "" {
+			msg = "Provider unavailable · F9 to rescan"
+		}
+		for i, txt := range wrap(msg, r.w-4) {
+			p.line(body, i, txt, p.Warning, p.Canvas, false)
+		}
+		return
+	}
+	f.refreshTemplate(e)
+	if msg := f.staleResult(w.runs.revision); msg != "" {
+		for i, txt := range wrap(msg, r.w-4) {
+			p.line(body, i, txt, p.Warning, p.Canvas, false)
+		}
+	} else if strings.TrimSpace(f.result) != "" {
+		n.local().scroll = p.markdown(body, f.result, n.local().scroll)
+	} else {
+		p.line(body, 0, w.agentName()+" · Enter to run", p.Muted, p.Canvas, false)
+	}
+}
+
+func (f *modForm) drawControls(p painter, r rect, e *mod.Entry, focus bool) rect {
 	start, count := formRows(e, f, r.h)
 	for row := range count {
 		i := start + row
@@ -287,25 +324,5 @@ func (w *workspace) drawModForm(p painter, r rect, n *node, focus bool) {
 	} else if len(e.Commands) > 1 && f.chosen < len(e.Fields) {
 		p.line(r, count, "Enter · "+f.primary.Label, p.Muted, p.Canvas, false)
 	}
-	body := rect{r.x, r.y + count + 1, r.w, r.h - count - 1}
-	if !e.Supports(w.provider().ID) {
-		msg := e.Problem
-		if msg == "" {
-			msg = "Provider unavailable · F9 to rescan"
-		}
-		for i, txt := range wrap(msg, r.w-4) {
-			p.line(body, i, txt, p.Warning, p.Canvas, false)
-		}
-		return
-	}
-	f.refreshTemplate(e)
-	if msg := f.staleResult(w.runs.revision); msg != "" {
-		for i, txt := range wrap(msg, r.w-4) {
-			p.line(body, i, txt, p.Warning, p.Canvas, false)
-		}
-	} else if strings.TrimSpace(f.result) != "" {
-		n.local().scroll = p.markdown(body, f.result, n.local().scroll)
-	} else {
-		p.line(body, 0, w.agentName()+" · Enter to run", p.Muted, p.Canvas, false)
-	}
+	return rect{r.x, r.y + count + 1, r.w, r.h - count - 1}
 }

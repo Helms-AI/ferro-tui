@@ -165,6 +165,9 @@ func (w *workspace) receiveModDesign(reply designReply) {
 }
 
 func (w *workspace) designFooter() string {
+	if z := w.mods.wizard; z.fromBuilder && z.step == 5 {
+		return "Enter Keep  ^E Edit  PgDn  Esc Back"
+	}
 	switch w.mods.wizard.design.stage {
 	case designEditing:
 		return "Enter Preview  Ctrl+U Clear  Esc Back"

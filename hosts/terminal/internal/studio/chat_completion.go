@@ -19,6 +19,7 @@ var chatCommands = []option{
 	{label: "/history", detail: "Search past prompts"},
 	{label: "/find", detail: "Find in conversation"},
 	{label: "/prev", detail: "Previous exchange"},
+	{label: "/mod build", detail: "Design a live form with Chat"},
 	{label: "/mod new", detail: "Create a Mod"},
 	{label: "/mods", detail: "Browse installed Mods"},
 	{label: "/tools", detail: "Open tools"},

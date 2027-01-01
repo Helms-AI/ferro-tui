@@ -35,6 +35,10 @@ func (e *editor) edit(k *tcell.EventKey) {
 	e.alignCaret()
 }
 func (w *workspace) key(k *tcell.EventKey) {
+	if w.menu == builderMenu && w.confirm == nil {
+		w.builderKey(k)
+		return
+	}
 	if w.dockKey(k) {
 		return
 	}
@@ -136,7 +140,7 @@ func (w *workspace) key(k *tcell.EventKey) {
 		return
 	}
 	if w.menu == wizardMenu {
-		if key == tcell.KeyCtrlC {
+		if key == tcell.KeyCtrlC && !w.mods.wizard.fromBuilder {
 			w.mods.wizard.design.stop()
 			w.menuAt("")
 			return

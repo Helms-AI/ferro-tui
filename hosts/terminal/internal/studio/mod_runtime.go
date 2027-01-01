@@ -24,6 +24,7 @@ type modEvent struct {
 	err       error
 }
 type modWorkspace struct {
+	builder                           modBuilder
 	openTarget                        *savedMod
 	running                           *modRequest
 	registry                          *mod.Catalog

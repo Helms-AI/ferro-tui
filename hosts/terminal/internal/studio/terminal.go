@@ -37,6 +37,7 @@ func Run(dir, configDir, binDir string, extra []runner.Command) error {
 	w.clipboard = systemClipboard(s)
 	defer w.parallel.stop()
 	defer w.mods.stop()
+	defer w.mods.builder.stop()
 	defer func() { w.mods.wizard.design.stop() }()
 	w.beginModScan("", false)
 	modTick := time.NewTicker(time.Second)
@@ -75,6 +76,8 @@ func Run(dir, configDir, binDir string, extra []runner.Command) error {
 			w.beginModScan("", false)
 		case e := <-w.mods.events:
 			w.receiveMods(e)
+		case reply := <-w.mods.builder.replies:
+			w.receiveBuilder(reply)
 		case reply := <-w.mods.wizard.design.replies:
 			w.receiveModDesign(reply)
 		case <-signals:

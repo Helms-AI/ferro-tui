@@ -509,6 +509,11 @@ func (w *workspace) paint(s tcell.Screen) {
 		s.Show()
 		return
 	}
+	if w.menu == builderMenu && w.confirm == nil {
+		w.drawBuilder(p)
+		s.Show()
+		return
+	}
 	p.text(1, 0, 9, "› Ferro", p.Text, p.Canvas, true)
 	end := 0
 	for _, tab := range w.header(width) {
@@ -655,6 +660,10 @@ func (w *workspace) mouse(s tcell.Screen, e *tcell.EventMouse) {
 	if e.Buttons()&tcell.WheelDown != 0 {
 		direction = tcell.KeyDown
 	} else if !click && e.Buttons()&tcell.WheelUp == 0 {
+		return
+	}
+	if w.menu == builderMenu {
+		w.builderMouse(width, height, x, y, click, direction)
 		return
 	}
 	if y == 0 && click && w.menu != "Welcome" {
