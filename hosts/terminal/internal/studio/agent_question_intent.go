@@ -7,6 +7,8 @@ import (
 )
 
 var (
+	// Recognize malformed local requests before checking the exact selector.
+	sourceQuestionStart    = regexp.MustCompile(`(?i)^(?:please,?\s+)?ask\s+`)
 	agentQuestionStart     = regexp.MustCompile(`(?i)^(?:please,? +)?ask +`)
 	agentSelectorStart     = regexp.MustCompile(`(?i)^(?:agents|codex|claude(?: +code)?|ollama)\b`)
 	agentSelectorTail      = regexp.MustCompile(`(?i)^\s*(?:$|[,;+/&]|(?:and|or)\b)`)

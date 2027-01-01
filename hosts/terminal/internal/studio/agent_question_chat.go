@@ -7,20 +7,31 @@ import (
 	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
 )
 
+type comparisonQuestion struct {
+	names                   []string
+	source, title, question string
+	scope                   mod.TaskScope
+}
+
+// Both Chat and the follow-up editor must keep the same requests local.
+func parseComparisonQuestion(text string) (q comparisonQuestion, matched bool, err error) {
+	q.names, q.source, q.title, q.question, matched, err = parseTaskQuestion(text)
+	if !matched {
+		q.names, q.source, q.question, q.scope, matched, err = parseScopedTaskQuestion(text)
+	}
+	if !matched {
+		q.names, q.source, q.question, matched, err = parseWorkflowQuestion(text)
+	}
+	if !matched {
+		q.names, q.question, matched, err = parseAgentQuestion(text)
+	}
+	return q, matched, err
+}
+
 // Named comparisons only stage a question. The existing recipient editor
 // and host review own file resolution, approval and dispatch.
 func (w *workspace) stageAgentQuestion(text string) bool {
-	names, sourceName, title, q, matched, err := parseTaskQuestion(text)
-	var scope mod.TaskScope
-	if !matched {
-		names, sourceName, q, scope, matched, err = parseScopedTaskQuestion(text)
-	}
-	if !matched {
-		names, sourceName, q, matched, err = parseWorkflowQuestion(text)
-	}
-	if !matched {
-		names, q, matched, err = parseAgentQuestion(text)
-	}
+	intent, matched, err := parseComparisonQuestion(text)
 	if !matched {
 		return false
 	}
@@ -36,21 +47,21 @@ func (w *workspace) stageAgentQuestion(text string) bool {
 		w.notice = "Finish pending Chat requests first"
 		return true
 	}
-	selected, err := w.questionTargets(names)
+	selected, err := w.questionTargets(intent.names)
 	if err != nil {
 		w.notice = err.Error()
 		return true
 	}
 	var snapshot *questionSnapshot
-	if sourceName != "" {
-		source, err := w.captureQuestionSource(sourceName, title, scope)
+	if intent.source != "" {
+		source, err := w.captureQuestionSource(intent.source, intent.title, intent.scope)
 		if err != nil {
 			w.notice = err.Error()
 			return true
 		}
 		snapshot = &source
 	}
-	w.openQuestionEditor(selected, snapshot, q)
+	w.openQuestionEditor(selected, snapshot, intent.question)
 	return true
 }
 

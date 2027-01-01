@@ -12,7 +12,7 @@ var workflowQuestionMarker = regexp.MustCompile(`(?i)\s+using\s+workflow\b`)
 // contain examples of this command, including their own workflow names.
 func parseWorkflowQuestion(text string) (names []string, workflow, question string, matched bool, err error) {
 	header, body, hasColon := strings.Cut(strings.TrimSpace(text), ":")
-	if !agentQuestionStart.MatchString(header) {
+	if !sourceQuestionStart.MatchString(header) {
 		return nil, "", "", false, nil
 	}
 	marker := workflowQuestionMarker.FindStringIndex(header)

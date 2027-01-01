@@ -9,18 +9,18 @@ import (
 var (
 	taskQuestionMarker    = regexp.MustCompile(`(?i)\s+about\s+task\b`)
 	taskQuestionTarget    = regexp.MustCompile(`^ +` + sectionTitlePattern + ` +(?i:on) +` + sectionTitlePattern + ` *:`)
-	taskQuestionDelimiter = regexp.MustCompile(`(?i)(?:^| )(?:on|about +task)(?: |$)`)
+	taskQuestionDelimiter = regexp.MustCompile(`(?i)(?:^| )(?:on|about +task|using +workflow|about +` + taskScopePattern + ` +tasks)(?: |$)`)
 	errTaskQuestion       = errors.New("Try “Ask agents about task Review API on Project board: What should we test?”")
 )
 
 func parseTaskQuestion(text string) (names []string, board, title, question string, matched bool, err error) {
 	text = strings.TrimSpace(text)
 	header, _, _ := strings.Cut(text, ":")
-	if !agentQuestionStart.MatchString(header) {
+	if !sourceQuestionStart.MatchString(header) {
 		return nil, "", "", "", false, nil
 	}
 	marker := taskQuestionMarker.FindStringIndex(header)
-	if marker == nil {
+	if marker == nil || scopedTaskQuestionMarker.MatchString(header[:marker[0]]) || workflowQuestionMarker.MatchString(header[:marker[0]]) {
 		return nil, "", "", "", false, nil
 	}
 	// A quoted task can contain a colon. Only the delimiter after the board

@@ -448,6 +448,8 @@ Ask **Which dashboards have broken links?** or choose **Broken links** in **Show
 
 Try **Show active tasks on Project board** for a local list. **List completed tasks on Project board** shows Done rows. You can also request pending or open tasks. Search narrows the selected status. If no tasks match the status, edit your request in Chat.
 
+Quote a board name that contains command words. For example, `Ask agents about completed tasks on "Notes about task planning": Summarize` stages only completed tasks. If you leave the question blank, the correction keeps the selected status.
+
 Press **Ctrl+K** in Project tasks to ask agents about all matching rows, including those below the visible page. Filter first to narrow the selection. With no filter, the selection covers the whole list for the requested status. Review the titles and statuses before sending, or turn off **Selected tasks**. The search text stays local. Esc from the send preview returns to your question. Esc from the question returns to the previous task list, filter and selection if the board is unchanged. A changed board requires a new review.
 
 For a handoff, try **Ask Codex and Claude Code about completed tasks on Project board: Summarize the work**. Use **active tasks** for In progress, **pending tasks** for To do, or **completed tasks** for Done. The editor lets you remove the task list before review. An empty selection stays local. Retrying an interrupted comparison rechecks the saved source before sending. If it changed, the question stays editable. Successful follow-ups do not reattach the task list.
