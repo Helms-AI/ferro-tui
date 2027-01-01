@@ -6,6 +6,9 @@ import (
 	"strings"
 )
 
+// ErrNoTaskTable identifies a valid dashboard without a Tasks table.
+var ErrNoTaskTable = errors.New("Add a task first")
+
 // TaskEdit is a local change to a dashboard table, never a command.
 type TaskEdit string
 
@@ -74,7 +77,7 @@ func (m *Manifest) dashboardTasks(create bool) (*Component, error) {
 		return table, table.validateTasks()
 	}
 	if !create {
-		return nil, errors.New("Add a task first")
+		return nil, ErrNoTaskTable
 	}
 	view := &m.View
 	if len(m.View) == 1 && m.View[0].Kind == dashboardTabs {

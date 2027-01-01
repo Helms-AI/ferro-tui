@@ -79,9 +79,7 @@ func (w *workspace) openVersion(e mod.Entry, previous *mod.Manifest, label strin
 		w.notice = revisionChanged
 		return false
 	}
-	preview := e.Manifest
-	preview.ID, preview.Name, preview.Menu = "preview", "Preview", "Mods"
-	preview.Before, preview.After = "", ""
+	preview := revisionManifest(e)
 	b := modBuilder{original: &e, boundOrigin: w.boundRevisionOrigin(&e)}
 	if err := b.history.Push(preview); err != nil {
 		w.notice = err.Error()
@@ -231,4 +229,11 @@ func revisionDiff(before, after string) string {
 		fmt.Fprintln(&out, " ", old[len(old)-end])
 	}
 	return out.String()
+}
+
+func revisionManifest(e mod.Entry) mod.Manifest {
+	preview := e.Manifest
+	preview.ID, preview.Name, preview.Menu = "preview", "Preview", "Mods"
+	preview.Before, preview.After = "", ""
+	return preview
 }

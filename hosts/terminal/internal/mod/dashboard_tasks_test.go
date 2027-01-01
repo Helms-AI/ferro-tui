@@ -1,6 +1,7 @@
 package mod_test
 
 import (
+	"errors"
 	"slices"
 	"strings"
 	"testing"
@@ -46,4 +47,21 @@ func TestDashboardTasksRejects(t *testing.T) {
 	m := tabDraft(t, "Private", table)
 	m.View[0].Rows = append(m.View[0].Rows, []string{"Private"})
 	reject(m)
+}
+
+func TestDashboardTasksMissingTable(t *testing.T) {
+	empty := tabDraft(t, "Release", orderedTabs())
+	if rows, err := empty.DashboardTasks(); rows != nil || !errors.Is(err, mod.ErrNoTaskTable) || err.Error() != "Add a task first" {
+		t.Fatalf("expected missing table sentinel and original guidance, got %v, %v", rows, err)
+	}
+	table := taskTable([]string{"Review", "Done"})
+	for _, invalid := range []mod.Manifest{
+		draftForm("Greeting"),
+		tabDraft(t, "Ambiguous", table, table),
+		tabDraft(t, "Invalid", taskTable([]string{"Review", "Unknown"})),
+	} {
+		if rows, err := invalid.DashboardTasks(); rows != nil || err == nil || errors.Is(err, mod.ErrNoTaskTable) {
+			t.Fatalf("invalid board treated as empty: %v, %v", rows, err)
+		}
+	}
 }

@@ -32,7 +32,7 @@ func TestLocalTaskLink(t *testing.T) {
 			w.paint(screen)
 			keyboard(w, tcell.KeyEnter)
 			if mode == "empty" {
-				if w.menu != "" || !strings.Contains(w.notice, "Add a task") {
+				if w.menu != taskEntryMenu || w.input == nil || w.draft.text() != "private draft" || !strings.Contains(w.notice, "Add a task") {
 					t.Fatal(w.menu, w.notice)
 				}
 				return

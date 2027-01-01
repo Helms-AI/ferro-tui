@@ -250,6 +250,9 @@ func (w *workspace) drawMenu(p painter) {
 		label := "Search"
 		if w.input != nil {
 			label = "Value"
+			if w.menu == taskEntryMenu {
+				label = "Title"
+			}
 			if w.menu == layoutCopyField {
 				label = "Name"
 			}
@@ -490,6 +493,15 @@ func (w *workspace) footer(width int) string {
 	}
 	if w.menu == layoutMapMenu {
 		return "Tab Next  Shift+Tab Prev  Esc Back"
+	}
+	if w.menu == taskListMenu {
+		if width < 52 {
+			return "Tab New task  Enter Actions  Esc Back"
+		}
+		return "↑↓ Select  Tab New task  Enter Actions  Esc Back"
+	}
+	if w.menu == taskEntryMenu && w.input != nil {
+		return "Enter Preview  Esc Cancel"
 	}
 	if w.menu == savedLayoutsMenu {
 		return "Tab Preview  Enter Open  Esc Back"
