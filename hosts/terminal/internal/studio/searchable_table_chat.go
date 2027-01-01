@@ -47,7 +47,8 @@ func (w *workspace) previewSearchableTable(t mod.TableSnapshot) {
 		w.notice = err.Error()
 		return
 	}
-	if w.previewDashboardTemplate(m) {
+	chat := w.active().Pane == "chat"
+	if w.previewDashboardTemplate(m) && chat {
 		w.draft.set("")
 	}
 }
@@ -71,13 +72,21 @@ func (w *workspace) routeReplyTable(design replyTableDesign) {
 		w.notice = "Finish a Chat exchange with a table first"
 		return
 	}
-	sources, err := replyTableSources(w.history[n-1].body)
+	question, answer := w.history[n-2], w.history[n-1]
+	draft := w.draft.text()
+	w.offerReplyTables(design, answer.body, func() bool {
+		return !(len(w.history) != n || w.draft.text() != draft || w.active().Pane != "chat" || !completedExchange(&w.history[n-2], &w.history[n-1]) || w.history[n-2].body != question.body || w.history[n-1].who != answer.who || w.history[n-1].body != answer.body)
+	})
+}
+
+func (w *workspace) offerReplyTables(design replyTableDesign, body string, current func() bool) {
+	sources, err := replyTableSources(body)
 	if err != nil {
 		w.notice = err.Error()
 		return
 	}
 	if len(sources) > 1 {
-		w.chooseReplyTable(design, sources)
+		w.chooseReplyTable(design, sources, current)
 		return
 	}
 	if len(sources) == 0 {
