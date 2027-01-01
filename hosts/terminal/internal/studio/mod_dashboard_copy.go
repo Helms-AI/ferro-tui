@@ -31,16 +31,8 @@ func (w *workspace) copyDashboardFrom(source, name string, snapshot *mod.Entry) 
 		w.notice = revisionChanged
 		return false
 	}
-	if len(name) > 64 || strings.TrimSpace(name) != name || clean(name) != name || strings.ContainsAny(name, "/\\") || modID(name) == "mod" {
-		w.notice = "Choose a short name with letters or numbers"
+	if !w.availableCopyName(name) {
 		return false
-	}
-	id := modID(name)
-	for _, saved := range w.mods.entries {
-		if saved.ID == id || strings.EqualFold(saved.ID, name) || strings.EqualFold(saved.Name, name) || strings.EqualFold(saved.Name, id) {
-			w.notice = "Name or ID already in use · choose another name"
-			return false
-		}
 	}
 	preview, err := mod.Dashboard(name, current.View)
 	if err != nil {
@@ -93,4 +85,19 @@ func (w *workspace) verifiedDashboardSource(source string) (*mod.Entry, error) {
 		return nil, errors.New(revisionChanged)
 	}
 	return chosen, nil
+}
+
+func (w *workspace) availableCopyName(name string) bool {
+	if len(name) > 64 || strings.TrimSpace(name) != name || clean(name) != name || strings.ContainsAny(name, "/\\") || modID(name) == "mod" {
+		w.notice = "Choose a short name with letters or numbers"
+		return false
+	}
+	id := modID(name)
+	for _, saved := range w.mods.entries {
+		if saved.ID == id || strings.EqualFold(saved.ID, name) || strings.EqualFold(saved.Name, name) || strings.EqualFold(saved.Name, id) {
+			w.notice = "Name or ID already in use · choose another name"
+			return false
+		}
+	}
+	return true
 }

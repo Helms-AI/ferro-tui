@@ -55,14 +55,21 @@ func (w *workspace) previewStarterForm(title string) {
 		return
 	}
 	m, err := starterFormDraft(title)
-	next := modBuilder{focus: true}
-	if err != nil || next.history.Push(m) != nil {
+	if err != nil || !w.previewFormTemplate(m) {
 		w.notice = "Starter form unavailable"
 		return
 	}
+	w.draft.set("")
+}
+
+func (w *workspace) previewFormTemplate(m mod.Manifest) bool {
+	next := modBuilder{focus: true}
+	if next.history.Push(m) != nil {
+		return false
+	}
 	next.preview.update(m)
 	w.openTemplatePreview(next)
-	w.draft.set("")
+	return true
 }
 
 func (w *workspace) openTemplatePreview(next modBuilder) {
