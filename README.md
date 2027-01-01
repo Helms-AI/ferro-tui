@@ -30,6 +30,8 @@ The TUI uses the agent CLIs you already have. The first launch offers Codex firs
 
 ## Create a Mod
 
+For a [live dashboard](docs/MOD-DASHBOARDS.md), try `Build me a project dashboard with build status, the latest test result and a button to run tests. Put it under Development.` Ask for tabs, tables or side-by-side metrics, then press **Ctrl+S** to review and save.
+
 Try `Build a Mod for release notes with a title and a Ready toggle` in Chat. Review the request, press **Enter** to send it, then use **Tab** to try the form. Switch back and ask for changes such as `Add a notes field`. Type `Keep it under Quality` to review and save. See [the conversational builder](docs/MOD-DESIGN.md) for controls and sharing details.
 
 Type `Create a mod called Project Checks. Put it in a new Quality menu.` in Chat. Choose a template, folder and menu position. Ferro remembers the parent folder for future Mods. The new form opens in a dockable pane. Edit it with **Ctrl+E**, save with **Ctrl+S** and watch it reload.

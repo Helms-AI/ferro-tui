@@ -76,6 +76,8 @@ func Run(dir, configDir, binDir string, extra []runner.Command) error {
 			w.beginModScan("", false)
 		case e := <-w.mods.events:
 			w.receiveMods(e)
+		case partial := <-w.mods.builder.progress:
+			w.previewDashboard(partial)
 		case reply := <-w.mods.builder.replies:
 			w.receiveBuilder(reply)
 		case reply := <-w.mods.wizard.design.replies:

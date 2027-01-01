@@ -8,7 +8,7 @@ import (
 
 const draftLimit = 20
 
-// Draft keeps the last 20 form previews in memory, including the current one.
+// Draft keeps the last 20 previews in memory, including the current one.
 // The zero value is empty. A draft never registers a Mod or invokes a command.
 type Draft struct {
 	history  []Manifest
@@ -24,7 +24,7 @@ func (d *Draft) Push(m Manifest) error {
 	if m.ID != "preview" || m.Name != "Preview" || m.Menu != "Mods" || m.Before != "" || m.After != "" {
 		return errors.New("draft identity and menu placement are reserved")
 	}
-	if len(m.Fields) == 0 || len(m.Commands) != 1 || m.Commands[0].Action != "render" {
+	if m.SchemaVersion == 1 && (len(m.Fields) == 0 || len(m.Commands) != 1 || m.Commands[0].Action != "render") {
 		return errors.New("drafts require a form with one render command")
 	}
 	// Match Catalog.Create, including its trailing newline.
@@ -53,7 +53,8 @@ func copyPreview(m Manifest) Manifest {
 		m.Fields[i].Options = slices.Clone(m.Fields[i].Options)
 	}
 	m.Commands = slices.Clone(m.Commands)
-	m.Commands[0].Args = nil // Only render is permitted.
+	m.Commands[0].Args = nil // Draft actions cannot have arguments.
+	m.View = cloneComponents(m.View)
 	return m
 }
 

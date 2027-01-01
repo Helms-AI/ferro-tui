@@ -147,16 +147,22 @@ func (cmd Command) validate(m Manifest) error {
 	return nil
 }
 
-// Validate checks a version 1 manifest without touching the filesystem.
+// Validate checks a form or dashboard manifest without touching the filesystem.
 func Validate(m Manifest) error {
-	if m.SchemaVersion != 1 {
-		return errors.New("expected schema_version 1")
+	if m.SchemaVersion != 1 && m.SchemaVersion != 2 {
+		return errors.New("expected schema_version 1 or 2")
 	}
 	if !validID.MatchString(m.ID) {
 		return errors.New("ID must start with a lowercase letter and use up to 48 letters, digits, - or _")
 	}
 	if !label(m.Name) || !label(m.Menu) || !safe(m.Title, 80) || !safe(m.Submit, 80) || !safe(m.Before, 120) || !safe(m.After, 120) || m.Before != "" && m.After != "" {
 		return errors.New("invalid name, menu or placement")
+	}
+	if m.SchemaVersion == 2 {
+		return validateDashboard(m)
+	}
+	if m.View != nil {
+		return errors.New("view requires schema_version 2")
 	}
 	if len(m.Fields) > 12 || len(m.Commands) == 0 || len(m.Commands) > 12 || !body(m.Template, 8192) {
 		return errors.New("use at most 12 fields, 1–12 commands and an 8 KiB template")

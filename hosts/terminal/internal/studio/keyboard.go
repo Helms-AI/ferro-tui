@@ -344,6 +344,10 @@ func (w *workspace) page(key tcell.Key) {
 	if key == tcell.KeyPgUp {
 		d = -d
 	}
+	if w.menu == "" && w.dashboardEntry(w.active()) != nil {
+		w.modKey(tcell.NewEventKey(key, 0, 0))
+		return
+	}
 	if w.menu == "" && (w.active().Pane == "chat" || w.active().Pane == "agent") {
 		d = -d
 	}

@@ -28,3 +28,13 @@ Type `Create a mod called Release Notes. Put it in a new Quality menu` in Chat. 
 Ferro launches a separate provider request in a temporary empty directory. The prompt includes the fixed form schema and the editable description. Ferro omits conversation history, attachments, project contents and wizard settings. Anything you leave in the description is shared, including text copied from your initial message.
 
 The provider may supply a title, one to twelve validated fields, a Markdown template and a button label. Fields support text, toggles and selection lists. Ferro generates a single `render` command. The provider cannot choose an executable, permissions, a destination path or menu placement. The resulting Mod works with every provider through the same local rendering path.
+
+## Build a dashboard
+
+In Chat, try `Build me a project dashboard with build status, the latest test result and a button to run tests. Put it under Development.` In an open builder, start with `A project dashboard`. Review the prompt and press Enter to send it. A final sentence such as `Put it under Development.` sets a local menu preference. You can change that preference when saving.
+
+Ferro previews complete, validated dashboard components as the assistant sends them. Some assistants return everything at once. Only a valid final response becomes a revision. Esc cancels an unfinished response. Undo and redo operate on completed revisions. Tab focuses the preview, left and right switch tabs, and Page Up and Page Down scroll. Preview buttons cannot run anything.
+
+Try `Put the metrics side by side. Add a second tab with a release checklist.` Follow-ups include labels and static content from the layout. Ferro resolves the metrics locally and leaves the observed values out of the prompt. Lists and tables contain static design content. Live metrics show the workspace file count, available tools and latest check, test or build outcomes. An old observation is marked stale. Missing results stay empty until a run finishes.
+
+Press Ctrl+S to review the destination and the generated version 2 manifest, then Enter to save and open the dashboard. The installed buttons use the existing check, test and build commands and their host approval policies. Editing the layout cannot add programs or command arguments. Existing version 1 forms keep their original behavior.

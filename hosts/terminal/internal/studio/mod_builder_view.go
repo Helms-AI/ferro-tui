@@ -8,11 +8,11 @@ import (
 // This split is transient. It never becomes a saved workspace node or gives a
 // generated layout permission to open an arbitrary installed Mod.
 func (b *modBuilder) columns(width int) (chat, preview int) {
-	if b.history.Revision() == 0 {
+	if b.history.Revision() == 0 && b.partial == nil {
 		return width, 0
 	}
 	if width < 84 {
-		if b.focus {
+		if b.focus || b.partial != nil {
 			return 0, width
 		}
 		return width, 0
@@ -41,20 +41,20 @@ func (w *workspace) drawBuilder(p painter) {
 			p.line(col, 0, "Chat  /  Mod builder", p.Text, p.Canvas, !b.focus)
 			var rows []line
 			if len(b.turns) == 0 {
-				rows = append(rows, line{"Describe a form to preview here.", p.Muted, false})
+				rows = append(rows, line{"Describe a form or dashboard.", p.Muted, false})
 			} else {
 				for _, s := range b.turns {
 					for _, part := range wrap("You  "+s, left-5) {
 						rows = append(rows, line{part, p.Text, false})
 					}
-					rows = append(rows, line{"Form updated", p.Good, false})
+					rows = append(rows, line{"Preview updated", p.Good, false})
 				}
 			}
 			p.lines(rect{0, 2, left, p.h - 6}, rows, 0, true)
 			if b.stage == builderWaiting {
 				p.line(col, p.h-3, "Designing with "+b.request.Provider.Name+"…", p.Good, p.Canvas, true)
 			} else {
-				p.entry(rect{0, p.h - 3, left, 1}, "Ask", b.instruction, "Describe your changes", !b.focus)
+				p.entry(rect{0, p.h - 3, left, 1}, "Ask", b.instruction, "Describe your Mod", !b.focus)
 			}
 		}
 		if right > 0 {
@@ -62,8 +62,19 @@ func (w *workspace) drawBuilder(p painter) {
 			if left > 0 {
 				p.fill(rect{x - 1, 0, 1, p.h - 2}, p.Edge)
 			}
-			p.line(rect{x, 0, right, 1}, 0, fmt.Sprintf("Draft %d · %s", b.history.Revision(), b.preview.entry.Title), p.Accent, p.Canvas, true)
-			b.preview.draw(p, rect{x, 2, right, p.h - 4}, b.focus)
+			v := &b.preview
+			label := fmt.Sprintf("Draft %d", b.history.Revision())
+			if b.partial != nil {
+				v = b.partial
+				label = "Building…"
+			}
+			p.line(rect{x, 0, right, 1}, 0, label+" · "+v.entry.Title, p.Accent, p.Canvas, true)
+			content := rect{x, 2, right, p.h - 4}
+			if v.entry.SchemaVersion == 2 {
+				v.dashboard.draw(w, p, content, &v.entry, b.focus, true)
+			} else {
+				v.draw(p, content, b.focus)
+			}
 		}
 		if b.history.Revision() > 0 {
 			foot = "Tab Preview  ^S Keep  ^Z/^Y  Esc"
@@ -103,6 +114,14 @@ func (w *workspace) builderMouse(width, height, x, y int, click bool, direction 
 	}
 	if right > 0 && x >= width-right {
 		b.focus = true
+		if b.preview.entry.SchemaVersion == 2 {
+			if click {
+				b.preview.dashboard.click(x-width+right, y-2)
+			} else {
+				b.preview.dashboard.key(dashboardWheel(direction))
+			}
+			return
+		}
 		if click {
 			b.preview.click(y - 2)
 		} else {

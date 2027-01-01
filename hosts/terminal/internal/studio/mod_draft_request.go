@@ -17,6 +17,9 @@ func draftPrompt(instruction string, current *mod.Manifest) (string, error) {
 	if instruction == "" || len(instruction) > 4096 || !utf8.ValidString(instruction) || clean(instruction) != instruction {
 		return "", errors.New("Use one line, up to 4 KiB")
 	}
+	if current != nil && current.SchemaVersion == 2 || current == nil && dashboardIntent.MatchString(instruction) {
+		return dashboardPrompt(instruction, current)
+	}
 	if current == nil {
 		return designPrompt + instruction, nil
 	}
@@ -40,7 +43,7 @@ func draftPrompt(instruction string, current *mod.Manifest) (string, error) {
 		string(source) + "\nRequested change\n" + instruction, nil
 }
 
-func requestDraft(ctx context.Context, req agent.Request, stream agentStream) <-chan designReply {
+func requestDraft(ctx context.Context, req agent.Request, stream agentStream, progress ...chan<- mod.Manifest) <-chan designReply {
 	if stream == nil {
 		stream = agent.Stream
 	}
@@ -50,6 +53,14 @@ func requestDraft(ctx context.Context, req agent.Request, stream agentStream) <-
 		defer cancel()
 		if err := ctx.Err(); err != nil {
 			replies <- designReply{err: err}
+			return
+		}
+		if strings.HasPrefix(req.Prompt, dashboardInstructions) {
+			var preview chan<- mod.Manifest
+			if len(progress) > 0 {
+				preview = progress[0]
+			}
+			replies <- generateDashboard(ctx, req, stream, preview)
 			return
 		}
 		m, err := generateDesign(ctx, req, stream)

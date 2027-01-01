@@ -205,6 +205,7 @@ func (n *node) minHeight() int {
 func (n node) clone() node {
 	if n.state != nil {
 		s := *n.state
+		s.dashboard = nil
 		n.state = &s
 	}
 	n.Items = slices.Clone(n.Items)

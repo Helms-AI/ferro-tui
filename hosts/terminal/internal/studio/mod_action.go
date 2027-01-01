@@ -26,13 +26,42 @@ func (r modRequest) verify(w *workspace) error {
 	return err
 }
 
+// Each reconciled form identifies one observed dashboard revision. Retaining
+// its identity also rejects an invalid edit followed by byte-identical repair.
+type dashboardApproval struct {
+	form  *modForm
+	path  string
+	stamp sourceStamp
+}
+
+func (w *workspace) dashboardApproval(id, program string) (dashboardApproval, bool) {
+	path := runner.Resolve(w.bin, program)
+	stamp, err := modToolStamp(path)
+	form := w.mods.forms[id]
+	return dashboardApproval{form: form, path: path, stamp: stamp}, err == nil && form != nil
+}
+
 func (w *workspace) runMod(e mod.Entry, id string, v mod.Invocation, fields map[string]string) {
 	req := modRequest{source: e, command: id, provider: w.provider().ID, fields: fields}
 	c, ok := w.modTool(v)
 	if !ok {
 		return
 	}
+	var approval dashboardApproval
+	if e.SchemaVersion == 2 {
+		approval, ok = w.dashboardApproval(e.ID, c.Program)
+		if !ok {
+			w.notice = "Dashboard action unavailable"
+			return
+		}
+	}
 	w.requestTool(c, func(cmd runner.Command) {
+		if e.SchemaVersion == 2 {
+			if current, valid := w.dashboardApproval(e.ID, cmd.Program); !valid || current != approval {
+				w.notice = "Mod changed · request the action again"
+				return
+			}
+		}
 		if err := req.verify(w); err != nil {
 			w.notice = err.Error()
 			return

@@ -71,6 +71,9 @@ func (w *workspace) observe(b panelBinding) observation {
 }
 
 func (w *workspace) hasDashboard() bool {
+	if w.menu == builderMenu {
+		return w.mods.builder.preview.entry.SchemaVersion == 2
+	}
 	if w.layoutReview() {
 		return true
 	}
@@ -78,6 +81,9 @@ func (w *workspace) hasDashboard() bool {
 		return false
 	}
 	for _, t := range w.frame.panes {
+		if w.dashboardEntry(t.pane) != nil {
+			return true
+		}
 		for _, it := range t.pane.Items {
 			if it.Binding != "" {
 				return true
