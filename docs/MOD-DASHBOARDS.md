@@ -377,3 +377,9 @@ Review the preview, then press Ctrl+S to review saving. To extend an existing da
 Use simple pipe tables with up to eight columns and 32 data rows. Include a divider with at least three dashes per column. Cell text stays literal. Escaped pipes are unsupported. Invalid requests remain local for correction.
 
 When the latest completed Chat reply contains one top-level Markdown table, type **Turn this table into a searchable Mod called Services**. Or use **Make the last table searchable** for the default name Chat table. Ferro previews just the table locally. It ignores surrounding prose and fenced code. With multiple tables, filter by column headings and press Enter to preview your choice. Esc keeps your request. The picker accepts up to 32 top-level tables per reply. The existing save review still applies.
+
+### Turn a plan into a project board
+
+Ask your assistant for a single Markdown checklist with one line per task. Then type **Turn this checklist into a project board called Checkout**. Ferro uses the last completed Chat reply and opens a local preview. Checked tasks start as Done and unchecked tasks as To do. Names must be unique, up to 80 bytes each, with at most 32 tasks. Nested lists and multiline items require a simpler checklist.
+
+Review the board before saving. The Work tab opens your task list. The Agents and Checks tabs use the same host controls as a new project board. Creating the board does not send tasks to agents or run tests.
