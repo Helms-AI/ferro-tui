@@ -248,6 +248,9 @@ func (w *workspace) drawMenu(p painter) {
 		p.line(r, 2, "No paused Mods", p.Text, p.Canvas, true)
 		return
 	}
+	if w.menu == dependenciesMenu && w.mods.dependencies != nil {
+		p.line(r, 1, taskRowLabel(w.mods.dependencies.owner.name, r.w-4), p.Muted, p.Canvas, false)
+	}
 	if w.menu == dependenciesMenu && len(w.mods.formChoices) == 0 {
 		p.line(r, 2, "No Mod dependencies", p.Text, p.Canvas, true)
 		return
@@ -626,8 +629,15 @@ func (w *workspace) footer(width int) string {
 		return "Tab Next  Shift+Tab Prev  Esc Back"
 	}
 	if w.menu == dependenciesMenu {
-		if len(w.options()) == 0 {
+		rows := w.options()
+		if len(rows) == 0 {
 			return "Esc Back"
+		}
+		if _, ok := w.selectedDependency(rows); ok {
+			if width >= 52 {
+				return "↑↓ Move  Tab Inspect  Enter Used by  Esc Back"
+			}
+			return "Tab Inspect  Enter Used by  Esc"
 		}
 		return "↑↓ Move  Enter Used by  Esc Back"
 	}

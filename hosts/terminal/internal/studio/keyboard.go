@@ -245,6 +245,8 @@ func (w *workspace) key(k *tcell.EventKey) {
 	}
 	if key == tcell.KeyEscape {
 		switch {
+		case w.menu == dependenciesMenu && w.mods.dependencies != nil && w.mods.dependencies.parent != nil:
+			w.restoreDependencies(w.mods.dependencies.parent)
 		case w.menu == dashboardUsageMenu && w.mods.dependencies != nil:
 			w.restoreDependencies(w.mods.dependencies)
 		case w.menu == boardChoiceMenu && w.mods.plans != nil:
@@ -451,6 +453,10 @@ func (w *workspace) menuKey(k *tcell.EventKey) {
 	}
 	if w.menu == tableSearchMenu && k.Key() == tcell.KeyTab {
 		w.tableFilterKey()
+		return
+	}
+	if w.menu == dependenciesMenu && k.Key() == tcell.KeyTab {
+		w.followDependency()
 		return
 	}
 	if w.menu == taskListMenu && k.Key() == tcell.KeyCtrlL {
