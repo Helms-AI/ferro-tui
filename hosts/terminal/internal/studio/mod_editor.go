@@ -44,14 +44,34 @@ func (w *workspace) reloadSavedMod(id, path, source string) {
 }
 
 func (w *workspace) editMod(e mod.Entry) {
+	w.openManifest(e, e.JSONLocation())
+}
+
+func (w *workspace) openManifest(e mod.Entry, issue *mod.JSONLocationError) bool {
 	if e.Digest == "" || !utf8.ValidString(e.Source) {
 		w.notice = "Open a readable UTF-8 Mod manifest to edit it"
-		return
+		return false
 	}
-	w.mods.edit = &modDocument{entry: e}
+	w.mods.edit = &modDocument{entry: e, issue: issue}
 	w.mods.edit.buffer.set(e.Source)
 	w.mods.edit.buffer.pos = 0
+	w.mods.edit.jumpToIssue()
 	w.menuAt(modEditor)
+	return true
+}
+
+func (d *modDocument) jumpToIssue() {
+	if d.issue == nil {
+		return
+	}
+	e := &d.buffer
+	source := e.text()
+	if d.issue.Exact() && d.issue.Offset >= 0 && d.issue.Offset <= len(source) {
+		e.pos = utf8.RuneCountInString(source[:d.issue.Offset])
+		e.goal = 0
+		e.alignCaret()
+		d.beforeNewline()
+	}
 }
 
 func (w *workspace) saveMod(d *modDocument) {
@@ -137,12 +157,7 @@ func (w *workspace) modEditorKey(k *tcell.EventKey) {
 	}
 	switch k.Key() {
 	case tcell.KeyCtrlG:
-		if d.issue != nil && d.issue.Exact() && d.issue.Offset >= 0 && d.issue.Offset <= len(e.text()) {
-			e.pos = utf8.RuneCountInString(e.text()[:d.issue.Offset])
-			e.goal = 0
-			e.alignCaret()
-			d.beforeNewline()
-		}
+		d.jumpToIssue()
 	case tcell.KeyEscape, tcell.KeyCtrlC:
 		closeEditor := func() { w.mods.edit = nil; w.menuAt("") }
 		if e.text() != d.entry.Source {
