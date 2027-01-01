@@ -71,10 +71,18 @@ func (w *workspace) repairSource(r linkRepair) *mod.Entry {
 	if !w.canPreviewTemplate() {
 		return nil
 	}
-	e := w.diagnosisSource()
+	var e *mod.Entry
+	if d := w.mods.dependencies; d != nil && (w.menu == dependenciesMenu || w.menu == replacementMenu) {
+		e = w.dependencyOwner(d)
+		if e == nil {
+			return nil
+		}
+	} else {
+		e = w.diagnosisSource()
+	}
 	target, status := w.repairTarget(r.source.id, r.broken)
 	if !r.source.matches(e) || r.provider != w.provider() || target != nil || status != r.status || w.bindingEntry(e.ID, e.Path, mod.DashboardCapabilities().SchemaVersion) != e || !e.Current() {
-		w.notice = "Links changed · Reopen Mod status"
+		w.notice = "Links changed · Check the dashboard again"
 		return nil
 	}
 	return e

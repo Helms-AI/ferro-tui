@@ -247,7 +247,7 @@ func (w *workspace) key(k *tcell.EventKey) {
 		switch {
 		case w.menu == dependenciesMenu && w.mods.dependencies != nil && w.mods.dependencies.parent != nil:
 			w.restoreDependencies(w.mods.dependencies.parent)
-		case w.menu == dashboardUsageMenu && w.mods.dependencies != nil:
+		case (w.menu == dashboardUsageMenu || w.menu == replacementMenu) && w.mods.dependencies != nil:
 			w.restoreDependencies(w.mods.dependencies)
 		case w.menu == boardChoiceMenu && w.mods.plans != nil:
 			w.returnToPlans(w.mods.plans)
@@ -453,6 +453,10 @@ func (w *workspace) menuKey(k *tcell.EventKey) {
 	}
 	if w.menu == tableSearchMenu && k.Key() == tcell.KeyTab {
 		w.tableFilterKey()
+		return
+	}
+	if w.menu == dependenciesMenu && k.Key() == tcell.KeyCtrlR {
+		w.repairDependency()
 		return
 	}
 	if w.menu == dependenciesMenu && k.Key() == tcell.KeyTab {

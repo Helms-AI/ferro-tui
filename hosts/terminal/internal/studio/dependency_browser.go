@@ -16,6 +16,7 @@ type dependencyBrowser struct {
 	owner    libraryRef
 	parent   *dependencyBrowser
 	children map[string]libraryRef
+	repairs  map[string]linkRepair
 	query    string
 	choice   int
 }
@@ -48,9 +49,12 @@ func (w *workspace) showDependencies(e *mod.Entry) {
 	d := &dependencyBrowser{owner: libraryRef{name: e.Name, id: e.ID, path: e.Path, digest: e.Digest}}
 	w.mods.dependencies = d
 	d.children = make(map[string]libraryRef)
+	d.repairs = make(map[string]linkRepair)
 	w.visitDependencies(e.Manifest, func(target mod.DestinationID, link linkedMod, child *mod.Entry, status string) {
 		label := link.label() + " · " + link.id
-		if link.dashboard && child != nil {
+		if child == nil {
+			d.repairs[label] = linkRepair{source: d.owner, provider: w.provider(), from: target, broken: link, status: status}
+		} else if link.dashboard {
 			d.children[label] = libraryRef{name: child.Name, id: child.ID, path: child.Path, digest: child.Digest}
 		}
 		w.mods.formChoices = append(w.mods.formChoices, option{label, status, func() {
