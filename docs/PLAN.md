@@ -43,6 +43,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Contextual revisions](MOD-DASHBOARDS.md#edit-the-dashboard-in-front-of-you) | Saved Mod identity and visible pane bindings | Edit a focused dashboard by verified identity and preserve its pane after approval |
 | [Local dashboard templates](MOD-DASHBOARDS.md#start-with-a-local-template) | Dashboard contract and draft history | Preview, review and register a fresh declarative template offline |
 | Extend a saved board from a reply table | Reply picker and verified board revision | Add one named searchable table, undo the insertion and review the exact change before saving. |
+| Review from a replacement dashboard | Verified pane bindings and task list identity | Ask about selected tasks from a dashboard in a built-in pane. Check the binding and Comparison again before sending. |
 | Saved task shortcuts | Schema 2 navigation and shared task scopes | Add a link to Active tasks in a dashboard preview, save it and open the filtered list on the same board. |
 | Route task and workflow questions | Shared local comparison parser | Quoted board names keep their original status selection. Malformed requests stay local with a matching example. |
 | Return from a task comparison | Task list identity and review navigation | Escape returns to the previous status, search and selection after rechecking the board. |
