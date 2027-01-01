@@ -45,14 +45,20 @@ release: check
 	done
 	cd target/v$(VERSION) && shasum -a 256 ferro-tui-* > SHA256SUMS.txt
 
-# The shared workflow calls this target on a fresh macOS arm64 runner.
-CI_GO := go1.27.5.darwin-arm64.tar.gz
-CI_SHA := fc3e42ad253316ca380b8c79650e5949a2070035240bcba14020400eef19d2b0
+# The shared workflow calls this target: pull requests on Linux x64, pushes on macOS arm64.
+CI_PLATFORM := $(shell uname -s)-$(shell uname -m)
+CI_GO_Darwin-arm64 := go1.27.5.darwin-arm64.tar.gz
+CI_SHA_Darwin-arm64 := fc3e42ad253316ca380b8c79650e5949a2070035240bcba14020400eef19d2b0
+CI_GO_Linux-x86_64 := go1.27.5.linux-amd64.tar.gz
+CI_SHA_Linux-x86_64 := 174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91
+CI_GO := $(CI_GO_$(CI_PLATFORM))
+CI_SHA := $(CI_SHA_$(CI_PLATFORM))
 .PHONY: ci
 ci:
-	test "$$(uname -s)-$$(uname -m)" = Darwin-arm64
+	test -n "$(CI_GO)"
 	mkdir -p target
 	curl -fsSL --retry 3 "https://go.dev/dl/$(CI_GO)" -o target/$(CI_GO)
 	cd target && printf '%s  %s\n' "$(CI_SHA)" "$(CI_GO)" | shasum -a 256 -c -
 	tar -xzf target/$(CI_GO) -C target
 	PATH="$(CURDIR)/target/go/bin:$$PATH" $(MAKE) verify-host build
+	cd $(HOST) && GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 "$(CURDIR)/target/go/bin/go" vet ./...
