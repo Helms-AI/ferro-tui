@@ -42,6 +42,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Dashboard discovery](MOD-DASHBOARDS.md) | Versioned dashboard contract | Search examples offline and edit one in Chat before provider review |
 | [Contextual revisions](MOD-DASHBOARDS.md#edit-the-dashboard-in-front-of-you) | Saved Mod identity and visible pane bindings | Edit a focused dashboard by verified identity and preserve its pane after approval |
 | [Local dashboard templates](MOD-DASHBOARDS.md#start-with-a-local-template) | Dashboard contract and draft history | Preview, review and register a fresh declarative template offline |
+| Name a preview | Validated draft history | Change a title locally, keep answers through undo and redo, and check new names against registrations before save review. |
 | Workflow prompt reader | Local workflow selection | Inspect an entire instruction, scroll and mark it without selecting covered rows. Return to the same position. |
 | Workflow picker redraw | Visible rows and selection lifetime | Reuse fitted labels at one width. Verify marker changes and Unicode rendering cell by cell after scrolling and resizing. |
 | Open saved workflows | Verified render-only registration and provider support | Focus an existing form or open one pane. Never submit it. Preserve the draft when the layout is full. |

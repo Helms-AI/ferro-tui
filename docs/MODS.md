@@ -71,6 +71,8 @@ Press **Right** to read the highlighted prompt in full before keeping it. Scroll
 
 The preview adds **Target** and **Notes** fields. Check the prompt for private details before saving. Ctrl+S opens the save review. Asking a provider to revise the draft includes its template text and requires a separate send review. Prompts with existing field placeholders or content above the form limits cannot be reused directly.
 
+In the builder, press Tab from the preview to **Ask** and type **Name this workflow Release gate**. You can also say **Rename this form to Release gate** or **Rename this dashboard to Quality metrics**. The local title edit supports undo and redo. For new Mods the title becomes the suggested registration name. Editing an existing Mod changes its title only, keeping its registered name and ID. Ctrl+S still opens review.
+
 To return later, ask **Open workflow Reusable workflow** or **Open my saved form Release gate**. If names overlap, use the exact Mod ID. Ferro checks the source, then opens or focuses the pane without running it. Existing answers remain in place.
 
 ## Prepare a pull request review
