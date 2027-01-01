@@ -81,8 +81,7 @@ func (w *workspace) chooseShortcut(ref paneModRef) {
 	if e.OpenKey.Valid() {
 		items = append(items, modGuideItem{"Clear Alt+" + string(e.OpenKey), e.Name, "Clear shortcut" + suffix})
 	}
-	for digit := '1'; digit <= '9'; digit++ {
-		k := mod.OpenKey(string(digit))
+	for _, k := range mod.Contributions().OpenKey.Digits {
 		if k == e.OpenKey || w.keyTaken(k, e.ID) {
 			continue
 		}

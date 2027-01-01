@@ -1,10 +1,16 @@
 package studio
 
+import "strings"
+
 const modGuideMenu = "Mod commands"
 
 // Chat dispatch and follow-up editing must agree on which questions stay local.
 func (w *workspace) guideFor(text string) string {
 	switch {
+	case strings.EqualFold(strings.TrimSuffix(strings.TrimSpace(text), "."), "Show Mod contributions"):
+		return contributionGuide
+	case showMenuMods.MatchString(text):
+		return menuContributions
 	case shortcutQuestion(text):
 		return shortcutGuide
 	case w.contractRequest(text):
@@ -24,12 +30,18 @@ func (w *workspace) openGuide(text string) bool {
 	if guide == "" {
 		return false
 	}
+	if guide == menuContributions {
+		w.browseMenuMods(text)
+		return true
+	}
 	if guide == shortcutGuide {
 		w.browseShortcuts()
 		return true
 	}
 	w.menuAt(guide)
 	switch guide {
+	case contributionGuide:
+		w.stageGuideOptions(contributionItems())
 	case modGuideMenu:
 		w.stageGuideOptions(w.modGuideItems())
 	case contractGuide:

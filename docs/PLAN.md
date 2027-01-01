@@ -43,6 +43,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Contextual revisions](MOD-DASHBOARDS.md#edit-the-dashboard-in-front-of-you) | Saved Mod identity and visible pane bindings | Edit a focused dashboard by verified identity and preserve its pane after approval |
 | [Local dashboard templates](MOD-DASHBOARDS.md#start-with-a-local-template) | Dashboard contract and draft history | Preview, review and register a fresh declarative template offline |
 | Extend a saved board from a reply table | Reply picker and verified board revision | Add one named searchable table, undo the insertion and review the exact change before saving. |
+| Discover menu contributions | Versioned menu and shortcut contract | Inspect the host offline, search installed contributions by menu and open management without launching the Mod |
 | Discover shortcut assignments | Chat shortcut reviews and registered Mods | Search by Mod or key, offer free digits and stage an editable request by ID. Recheck before staging. |
 | Manage Mod launch shortcuts in Chat | Shortcut contract and verified registrations | Set or clear one key after local review, protect stale files, leave Chat focused |
 | Mod launch shortcuts | Registered dashboard and render-only workflow schemas | Show digit assignments in searchable F9, reject conflicting and stale registrations, open a pane without invoking a command |

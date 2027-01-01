@@ -613,7 +613,7 @@ func (w *workspace) footer(width int) string {
 	if w.menu == dashboardGuide {
 		return "Tab Preview  Enter Draft  Esc Back"
 	}
-	if w.menu == shortcutSlots || w.menu == contractGuide || w.menu == modGuideMenu || w.menu == formGuide {
+	if w.menu == contributionGuide || w.menu == shortcutSlots || w.menu == contractGuide || w.menu == modGuideMenu || w.menu == formGuide {
 		return "↑↓ Select  Enter Draft  Esc Back"
 	}
 	if w.menu == "Pane bindings" && w.revealTarget() != "" {

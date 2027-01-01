@@ -20,7 +20,7 @@ var menuIntent = regexp.MustCompile(`(?i)\bin\s+(?:(?:a\s+)?new\s+|the\s+)?([^.,
 var modSlug = regexp.MustCompile(`[^a-z0-9]+`)
 var wizardSteps = []string{"Name", "Template", "Folder", "Menu", "Position", "Review"}
 var starterNames = []string{"Greeting", "Project checks", "Formatted report"}
-var menuNames = []string{"Mods", "Tools", "Settings", "Commands", "Agents", "Layout", "Choose pane"}
+var menuNames = mod.Contributions().Menus
 var placements = []string{"At end", "Before", "After"}
 
 type modWizard struct {

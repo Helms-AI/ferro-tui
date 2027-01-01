@@ -30,7 +30,9 @@ const help = `Ferro TUI
   ferro-tui doctor [--json]   Locate tools, providers and prerequisites
   ferro-tui actions [--json]  List built-in actions
   ferro-tui mod contracts [--json]
-                              Inspect all declarative Mod contracts offline
+                              Inspect declarative Mod contracts offline
+  ferro-tui mod contributions [--json]
+                              List menu placement and shortcut options
   ferro-tui mod capabilities [--json]
                               List dashboard components, metrics and actions
   ferro-tui mod task-capabilities [--json]
