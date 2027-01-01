@@ -43,26 +43,3 @@ func (w *workspace) dashboardStarterFrom(ref libraryRef, title string) (mod.Mani
 	}
 	return mod.Manifest{}, errors.New("Dashboard changed · reopen the picker")
 }
-
-func (w *workspace) previewMarkedTabs(title string, marks []libraryRef) {
-	previews := make([]mod.Manifest, len(marks))
-	for i, ref := range marks {
-		m, err := w.dashboardStarterFrom(ref, "")
-		if err != nil {
-			w.notice = err.Error()
-			w.reviewMark(i)
-			return
-		}
-		previews[i] = m
-	}
-	history, err := mod.ComposeDashboardTabs(mod.DashboardTabsRequest{Title: title, Templates: previews})
-	if err != nil {
-		w.notice = err.Error()
-		var source *mod.TabSourceError
-		if errors.As(err, &source) {
-			w.reviewMark(source.Index)
-		}
-		return
-	}
-	w.openComposedPreview(history, "Combine marked dashboards as tabs")
-}
