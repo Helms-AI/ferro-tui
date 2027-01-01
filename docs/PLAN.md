@@ -42,6 +42,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Dashboard discovery](MOD-DASHBOARDS.md) | Versioned dashboard contract | Search examples offline and edit one in Chat before provider review |
 | [Contextual revisions](MOD-DASHBOARDS.md#edit-the-dashboard-in-front-of-you) | Saved Mod identity and visible pane bindings | Edit a focused dashboard by verified identity and preserve its pane after approval |
 | [Local dashboard templates](MOD-DASHBOARDS.md#start-with-a-local-template) | Dashboard contract and draft history | Preview, review and register a fresh declarative template offline |
+| Offline pack preflight | Shared template loader and static count report | Validate legacy and versioned packs without installation, provider calls or file contents in output. |
 | Offline pack capabilities | Import limits and dashboard schema | Expose the supported formats in human and JSON output. Report write failures and reject extra arguments. |
 | Versioned template packs | Pack v1 with dashboard schema 2 and legacy arrays | Validate all templates before preview. Keep default export compatible and reject unsupported versions locally. |
 | Builder history rendering | Viewport and palette keyed history cache | Match full wrap output across resizes, errors and edits. Compare allocations with 1 and 20 turns. |

@@ -83,3 +83,19 @@ func writePackCapabilities(out io.Writer, jsonMode bool) error {
 	_, err := fmt.Fprintf(out, "Template pack v%d\nDashboard schema %d\nMaximum size  %d bytes\nAccept arrays  %s\nDefault export  %s\n", c.PackVersion, c.DashboardSchema, c.MaxBytes, legacy, c.DefaultExport)
 	return err
 }
+
+func writePackCheck(out io.Writer, check mod.DashboardPackCheck, jsonMode bool) error {
+	if jsonMode {
+		return json.NewEncoder(out).Encode(check)
+	}
+	if !check.Valid {
+		_, err := fmt.Fprintf(out, "Invalid dashboard pack\n%s\n", check.Issue)
+		return err
+	}
+	noun := "templates"
+	if check.Templates == 1 {
+		noun = "template"
+	}
+	_, err := fmt.Fprintf(out, "Valid dashboard pack · %d %s\n", check.Templates, noun)
+	return err
+}

@@ -78,3 +78,15 @@ func TestModDiscoveryDescriptions(t *testing.T) {
 		}
 	}
 }
+
+func TestPackCheckArguments(t *testing.T) {
+	app, out := testCLI(t)
+	if !strings.Contains(help, "mod check-pack FILE [--json]") {
+		t.Error("missing pack check in help")
+	}
+	for _, args := range [][]string{{"check-pack"}, {"check-pack", "--json"}, {"check-pack", "--bad"}, {"check-pack", ""}, {"check-pack", "x", "y"}} {
+		if err := app.modCommand(args); err == nil || !strings.Contains(err.Error(), "check-pack FILE") || out.Len() != 0 {
+			t.Fatal("invalid usage", args, err)
+		}
+	}
+}
