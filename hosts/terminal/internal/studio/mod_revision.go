@@ -58,7 +58,7 @@ func (w *workspace) reviseMod(e mod.Entry) bool {
 	preview := e.Manifest
 	preview.ID, preview.Name, preview.Menu = "preview", "Preview", "Mods"
 	preview.Before, preview.After = "", ""
-	b := modBuilder{original: &e}
+	b := modBuilder{original: &e, boundOrigin: w.boundRevisionOrigin(&e)}
 	if err := b.history.Push(preview); err != nil {
 		w.notice = err.Error()
 		return false
@@ -87,10 +87,29 @@ func retainFormSettings(m *mod.Manifest, original mod.Manifest) {
 	}
 }
 
+// A bound revision belongs to one leaf, even if several panes display the same Mod.
+// Named edits launched elsewhere keep the ordinary open-on-save behavior.
+func (w *workspace) boundRevisionOrigin(e *mod.Entry) *paneState {
+	leaves := w.layout.leaves()
+	if w.focus < 0 || w.focus >= len(leaves) {
+		return nil
+	}
+	n := leaves[w.focus]
+	current := w.boundDashboard(n)
+	if current == nil || current.ID != e.ID || current.Path != e.Path || current.Digest != e.Digest {
+		return nil
+	}
+	return n.local()
+}
+
+func (w *workspace) revisionCurrent(origin *paneState, e *mod.Entry) bool {
+	return (origin == nil || w.boundRevisionOrigin(e) == origin) && e.Current()
+}
+
 func (w *workspace) reviewRevision(m mod.Manifest, menu string) {
 	b := &w.mods.builder
-	e := b.original
-	if !e.Current() {
+	e, origin := b.original, b.boundOrigin
+	if !w.revisionCurrent(origin, e) {
 		w.notice = revisionChanged
 		return
 	}
@@ -121,7 +140,7 @@ func (w *workspace) reviewRevision(m mod.Manifest, menu string) {
 	review := fmt.Sprintf("Update %q in %q?\n%s\nChat access will be off. Restore the previous version in F9.\n\n%s", e.Name, e.Menu, e.Path, revisionDiff(string(before), string(after)))
 	revision := b.history.Revision()
 	w.ask(review, func() {
-		if w.menu != builderMenu || b.original != e || b.history.Revision() != revision || !e.Current() {
+		if w.menu != builderMenu || b.original != e || b.history.Revision() != revision || !w.revisionCurrent(origin, e) {
 			w.notice = revisionChanged
 			return
 		}
@@ -131,6 +150,7 @@ func (w *workspace) reviewRevision(m mod.Manifest, menu string) {
 		}
 		*b = modBuilder{}
 		w.reloadSavedMod(e.ID, e.Path, source)
+		w.mods.reloadOrigin = origin
 	})
 }
 

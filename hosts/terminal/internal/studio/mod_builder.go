@@ -32,6 +32,7 @@ const (
 
 type modBuilder struct {
 	original    *mod.Entry
+	boundOrigin *paneState
 	issue       *mod.DashboardCompatibilityError
 	destination string
 	progress    chan mod.Manifest
