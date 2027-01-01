@@ -26,9 +26,9 @@ var namedKeep = regexp.MustCompile(`(?i)^(?:please +)?(?:keep|save) +(?:this +)?
 
 var keepIntent = regexp.MustCompile(`(?i)^(?:save|keep)(?: (?:this|it|this mod))?(?: (?:under|in) (.{1,64}))?$`)
 
-var buildIntent = regexp.MustCompile(`(?i)^(?:/mod build|(?:please )?(?:build|design) (?:a |a new |an |new )?(?:mod|plugin))(?:[ .:]|$)`)
+var buildIntent = regexp.MustCompile(`(?i)^(?:/mod build|(?:please )?(?:build|design) (?:me )?(?:a |a new |an |new )?(?:mod|plugin))(?:[ :]|[.] |[.]?$)`)
 
-var dashboardEntryIntent = regexp.MustCompile(`(?i)^(?:please )?(?:build|design) (?:me )?(?:a |a new |new )?(?:(?:project )?dashboard|project[ -]+pulse (?:panel|dashboard|beside chat))\b`)
+var dashboardEntryIntent = regexp.MustCompile(`(?i)^(?:please )?(?:build|design|create) (?:me )?(?:a |a new |new )?(?:(?:project )?dashboard|project[ -]+pulse (?:panel|dashboard|beside chat))(?:[ :]|[,.!?] |[.!?]?$)`)
 var builderDestination = regexp.MustCompile(`(?i)[.!?] +put it under ([^.,!?\n]{1,64}?)(?:[.!?]|$)$`)
 
 type builderStage uint8

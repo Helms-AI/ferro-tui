@@ -43,6 +43,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Contextual revisions](MOD-DASHBOARDS.md#edit-the-dashboard-in-front-of-you) | Saved Mod identity and visible pane bindings | Edit a focused dashboard by verified identity and preserve its pane after approval |
 | [Local dashboard templates](MOD-DASHBOARDS.md#start-with-a-local-template) | Dashboard contract and draft history | Preview, review and register a fresh declarative template offline |
 | Extend a saved board from a reply table | Reply picker and verified board revision | Add one named searchable table, undo the insertion and review the exact change before saving. |
+| Recognize conversational Mod requests | Shared Chat and follow-up routing | Stage dashboard and Mod design for review while leaving file requests in normal Chat. |
 | Link the bound Status form | Role lookup and workflow navigation | Create a shortcut from Chat or place it on a named tab without knowing the form ID. |
 | Return to an open workflow form | Verified workflow links and Status bindings | Reuse an existing form without copying private pane answers into a standalone workflow. |
 | Leave a saved form preview without a false warning | Initial field values and draft history | Close directly after browsing while preserving any changed answers, pending edits and redo history. |

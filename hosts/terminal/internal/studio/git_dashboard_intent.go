@@ -8,7 +8,7 @@ import (
 
 // A complete request for the built-in dashboard stays local. Additional
 // instructions about another project or app belong to ordinary Chat.
-var gitDashboardRequest = regexp.MustCompile(`(?i)^(?:please +)?build +(?:me +)?a +git +dashboard(?: +beside +chat)?[.!]?$`)
+var gitDashboardRequest = regexp.MustCompile(`(?i)^(?:please +)?(?:build|create) +(?:me +)?a +git +dashboard(?: +beside +chat)?[.!]?$`)
 
 func (w *workspace) previewNamedDashboard(title string) bool {
 	templates, err := mod.DashboardTemplates()
