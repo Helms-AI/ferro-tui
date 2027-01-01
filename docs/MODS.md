@@ -42,6 +42,8 @@ Ask “Build me a status report form” or “Create a greeting form” to try a
 
 To customize a form before saving, press Tab to focus Ask and type “Add a text field called Owner”. The preview adds a field and a matching line in the report. Earlier answers stay in the preview. Use Ctrl+Z to undo or Ctrl+Y to redo the change. Each form supports up to 12 fields.
 
+Try “Add a toggle called Reviewed” or “Add a choice field called Priority with Low, Medium, High”. Tab back to the preview, move to the field with ↑ or ↓, then use ← or → to change its value. A new toggle starts off and a choice starts at the first option. Trying a value leaves those defaults unchanged.
+
 To reopen a local form offline, ask “Edit my saved form Status report”. Add a field, then press Ctrl+S to review the changes before applying them. The editor starts with the saved defaults. Temporary answers in the live pane stay private. F9 offers the previous version after a save.
 
 To compare a form with its previous design from this session, ask “Preview previous form Status report” or “Restore form Status report”. Both open a draft. Ctrl+Z shows the current design and Ctrl+Y returns to the earlier one. Ctrl+S opens the diff. Review removed fields before confirming, since their temporary answers will be cleared. Compatible defaults come from the current form.

@@ -111,7 +111,7 @@ func (v *draftPreview) draw(p painter, r rect, focus bool) {
 	v.scroll = p.markdown(body, f.result, v.scroll)
 }
 
-// Keep only disappearing text answers on the matching redo step. Answers
+// Keep only disappearing answers on the matching redo step. Answers
 // for fields that remain visible may still be edited after Undo.
 func (v *draftPreview) removedAnswers(previous mod.Manifest) map[string]string {
 	if v.form == nil {
@@ -119,7 +119,7 @@ func (v *draftPreview) removedAnswers(previous mod.Manifest) map[string]string {
 	}
 	var removed map[string]string
 	for _, f := range v.entry.Fields {
-		if f.Kind != "text" || slices.ContainsFunc(previous.Fields, func(other mod.Field) bool { return other.ID == f.ID && other.Kind == f.Kind }) {
+		if slices.ContainsFunc(previous.Fields, func(other mod.Field) bool { return other.ID == f.ID && other.Kind == f.Kind }) {
 			continue
 		}
 		if answer := v.form.fields[f.ID].text(); answer != "" {
@@ -136,7 +136,7 @@ func (v *draftPreview) restoreAnswers(answers map[string]string) {
 		return
 	}
 	for id, value := range answers {
-		if v.form.kinds[id] == "text" {
+		if v.form.fields[id] != nil {
 			v.form.fields[id].set(value)
 		}
 	}

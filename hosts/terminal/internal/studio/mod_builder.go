@@ -308,6 +308,18 @@ func (w *workspace) localDraftEdit(text string) (bool, error) {
 	if b.preview.entry.SchemaVersion != 1 {
 		return w.localDashboardEdit(text)
 	}
+	if label, matched, err := requestedToggleField(text); matched {
+		if err != nil {
+			return true, err
+		}
+		return true, b.history.AddToggleField(label)
+	}
+	if label, options, matched, err := requestedChoiceField(text); matched {
+		if err != nil {
+			return true, err
+		}
+		return true, b.history.AddChoiceField(label, options)
+	}
 	label, matched, err := requestedTextField(text)
 	if !matched || err != nil {
 		return matched, err
