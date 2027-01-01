@@ -35,6 +35,7 @@ func (w *workspace) menuAt(name string) {
 	w.mods.diagnosisBack = nil
 	w.mods.repair = linkRepair{}
 	w.mods.templates = nil
+	w.mods.metricMarks = nil
 	w.mods.launcher = modLauncher{}
 	w.mods.boardChoice = nil
 	w.mods.library = nil

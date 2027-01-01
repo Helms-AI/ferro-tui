@@ -24,6 +24,7 @@ type modEvent struct {
 	err       error
 }
 type modWorkspace struct {
+	metricMarks                       metricMarks
 	taskDiagnosis                     taskDiagnosis
 	diagnosisBack                     *diagnosisReturn
 	usageTarget                       mod.DestinationID

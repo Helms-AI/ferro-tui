@@ -290,6 +290,13 @@ func (w *workspace) drawMenu(p painter) {
 		if w.menu == tableSearchMenu && w.mods.tables != nil && w.mods.tables.facetLabel != "" {
 			p.line(r, 1, taskRowLabel(w.mods.tables.facetLabel, r.w-4), p.Muted, p.Canvas, false)
 		}
+		if w.menu == dashboardGuide {
+			hint := "^T Mark metrics"
+			if n := len(w.mods.metricMarks); n > 0 {
+				hint = fmt.Sprintf("%d marked · ^T Toggle", n)
+			}
+			p.line(r, 1, hint, p.Muted, p.Canvas, false)
+		}
 		if w.choosingLauncher() && len(w.mods.launcher.marked) > 0 {
 			p.line(r, 1, fmt.Sprintf("%d marked · In mark order", len(w.mods.launcher.marked)), p.Muted, p.Canvas, false)
 		}

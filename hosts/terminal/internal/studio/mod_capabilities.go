@@ -2,6 +2,7 @@ package studio
 
 import (
 	"iter"
+	"slices"
 	"strings"
 
 	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
@@ -19,6 +20,7 @@ func dashboardQuestion(text string) bool {
 }
 
 type dashboardExample struct {
+	metric                         mod.MetricID
 	label, detail, request, search string
 	build                          func() (mod.Manifest, error)
 }
@@ -31,12 +33,13 @@ func dashboardExampleCatalog() []dashboardExample {
 	c := mod.DashboardCapabilities()
 	var rows []dashboardExample
 	add := func(label, detail, example string, build func() (mod.Manifest, error)) {
-		rows = append(rows, dashboardExample{label, detail, "Build a dashboard " + example + ".", strings.ToLower(label + " " + detail), build})
+		rows = append(rows, dashboardExample{label: label, detail: detail, request: "Build a dashboard " + example + ".", search: strings.ToLower(label + " " + detail), build: build})
 	}
 	for _, name := range c.Bindings {
 		id := mod.MetricID(name)
 		metric, _ := mod.LookupMetric(id)
 		add(metric.Discovery, name, "showing the "+name+" metric", func() (mod.Manifest, error) { return mod.DashboardMetricExample(id) })
+		rows[len(rows)-1].metric = id
 	}
 	for _, name := range c.Destinations {
 		id := mod.DestinationID(name)
@@ -71,16 +74,27 @@ func (w *workspace) matchingExamples() iter.Seq[dashboardExample] {
 func (w *workspace) dashboardExampleOptions() []option {
 	var rows []option
 	for sample := range w.matchingExamples() {
-		rows = append(rows, option{sample.label, sample.detail, func() {
-			w.menuAt("")
-			w.draft.set(sample.request)
-			w.notice = "Edit the example or press Enter to review"
+		label := sample.label
+		if slices.Contains(w.mods.metricMarks, sample.metric) {
+			label = "✓ " + label
+		}
+		rows = append(rows, option{label, sample.detail, func() {
+			w.stageDashboardExample(sample.request)
 		}})
 	}
 	return rows
 }
 
 func (w *workspace) previewGuideExample() {
+	if marks := w.mods.metricMarks; len(marks) > 0 {
+		m, err := marks.preview()
+		if err != nil {
+			w.notice = err.Error()
+			return
+		}
+		w.previewDashboardTemplate(m)
+		return
+	}
 	index := w.choice
 	for sample := range w.matchingExamples() {
 		if index == 0 {
@@ -94,4 +108,17 @@ func (w *workspace) previewGuideExample() {
 		}
 		index--
 	}
+}
+
+func (w *workspace) stageDashboardExample(request string) {
+	if w.menu != dashboardGuide || w.draft.text() != "" {
+		return
+	}
+
+	if len(w.mods.metricMarks) > 0 {
+		request = w.mods.metricMarks.request()
+	}
+	w.menuAt("")
+	w.draft.set(request)
+	w.notice = "Edit the example or press Enter to review"
 }

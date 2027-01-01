@@ -443,6 +443,10 @@ func (w *workspace) menuKey(k *tcell.EventKey) {
 		w.previewLayoutChoice()
 		return
 	}
+	if w.menu == dashboardGuide && k.Key() == tcell.KeyCtrlT {
+		w.toggleMetricMark()
+		return
+	}
 	if w.menu == dashboardGuide && k.Key() == tcell.KeyTab {
 		w.previewGuideExample()
 		return
@@ -531,7 +535,9 @@ func (w *workspace) menuKey(k *tcell.EventKey) {
 	case tcell.KeyDown:
 		w.choice = min(max(0, len(rows)-1), w.choice+1)
 	case tcell.KeyEnter:
-		if w.choice < len(rows) {
+		if w.menu == dashboardGuide && len(w.mods.metricMarks) > 0 {
+			w.stageDashboardExample("")
+		} else if w.choice < len(rows) {
 			rows[w.choice].choose()
 		}
 	default:
