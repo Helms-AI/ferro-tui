@@ -21,11 +21,16 @@ func (v *draftPreview) selectRootTab(index int) {
 	v.dashboard.scroll = 0
 }
 
-func (w *workspace) applyTabMove(instruction string) bool {
+func (w *workspace) applyTargetedTabEdit(instruction string) bool {
 	b := &w.mods.builder
-	title, position, matched, err := requestedTabMove(instruction)
-	if !matched {
-		return false
+	title, position, move, err := requestedTabMove(instruction)
+	var component mod.Component
+	if !move {
+		var matched bool
+		title, component, matched, err = requestedTabComponent(instruction)
+		if !matched {
+			return false
+		}
 	}
 	if err != nil {
 		w.notice = err.Error()
@@ -41,7 +46,12 @@ func (w *workspace) applyTabMove(instruction string) bool {
 		}
 		title = tabs[i].Label
 	}
-	if err := b.history.MoveDashboardTab(title, position); err != nil {
+	if move {
+		err = b.history.MoveDashboardTab(title, position)
+	} else {
+		err = b.history.AddToDashboardTab(title, component)
+	}
+	if err != nil {
 		w.notice = err.Error()
 		return true
 	}
@@ -50,7 +60,12 @@ func (w *workspace) applyTabMove(instruction string) bool {
 	for i, tab := range rootTabs(m) {
 		if strings.ToLower(strings.TrimSpace(tab.Label)) == strings.ToLower(strings.TrimSpace(title)) {
 			b.preview.selectRootTab(i)
-			b.turns[len(b.turns)-1].result = fmt.Sprintf("Moved %s to tab %d of %d", tab.Label, i+1, len(rootTabs(m)))
+			last := &b.turns[len(b.turns)-1]
+			if move {
+				last.result = fmt.Sprintf("Moved %s to tab %d of %d", tab.Label, i+1, len(rootTabs(m)))
+			} else {
+				last.result = tab.Label + " · " + last.result
+			}
 			break
 		}
 	}

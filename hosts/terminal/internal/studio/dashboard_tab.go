@@ -2,6 +2,7 @@ package studio
 
 import (
 	"errors"
+
 	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
 )
 
@@ -39,7 +40,7 @@ func (w *workspace) applyTabEdit(instruction string) bool {
 	if b.preview.entry.SchemaVersion != 2 {
 		return false
 	}
-	if w.applyTabMove(instruction) {
+	if w.applyTargetedTabEdit(instruction) {
 		return true
 	}
 	source, title, matched, err := requestedDashboardTab(instruction)
