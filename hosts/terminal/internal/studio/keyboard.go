@@ -246,6 +246,12 @@ func (w *workspace) key(k *tcell.EventKey) {
 			w.filterColumns(w.mods.tables)
 		case w.menu == tableColumnMenu && w.mods.tables != nil:
 			w.restoreTableSearch(w.mods.tables, false, nil)
+		case w.menu == "Ask agents" && w.parallel.form.taskBack != nil:
+			back := w.parallel.form.taskBack
+			w.parallel.form = comparisonForm{}
+			if !w.restoreTaskList(back) {
+				w.dismissMenuTo("")
+			}
 		case w.menu == layoutMapMenu && w.layoutMap.fromPicker:
 			w.restoreLayoutPicker()
 		case w.menu != "":
