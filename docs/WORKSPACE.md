@@ -145,3 +145,5 @@ The **Ask agents** editor grows beneath the recipient list as your question wrap
 Chat and comparison prompts wrap at word boundaries where possible. Long uninterrupted text wraps between graphemes. Visual line breaks do not alter sent text. Up and Down follow the displayed rows.
 
 When every recipient from one approved comparison has a completed checklist visible, focus a reply and use **Ctrl+P → Combine agent checklists**. The local board preview follows recipient order and keeps exact duplicates once. Different statuses for the same title or more than 32 unique tasks require choosing a smaller or consistent plan. A separate retry or follow-up is excluded. No additional agent receives the combined content.
+
+To pick individual rows, use **Ctrl+P → Choose tasks from agents**. Search by title, status or agent. Click a row or press **Ctrl+T** to mark or unmark it. **Ctrl+U** clears the search and retains your marks. Choose one status per task and press **Enter** to preview the board in marking order. Agent names remain in the picker. Only the selected titles and statuses enter the board.

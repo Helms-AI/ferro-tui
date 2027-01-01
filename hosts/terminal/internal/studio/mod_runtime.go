@@ -24,6 +24,7 @@ type modEvent struct {
 	err       error
 }
 type modWorkspace struct {
+	plans                             *planPicker
 	shortcutBack                      shortcutSearch
 	metricMarks                       metricMarks
 	taskDiagnosis                     taskDiagnosis
