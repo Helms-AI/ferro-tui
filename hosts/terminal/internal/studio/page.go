@@ -633,7 +633,13 @@ func (w *workspace) footer(width int) string {
 		if len(rows) == 0 {
 			return "Esc Back"
 		}
-		if _, ok := w.selectedRepair(rows); ok {
+		if r, ok := w.selectedRepair(rows); ok {
+			if r.canCreate() {
+				if width >= 58 {
+					return "Ctrl+N New  Ctrl+R Repair  Enter Used by  Esc Back"
+				}
+				return "^N New  Ctrl+R Repair  Enter Uses  Esc"
+			}
 			if width >= 52 {
 				return "↑↓ Move  Ctrl+R Repair  Enter Used by  Esc Back"
 			}

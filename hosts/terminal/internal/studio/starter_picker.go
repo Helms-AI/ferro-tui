@@ -27,14 +27,19 @@ func (w *workspace) chooseStarter(text string) bool {
 		}
 		return true
 	}
+	w.pickStarter(title, dashboard, nil)
+	return true
+}
+
+func (w *workspace) pickStarter(title string, dashboard bool, missing *linkRepair) {
 	if !w.canPreviewTemplate() || !w.availableModName(title) {
-		return true
+		return
 	}
 	request := w.draft.text()
 	load, preview := w.starterFrom, w.previewFormTemplate
 	if dashboard {
 		if !w.openDashboardStarters() {
-			return true
+			return
 		}
 		load, preview = w.dashboardStarterFrom, w.previewDashboardTemplate
 	} else {
@@ -52,9 +57,16 @@ func (w *workspace) chooseStarter(text string) bool {
 		if !w.canPreviewTemplate() || !w.availableModName(title) {
 			return
 		}
+		if missing != nil && !w.missingDependencyCurrent(*missing) {
+			return
+		}
 		m, err := load(ref, title)
 		if err != nil {
 			w.notice = err.Error()
+			return
+		}
+		if missing != nil && missing.broken.metrics && len(m.ProjectedMetrics()) == 0 {
+			w.notice = "Choose a dashboard with its own metrics"
 			return
 		}
 		if !preview(m) {
@@ -63,9 +75,10 @@ func (w *workspace) chooseStarter(text string) bool {
 			}
 			return
 		}
-		w.draft.set("")
+		if missing == nil {
+			w.draft.set("")
+		}
 	}
-	return true
 }
 
 func (w *workspace) starterOptions() []option {

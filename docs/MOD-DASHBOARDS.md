@@ -207,6 +207,8 @@ Ask **What does dashboard Desk depend on?** or **Show dependencies for dashboard
 
 Press **Tab** on a ready dashboard or shared metric source to inspect its own dependencies without opening the pane. Esc steps back through your searches. Ferro stops at a repeated dashboard or a path of 12 dashboards. If a file changes, ask again to inspect its new revision.
 
+If the target is missing, **Ctrl+N** starts a new Mod from a template using the missing ID. A shared metric source needs a template with its own metrics. Esc returns to your filter. Ctrl+S opens save review from the preview. The referring dashboard stays unchanged.
+
 On a broken dependency, press **Ctrl+R** to search compatible replacements. Esc returns to your filtered list. Enter opens an editable preview. Use Ctrl+Z to undo the replacement or Ctrl+S to review the save.
 
 Save review checks dashboard and workflow links and shared metric sources against the local catalog. Missing, disabled or incompatible targets appear above the details. You can still save a portable design or press Esc to fix it first. Activation checks the files again.
