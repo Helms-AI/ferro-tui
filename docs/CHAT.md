@@ -10,6 +10,8 @@ On another machine, type `Import layout team.json as Morning Review` or `Import 
 
 The import preview lists unavailable dependencies from the local catalog. To check again later, type `Inspect layout Morning Review`. This checks pane bindings, referenced Mods, installed agents and public project controls without opening the layout, loading any file or starting an agent.
 
+If the check flags an unavailable Mod, try `Repair layout Agent room: Replace Mod missing-monitor with release-gate`. Use exact Mod IDs. Choose a new layout name and review every affected pane and remaining issue. Approval saves a separate copy without opening it. The original remains available.
+
 ## Compare answers
 
 Type `Ask Codex and Claude Code: Compare the failure modes.` or `Ask agents: Suggest a regression test.` to select all idle agents. Review the recipients and edit the question. Existing context starts unchecked. Review any explicit file references before confirming. Press **Enter** for a preview, then **y** to send the question without conversation history. Cancel to keep the draft.

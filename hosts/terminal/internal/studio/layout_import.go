@@ -77,20 +77,28 @@ func (w *workspace) stageLayoutImport(text string) bool {
 				retry(value, "File changed · Review it again")
 				return
 			}
-			next := w.prefs
-			next.Layouts = maps.Clone(next.Layouts)
-			next.Layouts[doc.Name] = doc.Layout
-			if err := next.save(w.config); err != nil {
-				w.notice = "Cannot save layout · Check settings folder"
-				return
-			}
-			w.prefs = next
-			if w.draft.text() == request {
-				w.draft.set("")
-			}
-			w.notice = "Layout imported · /load " + doc.Name
+			w.saveLayoutCopy(doc, request, "Layout imported")
 		})
 	}
 	retry(path, "")
 	return true
+}
+
+func (w *workspace) saveLayoutCopy(doc layoutDocument, request, notice string) {
+	if _, exists := w.prefs.Layouts[doc.Name]; exists {
+		w.notice = "Layout exists · Choose another name"
+		return
+	}
+	next := w.prefs
+	next.Layouts = maps.Clone(next.Layouts)
+	next.Layouts[doc.Name] = doc.Layout
+	if err := next.save(w.config); err != nil {
+		w.notice = "Cannot save layout · Check settings folder"
+		return
+	}
+	w.prefs = next
+	if w.draft.text() == request {
+		w.draft.set("")
+	}
+	w.notice = notice + " · /load " + doc.Name
 }
