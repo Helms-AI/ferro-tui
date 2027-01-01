@@ -27,6 +27,9 @@ func (counts *designCounts) visit(nodes []mod.Component, horizontal bool) {
 	}
 	for i, c := range nodes {
 		counts.totals[c.Kind]++
+		if c.Kind == "button" {
+			counts.totals["action:"+c.Action]++
+		}
 		if c.Kind == "navigate" {
 			counts.totals["link:"+c.Value]++
 		}
@@ -99,13 +102,22 @@ func designSummary(before, after mod.Manifest) string {
 		parts = append(parts, fmt.Sprintf("Metric pairs %d → %d", old.pairs, next.pairs))
 	}
 	for _, item := range []struct{ kind, label string }{
-		{"field", "Fields"}, {"metric", "Metrics"}, {"button", "Buttons"}, {"table", "Tables"}, {"list", "Lists"}, {"tabs", "Tab bars"}, {"text", "Text blocks"}, {"group", "Groups"},
+		{"field", "Fields"}, {"metric", "Metrics"}, {"table", "Tables"}, {"list", "Lists"}, {"tabs", "Tab bars"}, {"text", "Text blocks"}, {"group", "Groups"},
 	} {
 		k, name := item.kind, item.label
 		if old.totals[k] == next.totals[k] {
 			continue
 		}
 		parts = append(parts, fmt.Sprintf("%s %d → %d", name, old.totals[k], next.totals[k]))
+	}
+	if old.totals["button"]+next.totals["button"] > 0 {
+		for _, action := range mod.DashboardCapabilities().Actions {
+			key := "action:" + action
+			if old.totals[key] != next.totals[key] {
+				label, _ := mod.DashboardActionLabel(mod.DashboardActionID(action))
+				parts = append(parts, fmt.Sprintf("%s button %d → %d", label, old.totals[key], next.totals[key]))
+			}
+		}
 	}
 	if old.totals["navigate"]+next.totals["navigate"] > 0 {
 		for _, id := range mod.DashboardCapabilities().Destinations {
