@@ -39,9 +39,18 @@ func (w *workspace) drawBuilder(p painter) {
 		if left > 0 {
 			col := rect{0, 0, left, p.h - 2}
 			heading, hint := "Chat  /  Mod builder", "Describe a form or dashboard."
+			placeholder := "Describe your Mod"
+			if b.history.Revision() > 0 {
+				hint = "Describe a change to review."
+				placeholder = "Describe a change"
+				if b.original == nil && w.provider().ID == "" {
+					heading = "Mod builder · Offline"
+					hint = "Try “Keep it under Quality”"
+					placeholder = "Keep this Mod"
+				}
+			}
 			if b.original != nil {
 				heading = "Edit · " + b.original.Name
-				hint = "Describe a change to review."
 			}
 			p.line(col, 0, heading, p.Text, p.Canvas, !b.focus)
 			var rows []line
@@ -66,7 +75,7 @@ func (w *workspace) drawBuilder(p painter) {
 			if b.stage == builderWaiting {
 				p.line(col, p.h-3, "Designing with "+b.request.Provider.Name+"…", p.Good, p.Canvas, true)
 			} else {
-				p.entry(rect{0, p.h - 3, left, 1}, "Ask", b.instruction, "Describe your Mod", !b.focus)
+				p.entry(rect{0, p.h - 3, left, 1}, "Ask", b.instruction, placeholder, !b.focus)
 			}
 		}
 		if right > 0 {
@@ -90,7 +99,9 @@ func (w *workspace) drawBuilder(p painter) {
 		}
 		if b.history.Revision() > 0 {
 			foot = "Tab Preview  ^S Keep  ^Z/^Y  Esc"
-			if b.focus {
+			if b.focus && b.preview.entry.SchemaVersion == 2 {
+				foot = "Tab Chat  Ctrl+S Keep  Esc Back"
+			} else if b.focus {
 				foot = "Tab Chat  ↑↓ Move  ←→ Edit  ^S Keep"
 			}
 			if p.w >= 76 {
