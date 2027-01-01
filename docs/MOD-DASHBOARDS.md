@@ -185,3 +185,9 @@ The outline is local and read-only. Opening it never runs actions or sends the d
 In the builder, ask “Add the Tests metric” or “Add the Last test metric”. Both show the latest public test result. Neither starts a test. The same pattern works for Ferro files, Tools, Check, and Build. Use Ctrl+Z to undo.
 
 Schema 2 keeps the same binding IDs and order. The host resolves each ID against a typed catalog shared by validation, the outline, the example picker, and the live pane. A label cannot introduce a new data source.
+
+## Replace a live metric
+
+In a dashboard draft, ask “Replace the Tests metric with Tools” or “Replace Last build with Last check”. Exact IDs also work, for example “Replace run.build with run.check”. Look for the old and new names in the change summary. Ctrl+Z undoes the swap and Ctrl+Y restores it.
+
+A replacement needs one matching source and an unused target. Nested groups and action buttons keep their positions. Changes stay in the local preview until you review and save them.

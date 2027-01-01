@@ -10,12 +10,13 @@ import (
 type designTurn struct{ request, result string }
 
 type designCounts struct {
+	metrics              map[mod.MetricID]int
 	totals               map[string]int
 	adjacent, sideBySide int
 }
 
 func countDesign(m mod.Manifest) designCounts {
-	counts := designCounts{totals: map[string]int{"field": len(m.Fields)}}
+	counts := designCounts{metrics: make(map[mod.MetricID]int), totals: map[string]int{"field": len(m.Fields)}}
 	counts.visit(m.View, false)
 	return counts
 }
@@ -23,6 +24,9 @@ func countDesign(m mod.Manifest) designCounts {
 func (counts *designCounts) visit(nodes []mod.Component, horizontal bool) {
 	for i, c := range nodes {
 		counts.totals[c.Kind]++
+		if c.Kind == "metric" {
+			counts.metrics[mod.MetricID(c.Binding)]++
+		}
 		// A single metric next to a button does not form a metric row.
 		if c.Kind == "metric" && (i > 0 && nodes[i-1].Kind == "metric" || i+1 < len(nodes) && nodes[i+1].Kind == "metric") {
 			counts.adjacent++
@@ -34,6 +38,37 @@ func (counts *designCounts) visit(nodes []mod.Component, horizontal bool) {
 	}
 }
 
+func metricChange(old, next designCounts) string {
+	if old.totals["metric"] == 0 || old.totals["metric"] != next.totals["metric"] {
+		return ""
+	}
+	var from, to string
+	for _, binding := range mod.DashboardCapabilities().Bindings {
+		id := mod.MetricID(binding)
+		metric, _ := mod.LookupMetric(id)
+		switch old.metrics[id] - next.metrics[id] {
+		case 0:
+			continue
+		case 1:
+			if from != "" {
+				return "Metrics changed"
+			}
+			from = metric.Discovery
+		case -1:
+			if to != "" {
+				return "Metrics changed"
+			}
+			to = metric.Discovery
+		default:
+			return "Metrics changed"
+		}
+	}
+	if from == "" || to == "" {
+		return ""
+	}
+	return from + " → " + to
+}
+
 // Derive receipts from the validated design, without consulting live data.
 func designSummary(before, after mod.Manifest) string {
 	if before.SchemaVersion == 0 {
@@ -41,6 +76,9 @@ func designSummary(before, after mod.Manifest) string {
 	}
 	old, next := countDesign(before), countDesign(after)
 	var parts []string
+	if change := metricChange(old, next); change != "" {
+		parts = append(parts, change)
+	}
 	if old.totals["metric"] == next.totals["metric"] && old.adjacent == next.adjacent && old.sideBySide != next.sideBySide {
 		switch next.sideBySide {
 		case 0:
