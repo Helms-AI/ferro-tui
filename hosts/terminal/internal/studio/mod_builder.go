@@ -588,14 +588,19 @@ func (w *workspace) stageNewMod(menu, requestedName string) {
 	if len(name) > 64 || modID(name) == "mod" {
 		name = "My Mod"
 	}
-	if requestedName != "" {
+	named := requestedName != ""
+	if named {
 		name = requestedName
+	} else if m.SchemaVersion == dashboardSchema {
+		suggested := suggestedDashboardName(name, w.mods.entries)
+		named = suggested != name
+		name = suggested
 	}
 	folder := w.prefs.ModDirectory
 	if folder == "" {
 		folder = filepath.Join(w.config, "mods")
 	}
-	w.mods.wizard = modWizard{fromBuilder: true, named: requestedName != "", name: name, menu: menu, folder: folder, kind: designTemplate, design: modDesign{proposal: m}}
+	w.mods.wizard = modWizard{fromBuilder: true, named: named, name: name, menu: menu, folder: folder, kind: designTemplate, design: modDesign{proposal: m}}
 	w.menuAt(wizardMenu)
 	w.wizardStep(5)
 }
