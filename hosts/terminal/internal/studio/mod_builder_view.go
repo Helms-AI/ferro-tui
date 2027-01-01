@@ -84,14 +84,7 @@ func (w *workspace) drawBuilder(p painter) {
 					rows = append(rows, line{part, p.Muted, false})
 				}
 			} else {
-				for _, s := range b.turns {
-					for _, part := range wrap("You  "+s.request, left-5) {
-						rows = append(rows, line{part, p.Text, false})
-					}
-					for _, part := range wrap(s.result, left-5) {
-						rows = append(rows, line{part, p.Good, false})
-					}
-				}
+				rows = b.tail.render(b.turns, left-5, p.h-6, p.palette)
 			}
 			if b.issue != nil {
 				for _, part := range wrap(b.issue.Error(), left-5) {
