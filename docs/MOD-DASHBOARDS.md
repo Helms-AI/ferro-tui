@@ -8,6 +8,18 @@ Search for **Last test** or `run.test`. Press **Enter** to put an example in the
 
 The host supplies the same schema, component types, live metrics and reviewable actions to the guide, design prompt and validator. A metric shows the most recent observation. A button requests an operation and still follows the normal review policy.
 
+## Start with a local template
+
+Ask **Show me dashboard templates** or enter `/mod templates`. If a Mod already owns that name, use the question. Choose an example and press **Enter** to preview it locally. The preview can display live metrics, and its buttons cannot run commands.
+
+| Template | Contents |
+| --- | --- |
+| Project Pulse | Latest build and test results plus a test button |
+| Tool Readiness | Available tools and the project’s Ferro file count |
+| Quality Checks | Check, test and build results with corresponding buttons |
+
+Press **Tab** and type **Keep it under Quality**. Press **Enter** to review the destination and manifest, then confirm to register the Mod. You can also press **Ctrl+S** to review a save directly. This works offline. With an agent, try **Group the results into tabs** before saving and review the design request. Changes to saved copies leave the bundled originals intact.
+
 ## Design and refine
 
 In Chat, try **Build a project dashboard with file count, last check and a Check project button.** Review the request and press **Enter** to send it. As complete components arrive, Ferro can preview them beside Chat. Preview buttons never run commands.
