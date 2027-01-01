@@ -11,6 +11,7 @@ import (
 // The draft has its own input buffers. No provider or catalog is consulted.
 type draftPreview struct {
 	sectionExample string
+	editExample    string
 	dashboard      dashboardView
 	entry          mod.Entry
 	form           *modForm
@@ -20,7 +21,7 @@ type draftPreview struct {
 
 func (v *draftPreview) update(m mod.Manifest) {
 	if m.SchemaVersion == 2 && mod.Validate(m) == nil {
-		*v = draftPreview{entry: mod.Entry{Manifest: m}, dashboard: v.revisedDashboard(m)}
+		*v = draftPreview{entry: mod.Entry{Manifest: m}, dashboard: v.revisedDashboard(m), editExample: dashboardEditHint(m)}
 		return
 	}
 	if mod.Validate(m) != nil || slices.ContainsFunc(m.Commands, func(c mod.Command) bool { return c.Action != "render" }) {

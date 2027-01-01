@@ -86,7 +86,7 @@ func (w *workspace) drawBuilder(p painter) {
 			p.line(col, 0, heading, p.Text, p.Canvas, !b.focus)
 			var rows []line
 			if len(b.turns) == 0 {
-				if example := dashboardMetricHint(b.preview.entry.Manifest); example != "" {
+				if example := b.preview.editExample; example != "" {
 					rows = append(rows, line{"Try “" + example + "”", p.Text, false})
 				}
 				if b.fromPack {

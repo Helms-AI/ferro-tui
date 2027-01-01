@@ -1,6 +1,8 @@
 package studio
 
 import (
+	"errors"
+	"strconv"
 	"strings"
 
 	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
@@ -57,9 +59,14 @@ func requestedDashboardMetric(text string) (string, bool) {
 }
 
 // Offer an edit the current template can accept, including nested metrics.
-func dashboardMetricHint(m mod.Manifest) string {
+func dashboardEditHint(m mod.Manifest) string {
 	if m.SchemaVersion != 2 {
 		return ""
+	}
+	if countDesign(m).totals["link:"+string(mod.DestinationProjectTasks)] > 0 {
+		if hint := dashboardTaskHint(m); hint != "" {
+			return hint
+		}
 	}
 	if !mod.HasDashboardMetric(m.View, string(fileCount)) {
 		return "Add the file count"
@@ -68,4 +75,29 @@ func dashboardMetricHint(m mod.Manifest) string {
 		return "Add the last test result"
 	}
 	return ""
+}
+
+// Test the proposed edit on an isolated draft so row, component and size
+// limits are checked without changing the user's undo history.
+func dashboardTaskHint(m mod.Manifest) string {
+	tasks, err := m.DashboardTasks()
+	if err != nil && !errors.Is(err, mod.ErrNoTaskTable) {
+		return ""
+	}
+	used := make(map[string]bool, len(tasks))
+	for _, task := range tasks {
+		used[strings.ToLower(strings.TrimSpace(task.Title))] = true
+	}
+	title := "Review API"
+	if used["review api"] {
+		title = "Write tests"
+	}
+	for i := 2; used[strings.ToLower(title)]; i++ {
+		title = "Review API " + strconv.Itoa(i)
+	}
+	var draft mod.Draft
+	if draft.Push(m) != nil || draft.EditDashboardTask(mod.TaskAdd, title) != nil {
+		return ""
+	}
+	return "Add task " + title
 }

@@ -48,6 +48,9 @@ func TestOfflineMetricSuggestion(t *testing.T) {
 		s := composerScreen(t, 40, 14)
 		w.paint(s)
 		want := "Add the file count"
+		if m.Title == "Project board" {
+			want = "Add task Review API"
+		}
 		if i == 1 {
 			want = "Add the last test result"
 		}
