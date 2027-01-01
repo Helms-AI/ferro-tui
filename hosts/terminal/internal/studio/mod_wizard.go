@@ -31,7 +31,8 @@ type modWizard struct {
 }
 
 func (w *workspace) modChat(text string) bool {
-	if w.dashboardInspectIntent(text) || w.dashboardCopyIntent(text) || w.browseTemplates(text) {
+	if w.dashboardRestoreIntent(text) || w.dashboardInspectIntent(text) ||
+		w.dashboardCopyIntent(text) || w.browseTemplates(text) {
 		return true
 	}
 	if dashboardQuestion(text) || text == dashboardCommand && w.modByName("capabilities") == nil {

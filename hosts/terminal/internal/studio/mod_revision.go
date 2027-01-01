@@ -39,6 +39,22 @@ func (w *workspace) reviseNamed(name string) {
 }
 
 func (w *workspace) reviseMod(e mod.Entry) bool {
+	return w.startRevision(e, nil)
+}
+
+func (w *workspace) previewPreviousDashboard(e mod.Entry) bool {
+	if !w.canPreviewTemplate() {
+		return false
+	}
+	previous, err := e.PreviousDashboard()
+	if err != nil {
+		w.notice = err.Error()
+		return false
+	}
+	return w.startRevision(e, &previous)
+}
+
+func (w *workspace) startRevision(e mod.Entry, previous *mod.Manifest) bool {
 	if !canRevise(e) {
 		w.notice = "Choose a dashboard or a render-only form"
 		return false
@@ -64,6 +80,13 @@ func (w *workspace) reviseMod(e mod.Entry) bool {
 		return false
 	}
 	b.preview.update(preview)
+	if previous != nil {
+		if err := b.history.Push(*previous); err != nil {
+			w.notice = err.Error()
+			return false
+		}
+		b.showRevision("Previous design", *previous)
+	}
 	w.mods.builder.stop()
 	w.mods.builder = b
 	w.menuAt(builderMenu)
