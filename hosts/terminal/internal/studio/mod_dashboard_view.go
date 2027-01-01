@@ -105,7 +105,7 @@ func (d *dashboardView) layout(w *workspace, p painter, items []mod.Component, p
 			d.cells = append(d.cells, dashboardCell{x: left, y: top, cols: size, text: text, color: color, bold: bold})
 			top++
 		}
-		if c.Label != "" && c.Kind != "button" && c.Kind != "metric" {
+		if c.Label != "" && c.Kind != "button" && c.Kind != "metric" && c.Kind != "navigate" {
 			row(c.Label, dashboardTone(p, c.Tone, p.Text), true)
 		}
 		switch c.Kind {
@@ -149,6 +149,30 @@ func (d *dashboardView) layout(w *workspace, p painter, items []mod.Component, p
 			}
 		case "table":
 			top = d.table(p, c, left, top, size)
+		case "navigate":
+			label, ok := mod.DestinationLabel(mod.DestinationID(c.Value))
+			if !ok {
+				continue
+			}
+			if width(label)+3 > size {
+				for _, line := range wrap("Widen pane", size-1) {
+					row(line, p.Muted, false)
+				}
+				continue
+			}
+			if preview {
+				if full := "Open " + label + " · Preview"; width(full) < size {
+					label = full
+				}
+				row(label, p.Muted, false)
+				continue
+			}
+			if width("↵ Open "+label) < size {
+				label = "Open " + label
+			}
+			row("↵ "+label, p.Text, true)
+			link := &d.cells[len(d.cells)-1]
+			link.target, link.action = id+":"+c.Value, c.Value
 		case "button":
 			if c.Action != "check" && c.Action != "test" && c.Action != "build" {
 				continue
