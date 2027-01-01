@@ -66,6 +66,7 @@ const (
 )
 
 type workspace struct {
+	branchName                                             string
 	links                                                  sourceLinks
 	pasteTarget                                            *editor
 	choiceProvider                                         providerPicker
@@ -192,6 +193,7 @@ func (w *workspace) refresh() {
 	for _, cmd := range w.commands {
 		w.ready[cmd.ID] = cmd.Risk == "mod" || runner.Resolve(w.bin, cmd.Program) != ""
 	}
+	w.branchName = localBranch(w.dir)
 	w.scanned = time.Now()
 }
 func (w *workspace) reloadPinned() {

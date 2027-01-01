@@ -54,5 +54,19 @@
         ]
       }
     ]
+  },
+  {
+    "title": "Git dashboard",
+    "view": [
+      {"kind": "metric", "binding": "git.branch"},
+      {
+        "kind": "group",
+        "value": "horizontal",
+        "children": [
+          {"kind": "metric", "binding": "run.check"},
+          {"kind": "metric", "binding": "run.test"}
+        ]
+      }
+    ]
   }
 ]
