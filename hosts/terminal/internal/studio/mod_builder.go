@@ -21,6 +21,9 @@ var alignMetrics = regexp.MustCompile(`(?i)^(?:please )?(?:put|arrange) (?:the )
 var sectionIntent = regexp.MustCompile(`(?i)^(?:please )?add ([\pL\pN][\pL\pN _-]{0,79}) as a section\.?$`)
 var compoundSection = regexp.MustCompile(`(?i)\b(and|then|or|after|before|with|also)\b`)
 
+var namedKeepStart = regexp.MustCompile(`(?i)^(?:please +)?(?:keep|save) +(?:this +)?as\b`)
+var namedKeep = regexp.MustCompile(`(?i)^(?:please +)?(?:keep|save) +(?:this +)?as +("[^"]+"|[\pL\pN][\pL\pN _-]*)[.]?$`)
+
 var keepIntent = regexp.MustCompile(`(?i)^(?:save|keep)(?: (?:this|it|this mod))?(?: (?:under|in) (.{1,64}))?$`)
 
 var buildIntent = regexp.MustCompile(`(?i)^(?:/mod build|(?:please )?(?:build|design) (?:a |a new |an |new )?(?:mod|plugin))(?:[ .:]|$)`)
@@ -380,10 +383,26 @@ func (w *workspace) localDashboardEdit(text string) (bool, error) {
 // Recognize only complete local instructions. These never leave the host.
 func (w *workspace) localBuilderAction() bool {
 	b := &w.mods.builder
+	instruction := b.instruction.text()
+	if text := strings.TrimSpace(instruction); namedKeepStart.MatchString(text) {
+		if b.original != nil {
+			w.notice = "Copy the Mod in Chat to start a separate draft"
+			return true
+		}
+		match := namedKeep.FindStringSubmatch(text)
+		if match == nil || (!strings.HasPrefix(match[1], `"`) && compoundSection.MatchString(match[1])) {
+			w.notice = "Try “Keep as Release Watch”"
+			return true
+		}
+		name := strings.Trim(match[1], `"`)
+		if w.availableModName(name) {
+			w.stageNewMod("", name)
+		}
+		return true
+	}
 	if b.history.Revision() == 0 {
 		return false
 	}
-	instruction := b.instruction.text()
 	if matched, err := w.localDraftEdit(instruction); matched {
 		if err != nil {
 			w.notice = err.Error()
@@ -426,6 +445,11 @@ func (w *workspace) keepBuilder(menu string) {
 		}
 		return
 	}
+	w.stageNewMod(menu, "")
+}
+
+func (w *workspace) stageNewMod(menu, requestedName string) {
+	b := &w.mods.builder
 	if menu == "" {
 		menu = b.destination
 	}
@@ -445,11 +469,14 @@ func (w *workspace) keepBuilder(menu string) {
 	if len(name) > 64 || modID(name) == "mod" {
 		name = "My Mod"
 	}
+	if requestedName != "" {
+		name = requestedName
+	}
 	folder := w.prefs.ModDirectory
 	if folder == "" {
 		folder = filepath.Join(w.config, "mods")
 	}
-	w.mods.wizard = modWizard{fromBuilder: true, name: name, menu: menu, folder: folder, kind: designTemplate, design: modDesign{proposal: m}}
+	w.mods.wizard = modWizard{fromBuilder: true, named: requestedName != "", name: name, menu: menu, folder: folder, kind: designTemplate, design: modDesign{proposal: m}}
 	w.menuAt(wizardMenu)
 	w.wizardStep(5)
 }
