@@ -75,3 +75,7 @@ figcaption { margin-top: 8px; color: var(--color-ink-muted, var(--color-text-sec
   .code pre code { overflow-wrap: anywhere; }
   .code button { top: auto; bottom: 14px; right: 14px; }
 }
+
+/* Pictures keep their shape, and the copy button never covers code. */
+.docs main img { max-width: 100%; height: auto; }
+@media (min-width: 601px) { .code { padding-right: 96px; background: var(--color-surface); border-radius: var(--radius-sm, 4px); } .code pre { padding-right: 0; } }
