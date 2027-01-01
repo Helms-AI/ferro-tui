@@ -169,6 +169,10 @@ func (w *workspace) drawMenu(p painter) {
 		w.drawDiagnosis(p, r)
 		return
 	}
+	if w.menu == templateDetailMenu {
+		w.drawTemplateDetails(p, r)
+		return
+	}
 	if w.menu == layoutCheckMenu {
 		w.drawLayoutCheck(p, r)
 		return
@@ -494,7 +498,7 @@ func (w *workspace) footer(width int) string {
 		}
 		return keys + "  Esc Back"
 	}
-	if w.menu == layoutCheckMenu || w.menu == agentStatusMenu || w.menu == modProblem {
+	if w.menu == templateDetailMenu || w.menu == layoutCheckMenu || w.menu == agentStatusMenu || w.menu == modProblem {
 		return "↑↓ Scroll   Esc Back"
 	}
 	if w.menu == modSetup {
@@ -587,7 +591,13 @@ func (w *workspace) footer(width int) string {
 		}
 		return "→ Read   Space Mark   Enter Preview   Esc Back"
 	}
-	if w.menu == replyTablesMenu || w.menu == designHistoryMenu || w.menu == dashboardTemplatesMenu || w.menu == templatePackMenu {
+	if w.menu == dashboardTemplatesMenu || w.menu == templatePackMenu {
+		if w.menu == templatePackMenu && len(w.options()) == 0 {
+			return "Esc Back"
+		}
+		return "Tab Details  Enter Preview  Esc Back"
+	}
+	if w.menu == replyTablesMenu || w.menu == designHistoryMenu {
 		return "↑↓ Select  Enter Preview  Esc Back"
 	}
 	if w.menu == projectFilesMenu {
@@ -901,7 +911,7 @@ func (w *workspace) paint(s tcell.Screen) {
 			msg = fit(msg, width-4) + "\n" + w.notice
 		}
 	}
-	if w.menu == layoutMapMenu || w.menu == layoutCheckMenu || w.menu == diagnosisMenu || w.menu == agentStatusMenu {
+	if w.menu == layoutMapMenu || w.menu == templateDetailMenu || w.menu == layoutCheckMenu || w.menu == diagnosisMenu || w.menu == agentStatusMenu {
 		// The view already shows live phases. Keep task names and prior notices out of it.
 		msg = ""
 	}

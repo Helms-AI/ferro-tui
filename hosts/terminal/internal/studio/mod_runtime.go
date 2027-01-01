@@ -45,6 +45,7 @@ type modWorkspace struct {
 	bindingRows                       []option
 	formChoices                       []option
 	pack                              []mod.Manifest
+	templateDetail                    *templateInspection
 	launcher                          modLauncher
 	library                           []libraryRef
 	pausedRefs                        []pausedModRef

@@ -259,6 +259,8 @@ func (w *workspace) key(k *tcell.EventKey) {
 			if !w.restoreTaskList(back) {
 				w.dismissMenuTo("")
 			}
+		case w.menu == templateDetailMenu && w.mods.templateDetail != nil:
+			w.restoreTemplateList()
 		case w.menu == layoutMapMenu && w.layoutMap.fromPicker:
 			w.restoreLayoutPicker()
 		case w.menu != "":
@@ -451,6 +453,10 @@ func (w *workspace) menuKey(k *tcell.EventKey) {
 		w.enterTask(w.mods.taskTarget, "")
 		return
 	}
+	if (w.menu == templatePackMenu || w.menu == dashboardTemplatesMenu) && k.Key() == tcell.KeyTab {
+		w.inspectTemplate()
+		return
+	}
 	if w.menu == savedLayoutsMenu && k.Key() == tcell.KeyTab {
 		w.previewLayoutChoice()
 		return
@@ -530,7 +536,7 @@ func (w *workspace) menuKey(k *tcell.EventKey) {
 	if w.layoutReview() && w.previewKey(k) {
 		return
 	}
-	if w.menu == layoutCheckMenu || w.menu == agentStatusMenu || w.menu == "Review" || w.menu == "Shortcuts" {
+	if w.menu == templateDetailMenu || w.menu == layoutCheckMenu || w.menu == agentStatusMenu || w.menu == "Review" || w.menu == "Shortcuts" {
 		switch k.Key() {
 		case tcell.KeyUp:
 			w.scroll = max(0, w.scroll-1)
