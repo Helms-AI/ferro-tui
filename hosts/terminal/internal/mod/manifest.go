@@ -15,15 +15,16 @@ import (
 )
 
 const (
-	sourceLimit          = 16 << 10
-	formVersion          = 1
-	formMaxFields        = 12
-	formMaxOptions       = 64
-	formMaxTemplateBytes = 8 << 10
-	fieldText            = "text"
-	fieldToggle          = "toggle"
-	fieldSelect          = "select"
-	formRender           = "render"
+	sourceLimit                = 16 << 10
+	formVersion                = 1
+	formMaxFields              = 12
+	formMaxOptions             = 64
+	formMaxTemplateBytes       = 8 << 10
+	formMaxReviewQuestionBytes = 240
+	fieldText                  = "text"
+	fieldToggle                = "toggle"
+	fieldSelect                = "select"
+	formRender                 = "render"
 )
 
 var (
@@ -181,6 +182,14 @@ func renderOnlyForm(m Manifest) bool {
 func Validate(m Manifest) error {
 	if m.SchemaVersion != formVersion && m.SchemaVersion != dashboardVersion {
 		return errors.New("expected schema_version 1 or 2")
+	}
+	if q := m.ReviewQuestion; q != "" {
+		if !renderOnlyForm(m) {
+			return errors.New("review_question requires a render-only workflow")
+		}
+		if !safe(q, formMaxReviewQuestionBytes) || strings.TrimSpace(q) != q || strings.ContainsAny(q, "{}\u2028\u2029") {
+			return fmt.Errorf("review_question must be one line of up to %d bytes without braces or outer whitespace", formMaxReviewQuestionBytes)
+		}
 	}
 	if m.OpenKey != "" && (!m.OpenKey.Valid() || m.SchemaVersion == formVersion && !renderOnlyForm(m)) {
 		return errors.New("open_key requires one digit 1–9 on a dashboard or render-only workflow")

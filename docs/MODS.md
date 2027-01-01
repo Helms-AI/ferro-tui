@@ -93,6 +93,12 @@ Use `ferro-tui mod starter-guide --json` for the version 1 catalog of built-in d
 
 Ask **Show starter templates** in Chat. Search by title, kind or ID. For example, type **mission-planning**. Press **Tab** to preview the built-in design or **Enter** to place an editable creation request in Chat. Edit the name and press Enter to open the draft. **Esc** leaves the original request intact.
 
+## Offer a review question
+
+A schema 1 form with one render command can include an optional `"review_question": "Which blockers could prevent release and how can we verify them?"` at the top level. Use a single line up to 240 UTF-8 bytes without braces or surrounding whitespace. The question is static. It cannot choose a provider, insert fields or run a tool.
+
+Render the saved workflow in its own pane. With agent comparisons available, choose **Ctrl+P → Review workflow question**. Edit the question, select agents and inspect the rendered brief separately. **Enter** opens the send approval. **Esc** cancels. After changing the form, render it again before reviewing. The regular mission action remains available.
+
 ## Combine workflow templates
 
 When two steps should use the same answer, ask **Add saved workflow Desk as a step reusing matching fields**. A match requires identical field ID, label, kind and choice order. Existing answers remain in place and incoming defaults stay out. Field edits also detect labels that differ only by Unicode canonical spelling or a zero-width space. To resolve a collision, give the fields distinct visible names. The ordinary add command still rejects duplicate fields.

@@ -9,6 +9,7 @@ import (
 )
 
 type questionSnapshot struct {
+	reviewQuestion                      string
 	marks                               mod.TaskMarks
 	taskView                            bool
 	filter                              string

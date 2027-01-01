@@ -46,3 +46,12 @@ func TestFormReviewDetailsMixed(t *testing.T) {
 		t.Fatal("missing mixed capabilities or disclosed program details")
 	}
 }
+
+func TestFormReviewQuestionDisclosure(t *testing.T) {
+	m := modWizard{name: "Greeting", menu: "Mods"}.manifest()
+	m.ReviewQuestion = "What needs review?"
+	summary := strings.Join(formReviewDetails(m), "\n")
+	if !strings.Contains(summary, m.ReviewQuestion) || !strings.Contains(summary, "Approval required") {
+		t.Fatal("missing optional agent review disclosure", summary)
+	}
+}

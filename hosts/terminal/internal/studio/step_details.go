@@ -38,7 +38,7 @@ func (w *workspace) inspectWorkflowStep() {
 		w.notice = err.Error()
 		return
 	}
-	info := &workflowStepInspection{ref: ref, fields: formReviewDetails(source)[len(source.Commands):]}
+	info := &workflowStepInspection{ref: ref, fields: formReviewDetails(source)[len(source.Commands) : len(source.Commands)+len(source.Fields)]}
 	if err := trial.AppendWorkflowStep(source); err != nil {
 		info.problem = err.Error()
 		if trial.AppendSharedWorkflowStep(source) == nil {
