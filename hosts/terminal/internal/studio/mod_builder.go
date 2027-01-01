@@ -299,6 +299,12 @@ func (w *workspace) localDashboardEdit(text string) (bool, error) {
 		return false, nil
 	}
 	text = strings.TrimSpace(text)
+	if from, to, matched, err := requestedMetricReplacement(text); matched {
+		if err != nil {
+			return true, err
+		}
+		return true, b.history.ReplaceDashboardMetric(from, to)
+	}
 	switch {
 	case stackMetrics.MatchString(text):
 		return true, b.history.ArrangeDashboardMetrics(false)
