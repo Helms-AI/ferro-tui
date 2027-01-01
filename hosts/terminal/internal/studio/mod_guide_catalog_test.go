@@ -10,7 +10,7 @@ import (
 
 func TestModGuideCatalogRoutes(t *testing.T) {
 	want := []struct{ menu, title string }{
-		{dashboardGuide, ""}, {formGuide, ""}, {builderMenu, "Agent monitor"}, {builderMenu, "Git dashboard"}, {builderMenu, "Project board"}, {builderMenu, "Project explorer"}, {builderMenu, "Pull request review"},
+		{dashboardGuide, ""}, {formGuide, ""}, {builderMenu, "Agent monitor"}, {builderMenu, "Git dashboard"}, {projectBoardsMenu, ""}, {builderMenu, "Project board"}, {builderMenu, "Project explorer"}, {builderMenu, "Pull request review"},
 		{workflowFileField, ""}, {workflowLibrary, ""}, {builderMenu, "Mod health"}, {pausedModsMenu, ""}, {"Pane bindings", ""}, {"Broken links", ""}, {workflowMenu, ""},
 	}
 	for i, route := range want {
@@ -42,7 +42,7 @@ func TestModGuideCatalogPromptEligibility(t *testing.T) {
 	w, _ := templatePreviewFixture(t)
 	w.history = nil
 	base := w.modGuideItems()
-	if len(base) != 13 {
+	if len(base) != 14 {
 		t.Fatal("unexpected base guide")
 	}
 	for _, q := range []string{"", "{target}", strings.Repeat("x", 8193), "line\x1b"} {
