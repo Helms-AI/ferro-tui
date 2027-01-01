@@ -41,6 +41,6 @@ func (w *workspace) reviewPackSelection(refs []libraryRef) {
 				return fileExport{}, false
 			}
 		}
-		return fileExport{summary: summary.String(), write: entries.ExportDashboardPack}, true
+		return fileExport{summary: summary.String() + exportReferences(entries...), write: entries.ExportDashboardPack}, true
 	})
 }

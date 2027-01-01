@@ -56,7 +56,7 @@ func (w *workspace) reviewTemplateExport(e mod.Entry, plan templateExport) {
 			return fileExport{}, false
 		}
 		return fileExport{
-			summary: fmt.Sprintf("Create %s for %q?\n%s", plan.kind, current.Name, plan.disclosure),
+			summary: fmt.Sprintf("Create %s for %q?\n%s", plan.kind, current.Name, plan.disclosure) + exportReferences(*current),
 			write:   func(path string) error { return plan.write(*current, path) },
 		}, true
 	})

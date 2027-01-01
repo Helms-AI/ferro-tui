@@ -126,6 +126,9 @@ func writePackCheck(out io.Writer, check mod.DashboardPackCheck, jsonMode bool) 
 		noun = "template"
 	}
 	_, err := fmt.Fprintf(out, "Valid dashboard pack · %d %s\n", check.Templates, noun)
+	if err == nil && check.LocalReferences > 0 {
+		_, err = fmt.Fprintf(out, "Local references · %d\nTarget registrations are not bundled.\n", check.LocalReferences)
+	}
 	return err
 }
 
