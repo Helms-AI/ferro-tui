@@ -40,14 +40,10 @@ func DashboardCapabilities() DashboardContract {
 	for i, m := range dashboardMetrics {
 		bindings[i] = string(m.ID)
 	}
-	destinations := make([]string, len(dashboardDestinations))
-	for i, dest := range dashboardDestinations {
-		destinations[i] = string(dest.ID)
-	}
 	return DashboardContract{
 		SchemaVersion: dashboardVersion, MaxDepth: dashboardDepth, MaxComponents: dashboardSize,
 		Components:   slices.Clone(dashboardKinds),
-		Destinations: destinations,
+		Destinations: DashboardDestinations(),
 		Bindings:     bindings,
 		Actions:      []string{dashboardCheck, dashboardTest, dashboardBuild},
 	}

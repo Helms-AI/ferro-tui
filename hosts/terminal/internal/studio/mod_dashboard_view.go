@@ -12,6 +12,7 @@ import (
 // All positions are relative to the pane, before scrolling. A component's
 // tree path stays the same when a horizontal group collapses into a stack.
 type dashboardView struct {
+	workflows             map[string]libraryRef
 	collapsed             bool
 	tabs                  map[string]int
 	cells                 []dashboardCell
@@ -37,6 +38,7 @@ type dashboardCell struct {
 }
 
 func (d *dashboardView) draw(w *workspace, p painter, r rect, e *mod.Entry, focus, preview bool) {
+	clear(d.workflows)
 	d.collapsed = false
 	d.cells = d.cells[:0]
 	d.shortcuts = d.shortcuts[:0]
@@ -173,6 +175,10 @@ func (d *dashboardView) layout(w *workspace, p painter, items []mod.Component, p
 					label = full
 				}
 				row(label, p.Muted, false)
+				break
+			}
+			if target, linked := mod.WorkflowTarget(mod.DestinationID(c.Value)); linked && !d.rememberWorkflow(w, target) {
+				mutedRows(label + " · Unavailable")
 				break
 			}
 			if width("↵ Open "+label) < size {

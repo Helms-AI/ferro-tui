@@ -126,7 +126,7 @@ func designSummary(before, after mod.Manifest) string {
 		}
 	}
 	if old.totals["navigate"]+next.totals["navigate"] > 0 {
-		for _, id := range mod.DashboardCapabilities().Destinations {
+		for _, id := range mod.DashboardDestinations(before, after) {
 			key := "link:" + id
 			if old.totals[key] != next.totals[key] {
 				label, _ := mod.DestinationLabel(mod.DestinationID(id))
