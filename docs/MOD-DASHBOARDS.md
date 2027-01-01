@@ -174,6 +174,8 @@ List and table cells are single-line strings up to 160 bytes each.
 
 ### Metrics
 
+Ask **Create a dashboard called Ops with tabs Git dashboard and Agent monitor** to preview two to four compatible built-in designs. Use full names or IDs, separating more than two with commas. Tab labels follow the requested order. Ctrl+Z returns to the first design named Ops, Ctrl+Y restores the other tabs, and Ctrl+S opens save review. Duplicate or incompatible templates leave the request in Chat for correction.
+
 To combine dashboards into tabs, start with **Build a Git dashboard**, press Tab to focus Ask, then say **Add Agent monitor as a tab**. The original view becomes the first tab. The preview selects the new tab. You can also say **Add saved dashboard Quality as a tab** or **Add pack template "QA" as a tab** while editing an imported pack. Each edit copies the design into this draft. Changes to the source stay separate. Ctrl+Z undoes the whole addition.
 
 If a tab label is too long, say **Rename tab Git dashboard to Git** or **Rename this tab to CI**. The tab keeps its content and shortcut. The new label must be distinct from other tabs and sections.

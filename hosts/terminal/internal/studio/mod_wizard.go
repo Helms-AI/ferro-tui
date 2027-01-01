@@ -33,7 +33,7 @@ type modWizard struct {
 }
 
 func (w *workspace) modChat(text string) bool {
-	if w.namedTemplate(text) || w.previewBundledDashboard(text) || w.createMissingFromChat(text) || w.browseDependencies(text) || w.browseProjectBoards(text) || w.browseDashboardUsage(text) {
+	if w.createStarterTabs(text) || w.namedTemplate(text) || w.previewBundledDashboard(text) || w.createMissingFromChat(text) || w.browseDependencies(text) || w.browseProjectBoards(text) || w.browseDashboardUsage(text) {
 		return true
 	}
 	if linkHealthRequest(text) {
