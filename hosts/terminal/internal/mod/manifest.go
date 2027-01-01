@@ -190,6 +190,12 @@ func Validate(m Manifest) error {
 		if !safe(q, formMaxReviewQuestionBytes) || strings.TrimSpace(q) != q || strings.ContainsAny(q, "{}\u2028\u2029") {
 			return fmt.Errorf("review_question must be one line of up to %d bytes without braces or outer whitespace", formMaxReviewQuestionBytes)
 		}
+		// Only a person editing the staged request can add file references.
+		for word := range strings.FieldsSeq(q) {
+			if strings.HasPrefix(word, "@") && !strings.HasPrefix(word, "@@") {
+				return errors.New("Add file mentions in the agent editor instead of the review question")
+			}
+		}
 	}
 	if m.OpenKey != "" && (!m.OpenKey.Valid() || m.SchemaVersion == formVersion && !renderOnlyForm(m)) {
 		return errors.New("open_key requires one digit 1–9 on a dashboard or render-only workflow")

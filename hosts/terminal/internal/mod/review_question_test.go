@@ -26,7 +26,7 @@ func TestReviewQuestionJSON(t *testing.T) {
 		}
 		return string(raw[:len(raw)-1]) + `,"review_question":` + string(q) + "}"
 	}
-	for _, question := range []string{"What should we review?", strings.Repeat("é", 120)} {
+	for _, question := range []string{"What should we review?", "Contact dev@example.org?", strings.Repeat("é", 120)} {
 		m, err := parseManifest(encode(form, question))
 		if err != nil {
 			t.Error("valid review question rejected", err)
@@ -40,7 +40,7 @@ func TestReviewQuestionJSON(t *testing.T) {
 			t.Error("question changed during round trip")
 		}
 	}
-	for _, question := range []string{strings.Repeat("é", 120) + "x", "  ", " leading", "trailing\u00a0", "{owner}", "open{", "close}", "a\tb", "a\nb", "a\rb", "a\x00b", "a\u2028b", "a\u2029b", "a\u202eb"} {
+	for _, question := range []string{strings.Repeat("é", 120) + "x", "  ", " leading", "@source.ferro", "Read @source.ferro", "Read\u00a0@source.ferro", "trailing\u00a0", "{owner}", "open{", "close}", "a\tb", "a\nb", "a\rb", "a\x00b", "a\u2028b", "a\u2029b", "a\u202eb"} {
 		if _, err := parseManifest(encode(form, question)); err == nil {
 			t.Errorf("accepted invalid question %q", question)
 		}
