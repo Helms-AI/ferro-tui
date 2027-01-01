@@ -201,3 +201,9 @@ In the builder, ask “Remove the Tests metric” or “Remove run.test”. A te
 After saving a change, ask “Restore dashboard Pulse” in Chat. Ferro opens the last valid design from this session in the builder. The current dashboard stays installed. Press Ctrl+Z to compare with the current design, then Ctrl+Y to return to the previous one.
 
 Press Ctrl+S to review the changes and confirm to apply them. Saving keeps the current Mod ID, name and menu placement and clears Chat permission. This restores the view and title only. For a full file restore, use Manage Mod in F9. Session history does not survive a restart.
+
+## Keep dashboard requests local
+
+Use the main Chat input to inspect, copy, restore or edit a dashboard. If you type a dashboard command while editing a queued follow-up, Ferro keeps the edit open. Press Esc to restore the queued message, then use Chat for the command.
+
+When “Edit my saved dashboard Pulse” cannot find Pulse, the request stays in Chat with its attachment. Check the registered name in F9. Provider-assisted revisions still require review.

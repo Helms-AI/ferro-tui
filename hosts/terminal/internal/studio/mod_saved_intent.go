@@ -1,26 +1,57 @@
 package studio
 
 import (
-	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
 	"regexp"
 	"strings"
+
+	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
 )
 
 // Only an explicit request to edit a saved Mod opens an editing session.
 // Never forward an ambiguous request or select an arbitrary registration.
-var savedIntent = regexp.MustCompile(`(?i)^(?:please )?(?:change|edit|revise) my saved (panel|dashboard|mod)(?: (.+))?$`)
+var savedIntent = regexp.MustCompile(`(?is)^(?:please\s+)?(change|edit|revise)\s+my\s+saved\s+(panel|dashboard|mod)((?:\s|:).*)?$`)
 
-func (w *workspace) savedEdit(text string) bool {
+type savedEditIntent struct {
+	name  string
+	panel bool
+}
+
+func (w *workspace) savedEditRequest(text string) bool {
+	_, ok := w.matchSavedEdit(text)
+	return ok
+}
+
+func (w *workspace) matchSavedEdit(text string) (savedEditIntent, bool) {
 	match := savedIntent.FindStringSubmatch(strings.TrimSuffix(strings.TrimSpace(text), "."))
 	if match == nil {
+		return savedEditIntent{}, false
+	}
+	intent := savedEditIntent{name: strings.TrimSpace(match[3]), panel: !strings.EqualFold(match[2], "mod")}
+	if intent.name == "" || (!strings.EqualFold(match[1], "change") && !strings.EqualFold(match[2], "panel")) {
+		return intent, true
+	}
+	// Broader phrasing can refer to application source. Check known names
+	// without populating the catalog index during follow-up classification.
+	for i := range w.mods.entries {
+		e := &w.mods.entries[i]
+		if e.ID == intent.name || e.ID != "" && !e.Disabled && e.Problem == "" && strings.EqualFold(e.Name, intent.name) {
+			return intent, true
+		}
+	}
+	return savedEditIntent{}, false
+}
+
+func (w *workspace) savedEdit(text string) bool {
+	intent, ok := w.matchSavedEdit(text)
+	if !ok {
 		return false
 	}
-	panel := !strings.EqualFold(match[1], "mod")
-	name := strings.TrimSpace(match[2])
+	panel, name := intent.panel, intent.name
 	if name != "" {
 		e := w.modByName(name)
 		if e == nil {
-			return false
+			w.notice = "Choose a saved Mod by name or ID · F9 to browse"
+			return true
 		}
 		if panel && e.SchemaVersion != 2 {
 			w.notice = "Choose a dashboard in F9"

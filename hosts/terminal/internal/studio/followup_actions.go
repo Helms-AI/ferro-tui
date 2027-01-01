@@ -135,6 +135,12 @@ func (w *workspace) submitFollowupEdit() {
 		w.notice = "Follow-ups require plain text · Esc to restore"
 		return
 	}
+	// Edited follow-ups bypass Chat's local routing both while queued and
+	// when the active reply has already finished.
+	if w.localDashboardRequest(text) {
+		w.notice = "Use Chat · Esc to restore queue"
+		return
+	}
 	if c.ctx != nil {
 		if c.ctx.Err() != nil {
 			w.notice = "Wait for the reply to stop"

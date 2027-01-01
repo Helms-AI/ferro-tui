@@ -9,13 +9,19 @@ import (
 const dashboardTemplatesMenu = "Dashboard templates"
 const dashboardTemplatesCommand = "/mod templates"
 
-func (w *workspace) browseTemplates(text string) bool {
+func (w *workspace) templateRequest(text string) bool {
 	switch strings.TrimRight(strings.ToLower(text), "?.!") {
 	case "show me dashboard templates", "show dashboard templates", "build a dashboard from a template", "create a dashboard from a template":
 	default:
 		if text != dashboardTemplatesCommand || w.modByName("templates") != nil {
 			return false
 		}
+	}
+	return true
+}
+func (w *workspace) browseTemplates(text string) bool {
+	if !w.templateRequest(text) {
+		return false
 	}
 	if !w.canPreviewTemplate() {
 		return true
