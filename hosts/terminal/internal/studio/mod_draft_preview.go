@@ -129,6 +129,16 @@ func (v *draftPreview) draw(p painter, r rect, focus bool) {
 		f.setTemplate(f.primary.ID, inv.Template, fields)
 		v.scroll = 0
 	}
+	if question := v.entry.ReviewQuestion; question != "" && body.w >= 6 && body.h > 0 {
+		// The question is separate local text, never part of the rendered brief.
+		flow := textFlow{cols: body.w - 4}
+		flow.write("", "", spans{{"Agent question", strong}})
+		flow.plain(question)
+		flow.blank()
+		flow.rows = append(flow.rows, renderResponse(f.result, flow.cols)...)
+		v.scroll = p.formatted(body, flow.rows, v.scroll)
+		return
+	}
 	v.scroll = p.markdown(body, f.result, v.scroll)
 }
 
