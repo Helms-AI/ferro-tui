@@ -1,6 +1,7 @@
 package studio
 
 import (
+	"regexp"
 	"strings"
 
 	"github.com/gdamore/tcell/v2"
@@ -8,13 +9,32 @@ import (
 
 const packInsertMenu = "Insert pack template"
 
+var allPackStart = regexp.MustCompile(`(?i)^(?:please\s+)?add\s+all\s+pack\s+templates?\b`)
+var allPackTabs = regexp.MustCompile(`(?i)^(?:please +)?add +all +pack +templates +as +tabs\.?$`)
+
 func (w *workspace) choosePackInsert(instruction string) bool {
-	if !strings.EqualFold(strings.TrimSuffix(strings.TrimSpace(instruction), "."), "Add pack template") {
+	text := strings.TrimSpace(instruction)
+	all := allPackStart.MatchString(text)
+	if !all && !strings.EqualFold(strings.TrimSuffix(text, "."), "Add pack template") {
 		return false
 	}
 	b := &w.mods.builder
 	if !b.fromPack {
 		w.notice = "Open a file with multiple dashboard templates first"
+		return true
+	}
+	if all {
+		if !allPackTabs.MatchString(text) {
+			w.notice = "Try “Add all pack templates as tabs”"
+			return true
+		}
+		if err := b.history.AddPackTabs(b.sections, b.packTitle); err != nil {
+			w.notice = err.Error()
+			return true
+		}
+		next, _ := b.history.Current()
+		b.recordRevision(next)
+		b.preview.selectRootTab(len(rootTabs(next)) - 1)
 		return true
 	}
 	w.menuAt(packInsertMenu)

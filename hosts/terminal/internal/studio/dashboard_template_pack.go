@@ -27,6 +27,7 @@ func (w *workspace) packOptions() []option {
 				if w.previewDashboardTemplate(*template) {
 					w.mods.builder.sections = sections
 					w.mods.builder.fromPack = len(pack) > 1
+					w.mods.builder.packTitle = template.Title
 				}
 			}
 		}})
