@@ -278,8 +278,8 @@ func (w *workspace) receiveMods(event modEvent) {
 			}
 			if m.reviewPane != "" {
 				slot, ok := contribution(m.reviewPane)
-				if !ok || !e.Current() || !w.openPaneChoices(slot, paneBinding{Dashboard: e.ID, Path: e.Path}) {
-					w.notice = "Dashboard saved · Reopen pane choices in Settings"
+				if !ok || !slot.Accepts(e.SchemaVersion) || !e.Current() || !w.openPaneChoices(slot, slot.bindingFor(e)) {
+					w.notice = "Mod saved · Reopen pane choices in Settings"
 				}
 				return
 			}
