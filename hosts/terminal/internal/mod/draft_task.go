@@ -183,8 +183,7 @@ func (table *Component) taskRow(title string) ([]string, error) {
 	return nil, nil
 }
 
-// Validate the entire table before exposing any row to readers or edits.
-func (table *Component) validateTasks() error {
+func (table *Component) validateTaskTitles() error {
 	seen := make(map[string]bool, len(table.Rows))
 	for _, row := range table.Rows {
 		key := dashboardTitleKey(row[0])
@@ -192,6 +191,16 @@ func (table *Component) validateTasks() error {
 			return errors.New("Use distinct, nonempty task names")
 		}
 		seen[key] = true
+	}
+	return nil
+}
+
+// Validate the entire table before exposing any row to readers or edits.
+func (table *Component) validateTasks() error {
+	if err := table.validateTaskTitles(); err != nil {
+		return err
+	}
+	for _, row := range table.Rows {
 		if !slices.Contains(taskStatuses[""], row[1]) {
 			return errors.New("Use To do, In progress or Done in the Status column")
 		}

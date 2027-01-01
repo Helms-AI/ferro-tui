@@ -43,6 +43,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Contextual revisions](MOD-DASHBOARDS.md#edit-the-dashboard-in-front-of-you) | Saved Mod identity and visible pane bindings | Edit a focused dashboard by verified identity and preserve its pane after approval |
 | [Local dashboard templates](MOD-DASHBOARDS.md#start-with-a-local-template) | Dashboard contract and draft history | Preview, review and register a fresh declarative template offline |
 | Extend a saved board from a reply table | Reply picker and verified board revision | Add one named searchable table, undo the insertion and review the exact change before saving. |
+| Map imported task statuses | Exact cell matching and local draft history | Replace one custom status with a standard status, inspect the count and review the diff before saving. |
 | Local task table repair | Versioned task vocabulary and diagnostic review | Normalize headings and known statuses in one draft change. Reject ambiguous data and unknown statuses. |
 | Task capability discovery | Version 1 task contract | Inspect table shape, limits and each task link’s statuses offline. Use the same definitions for agent instructions and task selection. |
 | Handoffs from filtered task lists | Shared task query and workflow preview | Use Ctrl+R for a local handoff of matching titles and statuses. Keep filters and unrelated content out of the template. |
