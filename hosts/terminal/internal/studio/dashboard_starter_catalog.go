@@ -18,17 +18,11 @@ func (w *workspace) previewBundledDashboard(text string) bool {
 		return false
 	}
 	name := strings.TrimSpace(strings.TrimSuffix(text[len(prefix):], "."))
-	catalog, err := mod.DashboardStarters()
-	if err != nil {
-		w.notice = "Dashboard templates unavailable"
-		return true
-	}
 	if clean(text) == text && strings.HasPrefix(text[len(prefix):], " ") {
-		for _, s := range catalog.Starters {
-			if s.ID == name || strings.EqualFold(s.Title, name) {
-				w.previewNamedDashboard(s.Title)
-				return true
-			}
+		m, err := mod.BundledDraft(mod.StarterRequest{SchemaVersion: dashboardSchema, Template: name})
+		if err == nil {
+			w.previewStarter(m, true, nil)
+			return true
 		}
 	}
 	w.notice = "Try “Show dashboard templates” to choose a built-in design"

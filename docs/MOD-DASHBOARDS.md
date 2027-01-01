@@ -33,6 +33,8 @@ Ask **Show me dashboard templates** or enter `/mod templates`. If a Mod already 
 
 Press **Tab** and type **Keep it under Quality**. Press **Enter** to review the destination and manifest, then confirm to register the Mod. You can also press **Ctrl+S** to review a save directly. This works offline. With an agent, try **Group the results into tabs** before saving and review the design request. Changes to saved copies leave the bundled originals intact.
 
+To choose a name and design together, ask **Create a dashboard called Ops using template git-dashboard**. Use an exact built-in ID or a full title such as **Git dashboard**. Saved Mods with similar names stay separate. Refine the preview in Ask, undo changes with Ctrl+Z and review with Ctrl+S.
+
 Run `ferro-tui mod dashboard-starters` for bundled designs and local Chat prompts. Add `--json` for catalog version 1, the dashboard schema, stable IDs, titles, prompts and `supplies_metrics`. The last field tells you whether a design provides metrics for another dashboard. Use **Preview dashboard template Project Pulse** or **Preview dashboard template project-pulse** for a local, editable preview.
 
 ## Inspect a template

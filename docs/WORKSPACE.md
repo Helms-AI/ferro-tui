@@ -138,6 +138,8 @@ Use `/undo` in Chat or Ctrl+P → **Undo last source edit** and confirm to resto
 
 One [`ferro-mod` block](CHAT-MODS.md) can request a command from a Mod you enabled for Chat. One fenced `ferro-action` block can suggest one public action. A fenced `diff` block can propose one file edit using `--- a/path`, `+++ b/path` and numbered unified hunks. Ambiguous responses with multiple operation blocks stay in chat. The patcher rejects path traversal, links, hidden paths, new files, deletions, metadata changes, stale context and non-UTF-8 sources. Only LF-terminated source files up to 1 MiB and diffs up to 256 KiB are supported.
 
+Try **Create a workflow called Brief using template mission-planning** in Chat. Use a built-in ID or the full title, such as **Mission planning**. Edit the local preview before pressing Ctrl+S for review.
+
 ## Plan a mission with agents
 
 From **Project tasks**, press **Ctrl+L** to plan from search results. If you marked tasks with **Ctrl+T**, the plan uses those tasks across searches instead. Edit the objective or change recipients before review. Press Esc twice from review to return to your selection.

@@ -1,7 +1,6 @@
 package studio
 
 import (
-	"errors"
 	"regexp"
 	"strings"
 
@@ -83,31 +82,10 @@ func (w *workspace) previewMissingStarter(r linkRepair, name string) {
 	if !w.canPreviewTemplate() || !w.availableModName(r.broken.id) {
 		return
 	}
-	m, err := dependencyStarter(r.broken, name)
+	m, err := mod.BundledDraft(mod.StarterRequest{SchemaVersion: starterSchema(r.broken.dashboard), Template: name, Title: r.broken.id})
 	if err != nil {
 		w.notice = err.Error()
 		return
 	}
 	w.previewStarter(m, r.broken.dashboard, &r)
-}
-
-func dependencyStarter(link linkedMod, name string) (mod.Manifest, error) {
-	if link.dashboard {
-		designs, err := mod.DashboardTemplates()
-		if err != nil {
-			return mod.Manifest{}, err
-		}
-		for _, m := range designs {
-			if strings.EqualFold(m.Title, name) {
-				return mod.Dashboard(link.id, m.View)
-			}
-		}
-	} else {
-		for _, s := range mod.WorkflowStarters().Starters {
-			if strings.EqualFold(s.Title, name) {
-				return mod.StarterDraft(s.Title, link.id)
-			}
-		}
-	}
-	return mod.Manifest{}, errors.New("Choose an exact built-in template or omit “using template”")
 }
