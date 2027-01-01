@@ -10,9 +10,10 @@ import (
 func TestDashboardCapabilities(t *testing.T) {
 	want := mod.DashboardContract{
 		SchemaVersion: 2, MaxDepth: 6, MaxComponents: 64,
-		Components: []string{"group", "tabs", "text", "metric", "list", "table", "button"},
-		Bindings:   []string{"workspace.files", "tools.ready", "run.check", "run.test", "run.build", "git.branch", "agents.running", "git.operation", "mods.ready", "mods.paused", "mods.disabled"},
-		Actions:    []string{"check", "test", "build"},
+		Components:   []string{"group", "tabs", "text", "metric", "list", "table", "button", "navigate"},
+		Bindings:     []string{"workspace.files", "tools.ready", "run.check", "run.test", "run.build", "git.branch", "agents.running", "git.operation", "mods.ready", "mods.paused", "mods.disabled"},
+		Actions:      []string{"check", "test", "build"},
+		Destinations: []string{"mods.paused", "dashboards.saved"},
 	}
 	got := mod.DashboardCapabilities()
 	if !reflect.DeepEqual(got, want) {
@@ -29,6 +30,7 @@ func TestDashboardCapabilities(t *testing.T) {
 			t.Errorf("advertised button %q: %v %v", action, m.Commands, err)
 		}
 	}
+	got.Destinations[0] = "private"
 	got.Components[0], got.Bindings[0], got.Actions[0] = "shell", "private", "exec"
 	if !reflect.DeepEqual(mod.DashboardCapabilities(), want) {
 		t.Fatal("caller modified the host capability inventory")

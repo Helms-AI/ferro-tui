@@ -56,7 +56,25 @@ func (w *workspace) dashboardAction(e *mod.Entry, action string) {
 	if action == "" {
 		return
 	}
-	if w.menu != "" || w.confirm != nil || (w.active().Mod != e.ID && w.boundDashboard(w.active()) != e) || !e.Supports(w.provider().ID) || !w.ready[action] {
+	if w.menu != "" || w.confirm != nil || (w.active().Mod != e.ID && w.boundDashboard(w.active()) != e) || !e.Supports(w.provider().ID) {
+		w.notice = "Dashboard action unavailable"
+		return
+	}
+	destination := mod.DestinationID(action)
+	if _, ok := mod.DestinationLabel(destination); ok {
+		if !e.Current() || w.mods.catalogIndex().duplicatePaths[e.Path] {
+			w.notice = "Mod changed · Reopen the dashboard"
+			return
+		}
+		switch destination {
+		case mod.DestinationPausedMods:
+			w.browsePausedMods()
+		case mod.DestinationSavedDashboards:
+			w.browseSavedDashboards()
+		}
+		return
+	}
+	if !w.ready[action] {
 		w.notice = "Dashboard action unavailable"
 		return
 	}

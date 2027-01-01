@@ -34,10 +34,10 @@ func TestDashboardTemplates(t *testing.T) {
 		{Kind: "metric", Binding: "mods.ready"},
 		{Kind: "metric", Binding: "mods.paused"},
 		{Kind: "metric", Binding: "mods.disabled"},
-		{Kind: "text", Tone: "muted", Value: "Ask “Which Mods are paused?” in Chat."},
+		{Kind: "navigate", Value: "mods.paused"},
 	}
 	if !reflect.DeepEqual(templates[5].View, health) {
-		t.Fatal("expected three Mod counters and a quiet Chat hint")
+		t.Fatal("expected three Mod counters and navigation to Paused Mods")
 	}
 	var draft Draft
 	for i, template := range templates {
