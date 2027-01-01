@@ -1,5 +1,7 @@
 # Dashboard Mods
 
+While a dashboard preview has focus, type to continue your instruction at the current cursor. Visible tab shortcuts still switch tabs. If the first letter matches a shortcut, press **Tab** before typing. Pasting puts text in the instruction and never activates a shortcut or submits the request.
+
 ## Explore what Ferro can build
 
 Ask **What can dashboard Mods do?** in Chat or enter `/mod capabilities`. The guide works offline. If you already have a Mod named Capabilities, the slash command still opens it. Use the question to open the guide.
