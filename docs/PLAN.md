@@ -43,6 +43,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Contextual revisions](MOD-DASHBOARDS.md#edit-the-dashboard-in-front-of-you) | Saved Mod identity and visible pane bindings | Edit a focused dashboard by verified identity and preserve its pane after approval |
 | [Local dashboard templates](MOD-DASHBOARDS.md#start-with-a-local-template) | Dashboard contract and draft history | Preview, review and register a fresh declarative template offline |
 | Extend a saved board from a reply table | Reply picker and verified board revision | Add one named searchable table, undo the insertion and review the exact change before saving. |
+| Preview host themes | Compiled palettes and atomic preference save | Preview colors without mutating preferences, cancel back to the draft or apply across sessions |
 | Revise workflow choices locally | Choice validation and bounded answer history | Preserve field IDs and compatible selections. Restore a displaced choice on undo. |
 | Remove a field and undo with its answer | Generated field output and bounded draft history | Preserve custom prose, keep one field minimum and restore preview answers only in memory |
 | Select workflow fields by label | Ordered field composition | Skip unrelated collisions, keep choice definitions and reject stale or ambiguous requests without changing the draft |

@@ -121,7 +121,11 @@ func (w *workspace) menuBox(p painter) rect {
 	if w.menu == "Review" || w.menu == "Shortcuts" || w.menu == detailsMenu || w.menu == citationView {
 		y = 1
 	}
-	return rect{(p.w - width) / 2, y, width, p.h - y - 3}
+	bottom := 3
+	if w.menu == themeMenu {
+		bottom = 2
+	}
+	return rect{(p.w - width) / 2, y, width, p.h - y - bottom}
 }
 func (w *workspace) drawMenu(p painter) {
 	if w.menu == layoutMapMenu {
@@ -316,6 +320,9 @@ func (w *workspace) drawMenu(p painter) {
 			detail = "Enter to apply across layouts"
 		}
 		switch w.menu {
+		case themeMenu:
+			detail = "↑↓ Preview colors"
+			p.themeSample(r)
 		case queueMenu:
 			detail = w.queueStatus()
 		case taskActionsMenu:
@@ -428,6 +435,9 @@ func (w *workspace) footer(width int) string {
 	}
 	if w.confirm != nil {
 		return "y Approve once   n Cancel   PgDn More"
+	}
+	if w.menu == themeMenu {
+		return "Enter Apply   Esc Cancel"
 	}
 	if w.menu == "" && !w.binding(w.active()).active() && w.active().local().finder != nil {
 		if width < 60 {
@@ -822,7 +832,7 @@ func headerTabs(cols int) []headerTab {
 
 func (w *workspace) paint(s tcell.Screen) {
 	width, height := s.Size()
-	p := painter{s, w.prefs.palette(), width, height}
+	p := painter{s, w.displayPalette(), width, height}
 	s.HideCursor()
 	s.SetStyle(style(p.Text, p.Canvas, false))
 	s.Fill(' ', style(p.Text, p.Canvas, false))
@@ -1008,7 +1018,7 @@ func (w *workspace) mouse(s tcell.Screen, e *tcell.EventMouse) {
 			w.key(tcell.NewEventKey(direction, 0, 0))
 			return
 		}
-		r := w.menuBox(painter{s, w.prefs.palette(), width, height})
+		r := w.menuBox(painter{s, w.displayPalette(), width, height})
 		if w.menu == workflowMenu && w.mods.workflow != nil && w.mods.workflow.reader != nil {
 			return
 		}
