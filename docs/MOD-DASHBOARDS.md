@@ -165,6 +165,8 @@ Ask **Edit dashboard Quality: Add a link to Saved workflows** using the register
 
 Save review checks dashboard and workflow links and shared metric sources against the local catalog. Missing, disabled or incompatible targets appear above the details. You can still save a portable design or press Esc to fix it first. Activation checks the files again.
 
+In the builder, ask **Fix broken links**. Or start in Chat with **Edit dashboard Desk: Repair broken links**. Choose a link and a compatible local replacement with the arrow keys and Enter or click a row. Esc backs out, Ctrl+Z undoes the change and Ctrl+S opens save review. Nothing opens or runs during repair.
+
 To open a specific form, ask **Edit dashboard Quality: Add a link to workflow release-gate**. Use the exact ID from Saved workflows. This adds `{"kind":"navigate","value":"workflow:release-gate"}`. Press Enter on the saved link to open or refocus the form. If the form is already in Status, the link focuses it without copying its answers. An open standalone workflow takes priority if both are present. The dashboard still works if the workflow is missing. Ferro shows **Unavailable** until a unique enabled render-only form with that ID supports the selected provider. It checks both files again on activation. Say **Remove the link to workflow release-gate** during editing to remove just the reference.
 
 Try **Build a dashboard with a link to my Status form** or **Add a link to my Status form to tab Checks** while editing a Project board. Ferro uses the current form ID. Later changes to your Status binding leave the shortcut pointing to the original form. Remove it by workflow ID if you have switched forms.

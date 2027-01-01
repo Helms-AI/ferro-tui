@@ -14,27 +14,33 @@ func (w *workspace) reviewDependencies(m mod.Manifest) dependencyReview {
 	if m.SchemaVersion != dashboardSchema {
 		return review
 	}
+	w.visitBrokenLinks(m, func(_ mod.DestinationID, link linkedMod, status string) {
+		if review.unavailable == nil {
+			review.unavailable = make(map[linkedMod]bool)
+		}
+		review.unavailable[link] = true
+		review.warnings = append(review.warnings, link.label()+" · "+link.id+" · "+status)
+	})
+	return review
+}
+
+func (w *workspace) visitBrokenLinks(m mod.Manifest, visit func(mod.DestinationID, linkedMod, string)) {
 	seen := make(map[linkedMod]bool)
-	check := func(link linkedMod) {
+	check := func(from mod.DestinationID, link linkedMod) {
 		if seen[link] {
 			return
 		}
 		seen[link] = true
 		if target, status := w.repairTarget(m.ID, link); target == nil {
-			if review.unavailable == nil {
-				review.unavailable = make(map[linkedMod]bool)
-			}
-			review.unavailable[link] = true
-			review.warnings = append(review.warnings, link.label()+" · "+link.id+" · "+status)
+			visit(from, link, status)
 		}
 	}
 	for dest := range m.NavigationLinks() {
 		if link, ok := linkedDestination(dest); ok {
-			check(link)
+			check(dest, link)
 		}
 	}
 	for id := range m.MetricReferences() {
-		check(linkedMod{id: id, dashboard: true, metrics: true})
+		check(mod.DestinationID("dashboard:"+id), linkedMod{id: id, dashboard: true, metrics: true})
 	}
-	return review
 }

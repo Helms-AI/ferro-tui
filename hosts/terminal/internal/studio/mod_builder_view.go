@@ -45,6 +45,10 @@ func (b *modBuilder) referenceReview(cols int) (string, string) {
 
 func (w *workspace) drawBuilder(p painter) {
 	b := &w.mods.builder
+	if b.repairs != nil {
+		w.drawDraftRepair(p, b.repairs)
+		return
+	}
 	area := rect{0, 0, p.w, p.h}
 	foot := "Enter Review    Esc Back"
 	switch b.stage {
@@ -224,6 +228,10 @@ func (w *workspace) drawBuilder(p painter) {
 
 func (w *workspace) builderMouse(width, height, x, y int, click bool, direction tcell.Key) {
 	b := &w.mods.builder
+	if b.repairs != nil {
+		w.draftRepairMouse(b.repairs, width, height, x, y, click, direction)
+		return
+	}
 	if b.stage == builderReview && !click {
 		w.builderKey(tcell.NewEventKey(direction, 0, 0))
 		return
