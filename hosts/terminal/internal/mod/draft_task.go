@@ -68,10 +68,10 @@ func (m *Manifest) dashboardTasks(create bool) (*Component, error) {
 	if multiple {
 		return nil, errors.New("Choose a dashboard with only one Tasks table")
 	}
-	columns := []string{"Task", "Status"}
+	columns := taskColumns()
 	if pos.siblings != nil {
 		table := &(*pos.siblings)[pos.index]
-		if table.Label != "Tasks" || !slices.Equal(table.Columns, columns) {
+		if table.Label != taskTableLabel || !slices.Equal(table.Columns, columns) {
 			return nil, errors.New("Use a Tasks table with Task and Status columns")
 		}
 		return table, table.validateTasks()
@@ -83,7 +83,7 @@ func (m *Manifest) dashboardTasks(create bool) (*Component, error) {
 	if len(m.View) == 1 && m.View[0].Kind == dashboardTabs {
 		view = &m.View[0].Children[0].Children
 	}
-	*view = append(*view, Component{Kind: dashboardTable, Label: "Tasks", Columns: columns})
+	*view = append(*view, Component{Kind: dashboardTable, Label: taskTableLabel, Columns: columns})
 	return &(*view)[len(*view)-1], nil
 }
 
@@ -188,9 +188,7 @@ func (table *Component) validateTasks() error {
 			return errors.New("Use distinct, nonempty task names")
 		}
 		seen[key] = true
-		switch row[1] {
-		case taskToDo, taskInProgress, taskDone:
-		default:
+		if !slices.Contains(taskStatuses[""], row[1]) {
 			return errors.New("Use To do, In progress or Done in the Status column")
 		}
 	}

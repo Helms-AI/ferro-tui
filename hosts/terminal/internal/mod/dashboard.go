@@ -203,8 +203,8 @@ func (n Component) validateRows() error {
 			}
 		}
 	}
-	if len(n.Rows) < 1 || len(n.Rows) > 32 {
-		return errors.New("use 1–32 rows")
+	if len(n.Rows) < 1 || len(n.Rows) > dashboardMaxRows {
+		return fmt.Errorf("use 1–%d rows", dashboardMaxRows)
 	}
 	for _, row := range n.Rows {
 		if len(row) != width {

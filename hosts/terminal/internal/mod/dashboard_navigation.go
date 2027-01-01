@@ -115,12 +115,16 @@ func DashboardDestinations(manifests ...Manifest) []string {
 	return append(destinations, slices.Compact(links)...)
 }
 
+func (d dashboardDestination) taskScope() (TaskScope, bool) {
+	return d.scope, d.scope != "" || d.ID == DestinationProjectTasks
+}
+
 // TaskDestination resolves links to the current dashboard's task list.
 // An empty scope with a true result selects all tasks.
 func TaskDestination(id DestinationID) (TaskScope, bool) {
 	for _, dest := range dashboardDestinations {
 		if dest.ID == id {
-			return dest.scope, dest.scope != "" || id == DestinationProjectTasks
+			return dest.taskScope()
 		}
 	}
 	return "", false

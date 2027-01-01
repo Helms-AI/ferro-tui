@@ -39,6 +39,20 @@ Limits        Up to %d components · maximum depth %d
 	return err
 }
 
+func writeTaskCapabilities(out io.Writer, jsonMode bool) error {
+	c := mod.TaskCapabilities()
+	if jsonMode {
+		return json.NewEncoder(out).Encode(c)
+	}
+	var summary strings.Builder
+	fmt.Fprintf(&summary, "Task contract v%d · Dashboard schema %d\nTable  %s · Up to %d rows\nColumns  %s\n", c.Version, c.DashboardSchema, c.Table, c.MaxRows, strings.Join(c.Columns, ", "))
+	for _, view := range c.Views {
+		fmt.Fprintf(&summary, "%s (%s) · %s\n", view.Label, view.Destination, strings.Join(view.Statuses, ", "))
+	}
+	_, err := io.WriteString(out, summary.String())
+	return err
+}
+
 func writeFormCapabilities(out io.Writer, jsonMode bool) error {
 	c := mod.FormCapabilities()
 	if jsonMode {
