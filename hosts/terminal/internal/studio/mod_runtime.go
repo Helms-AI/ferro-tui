@@ -35,6 +35,7 @@ type modWorkspace struct {
 	repair                            linkRepair
 	contextActions                    *contextActions
 	tables                            *tableSearch
+	handoff                           *handoffPicker
 	taskTarget                        taskSelection
 	taskTitle                         string
 	diagnosis                         libraryRef
