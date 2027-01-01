@@ -42,6 +42,11 @@ func (w *workspace) key(k *tcell.EventKey) {
 		w.builderKey(k)
 		return
 	}
+	if w.menu == workflowStepMenu && w.confirm == nil && !w.pasting && (k.Key() == tcell.KeyEscape || k.Key() == tcell.KeyCtrlC) {
+		w.menuAt(builderMenu)
+		w.notice = ""
+		return
+	}
 	if w.menu == packInsertMenu && w.confirm == nil && !w.pasting {
 		w.packInsertKey(k)
 		return

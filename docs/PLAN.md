@@ -45,6 +45,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | Extend a saved board from a reply table | Reply picker and verified board revision | Add one named searchable table, undo the insertion and review the exact change before saving. |
 | Readable dashboard tabs | Terminal cell widths and shortcuts | Redistribute space between titles before collapsing to one active name with arrow navigation. |
 | Faster repeated template previews | Immutable embedded catalog | Decode once per process and test isolated edits under concurrent access. Local template files continue to reload. |
+| Find a workflow step in Ask | Shared starter picker and atomic workflow insertion | Search saved and bundled steps in place, preserve the draft and verify source freshness before insertion. |
 | Append a workflow step in Ask | Verified workflow sources and reversible edits | Add fields and instructions together while retaining existing answers and the original render action. |
 | Compose saved workflows by name | Verified workflow snapshots and composition | Combine two to four local forms by ID or registered name, retaining instructions without copying saved defaults. |
 | Inspect starter manifests offline | Shared guide catalog | Return exact bundled previews by stable ID for local tools without reading the installed Mod catalog. |

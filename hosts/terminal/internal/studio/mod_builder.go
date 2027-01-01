@@ -648,7 +648,7 @@ func (w *workspace) localBuilderAction() bool {
 	if b.history.Revision() == 0 {
 		return false
 	}
-	if w.applyDraftEdit(instruction) {
+	if w.chooseWorkflowStep(instruction) || w.applyDraftEdit(instruction) {
 		return true
 	}
 	text := strings.TrimSuffix(strings.TrimSpace(instruction), ".")

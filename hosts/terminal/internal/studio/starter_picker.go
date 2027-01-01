@@ -43,11 +43,7 @@ func (w *workspace) pickStarter(title string, dashboard bool, missing *linkRepai
 		}
 		load = w.dashboardStarterFrom
 	} else {
-		w.menuAt(starterMenu)
-		for _, s := range mod.WorkflowStarters().Starters {
-			w.mods.library = append(w.mods.library, libraryRef{name: s.Title, id: s.ID})
-		}
-		w.mods.library = append(w.mods.library, w.workflowSnapshot()...)
+		w.openWorkflowStarters(starterMenu)
 	}
 	w.mods.launcher.compose = missing == nil
 	w.mods.libraryChoice = func(ref libraryRef) {
@@ -167,4 +163,12 @@ func (w *workspace) previewMarkedStarters(title string, marks []libraryRef, load
 		return
 	}
 	w.openComposedPreview(history, instruction)
+}
+
+func (w *workspace) openWorkflowStarters(menu string) {
+	w.menuAt(menu)
+	for _, s := range mod.WorkflowStarters().Starters {
+		w.mods.library = append(w.mods.library, libraryRef{name: s.Title, id: s.ID})
+	}
+	w.mods.library = append(w.mods.library, w.workflowSnapshot()...)
 }
