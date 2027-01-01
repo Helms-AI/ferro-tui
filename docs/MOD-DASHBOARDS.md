@@ -49,6 +49,8 @@ Ask **Create a dashboard called My desk from a template**. Type part of a title 
 
 Press **Tab** to mark a design. Clear the search with **Ctrl+U** and mark another. Press **Enter** to combine two to four compatible designs as tabs in mark order. Try the built-in Git dashboard and a saved dashboard called Desk. A single mark previews just that design, even after filtering. Press **Tab** again on a marked row to remove it. Dependency repair still uses a single template.
 
+Press **Ctrl+R** to review marked items across searches, including when the current search has no matches. Use **↑↓** to select, **←→** to reorder and **Tab** to remove. **Esc** returns to the same search with the new order. **Enter** continues to preview or, for pack exports, the destination field. The same controls apply to workflow and dashboard launchers.
+
 The copy keeps the view, including any links, and derives its commands from the buttons. The original keeps its registration, menu placement, shortcut and permissions. If the selected source or your message changes while the picker is open, reopen it to use the new version.
 
 ## Build a workspace launcher

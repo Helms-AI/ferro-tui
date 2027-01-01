@@ -45,6 +45,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | Extend a saved board from a reply table | Reply picker and verified board revision | Add one named searchable table, undo the insertion and review the exact change before saving. |
 | Readable dashboard tabs | Terminal cell widths and shortcuts | Redistribute space between titles before collapsing to one active name with arrow navigation. |
 | Faster repeated template previews | Immutable embedded catalog | Decode once per process and test isolated edits under concurrent access. Local template files continue to reload. |
+| Review and reorder marked designs | Frozen selection and local activation checks | Reorder marked templates, launcher links and pack contents without losing filter or cursor. |
 | Mix starter and saved tabs | Searchable snapshot selection and dashboard tab composition | Mark up to four designs across searches and verify every source before preview. |
 | Combine saved dashboards from Chat | Verified local sources and tab composition | Copy independent views with their original titles and no inherited registrations. |
 | Compose named dashboards in Chat | Starter resolution and pack tab history | Preview two to four compatible designs in order and undo the whole combination. |

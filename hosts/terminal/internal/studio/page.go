@@ -319,7 +319,7 @@ func (w *workspace) drawMenu(p painter) {
 			p.line(r, 1, hint, p.Muted, p.Canvas, false)
 		}
 		if w.markingLibrary() && len(w.mods.launcher.marked) > 0 {
-			p.line(r, 1, fmt.Sprintf("%d marked · In mark order", len(w.mods.launcher.marked)), p.Muted, p.Canvas, false)
+			p.line(r, 1, fmt.Sprintf("%d marked · ^R Review", len(w.mods.launcher.marked)), p.Muted, p.Canvas, false)
 		}
 		p.entry(rect{r.x, r.y + 2, r.w, 1}, label, w.query, "", true)
 		if w.input != nil {
@@ -377,6 +377,9 @@ func (w *workspace) drawMenu(p painter) {
 			detail = "Choose how Chat handles edits."
 		case "Layout":
 			detail = "Adjust a pane or open a layout."
+		}
+		if w.reviewingMarks() {
+			detail = "←→ Reorder · Tab Remove"
 		}
 		p.line(r, 1, detail, p.Muted, p.Canvas, false)
 	}
@@ -569,6 +572,12 @@ func (w *workspace) footer(width int) string {
 		return "↑↓ Select   ←→ Reorder   Enter Edit   Ctrl+D Remove   Esc Back"
 	}
 	if w.libraryMenu() {
+		if w.reviewingMarks() {
+			if w.menu == packSelectionMenu {
+				return "Enter Path  Esc Back"
+			}
+			return "Enter Preview  Esc Back"
+		}
 		if !w.libraryMatch() {
 			return "Esc Back"
 		}
