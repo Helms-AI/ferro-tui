@@ -1,5 +1,15 @@
 # Dashboard Mods
 
+## Explore what Ferro can build
+
+Ask **What can dashboard Mods do?** in Chat or enter `/mod capabilities`. The guide works offline. If you already have a Mod named Capabilities, the slash command still opens it. Use the question to open the guide.
+
+Search for **Last test** or `run.test`. Press **Enter** to put an example in the composer. Edit it to say **Build a dashboard showing the last test result and a button to run tests.** Press **Enter** again to review the design request with your chosen agent. Browsing and drafting send nothing. **Esc** closes the guide.
+
+The host supplies the same schema, component types, live metrics and reviewable actions to the guide, design prompt and validator. A metric shows the most recent observation. A button requests an operation and still follows the normal review policy.
+
+## Design and refine
+
 In Chat, try **Build a project dashboard with file count, last check and a Check project button.** Review the request and press **Enter** to send it. As complete components arrive, Ferro can preview them beside Chat. Preview buttons never run commands.
 
 Press **Tab** to switch between the preview and your instructions. Try **Put the metrics side by side**. The next request includes the current title and component definitions, including static text and table contents. Ferro leaves out chat history, resolved metric values and registration details. Keep sensitive information out of the design.

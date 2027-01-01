@@ -35,6 +35,14 @@ Set `FERRO_BIN` and `ARCHITECT` to absolute executable paths when the tools are 
 
 The initial import seeds `main` and `develop` at the same revision. Future work goes through feature branches into `develop` and a reviewed release branch into `main`. Keep VERSION, CHANGELOG, the installer and the Ferro version function aligned. Run `make release`, verify the host archives and attach the three binaries, SHA256SUMS.txt and install.sh to the matching tag.
 
+## Conversational Mods
+
+| Milestone | Depends on | Acceptance |
+| --- | --- | --- |
+| [Dashboard discovery](MOD-DASHBOARDS.md) | Versioned dashboard contract | Search examples offline and edit one in Chat before provider review |
+| Contextual revisions | Saved Mod identity and visible pane bindings | Resolve a single target or request clarification without sharing project data |
+| Compatibility guidance | Capability discovery and manifest validation | Explain unsupported features and keep the last working version available |
+
 ## Next milestones
 
 1. **Broader platform coverage.** Add native Linux checks for both architectures and an install matrix for earlier macOS versions. Add each missing tool as its project publishes a compatible CLI.
