@@ -116,6 +116,9 @@ func (w *workspace) designFooter() string {
 			toggle = "Tab Back"
 		}
 		if z.fromBuilder {
+			if w.dependencyWarning() != "" {
+				return toggle + "  ^E Edit  Esc Preview"
+			}
 			return "Enter Keep  " + toggle + "  ^E Edit  Esc"
 		}
 		return "Enter Create  " + toggle + "  ↑↓  Esc Back"
