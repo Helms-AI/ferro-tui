@@ -415,3 +415,5 @@ To repair one dashboard reference, ask **Edit dashboard Operations: Replace dash
 ### Repair a missing link from Mod status
 
 Ask **Diagnose Mod Operations**. If the dashboard has unresolved links, press **r**. Choose a link, search the compatible saved Mods, and press Enter to preview one replacement. Existing links and the source itself are excluded. If the missing target becomes available again, reopen Mod status. Press Ctrl+Z to undo or Ctrl+S to review saving. A repeated destination needs a unique match before it can be repaired this way.
+
+Ask **Which dashboards have broken links?** or choose **Broken links** in **Show Mod commands**. The local list includes each available dashboard with missing or incompatible references once. Filter by name or ID, press Enter for Mod status, then **r** to choose a repair. Reopen the list after a catalog change.
