@@ -24,6 +24,7 @@ type modEvent struct {
 	err       error
 }
 type modWorkspace struct {
+	statusChoices                     []option
 	pack                              []mod.Manifest
 	library                           []dashboardRef
 	inspection                        dashboardInspection

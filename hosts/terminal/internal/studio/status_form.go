@@ -1,0 +1,50 @@
+package studio
+
+import "github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
+
+// Keep private input and output on one leaf, outside the shared Mod catalog
+// and the ordinary Mod pane's context attachment path.
+type statusFormView struct {
+	id, path, digest, provider string
+	form                       *modForm
+}
+
+func (w *workspace) paintedStatusForm(n *node, e *mod.Entry) *modForm {
+	if e == nil || n.state == nil {
+		return nil
+	}
+	v := n.state.statusForm
+	if v == nil || v.id != e.ID || v.path != e.Path || v.digest != e.Digest || v.provider != w.provider().ID {
+		return nil
+	}
+	return v.form
+}
+
+func (w *workspace) drawStatusForm(p painter, r rect, n *node, e *mod.Entry, focus bool) {
+	state := n.local()
+	f := w.paintedStatusForm(n, e)
+	if f == nil {
+		old := state.statusForm
+		var prev *modForm
+		if old != nil && old.id == e.ID && old.path == e.Path && old.provider == w.provider().ID {
+			prev = old.form
+		}
+		f = reconcileModInputs(*e, prev)
+		f.reselect = old != nil
+		state.statusForm = &statusFormView{e.ID, e.Path, e.Digest, w.provider().ID, f}
+		state.scroll = 0
+	}
+	body := f.drawControls(p, r, e, focus)
+	if f.reselect {
+		p.line(body, 0, "Form changed · ↑↓ to select", p.Warning, p.Canvas, false)
+		return
+	}
+	f.refreshTemplate(e)
+	if f.inputsChanged() {
+		p.line(body, 0, "Check the field values", p.Warning, p.Canvas, false)
+	} else if f.renderID != "" {
+		state.scroll = p.markdown(body, f.result, state.scroll)
+	} else {
+		p.line(body, 0, "Enter to preview locally", p.Muted, p.Canvas, false)
+	}
+}

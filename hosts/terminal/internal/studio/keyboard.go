@@ -43,8 +43,8 @@ func (w *workspace) key(k *tcell.EventKey) {
 		return
 	}
 	bound := w.menu == "" && w.confirm == nil && w.binding(w.active()).active()
-	if bound {
-		if w.pasting || w.boundKey(k) {
+	if bound && !w.pasting {
+		if w.boundKey(k) {
 			return
 		}
 		switch k.Key() {
@@ -57,7 +57,7 @@ func (w *workspace) key(k *tcell.EventKey) {
 				return
 			}
 		}
-	} else if w.menu == "" && w.confirm == nil && w.transcriptKey(k) {
+	} else if !bound && w.menu == "" && w.confirm == nil && w.transcriptKey(k) {
 		return
 	}
 	key := k.Key()
@@ -76,7 +76,12 @@ func (w *workspace) key(k *tcell.EventKey) {
 			return
 		}
 		var e *editor
-		if w.reviewingMod() {
+		if bound {
+			e = w.statusTextField()
+			if e == nil {
+				return
+			}
+		} else if w.reviewingMod() {
 			e = w.chat.action.textField()
 			if e == nil {
 				return
@@ -111,7 +116,7 @@ func (w *workspace) key(k *tcell.EventKey) {
 		default:
 			return
 		}
-		if r == '\n' && (w.reviewingMod() || w.menu == wizardMenu || w.menu == "" && w.active().Pane == "mod") {
+		if r == '\n' && (bound || w.reviewingMod() || w.menu == wizardMenu || w.menu == "" && w.active().Pane == "mod") {
 			r = ' '
 		}
 		if w.pasteTarget != e && e == w.activeComposer() && len(e.runes) < inputLimit {

@@ -206,6 +206,7 @@ func (n node) clone() node {
 	if n.state != nil {
 		s := *n.state
 		s.dashboard = nil
+		s.statusForm = nil
 		n.state = &s
 	}
 	n.Items = slices.Clone(n.Items)
