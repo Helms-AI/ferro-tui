@@ -86,7 +86,7 @@ func TestDashboardCompatibilityDeepMetricChoices(t *testing.T) {
 	_, err := mod.Dashboard("Preview", []mod.Component{bad})
 	prefix := "view[0]" + strings.Repeat(".children[10]", c.MaxDepth-1) + ".binding"
 	var problem *mod.DashboardCompatibilityError
-	if !errors.As(err, &problem) || !strings.HasPrefix(problem.Error(), prefix) || len(problem.Error()) > 192 || !strings.Contains(problem.Error(), "unknown metric") || !strings.HasSuffix(problem.Error(), strings.Join(c.Bindings, ", ")) {
+	if !errors.As(err, &problem) || len(problem.Error()) > 192 || problem.Error() != prefix+" unknown metric "+strings.Join(c.Bindings, ",") {
 		t.Fatalf("expected bounded guidance with complete path and metrics: %v", err)
 	}
 }

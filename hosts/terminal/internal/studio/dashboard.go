@@ -36,6 +36,8 @@ func (w *workspace) observe(b panelBinding) observation {
 	switch b {
 	case panelBinding(mod.MetricAgents):
 		return observation{value: w.requestCounts().label(), at: time.Now()}
+	case panelBinding(mod.MetricOperation):
+		return observation{value: w.gitOperation, at: w.scanned}
 	case panelBinding(mod.MetricBranch):
 		return observation{value: w.branchName, at: w.scanned}
 	case fileCount:

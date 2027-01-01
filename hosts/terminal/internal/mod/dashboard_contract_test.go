@@ -11,7 +11,7 @@ func TestDashboardCapabilities(t *testing.T) {
 	want := mod.DashboardContract{
 		SchemaVersion: 2, MaxDepth: 6, MaxComponents: 64,
 		Components: []string{"group", "tabs", "text", "metric", "list", "table", "button"},
-		Bindings:   []string{"workspace.files", "tools.ready", "run.check", "run.test", "run.build", "git.branch", "agents.running"},
+		Bindings:   []string{"workspace.files", "tools.ready", "run.check", "run.test", "run.build", "git.branch", "agents.running", "git.operation"},
 		Actions:    []string{"check", "test", "build"},
 	}
 	got := mod.DashboardCapabilities()
@@ -64,6 +64,23 @@ func TestDashboardCapabilitiesLimits(t *testing.T) {
 		}
 		if _, err := mod.Dashboard("Over limit", group(view)); err == nil {
 			t.Error("accepted one more level or component than advertised")
+		}
+	}
+}
+
+func TestGitOperationIsHostReported(t *testing.T) {
+	const binding = "git.operation"
+	m, err := mod.Dashboard("Git", []mod.Component{{Kind: "metric", Binding: binding}})
+	if err != nil || len(m.Commands) != 1 || m.Commands[0].Action != "render" {
+		t.Fatal("expected a render-only operation metric", err)
+	}
+	for _, component := range []mod.Component{
+		{Kind: "metric", Binding: binding, Value: "Rebasing"},
+		{Kind: "metric", Binding: binding, Action: "check"},
+		{Kind: "button", Action: binding},
+	} {
+		if _, err := mod.Dashboard("Git", []mod.Component{component}); err == nil {
+			t.Errorf("unexpected permission for %+v", component)
 		}
 	}
 }

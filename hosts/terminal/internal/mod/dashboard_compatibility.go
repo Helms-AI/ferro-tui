@@ -23,12 +23,17 @@ func (d *dashboardSpec) compatibility(depth int, field, issue string, choices []
 		path.WriteString(strconv.Itoa(pos))
 		path.WriteByte(']')
 	}
-	message := path.String() + "." + field + " · " + issue
+	prefix := path.String() + "." + field
+	message := prefix + " · " + issue
 	if len(choices) != 0 {
 		// Keep every choice and the exact path, even for deeply nested metrics.
 		options := strings.Join(choices, ", ")
 		if len(message)+len(" · choose ")+len(options) > 192 {
-			message = strings.Replace(message, "unknown dashboard ", "unknown ", 1) + " · " + options
+			short := strings.Replace(issue, "unknown dashboard ", "unknown ", 1)
+			message = prefix + " · " + short + " · " + options
+			if len(message) > 192 {
+				message = prefix + " " + short + " " + strings.Join(choices, ",")
+			}
 		} else {
 			message += " · choose " + options
 		}
