@@ -30,7 +30,7 @@ func TestWorkflowQuestionSource(t *testing.T) {
 		t.Fatal(err)
 	}
 	f.setTemplate(e.Commands[0].ID, v.Template, f.values())
-	want := workflowQuestionSnapshot{id: e.ID, path: e.Path, label: e.Name, digest: e.Digest, body: "Review feature"}
+	want := questionSnapshot{id: e.ID, path: e.Path, label: e.Name, digest: e.Digest, body: "Review feature"}
 	for _, name := range []string{"weekly REVIEW", e.ID} {
 		got, err := w.workflowQuestionSource(name)
 		if err != nil || got != want {
@@ -63,7 +63,7 @@ func TestWorkflowQuestionSourceRejectsStale(t *testing.T) {
 			tc.change(f)
 			before, prior := f.result, f.provenance
 			got, err := w.workflowQuestionSource(e.ID)
-			if err == nil || strings.Contains(err.Error(), "private") || got != (workflowQuestionSnapshot{}) || f.result != before || f.provenance != prior {
+			if err == nil || strings.Contains(err.Error(), "private") || got != (questionSnapshot{}) || f.result != before || f.provenance != prior {
 				t.Fatal("accepted stale result or refreshed form")
 			}
 		})
