@@ -9,24 +9,10 @@ import (
 // share schema versions, so changing the selection needs no new scan.
 func (w *workspace) paneAvailability(slot paneContribution) string {
 	const empty = "No matches · F9 to add"
-	index := w.mods.catalogIndex()
-	if index.count == 0 {
-		return empty
-	}
-	provider := w.provider().ID
-	if index.paneCounts == nil || index.paneProvider != provider {
-		index.paneProvider = provider
-		index.paneCounts = make(map[int]int)
-		for i := range w.mods.entries {
-			e := &w.mods.entries[i]
-			if w.bindingEntry(e.ID, e.Path, e.SchemaVersion) != nil {
-				index.paneCounts[e.SchemaVersion]++
-			}
-		}
-	}
+	counts := w.availablePaneCounts()
 	var parts []string
 	add := func(version int, kind string) {
-		count := index.paneCounts[version]
+		count := counts[version]
 		if count == 0 || !slot.Accepts(version) {
 			return
 		}
@@ -41,4 +27,23 @@ func (w *workspace) paneAvailability(slot paneContribution) string {
 		return empty
 	}
 	return strings.Join(parts, " · ")
+}
+
+func (w *workspace) availablePaneCounts() map[int]int {
+	index := w.mods.catalogIndex()
+	if index.count == 0 {
+		return nil
+	}
+	provider := w.provider().ID
+	if index.paneCounts == nil || index.paneProvider != provider {
+		index.paneProvider = provider
+		index.paneCounts = make(map[int]int)
+		for i := range w.mods.entries {
+			e := &w.mods.entries[i]
+			if w.bindingEntry(e.ID, e.Path, e.SchemaVersion) != nil {
+				index.paneCounts[e.SchemaVersion]++
+			}
+		}
+	}
+	return index.paneCounts
 }

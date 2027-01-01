@@ -614,6 +614,12 @@ func (w *workspace) footer(width int) string {
 		return "Tab Preview  Enter Open  Esc Back"
 	}
 	if w.menu == planPickerMenu {
+		if w.mods.plans != nil && len(w.mods.plans.marked) > 0 && w.hasPlanDestination() {
+			if width < 58 {
+				return "^T Mark  Enter New  Tab Add  Esc Back"
+			}
+			return "Ctrl+T Mark  Enter New board  Tab Add to board  Esc Back"
+		}
 		return "^T Mark   Enter Preview   Esc Back"
 	}
 	if w.menu == dashboardGuide {
