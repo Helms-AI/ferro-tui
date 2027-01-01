@@ -107,7 +107,7 @@ The `view` array holds 1–64 components across the entire tree, up to six level
 | `metric` | One read-only `binding` from the list below. |
 | `list` | `rows` contains 1–32 single-cell arrays, such as `[["Plan"],["Ship"]]`. |
 | `table` | `columns` contains 1–8 nonempty names up to 80 bytes each. Supply 1–32 `rows` of matching width. |
-| `navigate` | Set `value` to `mods.paused`, `dashboards.saved` or `agents.menu`. Ferro supplies the label. |
+| `navigate` | Set `value` to `mods.paused`, `dashboards.saved`, `agents.menu` or `workflows.saved`. Ferro supplies the label. |
 | `button` | One `action` from the command table below. |
 
 List and table cells are single-line strings up to 160 bytes each.
@@ -132,6 +132,8 @@ Bindings expose no paths, logs, prompts or private tools. Viewing a metric never
 In **/mod capabilities**, search for **Link**. Enter stages an example such as “Build a dashboard with a link to Paused Mods.” Press Enter again to open an offline preview. You can add more components before saving. When adding a saved or bundled section, Ferro checks that its links do not repeat a destination already on the dashboard or inside the new section.
 
 Ask “Edit dashboard Pulse: Add a link to Paused Mods” or “Edit dashboard Pulse: Add a link to Saved dashboards”. In the preview, try “Remove the link to Paused Mods”. Each change supports undo and redo. Ferro keeps one link per destination when adding and leaves ambiguous links or the only child of a group in place. Press Ctrl+S to review before saving.
+
+Ask **Edit dashboard Quality: Add a link to Saved workflows** using the registered name of your dashboard. After reviewing and saving, press Enter on **Saved workflows** or click it to browse the workflow library. Choose a form to open it. Navigation never submits a form or sends its contents. The link is inactive in previews.
 
 The Mod health template includes `{"kind":"navigate","value":"mods.paused"}`. Save it, then press Enter on **Paused Mods** or click the row to inspect registrations. Use `dashboards.saved` to open **Saved dashboards**. Say **Add a link to Agents** for the `agents.menu` destination. The preview is inert. Navigation opens a local picker and adds no executable commands. Paths, URLs and custom labels are invalid.
 
