@@ -468,10 +468,16 @@ func (w *workspace) drawWizard(p painter, r rect) {
 		p.list(rect{r.x, r.y + 4, r.w, min(r.h-4, len(rows))}, rows, z.kind, true)
 	case 5:
 		m := z.manifest()
-		raw, err := json.MarshalIndent(m, "", "  ")
-		if err != nil {
-			p.line(r, 3, "Cannot display the manifest", p.Warning, p.Canvas, true)
-			return
+		var raw []byte
+		// The creation wizard can receive a provider design without a builder
+		// preview. Keep its exact manifest in the scrollable approval record.
+		if z.showJSON || !z.fromBuilder {
+			var err error
+			raw, err = json.MarshalIndent(m, "", "  ")
+			if err != nil {
+				p.line(r, 3, "Cannot display the manifest", p.Warning, p.Canvas, true)
+				return
+			}
 		}
 		if z.showJSON {
 			w.designLines(p, r, string(raw))
@@ -498,7 +504,12 @@ func (w *workspace) drawWizard(p painter, r rect) {
 		} else {
 			items = append(items, formReviewDetails(m)...)
 		}
-		items = append(items, "", "Save to", filepath.Join(z.folder, m.ID, "mod.json"), "", "Manifest", string(raw))
+		items = append(items, "", "Save to")
+		path := filepath.Join(z.folder, m.ID, "mod.json")
+		items = append(items, wrapSavePath(clean(path), r.w-4)...)
+		if !z.fromBuilder {
+			items = append(items, "", "Manifest", string(raw))
+		}
 		w.designLines(p, r, strings.Join(items, "\n"))
 	case 4:
 		p.line(r, 3, placements[z.placement]+"   ↑ ↓", p.Text, p.Canvas, true)
