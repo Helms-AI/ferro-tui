@@ -42,6 +42,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Dashboard discovery](MOD-DASHBOARDS.md) | Versioned dashboard contract | Search examples offline and edit one in Chat before provider review |
 | [Contextual revisions](MOD-DASHBOARDS.md#edit-the-dashboard-in-front-of-you) | Saved Mod identity and visible pane bindings | Edit a focused dashboard by verified identity and preserve its pane after approval |
 | [Local dashboard templates](MOD-DASHBOARDS.md#start-with-a-local-template) | Dashboard contract and draft history | Preview, review and register a fresh declarative template offline |
+| New task form | Dashboard draft validation | Add the first task from an empty board or press Tab in the task list. Correct duplicate titles before previewing. |
 | Project tasks link | Schema 2 navigation and dashboard identity | Search the current saved board from Work. Preserve unrelated drafts through edits and reviewed questions. |
 | Ask about a selected task | Task browser and reviewed comparison editor | Choose agents and share one verified row without copying its title into Chat. |
 | Browse project tasks | Verified dashboard snapshot and draft history | Search titles and statuses locally, then preview a status change before saving. |

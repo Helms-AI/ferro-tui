@@ -401,6 +401,10 @@ func (w *workspace) menuKey(k *tcell.EventKey) {
 		w.mapKey(k.Key())
 		return
 	}
+	if w.menu == taskListMenu && k.Key() == tcell.KeyTab {
+		w.enterTask(w.mods.taskTarget, "")
+		return
+	}
 	if w.menu == savedLayoutsMenu && k.Key() == tcell.KeyTab {
 		w.previewLayoutChoice()
 		return

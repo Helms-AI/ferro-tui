@@ -38,6 +38,7 @@ func (w *workspace) menuAt(name string) {
 	w.mods.bindingRows = nil
 	w.mods.formChoices = nil
 	w.mods.taskTitle = ""
+	w.mods.taskTarget = taskSelection{}
 	w.mods.workflow = nil
 	w.mods.pack = nil
 	w.layoutMap = layoutMapSelection{}

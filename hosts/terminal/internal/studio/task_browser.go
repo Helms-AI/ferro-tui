@@ -1,6 +1,10 @@
 package studio
 
-import "github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
+import (
+	"errors"
+
+	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
+)
 
 const taskListMenu = "Project tasks"
 const taskActionsMenu = "Task actions"
@@ -47,19 +51,22 @@ func (w *workspace) openLinkedTasks(origin *mod.Entry) {
 
 func (w *workspace) openTaskList(e *mod.Entry, fromChat bool) {
 	tasks, err := e.Manifest.DashboardTasks()
-	if err != nil {
+	if err != nil && !errors.Is(err, mod.ErrNoTaskTable) {
 		w.notice = err.Error()
 		return
 	}
+	target := taskSelection{board: libraryRef{e.Name, e.ID, e.Path, e.Digest}, draft: w.draft.text(), fromChat: fromChat}
 	if len(tasks) == 0 {
+		w.enterTask(target, "")
 		w.notice = "Add a task first"
 		return
 	}
-	ref := libraryRef{e.Name, e.ID, e.Path, e.Digest}
 	w.menuAt(taskListMenu)
+	w.mods.taskTarget = target
 	rows := make([]option, len(tasks))
 	for i, row := range tasks {
-		selection := taskSelection{board: ref, row: row, draft: w.draft.text(), fromChat: fromChat}
+		selection := target
+		selection.row = row
 		rows[i] = option{row.Title, row.Status, func() {
 			if w.menu == taskListMenu && i < len(w.mods.formChoices) && &w.mods.formChoices[i] == &rows[i] {
 				w.chooseTask(selection)
@@ -80,20 +87,11 @@ func (w *workspace) chooseTask(s taskSelection) {
 	add := func(label string, edit mod.TaskEdit) {
 		i := len(rows)
 		rows = append(rows, option{label, "Preview", func() {
-			if !current(i) || !w.canPreviewTemplate() {
+			if !current(i) {
 				return
 			}
-			e, err := w.verifiedDashboardSource(s.board.id)
-			if err != nil || !s.board.matches(e) || w.mods.catalogIndex().duplicatePaths[e.Path] || w.draft.text() != s.draft {
-				w.notice = "Dashboard or draft changed · Open tasks again"
-				return
-			}
-			if w.reviseMod(*e) {
-				b := &w.mods.builder
-				b.instruction.set(label + " " + s.row.Title)
-				if w.previewTaskChange(edit, s.row.Title) && s.fromChat {
-					w.draft.set("")
-				}
+			if e := w.taskBoard(s); e != nil {
+				w.editTask(s, e, label, edit)
 			}
 		}})
 	}
@@ -120,6 +118,7 @@ func (w *workspace) chooseTask(s taskSelection) {
 		}
 		w.menuAt(taskListMenu)
 		w.mods.formChoices = previous
+		w.mods.taskTarget = s
 		w.query.set(filter)
 		w.choice = choice
 	}})
