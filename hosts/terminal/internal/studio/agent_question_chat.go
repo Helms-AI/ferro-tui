@@ -71,7 +71,8 @@ func (w *workspace) stageAgentQuestion(text string) bool {
 				w.notice = "Set a review question in the workflow editor first"
 				return true
 			}
-			intent.question = source.reviewQuestion
+			w.openWorkflowReview(selected, &source)
+			return true
 		}
 		snapshot = &source
 	}
@@ -100,6 +101,14 @@ func (w *workspace) openQuestionEditor(selected map[string]bool, source *questio
 
 func (w *workspace) currentQuestionSource(f comparisonForm) bool {
 	if f.source == nil || !f.include {
+		// Excluding the rendered data does not detach a Mod-authored prompt.
+		if origin := f.reviewOrigin; origin != nil {
+			current, err := w.verifiedWorkflowSource(origin.id)
+			if err != nil || !origin.matches(current) {
+				w.notice = "Workflow changed · Reopen the review question"
+				return false
+			}
+		}
 		return true
 	}
 	if f.source.component != 0 {

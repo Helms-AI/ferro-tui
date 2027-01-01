@@ -11,7 +11,7 @@ func (w *workspace) workflowActions() *contextActions {
 		return nil
 	}
 	actions := &contextActions{}
-	add := func(label, prompt string) {
+	add := func(label string, open func(map[string]bool, *questionSnapshot)) {
 		actions.options = append(actions.options, option{label, "Review", func() {
 			if w.menu != "Commands" || w.mods.contextActions != actions {
 				return
@@ -30,12 +30,21 @@ func (w *workspace) workflowActions() *contextActions {
 				w.notice = err.Error()
 				return
 			}
-			w.openQuestionEditor(selected, &brief, prompt)
+			open(selected, &brief)
 		}})
 	}
-	add("Plan a mission from workflow", missionBrief+workflowObjective)
+	add("Plan a mission from workflow", func(selected map[string]bool, source *questionSnapshot) {
+		w.openQuestionEditor(selected, source, missionBrief+workflowObjective)
+	})
 	if brief.reviewQuestion != "" {
-		add("Review workflow question", brief.reviewQuestion)
+		add("Review workflow question", w.openWorkflowReview)
 	}
 	return actions
+}
+
+func (w *workspace) openWorkflowReview(selected map[string]bool, brief *questionSnapshot) {
+	w.openQuestionEditor(selected, brief, brief.reviewQuestion)
+	if w.menu == "Ask agents" && w.parallel.form.source == brief {
+		w.parallel.form.reviewOrigin = &libraryRef{id: brief.id, path: brief.path, digest: brief.digest}
+	}
 }

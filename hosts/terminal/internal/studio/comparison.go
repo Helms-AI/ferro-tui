@@ -10,16 +10,17 @@ import (
 
 type contextItem struct{ label, body string }
 type comparisonForm struct {
-	taskBack   *taskReturn
-	source     *questionSnapshot
-	original   string
-	roster     []agent.Provider
-	local      localContext
-	selected   map[string]bool
-	context    contextItem
-	include    bool
-	diagnostic *diagnosticContext
-	excerpt    bool
+	reviewOrigin *libraryRef
+	taskBack     *taskReturn
+	source       *questionSnapshot
+	original     string
+	roster       []agent.Provider
+	local        localContext
+	selected     map[string]bool
+	context      contextItem
+	include      bool
+	diagnostic   *diagnosticContext
+	excerpt      bool
 }
 
 func (w *workspace) comparisonContext() contextItem {
@@ -163,7 +164,7 @@ func (w *workspace) previewQuestion() {
 		w.notice = "Agents changed · reopen the question"
 		return
 	}
-	q := sideRequest{text: w.query.text(), isolated: true}
+	q := sideRequest{text: w.query.text(), isolated: true, reviewOrigin: f.reviewOrigin}
 	if strings.TrimSpace(q.text) == "" {
 		w.notice = "Enter a question"
 		w.choice = 0
