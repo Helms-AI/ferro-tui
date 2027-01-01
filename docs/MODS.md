@@ -104,3 +104,7 @@ In Chat, ask “Show Status pane choices”, “Use form Team greeting in Status
 When you return from an agent comparison with Ctrl+X or undo a generated layout, unchanged Status forms recover their temporary answers and selection. Preview results and edit history stay behind. Changing providers, replacing the form or interrupting its registration clears the saved answers.
 
 The binding is saved locally. Each pane keeps its own temporary input and result. Only enabled forms with a single render action are eligible. A form that runs a command cannot replace Status. If the form changes while you work, check the fields and select again before previewing.
+
+### Measuring workflow picker redraws
+
+From `hosts/terminal`, run `go test -run '^$' -bench '^BenchmarkWorkflowPickerFrame' -benchmem -benchtime=100x ./internal/studio`. The benchmark alternates between the first and last of 15 completed prompts of 8 KiB each. It measures menu rendering on a simulated terminal, excluding conversation setup and terminal I/O.
