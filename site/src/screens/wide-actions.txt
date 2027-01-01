@@ -1,0 +1,31 @@
+#0b0d12
+ <span style="color:#f1f5f9;font-weight:600;">› Ferro</span>    <span style="color:#a1adbf;">F2 Chat</span>   <span style="color:#a1adbf;">F3 Project</span>   <span style="color:#a1adbf;">F4 Tools</span>   <span style="color:#a1adbf;">F5 Settings</span>   <span style="color:#a1adbf;">F6 Review</span>   <span style="color:#a1adbf;">F7 Runs</span>   <span style="color:#a1adbf;">F8 Agents</span>                    <span style="color:#a1adbf;">Offline</span>
+
+
+
+
+                            <span style="color:#f1f5f9;font-weight:600;">Commands</span>
+
+                          <span style="background:#131720;">  </span><span style="color:#f1f5f9;background:#131720;font-weight:600;">Search</span><span style="background:#131720;">                                                            </span>
+
+                          <span style="color:#dc2626;background:#131720;font-weight:600;">▌</span><span style="background:#131720;"> </span><span style="color:#f1f5f9;background:#131720;font-weight:600;">Open Chat</span><span style="background:#131720;">                                                 </span><span style="color:#a1adbf;background:#131720;">Layout</span><span style="background:#131720;"> </span><span style="color:#a1adbf;">┃</span>
+<span style="color:#f1f5f9;">                            Open Project                                              </span><span style="color:#a1adbf;">Layout</span>
+<span style="color:#f1f5f9;">                            Open Tools                                                </span><span style="color:#a1adbf;">Layout</span>
+<span style="color:#f1f5f9;">                            Save layout as                                                                              </span>
+<span style="color:#f1f5f9;">                            Reset current preset                                                                        </span>
+<span style="color:#f1f5f9;">                            Split side by side                                        </span><span style="color:#a1adbf;">Ctrl+B</span>
+<span style="color:#f1f5f9;">                            Split top and bottom                                      </span><span style="color:#a1adbf;">Ctrl+J</span>
+<span style="color:#f1f5f9;">                            Change pane                                               </span><span style="color:#a1adbf;">Ctrl+O</span>
+<span style="color:#f1f5f9;">                            Move pane forward                                                                           </span>
+<span style="color:#f1f5f9;">                            Dock left                                          </span><span style="color:#a1adbf;">Choose target</span>
+<span style="color:#f1f5f9;">                            Dock right                                         </span><span style="color:#a1adbf;">Choose target</span>
+<span style="color:#f1f5f9;">                            Dock above                                         </span><span style="color:#a1adbf;">Choose target</span>
+<span style="color:#f1f5f9;">                            Dock below                                         </span><span style="color:#a1adbf;">Choose target</span>
+<span style="color:#f1f5f9;">                            Swap with a pane                                   </span><span style="color:#a1adbf;">Choose target</span>
+<span style="color:#f1f5f9;">                            Shrink first pane                                          </span><span style="color:#a1adbf;">Alt −</span>
+<span style="color:#f1f5f9;">                            Grow first pane                                            </span><span style="color:#a1adbf;">Alt +</span>
+<span style="color:#f1f5f9;">                            Close pane                                                </span><span style="color:#a1adbf;">Ctrl+W</span>
+<span style="color:#f1f5f9;">                            Toggle full size                                          </span><span style="color:#a1adbf;">Ctrl+F</span>
+
+
+<span style="background:#101319;"> </span><span style="color:#a1adbf;background:#101319;">↑ ↓ Select    Enter Choose    Esc Back</span><span style="background:#101319;">                                                                                 </span>

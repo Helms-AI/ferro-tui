@@ -1,0 +1,31 @@
+#090d16
+ <span style="color:#f1f5f9;font-weight:600;">› Ferro</span>    <span style="color:#a5b4cf;">F2 Chat</span>   <span style="color:#a5b4cf;">F3 Project</span>   <span style="color:#f1f5f9;font-weight:600;">F4 Tools</span>   <span style="color:#a5b4cf;">F5 Settings</span>                        <span style="color:#a5b4cf;">Offline</span>
+                                   <span style="color:#60a5fa;font-weight:600;">━━━━━━━━</span>
+<span style="color:#60a5fa;background:#0e1320;font-weight:600;">▌</span><span style="background:#0e1320;"> </span><span style="color:#f1f5f9;background:#0e1320;font-weight:600;">Toolbox</span><span style="background:#0e1320;">                    </span><span style="color:#3f5273;">│</span><span style="background:#0e1320;">  </span><span style="color:#a5b4cf;background:#0e1320;font-weight:600;">Workspace</span><span style="background:#0e1320;">                                                 </span>
+                             <span style="color:#3f5273;">│</span>
+<span style="color:#60a5fa;background:#111827;font-weight:600;">▌</span><span style="background:#111827;"> </span><span style="color:#f1f5f9;background:#111827;font-weight:600;">Check project</span><span style="background:#111827;">              </span><span style="color:#3f5273;">│</span>  <span style="color:#f1f5f9;font-weight:600;">shop</span>
+<span style="color:#f1f5f9;">  Run tests                  </span><span style="color:#3f5273;">│</span>  <span style="color:#a5b4cf;">2 Ferro files</span>
+<span style="color:#f1f5f9;">  Build project              </span><span style="color:#3f5273;">│</span>
+<span style="color:#f1f5f9;">  Compiler version           </span><span style="color:#3f5273;">│</span>  <span style="color:#f1f5f9;font-weight:600;">Assistant</span>
+<span style="color:#f1f5f9;">  Analyze layers             </span><span style="color:#3f5273;">│</span>  <span style="color:#a5b4cf;">Offline</span>
+<span style="color:#f1f5f9;">  Audit components           </span><span style="color:#3f5273;">│</span>
+<span style="color:#f1f5f9;">  Check contracts            </span><span style="color:#3f5273;">│</span>  <span style="color:#f1f5f9;font-weight:600;">Tools  9 / 9</span>
+<span style="color:#f1f5f9;">  Memory briefing            </span><span style="color:#3f5273;">│</span>
+<span style="color:#f1f5f9;">  Search memories            </span><span style="color:#3f5273;">│─────────────────────────────</span><span style="color:#a5b4cf;">┄┄┄</span><span style="color:#3f5273;">────────────────────────────</span>
+<span style="color:#f1f5f9;">  Discover agents            </span><span style="color:#3f5273;">│</span><span style="background:#0e1320;">  </span><span style="color:#a5b4cf;background:#0e1320;font-weight:600;">Check project</span><span style="background:#0e1320;">                                             </span>
+<span style="color:#f1f5f9;">  List ACP agents            </span><span style="color:#3f5273;">│</span>
+<span style="color:#f1f5f9;">  Test ACP offline           </span><span style="color:#a5b4cf;">┊</span><span style="color:#f1f5f9;">  Checks passed.                                            </span>
+<span style="color:#f1f5f9;">  Check contrast             </span><span style="color:#3f5273;">│</span>
+<span style="color:#f1f5f9;">  Inspect design system      </span><span style="color:#3f5273;">│</span>
+<span style="color:#f1f5f9;">  Desktop permissions        </span><span style="color:#3f5273;">│</span>
+<span style="color:#f1f5f9;">  Capture status             </span><span style="color:#3f5273;">│</span>
+<span style="color:#f1f5f9;">  Read image text            </span><span style="color:#3f5273;">│</span>
+<span style="color:#f1f5f9;">  Project disk usage         </span><span style="color:#3f5273;">│</span>
+                             <span style="color:#3f5273;">│</span>
+                             <span style="color:#3f5273;">│</span>
+                             <span style="color:#3f5273;">│</span>
+  <span style="color:#f1f5f9;font-weight:600;">ferro</span>                      <span style="color:#3f5273;">│</span>
+  <span style="color:#a5b4cf;">Find type errors and </span>      <span style="color:#3f5273;">│</span>
+  <span style="color:#a5b4cf;">show file locations.</span>       <span style="color:#3f5273;">│</span>
+
+<span style="background:#0e1320;"> </span><span style="color:#a5b4cf;background:#0e1320;">Enter Run Check project    Ctrl+P Actions    F1 Help    Ctrl+C Quit</span><span style="background:#0e1320;">                      </span>

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="application-name" content="Ferro TUI" />
+    <title>Ferro TUI: fix it without leaving the terminal</title>
+    <meta name="description" content="Ferro TUI puts your Ferro project, nine developer tools and your coding agents in one terminal window. For Apple silicon Macs and Linux." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body data-theme="dark">
+    <a class="skip" href="#main">Skip to content</a>
+    <main id="main">
+      <section class="hero" id="top">
+        <header class="bar">
+          <a class="name" href="#main"><svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true"><path fill="currentColor" d="M6 6H24L44 29L21 58H3L26 30Z"/><path fill="#dc2626" d="M39 46H62L57 58H34Z"/></svg>Ferro TUI</a>
+          <nav aria-label="Site"><a href="#agents">Agents</a><a href="#themes">Themes</a><a href="docs/">Docs</a><a href="https://github.com/Helms-AI/ferro-tui">Source</a></nav>
+        </header>
+        <div class="opening">
+          <h1>Fix it without leaving the terminal</h1>
+          <div><p class="lead">Your project, your tools and your coding agents in one window.</p><a class="button" href="#install">Install</a></div>
+        </div>
+        <figure class="machine" data-screens>
+          <picture><source media="(max-aspect-ratio: 1/1)" srcset="/images/terminal-tall.avif" /><img src="/images/terminal.avif" alt="A terminal milled from one block of steel, with Ferro TUI running on its screen." width="1680" height="945" fetchpriority="high" /></picture>
+          <div class="screen" aria-hidden="true"><pre></pre></div>
+        </figure>
+        <div class="console">
+          <fieldset class="views">
+            <legend class="hidden">Screen to show</legend>
+            <label><input type="radio" name="screen" value="project" /><span>Open</span></label>
+            <label><input type="radio" name="screen" value="check-fail" checked /><span>Check</span></label>
+            <label><input type="radio" name="screen" value="check-pass" /><span>Fix</span></label>
+            <label><input type="radio" name="screen" value="runs" /><span>Look back</span></label>
+            <label><input type="radio" name="screen" value="chat" /><span>Ask</span></label>
+            <label><input type="radio" name="screen" value="actions" /><span>Find</span></label>
+          </fieldset>
+          <p id="says" aria-live="polite">The check fails: type mismatch in function return.</p>
+        </div>
+      </section>
+
+      <section class="story">
+        <h2>From error to proof</h2>
+        <ol>
+          <li data-reveal><p><kbd>F4</kbd> <kbd>Enter</kbd> runs the check.</p><p class="says bad">type mismatch in function return</p><p>The answer came in less than a tenth of a second.</p></li>
+          <li data-reveal><p>A function that returns a number returned a word.</p><p class="says"><del>"free"</del> <ins>450u64</ins></p><p>We changed this line in an editor. An agent can also propose it, and you approve it first.</p></li>
+          <li data-reveal><p><kbd>Ctrl</kbd> <kbd>T</kbd> checks again.</p><p class="says good">Checks passed.</p><p>This time it took about 5 milliseconds.</p></li>
+        </ol>
+        <p><a href="docs/first-check/">Try this on your own project</a></p>
+      </section>
+
+      <section class="keys" data-scene>
+        <picture><source media="(max-aspect-ratio: 1/1)" srcset="/images/keys-tall.avif" /><img src="/images/keys.avif" alt="A row of blank steel keys. One is pressed down and glowing hot." width="1664" height="936" loading="lazy" /></picture>
+        <div class="words">
+          <h2>One key for each view</h2>
+          <dl>
+            <div><dt><kbd>F2</kbd></dt><dd>Chat</dd></div>
+            <div><dt><kbd>F3</kbd></dt><dd>Project</dd></div>
+            <div><dt><kbd>F4</kbd></dt><dd>Tools</dd></div>
+            <div><dt><kbd>F6</kbd></dt><dd>Review a change</dd></div>
+            <div><dt><kbd>F7</kbd></dt><dd>Recent runs</dd></div>
+            <div><dt><kbd>F8</kbd></dt><dd>Agents</dd></div>
+          </dl>
+          <p>Forgot one? <kbd>Ctrl</kbd> <kbd>P</kbd> finds any action by name.</p>
+          <p><a href="docs/keys/">Every key</a></p>
+        </div>
+      </section>
+
+      <section class="agents" id="agents">
+        <div class="words"><h2>Agents propose. You approve.</h2><p>Ferro TUI uses the agents you already have: Codex, Claude Code or a local Ollama model. Without one, choose Offline and the tools still work.</p><p><a href="docs/agents/">Connect an agent</a></p></div>
+        <div class="policy">
+          <article><h3>Read only</h3><p>The agent can read your project and answer. It can’t propose an edit.</p></article>
+          <article class="usual"><h3>Review</h3><p>You see each part of a change, keep the parts you want and preview the finished file. Press <kbd>y</kbd> to save it, and not before.</p></article>
+          <article><h3>Auto edit</h3><p>Edits are saved without asking, for this session only. Next time, you are back to Review.</p></article>
+        </div>
+        <figure class="shot"><img src="/images/project.avif" alt="Ferro TUI with a file list on the left, Ferro source on the right and a conversation below the source." width="2196" height="1287" loading="lazy" /><figcaption>Files, source and conversation side by side. Drag a pane by its title to move it.</figcaption></figure>
+      </section>
+
+      <section class="themes" id="themes" data-themes>
+        <div class="words"><h2>Seven themes</h2><p>The same screen in each one. Your choice is saved for next time.</p>
+          <fieldset class="swatches"><legend class="hidden">Theme</legend>
+            <label><input type="radio" name="theme" value="ferro" checked /><span><i style="background:#0b0d12"></i>Ferro</span></label>
+            <label><input type="radio" name="theme" value="ferro-light" /><span><i style="background:#f8fafc"></i>Ferro Light</span></label>
+            <label><input type="radio" name="theme" value="obsidian" /><span><i style="background:#0b0f17"></i>Obsidian</span></label>
+            <label><input type="radio" name="theme" value="paper" /><span><i style="background:#f8fafc"></i>Paper</span></label>
+            <label><input type="radio" name="theme" value="cobalt" /><span><i style="background:#090d16"></i>Cobalt</span></label>
+            <label><input type="radio" name="theme" value="cobalt-light" /><span><i style="background:#f3f8ff"></i>Cobalt Light</span></label>
+            <label><input type="radio" name="theme" value="high-contrast" /><span><i style="background:#000"></i>High Contrast</span></label>
+          </fieldset>
+        </div>
+        <div class="sample" aria-hidden="true"><pre></pre></div>
+      </section>
+
+      <section class="tools" data-theme="light">
+        <div class="words"><h2>Nine tools come with it</h2><p>Setup downloads them and checks each one against its published hash. Linux gets six or seven, because the others need a Mac.</p></div>
+        <dl>
+          <div><dt>ferro</dt><dd>Checks, tests and builds your code</dd></div>
+          <div><dt>ferro-architect</dt><dd>Checks layers, components and contracts</dd></div>
+          <div><dt>ferro-memories</dt><dd>Recalls what your agents learned before</dd></div>
+          <div><dt>ferro-harness-detect</dt><dd>Finds the coding agents on your computer</dd></div>
+          <div><dt>ferro-acp</dt><dd>Talks to agents over one protocol</dd></div>
+          <div><dt>ferro-designer</dt><dd>Checks contrast and design systems</dd></div>
+          <div><dt>ferro-desktop</dt><dd>Shows which desktop permissions are on</dd></div>
+          <div><dt>ferro-capture</dt><dd>Reads the text in a picture</dd></div>
+          <div><dt>ferrodisk-mcp</dt><dd>Shows how much space a project uses</dd></div>
+        </dl>
+        <p><a href="docs/tools/">Versions for each system</a></p>
+      </section>
+
+      <section class="mods" data-theme="light">
+        <div class="words"><h2>Ask for the pane you need</h2><p>Type this in Chat. A short wizard asks where to put it, and the new pane opens beside your work.</p><p>Press <kbd>Ctrl</kbd> <kbd>E</kbd> to edit the file behind it. When you save, the pane reloads.</p><p><a href="docs/mods/">Make a Mod</a></p></div>
+        <blockquote>Create a mod called Project Checks. Put it in a new Quality menu.</blockquote>
+      </section>
+
+      <section class="install" id="install">
+        <div class="words"><h2>Install</h2><p>One line for Apple silicon Macs and for Linux on arm64 or amd64. It needs no GitHub account.</p></div>
+        <div class="get">
+          <div class="line"><pre tabindex="0"><code>curl -fsSL https://github.com/Helms-AI/ferro-tui/releases/latest/download/install.sh | sh</code></pre><button type="button" data-copy>Copy</button></div>
+          <p>Then open it in your project:</p>
+          <div class="line"><pre tabindex="0"><code>~/.local/bin/ferro-tui .</code></pre><button type="button" data-copy>Copy</button></div>
+          <p><a href="docs/install/">What you need first</a></p>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <p>Ferro TUI is free and open source, under the MIT licence.</p>
+      <nav aria-label="More"><a href="docs/">Docs</a><a href="docs/keys/">Keys</a><a href="https://github.com/Helms-AI/ferro-tui">Source</a><a href="https://github.com/Helms-AI/ferro">Ferro</a></nav>
+    </footer>
+  </body>
+</html>
