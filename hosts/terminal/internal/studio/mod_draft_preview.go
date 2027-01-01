@@ -10,6 +10,7 @@ import (
 
 // The draft has its own input buffers. No provider or catalog is consulted.
 type draftPreview struct {
+	brief          briefLayout
 	fieldExample   string
 	sectionExample string
 	editExample    string
@@ -111,6 +112,7 @@ func (v *draftPreview) draw(p painter, r rect, focus bool) {
 	}
 	body := f.drawControls(p, r, &v.entry, focus)
 	if f.provenance == nil || f.inputsChanged() {
+		v.brief = briefLayout{}
 		fields := f.values()
 		display := draftCues(v.entry.Fields, fields)
 		inv, err := v.entry.PreviewTemplate(display)
@@ -129,17 +131,12 @@ func (v *draftPreview) draw(p painter, r rect, focus bool) {
 		f.setTemplate(f.primary.ID, inv.Template, fields)
 		v.scroll = 0
 	}
-	if question := v.entry.ReviewQuestion; question != "" && body.w >= 6 && body.h > 0 {
-		// The question is separate local text, never part of the rendered brief.
-		flow := textFlow{cols: body.w - 4}
-		flow.write("", "", spans{{"Agent question", strong}})
-		flow.plain(question)
-		flow.blank()
-		flow.rows = append(flow.rows, renderResponse(f.result, flow.cols)...)
-		v.scroll = p.formatted(body, flow.rows, v.scroll)
+	if body.w < 6 || body.h <= 0 {
+		v.scroll = 0
 		return
 	}
-	v.scroll = p.markdown(body, f.result, v.scroll)
+	rows := v.brief.layout(body.w-4, v.entry.ReviewQuestion, f.result)
+	v.scroll = p.formatted(body, rows, v.scroll)
 }
 
 type redoAnswer struct {
