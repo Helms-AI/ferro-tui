@@ -89,6 +89,8 @@ Select **Open Agents** on a saved monitor to see the same choices as F8. Busy si
 
 ## Find a starter
 
+Use `ferro-tui mod starter-guide --json` for the version 1 catalog of built-in dashboards and workflows. Each entry includes its ID, title, kind, schema version and editable Chat prompt. Pass an exact ID to inspect one unregistered preview, for example `ferro-tui mod starter-guide git-dashboard --json`. Omit `--json` to read the list or an indented manifest in the terminal. This command reads only bundled designs and does not register or run them.
+
 Ask **Show starter templates** in Chat. Search by title, kind or ID. For example, type **mission-planning**. Press **Tab** to preview the built-in design or **Enter** to place an editable creation request in Chat. Edit the name and press Enter to open the draft. **Esc** leaves the original request intact.
 
 ## Combine workflow templates
