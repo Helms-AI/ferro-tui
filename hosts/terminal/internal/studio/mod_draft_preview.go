@@ -1,6 +1,7 @@
 package studio
 
 import (
+	"maps"
 	"slices"
 
 	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
@@ -109,7 +110,12 @@ func (v *draftPreview) draw(p painter, r rect, focus bool) {
 	body := f.drawControls(p, r, &v.entry, focus)
 	if f.provenance == nil || f.inputsChanged() {
 		fields := f.values()
-		inv, err := v.entry.PreviewTemplate(fields)
+		display := draftCues(v.entry.Fields, fields)
+		inv, err := v.entry.PreviewTemplate(display)
+		// Repeated blank slots can overflow the output limit with cues alone.
+		if err != nil && !maps.Equal(display, fields) {
+			inv, err = v.entry.PreviewTemplate(fields)
+		}
 		if err != nil {
 			message := err.Error()
 			if field, ok := err.(*mod.InputError); ok {

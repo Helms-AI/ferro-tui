@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 
 	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/runner"
 	"golang.org/x/sys/unix"
@@ -226,7 +227,7 @@ type InputError struct {
 
 func (e *InputError) Error() string { return e.message }
 
-func (m Manifest) substitute(values map[string]string) (func(string) string, error) {
+func (m Manifest) validatedFields(values map[string]string) (map[string]string, error) {
 	fields := make(map[string]string, len(m.Fields))
 	for _, f := range m.Fields {
 		v, ok := values[f.ID]
@@ -249,6 +250,14 @@ func (m Manifest) substitute(values map[string]string) (func(string) string, err
 		if _, ok := fields[key]; !ok {
 			return nil, fmt.Errorf("unknown Mod input %q", key)
 		}
+	}
+	return fields, nil
+}
+
+func (m Manifest) substitute(values map[string]string) (func(string) string, error) {
+	fields, err := m.validatedFields(values)
+	if err != nil {
+		return nil, err
 	}
 	return func(input string) string {
 		return slot.ReplaceAllStringFunc(input, func(s string) string { return fields[s[1:len(s)-1]] })
@@ -344,15 +353,42 @@ func (e Entry) invoke(providerID, commandID string, values map[string]string, ch
 // PreviewTemplate updates a previously approved local template in memory.
 // It validates field values without resolving an executable or a provider.
 func (m Manifest) PreviewTemplate(values map[string]string) (Invocation, error) {
-	replace, err := m.substitute(values)
+	fields, err := m.validatedFields(values)
 	if err != nil {
 		return Invocation{}, err
 	}
-	body := replace(m.Template)
-	if len(body) > 128<<10 {
-		return Invocation{}, &InputError{Hint: "Shorten inputs · 128 KiB limit", message: "Mod output exceeds 128 KiB"}
+	const limit = 128 << 10
+	// Keep slices of the validated inputs until the entire result fits.
+	// The ordinary one- or two-field case needs no heap storage for parts.
+	parts := make([]string, 0, 8)
+	size := 0
+	rest := m.Template
+	var match string
+	for {
+		// Adjacent repeats reuse the validated token without another regexp scan.
+		if match == "" || !strings.HasPrefix(rest, match) {
+			match = slot.FindString(rest)
+		}
+		literal, value := rest, ""
+		if match != "" {
+			literal, rest, _ = strings.Cut(rest, match)
+			value = fields[match[1:len(match)-1]]
+		}
+		if len(literal) > limit-size-len(value) {
+			return Invocation{}, &InputError{Hint: "Shorten inputs · 128 KiB limit", message: "Mod output exceeds 128 KiB"}
+		}
+		size += len(literal) + len(value)
+		if literal != "" {
+			parts = append(parts, literal)
+		}
+		if match == "" {
+			break
+		}
+		if value != "" {
+			parts = append(parts, value)
+		}
 	}
-	return Invocation{Action: "render", Template: body}, nil
+	return Invocation{Action: "render", Template: strings.Join(parts, "")}, nil
 }
 
 // Current reports whether the same enabled source remains registered.
