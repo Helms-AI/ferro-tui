@@ -374,11 +374,13 @@ func dashboardEditFooter(cols int, direct, offline bool) string {
 	if offline {
 		edit = "/ Edit locally"
 	}
+	edit = "? Explain  " + edit
 	for _, label := range []string{
 		"↑↓ Move  ←→ Tabs  Enter Select  PgUp/PgDn Scroll  " + extra + "  " + edit,
 		"↑↓ Move  ←→ Tabs  Enter  " + extra + "  " + edit,
 		"↑↓ Move  ←→ Tabs  Enter  " + edit,
 		"↑↓  ←→  Enter  " + edit,
+		"↑↓ Enter  " + edit,
 	} {
 		if width(label) <= cols {
 			return label

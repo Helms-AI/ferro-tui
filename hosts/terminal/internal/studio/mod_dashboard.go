@@ -140,6 +140,19 @@ func (w *workspace) dashboardKey(n *node, e *mod.Entry, k *tcell.EventKey) {
 		return
 	}
 
+	if k.Key() == tcell.KeyRune && k.Rune() == '?' && k.Modifiers() & ^tcell.ModShift == 0 {
+		if n != w.active() || w.editableDashboard(n) != e || w.bindingEntry(e.ID, e.Path, dashboardSchema) != e || !e.Current() {
+			w.notice = "Dashboard changed · Reopen to inspect"
+			return
+		}
+		selected := n.dashboardFor(e).outlineIndex(e.View)
+		w.inspectDashboard(*e)
+		if w.menu == dashboardInspector && selected >= 0 && selected < len(w.mods.inspection.parts) {
+			w.mods.inspection.selected = selected
+		}
+		return
+	}
+
 	if k.Key() == tcell.KeyRune && k.Rune() == '/' && k.Modifiers() == tcell.ModNone {
 		if n != w.active() || w.editableDashboard(n) != e {
 			w.notice = "Choose an available dashboard to edit"
