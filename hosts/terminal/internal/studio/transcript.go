@@ -57,6 +57,9 @@ func (t *turn) display(cols int, summary summarizeReply, streaming bool) []forma
 }
 
 func (p painter) transcript(r rect, state *paneState, history, pending []turn, summary summarizeReply, receipts ...*modReceipt) {
+	p.chatTranscript(false, r, state, history, pending, summary, receipts...)
+}
+func (p painter) chatTranscript(compact bool, r rect, state *paneState, history, pending []turn, summary summarizeReply, receipts ...*modReceipt) {
 	if r.h <= 0 || r.w < 6 {
 		return
 	}
@@ -103,7 +106,9 @@ func (p painter) transcript(r rect, state *paneState, history, pending []turn, s
 			} else if summary := t.report.summary(f.cols); summary != "" {
 				f.write("", "", spans{{summary, muted}})
 			}
-			f.blank()
+			if !compact {
+				f.blank()
+			}
 			if batch == 0 {
 				receipts = f.modReceipts(receipts, i+1)
 				if state.scroll > 0 || state.jump.step != 0 || state.jump.index > 0 {

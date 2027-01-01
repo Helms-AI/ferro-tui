@@ -16,15 +16,7 @@ const modGroupMenu = "Mod menu"
 const modDetailMenu = "Manage Mod"
 
 func (w *workspace) modGroups() []string {
-	var groups []string
-	for _, e := range w.mods.entries {
-		if e.Disabled || e.Problem != "" || slices.Contains(menuNames, e.Menu) || slices.Contains(groups, e.Menu) {
-			continue
-		}
-		groups = append(groups, e.Menu)
-	}
-	slices.Sort(groups)
-	return groups
+	return w.mods.catalogIndex().groups
 }
 func (w *workspace) openGroup(name string) { w.mods.group = name; w.menuAt(modGroupMenu) }
 func (w *workspace) header(cols int) []headerTab {
@@ -171,6 +163,9 @@ func (w *workspace) modActions() []option {
 	}
 	if !e.CLI && e.Digest != "" && !e.Disabled {
 		add("Edit Mod", "mod.json", func() { w.editMod(*e) })
+		if canRevise(*e) && w.provider().ID != "" {
+			add("Edit with Chat", e.Name, func() { w.reviseMod(*e) })
+		}
 		if e.Problem == "" {
 			add("Move menu entry", e.Menu, func() {
 				w.field("Menu", func(v string) {

@@ -24,6 +24,7 @@ generate: core
 	cp target/manifest.json $(MANIFEST)
 
 verify-host: core test
+	cd $(HOST) && FERRO_TUI_CAPACITY=1 go test -count=1 -v ./internal/studio -run '^TestModCapacity$$'
 	cmp $(MANIFEST) target/manifest.json
 	test -z "$$(cd $(HOST) && gofmt -l .)"
 

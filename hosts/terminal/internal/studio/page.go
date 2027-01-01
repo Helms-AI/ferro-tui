@@ -260,7 +260,7 @@ func (w *workspace) footer(width int) string {
 	if w.confirm != nil {
 		return "y Approve once   n Cancel   PgDn More"
 	}
-	if w.menu == "" && w.active().local().finder != nil {
+	if w.menu == "" && !w.binding(w.active()).active() && w.active().local().finder != nil {
 		if width < 60 {
 			return "↑↓ Match   Enter Next   Esc Back"
 		}

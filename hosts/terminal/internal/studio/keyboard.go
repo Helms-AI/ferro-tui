@@ -42,7 +42,21 @@ func (w *workspace) key(k *tcell.EventKey) {
 	if w.dockKey(k) {
 		return
 	}
-	if w.menu == "" && w.confirm == nil && w.transcriptKey(k) {
+	if w.menu == "" && w.confirm == nil && w.binding(w.active()).active() {
+		if w.pasting || w.boundKey(k) {
+			return
+		}
+		switch k.Key() {
+		case tcell.KeyCtrlQ, tcell.KeyCtrlC, tcell.KeyCtrlP, tcell.KeyTab, tcell.KeyBacktab:
+		case tcell.KeyEscape:
+			w.zoom = false
+			return
+		default:
+			if k.Key() < tcell.KeyF1 || k.Key() > tcell.KeyF12 {
+				return
+			}
+		}
+	} else if w.menu == "" && w.confirm == nil && w.transcriptKey(k) {
 		return
 	}
 	key := k.Key()

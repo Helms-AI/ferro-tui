@@ -17,7 +17,7 @@ var keepIntent = regexp.MustCompile(`(?i)^(?:save|keep)(?: (?:this|it|this mod))
 
 var buildIntent = regexp.MustCompile(`(?i)^(?:/mod build|(?:please )?(?:build|design) (?:a |a new |an |new )?(?:mod|plugin))(?:[ .:]|$)`)
 
-var dashboardEntryIntent = regexp.MustCompile(`(?i)^(?:please )?(?:build|design) (?:me )?(?:a |a new |new )?(?:project )?dashboard\b`)
+var dashboardEntryIntent = regexp.MustCompile(`(?i)^(?:please )?(?:build|design) (?:me )?(?:a |a new |new )?(?:(?:project )?dashboard|project[ -]+pulse (?:panel|dashboard))\b`)
 var builderDestination = regexp.MustCompile(`(?i)[.!?] +put it under ([^.,!?\n]{1,64}?)(?:[.!?]|$)$`)
 
 type builderStage uint8
@@ -30,6 +30,7 @@ const (
 )
 
 type modBuilder struct {
+	original    *mod.Entry
 	destination string
 	progress    chan mod.Manifest
 	partial     *draftPreview
@@ -85,6 +86,10 @@ func (w *workspace) reviewBuilder() {
 	b := &w.mods.builder
 	instruction := strings.TrimSpace(b.instruction.text())
 	if parts := builderDestination.FindStringSubmatch(instruction); parts != nil {
+		if b.original != nil {
+			w.notice = "Use F9 to move this Mod after saving"
+			return
+		}
 		b.destination = strings.TrimSpace(parts[1])
 		instruction = strings.TrimSuffix(instruction, parts[0])
 	}
@@ -123,6 +128,19 @@ func (w *workspace) receiveBuilder(reply designReply) {
 	if reply.err != nil {
 		w.notice = reply.err.Error()
 		return
+	}
+	if e := b.original; e != nil {
+		if !e.Current() {
+			w.notice = revisionChanged
+			return
+		}
+		if reply.proposal.SchemaVersion != e.SchemaVersion || mod.Validate(reply.proposal) != nil {
+			w.notice = "Keep the existing Mod type"
+			return
+		}
+		if e.SchemaVersion == 1 {
+			retainFormSettings(&reply.proposal, e.Manifest)
+		}
 	}
 	if err := b.history.Push(reply.proposal); err != nil {
 		w.notice = err.Error()
@@ -192,6 +210,11 @@ func (w *workspace) builderKey(k *tcell.EventKey) {
 		case tcell.KeyDown:
 			w.scroll++
 		case tcell.KeyEnter:
+			if b.original != nil && !b.original.Current() {
+				b.stop()
+				w.notice = revisionChanged
+				return
+			}
 			if !w.builderCurrent() {
 				b.stop()
 				w.notice = "Agent changed · Review again"
@@ -267,6 +290,12 @@ func (w *workspace) localBuilderAction() bool {
 
 func (w *workspace) keepBuilder(menu string) {
 	b := &w.mods.builder
+	if b.original != nil {
+		if m, ok := b.history.Current(); ok {
+			w.reviewRevision(m, menu)
+		}
+		return
+	}
 	if menu == "" {
 		menu = b.destination
 	}

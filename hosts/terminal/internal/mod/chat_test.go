@@ -235,3 +235,24 @@ func TestChatCannotAdvertiseChangedCommands(t *testing.T) {
 		t.Error("accepted stale Mod")
 	}
 }
+
+func TestRestoreDoesNotReviveChatGrant(t *testing.T) {
+	c, cfg := catalog(t)
+	if err := c.Create(t.TempDir(), sample("hello")); err != nil {
+		t.Fatal(err)
+	}
+	e := one(t, c)
+	if err := c.SetChatEnabled(e.Path, e.Digest, true); err != nil {
+		t.Fatal(err)
+	}
+	if err := c.Save(e.Path, e.Digest, strings.Replace(e.Source, "Hello", "Hi", 1)); err != nil {
+		t.Fatal(err)
+	}
+	changed := one(t, c)
+	if err := c.Restore(changed.Path, changed.Digest); err != nil {
+		t.Fatal(err)
+	}
+	if one(t, mod.Open(cfg)).ChatEnabled {
+		t.Fatal("restore revived a prior chat permission")
+	}
+}

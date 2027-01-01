@@ -10,16 +10,16 @@ import (
 // Output receives display data only. The host resolves freshness and keeps
 // navigation state separate for diagnostics, full reports and plain panes.
 type outputSnapshot struct {
-	heading, body    string
-	items            []runner.Diagnostic
-	selected, offset int
-	hasResult, raw   bool
+	heading, body           string
+	items                   []runner.Diagnostic
+	selected, offset        int
+	hasResult, raw, compact bool
 }
 
 func (w *workspace) outputSnapshot() outputSnapshot {
 	list := w.diagnostics
 	s := outputSnapshot{heading: w.resultName, hasResult: w.resultName != "", body: w.output,
-		items: slices.Clone(list.items), selected: list.selected, offset: list.offset, raw: list.raw}
+		items: slices.Clone(list.items), selected: list.selected, offset: list.offset, raw: list.raw, compact: w.prefs.CompactDiagnostics}
 	if r := w.runs.displayed; r != nil && w.staleReport(*r) {
 		s.heading = "Stale · " + r.label
 	}
@@ -65,12 +65,13 @@ func (s outputSnapshot) drawDiagnostics(p painter, r rect, focus bool) (page, of
 		r.h--
 		return r.h, p.lines(r, s.lines(p, r), s.offset, false)
 	}
-	room := diagnosticRoom(r.h)
+	layout := diagnosticRows(r.h, s.compact)
+	room := layout.room
 	start := rangeStart(len(s.items), s.selected, room)
 	for row := 0; row < room && start+row < len(s.items); row++ {
 		index := start + row
 		item := s.items[index]
-		block := rect{r.x, r.y + 2*row, r.w, 2}
+		block := rect{r.x, r.y + layout.stride*row, r.w, layout.stride}
 		bg, fg := p.Canvas, p.Muted
 		if index == s.selected {
 			bg, fg = p.Surface, p.Text
@@ -79,8 +80,12 @@ func (s outputSnapshot) drawDiagnostics(p painter, r rect, focus bool) (page, of
 				p.text(block.x, block.y, 1, "▌", p.Focus, bg, true)
 			}
 		}
-		p.line(block, 0, location(item), fg, bg, index == s.selected)
-		p.line(block, 1, item.Message, p.Text, bg, false)
+		if s.compact {
+			p.line(block, 0, location(item)+"  "+item.Message, fg, bg, index == s.selected)
+		} else {
+			p.line(block, 0, location(item), fg, bg, index == s.selected)
+			p.line(block, 1, item.Message, p.Text, bg, false)
+		}
 	}
 	cue := "r Full output"
 	if len(s.items) > 1 {
