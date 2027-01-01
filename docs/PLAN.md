@@ -42,6 +42,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Dashboard discovery](MOD-DASHBOARDS.md) | Versioned dashboard contract | Search examples offline and edit one in Chat before provider review |
 | [Contextual revisions](MOD-DASHBOARDS.md#edit-the-dashboard-in-front-of-you) | Saved Mod identity and visible pane bindings | Edit a focused dashboard by verified identity and preserve its pane after approval |
 | [Local dashboard templates](MOD-DASHBOARDS.md#start-with-a-local-template) | Dashboard contract and draft history | Preview, review and register a fresh declarative template offline |
+| Recovery drafts | Paused JSON revision and verified predecessor | Stage the same Mod’s last valid source without writing. Reject stale history and protect concurrent edits on save. |
 | Local manifest recovery from Chat | Paused registration and decoder diagnostics | Open the damaged revision at the error. Preserve concurrent edits and require an explicit save. |
 | Manifest editor diagnostics | Decoder locations and the existing save path | Jump to exact JSON errors across Unicode text. Clear stale locations after edits and pastes. |
 | Provider binding recovery in Chat | Registration, provider selection and existing repair review | Confirm replacement of only the observed binding. Reject stale files and provider switches. |
