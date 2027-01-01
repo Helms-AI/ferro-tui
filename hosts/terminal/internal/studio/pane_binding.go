@@ -134,6 +134,13 @@ func (w *workspace) choicesForPane(kind string) []option {
 	return rows
 }
 
+func (c paneContribution) bindingFor(e *mod.Entry) paneBinding {
+	if e.SchemaVersion == c.FormSchema {
+		return paneBinding{Form: e.ID, Path: e.Path}
+	}
+	return paneBinding{Dashboard: e.ID, Path: e.Path}
+}
+
 func (w *workspace) paneChoices(kind string, target paneBinding) ([]option, int) {
 	selected := -1
 	if target == (paneBinding{}) {
@@ -186,10 +193,9 @@ func (w *workspace) paneChoices(kind string, target paneBinding) ([]option, int)
 			continue
 		}
 		label, detail := e.Title, "Mod · "+id
-		b := paneBinding{Dashboard: id, Path: path}
+		b := c.bindingFor(&e)
 		if version == c.FormSchema {
 			label, detail = e.Name, "Form · "+id
-			b = paneBinding{Form: id, Path: path}
 		}
 		if b == target {
 			selected = len(rows)

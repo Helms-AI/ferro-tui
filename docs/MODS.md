@@ -148,6 +148,8 @@ Run `ferro-tui mod form-capabilities --json` for the supported field types and l
 
 ## Use a form in the Status pane
 
+Try **Replace the Status pane with a status report form**. You can also say **Build a greeting form in Status** or **Create a pull request review workflow in Status**. Review the local preview and press Ctrl+S. After you save, Ferro highlights the new form in **Bind Status**. Press Enter to use it across layouts. Esc keeps the form installed and the current Status pane unchanged.
+
 Ask “Build me a status report form” or “Create a greeting form” to try a working form offline. To pick a name up front, ask “Create a status report form called Daily Brief”. The wizard and Chat share the bundled [Status report](../hosts/terminal/internal/mod/status_report.json) design. Type into the preview and press Ctrl+S to review the save. Esc returns to your draft. Saving registers the form locally without saving your sample answers or changing your Status binding.
 
 To customize a form before saving, press Tab to focus Ask and type “Add a text field called Owner”. The preview adds a field and a matching line in the report. Earlier answers stay in the preview. Use Ctrl+Z to undo or Ctrl+Y to redo the change. Each form supports up to 12 fields.
