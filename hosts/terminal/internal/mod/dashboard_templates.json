@@ -98,6 +98,47 @@
         {"kind": "navigate", "value": "runs.menu"},
         {"kind": "button", "action": "test"}
       ]
+    },
+    {
+      "title": "Project board",
+      "view": [
+        {
+          "kind": "tabs",
+          "children": [
+            {
+              "kind": "group",
+              "label": "Work",
+              "shortcut": "w",
+              "children": [
+                {"kind": "metric", "binding": "git.branch"},
+                {"kind": "navigate", "value": "workflows.saved"}
+              ]
+            },
+            {
+              "kind": "group",
+              "label": "Agents",
+              "shortcut": "a",
+              "children": [
+                {"kind": "metric", "binding": "agents.activity"},
+                {"kind": "navigate", "value": "agents.status"},
+                {"kind": "navigate", "value": "agents.ask"}
+              ]
+            },
+            {
+              "kind": "group",
+              "label": "Checks",
+              "shortcut": "c",
+              "children": [
+                {"kind": "metric", "binding": "run.test"},
+                {"kind": "metric", "binding": "run.check"},
+                {"kind": "metric", "binding": "run.build"},
+                {"kind": "navigate", "value": "runs.menu"},
+                {"kind": "button", "action": "test"}
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }
