@@ -8,9 +8,15 @@ func (w *workspace) repairCandidates(source *mod.Entry, broken linkedMod) []libr
 		return nil
 	}
 	excluded := map[string]bool{source.ID: true, broken.id: true}
-	for _, dest := range mod.DashboardDestinations(source.Manifest) {
-		if link, ok := linkedDestination(mod.DestinationID(dest)); ok && link.dashboard == broken.dashboard {
-			excluded[link.id] = true
+	if broken.metrics {
+		for id := range source.Manifest.MetricReferences() {
+			excluded[id] = true
+		}
+	} else {
+		for _, dest := range mod.DashboardDestinations(source.Manifest) {
+			if link, ok := linkedDestination(mod.DestinationID(dest)); ok && link.dashboard == broken.dashboard {
+				excluded[link.id] = true
+			}
 		}
 	}
 	var refs []libraryRef
@@ -19,7 +25,9 @@ func (w *workspace) repairCandidates(source *mod.Entry, broken linkedMod) []libr
 		if excluded[e.ID] {
 			continue
 		}
-		if target, _ := w.resolveLink(linkedMod{id: e.ID, dashboard: broken.dashboard}); target == e {
+		candidate := broken
+		candidate.id = e.ID
+		if target, _ := w.repairTarget(source.ID, candidate); target == e {
 			refs = append(refs, libraryRef{name: e.Name, id: e.ID, path: e.Path, digest: e.Digest})
 		}
 	}

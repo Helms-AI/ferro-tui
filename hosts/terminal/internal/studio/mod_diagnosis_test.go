@@ -69,3 +69,26 @@ func TestModDiagnosis(t *testing.T) {
 		})
 	}
 }
+
+func TestSharedMetricDiagnosis(t *testing.T) {
+	for name, want := range map[string][]string{
+		"mixed": {"Dashboard links", "empty · Ready", "Shared metrics", "empty · No metrics", "missing · Missing", "pulse · Ready"},
+		"pulse": {"Shared metrics", "pulse · Self reference"},
+	} {
+		w := sharedMetricHealthFixture(t)
+		w.draft.set("Diagnose Mod " + name)
+		w.submit()
+		s := composerScreen(t, 80, 32)
+		w.paint(s)
+		got := screenText(s)
+		if w.menu != diagnosisMenu || w.confirm != nil || w.busy != "" || len(w.history) > 0 || strings.Contains(strings.ToLower(got), "private") {
+			t.Fatal("expected private local diagnosis", w.menu, got)
+		}
+		for _, field := range want {
+			if strings.Count(got, field) != 1 {
+				t.Errorf("expected %q once: %s", field, got)
+				break
+			}
+		}
+	}
+}

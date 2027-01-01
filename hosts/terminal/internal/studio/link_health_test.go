@@ -62,3 +62,52 @@ func TestDashboardsNeedingRepair(t *testing.T) {
 		t.Fatalf("stale issues after catalog refresh: %v", got)
 	}
 }
+
+func sharedMetricHealthFixture(t *testing.T) *workspace {
+	t.Helper()
+	w := fixture(t)
+	w.agents = nil
+	w.layout, w.focus = node{Pane: "chat"}, 0
+	board := func(id string, nodes ...mod.Component) mod.Entry {
+		t.Helper()
+		m, err := mod.Dashboard("Private design", []mod.Component{{Kind: "group", Children: nodes}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		m.ID, m.Name = id, id
+		return mod.Entry{Manifest: m, Path: "private/" + id, Digest: "digest-" + id}
+	}
+	ref := func(id string) mod.Component { return mod.Component{Kind: "metrics", Value: "dashboard:" + id} }
+	metric := mod.Component{Kind: "metric", Binding: "run.test", Label: "private test"}
+	link := mod.Component{Kind: "navigate", Value: "dashboard:empty"}
+	w.mods.entries = []mod.Entry{
+		board("empty", mod.Component{Kind: "text", Value: "private data"}),
+		board("before", ref("pulse"), link),
+		board("pulse", metric, ref("pulse")),
+		board("after", ref("pulse")),
+		board("second", metric, ref("second")),
+		board("other", ref("second")),
+		board("mixed", link, ref("empty"), ref("missing"), ref("pulse"), ref("empty")),
+		board("missing-only", ref("missing")),
+		board("both", ref("missing"), mod.Component{Kind: "navigate", Value: "dashboard:missing"}),
+	}
+	return w
+}
+
+func TestSharedMetricHealth(t *testing.T) {
+	w := sharedMetricHealthFixture(t)
+	var ids []string
+	for _, issue := range w.dashboardsNeedingRepair() {
+		ids = append(ids, issue.id)
+	}
+	if !slices.Equal(ids, []string{"pulse", "second", "mixed", "missing-only", "both"}) {
+		t.Fatalf("wrong order or cached self reference: %v", ids)
+	}
+	w.mods.entries[0].View = []mod.Component{{Kind: "metric", Binding: "run.test"}}
+	w.mods.entries[6].View = []mod.Component{{Kind: "metrics", Value: "dashboard:empty"}}
+	for _, issue := range w.dashboardsNeedingRepair() {
+		if issue.id == "mixed" {
+			t.Fatal("stale issue after source gained metrics")
+		}
+	}
+}

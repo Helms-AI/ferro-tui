@@ -447,3 +447,5 @@ Change the metrics in Pulse and the next successful catalog scan updates every o
 To make this connection in Chat, say **Edit dashboard Summary: Add live metrics from dashboard Pulse**. Use the registered name or ID of a dashboard with direct metrics. On tabbed dashboards, the reference goes in the first tab. The local preview shows the source ID. Ctrl+S opens the revision review.
 
 In the editor, **Remove live metrics from dashboard pulse** works by exact ID even if Pulse is gone. If the reference is the only item in its group, add another item first. Undo with Ctrl+Z.
+
+**Which dashboards have broken links?** also checks metric sources. Open an affected dashboard’s status and look under **Shared metrics**. Press **r**, choose the metric source, then select an available dashboard with direct metrics. Enter previews the replacement. Ctrl+Z restores the old reference. Navigation links to the same ID stay unchanged.

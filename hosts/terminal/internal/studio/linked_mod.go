@@ -11,6 +11,7 @@ var (
 type linkedMod struct {
 	id        string
 	dashboard bool
+	metrics   bool
 }
 
 func linkedDestination(dest mod.DestinationID) (linkedMod, bool) {
@@ -22,6 +23,9 @@ func linkedDestination(dest mod.DestinationID) (linkedMod, bool) {
 }
 
 func (link linkedMod) label() string {
+	if link.metrics {
+		return "Shared metrics"
+	}
 	if link.dashboard {
 		return "Dashboard"
 	}
