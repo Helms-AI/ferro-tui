@@ -14,6 +14,8 @@ import (
 type dashboardView struct {
 	owner                 string
 	taskTitle             string
+	taskDigest            string
+	counts                mod.TaskCounts
 	links                 map[linkedMod]libraryRef
 	collapsed             bool
 	tabs                  map[string]int
@@ -51,6 +53,18 @@ func (d *dashboardView) draw(w *workspace, p painter, r rect, e *mod.Entry, focu
 	}
 	if d.tabs == nil {
 		d.tabs = make(map[string]int)
+	}
+	// Read the complete saved board once per revision, even when the
+	// Tasks table and its status links are on different tabs.
+	if !preview && (e.Digest == "" || d.taskDigest != e.Digest) {
+		d.taskDigest = e.Digest
+		d.counts = mod.TaskCounts{}
+		for id := range e.NavigationLinks() {
+			if _, ok := mod.TaskDestination(id); ok {
+				d.counts = e.Manifest.TaskCounts()
+				break
+			}
+		}
 	}
 	d.owner = e.ID
 	d.total = d.layout(w, p, e.View, "", 0, 0, r.w-1, false, preview)
@@ -199,7 +213,8 @@ func (d *dashboardView) layout(w *workspace, p painter, items []mod.Component, p
 				break
 			}
 			action := "Open " + label
-			if scope, ok := mod.TaskDestination(mod.DestinationID(c.Value)); ok && scope != "" {
+			scope, taskLink := mod.TaskDestination(mod.DestinationID(c.Value))
+			if taskLink && scope != "" {
 				action = "Show " + strings.ToLower(label)
 			}
 			if preview {
@@ -215,6 +230,11 @@ func (d *dashboardView) layout(w *workspace, p painter, items []mod.Component, p
 			}
 			if width("↵ "+action) < size {
 				label = action
+			}
+			if count, available := d.counts.Count(scope); taskLink && available {
+				if full := action + " · " + strconv.Itoa(count); width("↵ "+full) < size {
+					label = full
+				}
 			}
 			row("↵ "+label, p.Text, true)
 			link := &d.cells[len(d.cells)-1]
