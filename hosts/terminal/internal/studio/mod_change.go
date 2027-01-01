@@ -125,6 +125,18 @@ func designSummary(before, after mod.Manifest) string {
 			}
 		}
 	}
+	if old.totals["metrics"]+next.totals["metrics"] > 0 {
+		from, to := reviewMetricSources(before.View), reviewMetricSources(after.View)
+		if !slices.Equal(from, to) {
+			if len(from) == 0 {
+				from = []string{"none"}
+			}
+			if len(to) == 0 {
+				to = []string{"none"}
+			}
+			parts = append(parts, "Shared metrics · "+strings.Join(from, ", ")+" → "+strings.Join(to, ", "))
+		}
+	}
 	if old.totals["navigate"]+next.totals["navigate"] > 0 {
 		for _, id := range mod.DashboardDestinations(before, after) {
 			key := "link:" + id

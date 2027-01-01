@@ -38,10 +38,6 @@ func (d *Draft) AddSearchableTable(t TableSnapshot) error {
 	if linked {
 		additions = additions[1:]
 	}
-	view := &m.View
-	if len(m.View) == 1 && m.View[0].Kind == dashboardTabs {
-		view = &m.View[0].Children[0].Children
-	}
-	*view = append(*view, additions...)
+	m.appendDashboardContent(additions...)
 	return d.Push(m)
 }
