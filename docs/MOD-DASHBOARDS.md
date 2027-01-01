@@ -116,6 +116,8 @@ List and table cells are single-line strings up to 160 bytes each.
 
 To combine dashboards into tabs, start with **Build a Git dashboard**, press Tab to focus Ask, then say **Add Agent monitor as a tab**. The original view becomes the first tab. The preview selects the new tab. You can also say **Add saved dashboard Quality as a tab** or **Add pack template "QA" as a tab** while editing an imported pack. Each edit copies the design into this draft. Changes to the source stay separate. Ctrl+Z undoes the whole addition.
 
+In the builder, say **Set shortcut g for tab Git dashboard** or **Clear shortcut for this tab**. Use one lowercase letter that no other tab uses, including nested tabs. Press Tab to focus the preview and try the new letter. Press Ctrl+Z to undo.
+
 With a single top-level tab bar, say **Move tab Agent monitor first** or **Move this tab left** in the builder. You can also move right or last. The preview follows the moved tab and its shortcut. To change the default tab of a saved dashboard, ask **Edit dashboard Git dashboard: Move tab Test monitor first** and review the change with Ctrl+S.
 
 To add a component to a specific tab, say **Add the file count to this tab** after selecting it in the preview. You can name a tab directly with **Add a build button to tab Checks** or **Add a link to workflow brief to tab Agent monitor**. The preview switches to the edited tab. These edits reject duplicate controls anywhere in the dashboard.
