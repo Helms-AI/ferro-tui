@@ -20,11 +20,16 @@ func (w *workspace) formFooter(cols int) string {
 		parts = []string{"↑↓ Move", "←→ Change", action}
 	}
 	parts = append(parts, "Ctrl+E Edit")
-	if cols >= 108 && !w.prefs.Panes["chat"].active() && strings.TrimSpace(f.result) != "" && f.staleResult(w.runs.revision) == "" {
+	ready := strings.TrimSpace(f.result) != "" && f.staleResult(w.runs.revision) == ""
+	if cols >= 108 && !w.prefs.Panes["chat"].active() && ready {
 		parts = append(parts, "Ctrl+G Stage result")
 	}
 	if cols >= 72 && w.canAskAgents() {
-		parts = append(parts, "Ctrl+K Ask")
+		if ready && e.ReviewQuestion != "" && len(w.agents) > 0 && cols >= 80 {
+			parts = append(parts, "Ctrl+P → Review workflow")
+		} else {
+			parts = append(parts, "Ctrl+K Ask")
+		}
 	}
 	if cols >= 108 {
 		parts = append(parts, "F9 Mods")
