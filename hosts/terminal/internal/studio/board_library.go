@@ -3,6 +3,8 @@ package studio
 import (
 	"regexp"
 	"strings"
+
+	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
 )
 
 const projectBoardsMenu = "Project boards"
@@ -17,7 +19,11 @@ func (w *workspace) browseProjectBoards(text string) bool {
 	if w.menu != "" || w.active().Pane != "chat" || w.binding(w.active()).active() || !w.canPreviewTemplate() {
 		return true
 	}
-	scope := taskScopeFor(match[1])
+	w.showProjectBoards(taskScopeFor(match[1]))
+	return true
+}
+
+func (w *workspace) showProjectBoards(scope mod.TaskScope) {
 	draft := w.draft.text()
 	w.menuAt(projectBoardsMenu)
 	w.mods.taskTarget.scope = scope
@@ -40,7 +46,16 @@ func (w *workspace) browseProjectBoards(text string) bool {
 			w.notice = "Board changed · Reopen project boards"
 			return
 		}
-		w.openTaskList(e, true, scope)
+		query := w.query.text()
+		w.openTaskList(e, true, scope, &query)
 	}
-	return true
+}
+
+func (w *workspace) returnToProjectBoards(s taskSelection) {
+	if !w.taskOriginCurrent(s) || w.draft.text() != s.draft || !w.canPreviewTemplate() {
+		w.dismissMenuTo("")
+		return
+	}
+	w.showProjectBoards(s.scope)
+	w.restoreLibrarySelection(*s.boardQuery, s.board)
 }

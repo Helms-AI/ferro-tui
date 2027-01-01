@@ -372,7 +372,7 @@ The branch is read at startup and on refresh. Press Ctrl+L in the workspace afte
 
 ### Find and update a task
 
-Ask **Show project boards** or choose **Saved boards** in Mod commands. Search available boards by name or ID. **Show open tasks** lists boards with unfinished work. You can also ask for active, pending or completed tasks. Press Enter to open the selected list.
+Ask **Show project boards** or choose **Saved boards** in Mod commands. Search available boards by name or ID. **Show open tasks** lists boards with unfinished work. You can also ask for active, pending or completed tasks. Press Enter to open the selected list. Esc returns to the same board search and refreshes availability. From Ask agents, press Esc once to return to the filtered tasks and again to return to the boards.
 
 Type **Show tasks on Project board** in Chat. Substitute your saved dashboard name. Filter by title or status, press Enter and choose a change. Back to tasks keeps the filter. Review the preview and use Ctrl+S to review saving. If the board changed, reopen the list. No provider is needed.
 

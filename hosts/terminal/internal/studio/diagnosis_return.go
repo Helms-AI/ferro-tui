@@ -1,8 +1,6 @@
 package studio
 
 import (
-	"slices"
-
 	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
 )
 
@@ -41,14 +39,6 @@ func (w *workspace) restoreDiagnosisReturn(back *diagnosisReturn) bool {
 	default:
 		return false
 	}
-	w.query.set(back.query)
-	if slices.Contains(w.mods.library, back.selected) {
-		for i, row := range w.libraryResults() {
-			if row.detail == back.selected.id {
-				w.choice = i
-				break
-			}
-		}
-	}
+	w.restoreLibrarySelection(back.query, back.selected)
 	return true
 }
