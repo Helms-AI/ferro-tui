@@ -83,10 +83,25 @@ func (b paneBinding) description() string {
 	return "Built-in"
 }
 
+func (w *workspace) bindingLabel(id string) string {
+	b := w.prefs.Panes[id]
+	if b.Disabled || !b.active() {
+		return b.description()
+	}
+	n := node{Pane: id}
+	if e := w.boundDashboard(&n); e != nil {
+		return e.Title
+	}
+	if e := w.boundForm(&n); e != nil {
+		return e.Name
+	}
+	return "Unavailable"
+}
+
 func (w *workspace) bindingOptions() []option {
 	var rows []option
 	for _, c := range builtins {
-		rows = append(rows, option{c.Label, w.prefs.Panes[c.ID].description(), func() {
+		rows = append(rows, option{c.Label, w.bindingLabel(c.ID), func() {
 			w.openPaneChoices(c, paneBinding{})
 		}})
 	}
