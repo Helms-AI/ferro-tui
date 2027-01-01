@@ -16,6 +16,8 @@ Every split has two children and a ratio from 15 to 85 percent. A layout may con
 
 Ask **Move Chat below Status** or **Move Chat to the right of Output**. Choose a single visible Project, Source, Tools, Review, Output or Status pane. Diagnostics refers to Output. The preview highlights the requested pane. Enter places Chat, Esc keeps your draft and **Undo the last Chat move** restores the previous split if the layout is unchanged.
 
+Try **Move Chat to the right and put diagnostics underneath it**. Enter places Chat above the built-in Output pane, reusing it if present. Ferro keeps the other panes together on the left. You can also request the left side. The layout needs at least one other pane, enough space to display everything and at most one Output pane. A replacement for Output stays in place and blocks this move. Undo restores the original panes and their positions.
+
 Preferences live in `$XDG_CONFIG_HOME/ferro-tui/settings.json` or `~/.config/ferro-tui/settings.json`. They include saved layout definitions, agent selection, model preferences, edit policy and theme. A saved generated panel can include text from a model response. Review that text before saving. The settings file excludes prompts and chat history.
 
 ## Compare files and follow errors
