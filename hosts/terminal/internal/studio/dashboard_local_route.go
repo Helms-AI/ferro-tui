@@ -11,6 +11,9 @@ func (w *workspace) localDashboardRequest(text string) bool {
 	if _, matched, _ := parseChecklistBoard(text); matched {
 		return true
 	}
+	if _, _, matched, _ := parseTableAppend(text); matched {
+		return true
+	}
 	if _, matched, _ := parseReplyTable(text); matched {
 		return true
 	}
