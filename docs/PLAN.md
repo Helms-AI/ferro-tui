@@ -43,6 +43,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Contextual revisions](MOD-DASHBOARDS.md#edit-the-dashboard-in-front-of-you) | Saved Mod identity and visible pane bindings | Edit a focused dashboard by verified identity and preserve its pane after approval |
 | [Local dashboard templates](MOD-DASHBOARDS.md#start-with-a-local-template) | Dashboard contract and draft history | Preview, review and register a fresh declarative template offline |
 | Extend a saved board from a reply table | Reply picker and verified board revision | Add one named searchable table, undo the insertion and review the exact change before saving. |
+| Curate tasks across searches | Scoped board positions and reviewed agent context | Mark nonadjacent tasks for a handoff or a comparison. Revalidate the exact subset and restore marks on cancellation. |
 | Restore the active appended tab on redo | Bounded draft history | Restore the selected appended tab, respect a prior switch and rebuild all hit targets on paint. |
 | Compose templates from an open pack | Ordered title snapshot and draft history | Search local designs, insert a section or tab, undo the change and keep editing without reopening the file. |
 | Inspect a template before preview | Validated design snapshot and local dependency review | Tab shows actions, metrics and missing references. Esc restores the filtered picker and the original in-memory design. |

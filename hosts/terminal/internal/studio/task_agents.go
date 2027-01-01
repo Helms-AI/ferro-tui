@@ -8,12 +8,12 @@ func (w *workspace) askAboutSelection(s taskSelection, filter string, choice int
 
 func (w *workspace) askAboutTaskView() {
 	s := w.mods.taskTarget
-	if len(w.options()) == 0 {
+	if s.marks == 0 && len(w.options()) == 0 {
 		w.notice = "No matching tasks"
 		return
 	}
 	filter := w.query.text()
-	w.stageTaskComparison(taskReturn{target: s, filter: filter, choice: w.choice}, func() (questionSnapshot, error) { return w.taskViewSource(s.board.id, s.scope, filter) })
+	w.stageTaskComparison(taskReturn{target: s, filter: filter, choice: w.choice}, func() (questionSnapshot, error) { return w.selectedTaskSource(s.board.id, s.query(filter)) })
 }
 
 func (w *workspace) stageTaskComparison(back taskReturn, capture func() (questionSnapshot, error)) {

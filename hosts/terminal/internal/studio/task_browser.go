@@ -10,6 +10,7 @@ const taskListMenu = "Project tasks"
 const taskActionsMenu = "Task actions"
 
 type taskSelection struct {
+	marks      mod.TaskMarks
 	boardQuery *string // nil when opened directly, empty for an unfiltered picker
 	boundPane  string
 	scope      mod.TaskScope
@@ -73,6 +74,7 @@ func (w *workspace) openTaskList(e *mod.Entry, fromChat bool, scope mod.TaskScop
 		selection.row = row
 		rows[i] = option{row.Title, row.Status, func() {
 			if w.menu == taskListMenu && i < len(w.mods.formChoices) && &w.mods.formChoices[i] == &rows[i] {
+				selection.marks = w.mods.taskTarget.marks
 				w.chooseTask(selection)
 			}
 		}}

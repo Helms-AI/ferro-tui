@@ -95,7 +95,7 @@ func (w *workspace) currentQuestionSource(f comparisonForm) bool {
 		return w.currentComponent(*f.source)
 	}
 	if f.source.taskView {
-		current, err := w.taskViewSource(f.source.id, f.source.scope, f.source.filter)
+		current, err := w.selectedTaskSource(f.source.id, mod.TaskQuery{Scope: f.source.scope, Filter: f.source.filter, Marked: f.source.marks})
 		if err != nil || current != *f.source {
 			w.notice = "Dashboard changed · Review matching tasks again"
 			return false

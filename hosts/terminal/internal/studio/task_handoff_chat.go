@@ -70,7 +70,7 @@ func (w *workspace) buildTaskHandoff(text string) bool {
 
 func (w *workspace) handoffTaskView() {
 	target := w.mods.taskTarget
-	if len(w.options()) == 0 {
+	if target.marks == 0 && len(w.options()) == 0 {
 		w.notice = "No matching tasks · Check the filter"
 		return
 	}
@@ -82,7 +82,7 @@ func (w *workspace) handoffTaskView() {
 	if board == nil {
 		return
 	}
-	form, err := board.Manifest.TaskViewHandoff(mod.TaskQuery{Scope: target.scope, Filter: w.query.text()})
+	form, err := board.Manifest.TaskViewHandoff(target.query(w.query.text()))
 	if err != nil {
 		w.notice = err.Error()
 		return

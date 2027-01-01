@@ -3,17 +3,39 @@ package mod
 import (
 	"bytes"
 	"errors"
+	"math/bits"
 	"slices"
 	"strings"
 	"unicode"
 	"unicode/utf8"
 )
 
-// TaskQuery selects saved tasks by status and a literal, case-insensitive
-// substring of the title and status. An empty scope includes every status.
+// TaskMarks tracks zero-based positions in saved status order before text filtering.
+type TaskMarks uint32
+
+// Toggle returns updated marks, ignoring indices outside the task table.
+func (m TaskMarks) Toggle(index int) TaskMarks {
+	if index < 0 || index >= dashboardMaxRows {
+		return m
+	}
+	return m ^ (1 << index)
+}
+
+// Contains reports whether the scoped row is marked.
+func (m TaskMarks) Contains(index int) bool {
+	return index >= 0 && index < dashboardMaxRows && m&(1<<index) != 0
+}
+
+// Count returns the number of marked rows.
+func (m TaskMarks) Count() int { return bits.OnesCount32(uint32(m)) }
+
+// TaskQuery selects saved tasks by status and either marked positions or a
+// literal, case-insensitive substring of the title and status. An empty scope
+// includes every status.
 type TaskQuery struct {
 	Scope  TaskScope
 	Filter string
+	Marked TaskMarks
 }
 
 // QueryTasks validates the entire board and returns matches in saved order.
@@ -26,6 +48,26 @@ func (m Manifest) QueryTasks(q TaskQuery) ([]TaskSnapshot, error) {
 	tasks, err := m.DashboardTasks()
 	if err != nil {
 		return nil, err
+	}
+	if q.Marked != 0 {
+		if q.Filter != "" {
+			return nil, errors.New("Choose marked tasks or a search filter")
+		}
+		selected := make([]TaskSnapshot, 0, q.Marked.Count())
+		index := 0
+		for _, task := range tasks {
+			if !slices.Contains(statuses, task.Status) {
+				continue
+			}
+			if q.Marked.Contains(index) {
+				selected = append(selected, task)
+			}
+			index++
+		}
+		if len(selected) != q.Marked.Count() {
+			return nil, errors.New("Marked tasks changed · select them again")
+		}
+		return selected, nil
 	}
 	filter := []byte(strings.ToLower(q.Filter))
 	row := make([]byte, 0, 128)
