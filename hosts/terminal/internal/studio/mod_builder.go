@@ -380,6 +380,20 @@ func (w *workspace) localDashboardEdit(text string) (bool, error) {
 	return false, nil
 }
 
+func (w *workspace) applyDraftEdit(instruction string) bool {
+	b := &w.mods.builder
+	if matched, err := w.localDraftEdit(instruction); matched {
+		if err != nil {
+			w.notice = err.Error()
+			return true
+		}
+		next, _ := b.history.Current()
+		b.recordRevision(next)
+		return true
+	}
+	return false
+}
+
 // Recognize only complete local instructions. These never leave the host.
 func (w *workspace) localBuilderAction() bool {
 	b := &w.mods.builder
@@ -403,13 +417,7 @@ func (w *workspace) localBuilderAction() bool {
 	if b.history.Revision() == 0 {
 		return false
 	}
-	if matched, err := w.localDraftEdit(instruction); matched {
-		if err != nil {
-			w.notice = err.Error()
-			return true
-		}
-		next, _ := b.history.Current()
-		b.recordRevision(next)
+	if w.applyDraftEdit(instruction) {
 		return true
 	}
 	text := strings.TrimSuffix(strings.TrimSpace(instruction), ".")
