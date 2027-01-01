@@ -42,6 +42,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Dashboard discovery](MOD-DASHBOARDS.md) | Versioned dashboard contract | Search examples offline and edit one in Chat before provider review |
 | [Contextual revisions](MOD-DASHBOARDS.md#edit-the-dashboard-in-front-of-you) | Saved Mod identity and visible pane bindings | Edit a focused dashboard by verified identity and preserve its pane after approval |
 | [Local dashboard templates](MOD-DASHBOARDS.md#start-with-a-local-template) | Dashboard contract and draft history | Preview, review and register a fresh declarative template offline |
+| Provider binding recovery in Chat | Registration, provider selection and existing repair review | Confirm replacement of only the observed binding. Reject stale files and provider switches. |
 | Direct dashboard edits | Catalog identity, Chat routing and undoable local changes | Open a known dashboard by name or ID, stage compound requests and review before writing |
 | Named dashboard saves | Local review wizard, catalog and section composition | Save two copies of a template with distinct titles, combine them and reject self-import |
 | Compact dashboard request | Local two-column groups and draft history | Preserve sections, actions and undo while stacking pairs in narrow previews |

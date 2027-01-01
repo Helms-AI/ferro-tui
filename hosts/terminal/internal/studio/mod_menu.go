@@ -221,7 +221,7 @@ func (w *workspace) modActions() []option {
 				continue
 			}
 			add("Repair "+provider, "Modified binding", func() {
-				w.ask(fmt.Sprintf("Replace the modified %s binding for %q?\n\n%s\n\nFerro will rebuild this file from the registered Mod. Local edits to this binding will be lost.", provider, e.Name, b.Path), func() { w.modChanged(e.RepairBinding(b.Provider)) })
+				w.ask(bindingReview(*e, b), func() { w.modChanged(e.RepairBinding(b.Provider)) })
 			})
 		}
 	}

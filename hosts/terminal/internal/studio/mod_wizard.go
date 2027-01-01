@@ -31,6 +31,9 @@ type modWizard struct {
 }
 
 func (w *workspace) modChat(text string) bool {
+	if w.repairModRequest(text) {
+		return true
+	}
 	if w.editDashboardFromChat(text) {
 		return true
 	}
