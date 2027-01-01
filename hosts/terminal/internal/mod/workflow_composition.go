@@ -2,6 +2,7 @@ package mod
 
 import (
 	"errors"
+	"slices"
 	"strings"
 )
 
@@ -26,7 +27,7 @@ func ComposeWorkflows(req WorkflowComposition) (Draft, error) {
 	}
 	var history Draft
 	for i, source := range req.Templates {
-		if err := combined.appendWorkflow(source, req.Templates[:i]); err != nil {
+		if err := combined.appendWorkflow(source, req.Templates[:i], false); err != nil {
 			return Draft{}, &CompositionSourceError{Index: i, Err: err}
 		}
 		if i == 0 {
@@ -45,7 +46,11 @@ func ComposeWorkflows(req WorkflowComposition) (Draft, error) {
 	return history, nil
 }
 
-func (m *Manifest) appendWorkflow(source Manifest, prior []Manifest) error {
+func sameWorkflowField(a, b Field) bool {
+	return a.ID == b.ID && a.Label == b.Label && a.Kind == b.Kind && slices.Equal(a.Options, b.Options)
+}
+
+func (m *Manifest) appendWorkflow(source Manifest, prior []Manifest, share bool) error {
 	var preview Draft
 	if !renderOnlyForm(source) || preview.Push(source) != nil {
 		return errors.New("Choose a valid render-only workflow preview")
@@ -58,17 +63,30 @@ func (m *Manifest) appendWorkflow(source Manifest, prior []Manifest) error {
 			return errors.New("Workflow titles must be unique")
 		}
 	}
-	if len(m.Fields)+len(source.Fields) > formMaxFields {
-		return errors.New("Too many fields · remove fields before combining workflows")
-	}
+	shared := false
 	for _, field := range source.Fields {
+		matched := false
 		for _, existing := range m.Fields {
-			if field.ID == existing.ID || strings.EqualFold(strings.TrimSpace(field.Label), strings.TrimSpace(existing.Label)) {
+			if field.ID != existing.ID && !strings.EqualFold(strings.TrimSpace(field.Label), strings.TrimSpace(existing.Label)) {
+				continue
+			}
+			if !share || matched || !sameWorkflowField(field, existing) {
 				return errors.New("Field label or ID already in use")
 			}
+			matched = true
+		}
+		if matched {
+			shared = true
+			continue
+		}
+		if len(m.Fields) >= formMaxFields {
+			return errors.New("Too many fields · remove fields before combining workflows")
 		}
 		field.Default = ""
 		m.Fields = append(m.Fields, field)
+	}
+	if share && !shared {
+		return errors.New("No matching fields to share · add a regular workflow step instead")
 	}
 	if len(prior) > 0 {
 		m.Template += "\n\n"
@@ -82,11 +100,21 @@ func (m *Manifest) appendWorkflow(source Manifest, prior []Manifest) error {
 
 // AppendWorkflowStep adds a preview's fields and template without importing its defaults.
 func (d *Draft) AppendWorkflowStep(source Manifest) error {
+	return d.appendWorkflowStep(source, false)
+}
+
+// AppendSharedWorkflowStep reuses matching fields and their original defaults.
+// At least one field must have an identical ID, label, kind and ordered options.
+func (d *Draft) AppendSharedWorkflowStep(source Manifest) error {
+	return d.appendWorkflowStep(source, true)
+}
+
+func (d *Draft) appendWorkflowStep(source Manifest, share bool) error {
 	current, ok := d.Current()
 	if !ok || !renderOnlyForm(current) {
 		return errors.New("Open a workflow preview first")
 	}
-	if err := current.appendWorkflow(source, []Manifest{current}); err != nil {
+	if err := current.appendWorkflow(source, []Manifest{current}, share); err != nil {
 		return err
 	}
 	return d.Push(current)
