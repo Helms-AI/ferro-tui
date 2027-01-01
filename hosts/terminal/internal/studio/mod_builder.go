@@ -49,6 +49,7 @@ const (
 )
 
 type modBuilder struct {
+	repairs       *draftRepairView
 	reviewPane    string
 	comparedLabel string
 	comparison    designComparison
@@ -246,6 +247,10 @@ func (b *modBuilder) showRevision(request string, next mod.Manifest) {
 func (w *workspace) builderKey(k *tcell.EventKey) {
 	b := &w.mods.builder
 	key := k.Key()
+	if b.repairs != nil {
+		w.draftRepairKey(b.repairs, key)
+		return
+	}
 	dashboard := b.focus && b.preview.entry.SchemaVersion == 2
 	if w.pasting {
 		if b.stage != builderChat {
@@ -538,6 +543,10 @@ func (w *workspace) applyDraftEdit(instruction string) bool {
 		return true
 	}
 	if b.preview.entry.SchemaVersion == dashboardSchema {
+		if repairDraftRequest.MatchString(strings.TrimSpace(instruction)) {
+			w.reviewDraftLinks()
+			return true
+		}
 		resolved, err := w.resolveStatusLink(instruction)
 		if err != nil {
 			w.notice = err.Error()
