@@ -248,6 +248,10 @@ func (w *workspace) drawMenu(p painter) {
 		p.line(r, 2, "No paused Mods", p.Text, p.Canvas, true)
 		return
 	}
+	if w.menu == dependenciesMenu && len(w.mods.formChoices) == 0 {
+		p.line(r, 2, "No Mod dependencies", p.Text, p.Canvas, true)
+		return
+	}
 	if w.menu == dashboardUsageMenu && len(w.mods.library) == 0 {
 		p.line(r, 2, "No dashboards found", p.Text, p.Canvas, true)
 		p.line(r, 4, "Available dashboards only", p.Muted, p.Canvas, false)
@@ -387,7 +391,7 @@ func (w *workspace) drawMenu(p painter) {
 	if w.menu == workflowMenu && w.mods.workflow != nil {
 		w.mods.workflow.display.fitVisible(rows, r, w.choice)
 	}
-	if w.menu == planPickerMenu || w.menu == replyTablesMenu || w.menu == tableSearchMenu || w.menu == tableColumnMenu || w.menu == tableValueMenu {
+	if w.menu == dependenciesMenu || w.menu == planPickerMenu || w.menu == replyTablesMenu || w.menu == tableSearchMenu || w.menu == tableColumnMenu || w.menu == tableValueMenu {
 		rows = slices.Clone(rows)
 		start := rangeStart(len(rows), w.choice, r.h)
 		for i := start; i < min(len(rows), start+r.h); i++ {
@@ -620,6 +624,12 @@ func (w *workspace) footer(width int) string {
 	}
 	if w.menu == layoutMapMenu {
 		return "Tab Next  Shift+Tab Prev  Esc Back"
+	}
+	if w.menu == dependenciesMenu {
+		if len(w.options()) == 0 {
+			return "Esc Back"
+		}
+		return "↑↓ Move  Enter Used by  Esc Back"
 	}
 	if w.menu == taskListMenu {
 		if w.mods.taskTarget.marks != 0 || len(w.options()) > 0 {

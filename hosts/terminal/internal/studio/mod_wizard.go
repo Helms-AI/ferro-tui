@@ -32,7 +32,7 @@ type modWizard struct {
 }
 
 func (w *workspace) modChat(text string) bool {
-	if w.browseProjectBoards(text) || w.browseDashboardUsage(text) {
+	if w.browseDependencies(text) || w.browseProjectBoards(text) || w.browseDashboardUsage(text) {
 		return true
 	}
 	if linkHealthRequest(text) {

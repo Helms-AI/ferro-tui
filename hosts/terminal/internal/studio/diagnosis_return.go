@@ -6,9 +6,10 @@ import (
 
 // Keep only the selected identity, never the old menu's catalog or callbacks.
 type diagnosisReturn struct {
-	menu, query string
-	target      mod.DestinationID
-	selected    libraryRef
+	dependencies *dependencyBrowser
+	menu, query  string
+	target       mod.DestinationID
+	selected     libraryRef
 }
 
 func (w *workspace) captureDiagnosisReturn() *diagnosisReturn {
@@ -21,7 +22,7 @@ func (w *workspace) captureDiagnosisReturn() *diagnosisReturn {
 	}
 	for _, ref := range w.mods.library {
 		if ref.id == rows[w.choice].detail {
-			return &diagnosisReturn{menu: w.menu, query: w.query.text(), target: w.mods.usageTarget, selected: ref}
+			return &diagnosisReturn{dependencies: w.mods.dependencies, menu: w.menu, query: w.query.text(), target: w.mods.usageTarget, selected: ref}
 		}
 	}
 	return nil
@@ -36,6 +37,7 @@ func (w *workspace) restoreDiagnosisReturn(back *diagnosisReturn) bool {
 		w.browseBrokenLinks()
 	case dashboardUsageMenu:
 		w.showDashboardUsage(back.target)
+		w.mods.dependencies = back.dependencies
 	default:
 		return false
 	}

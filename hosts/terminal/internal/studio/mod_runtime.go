@@ -29,6 +29,7 @@ type modWorkspace struct {
 	metricMarks                       metricMarks
 	taskDiagnosis                     taskDiagnosis
 	diagnosisBack                     *diagnosisReturn
+	dependencies                      *dependencyBrowser
 	usageTarget                       mod.DestinationID
 	designPageRows                    int
 	repair                            linkRepair

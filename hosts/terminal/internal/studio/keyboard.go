@@ -245,6 +245,8 @@ func (w *workspace) key(k *tcell.EventKey) {
 	}
 	if key == tcell.KeyEscape {
 		switch {
+		case w.menu == dashboardUsageMenu && w.mods.dependencies != nil:
+			w.restoreDependencies(w.mods.dependencies)
 		case w.menu == boardChoiceMenu && w.mods.plans != nil:
 			w.returnToPlans(w.mods.plans)
 		case w.menu == shortcutSlots:
