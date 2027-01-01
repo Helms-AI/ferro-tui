@@ -411,3 +411,7 @@ A schema 2 link such as `{"kind":"navigate","value":"dashboard:project-explorer"
 Ask **Build a dashboard launcher** in Chat. Search by dashboard name or ID and press Tab to mark each destination in the order you want. Clear the filter with Ctrl+U to find the next one. Press Enter to preview the links. With no marks, Enter uses the highlighted dashboard. Ctrl+S opens the save review. If a selected dashboard changes, reopen the picker to review the current versions.
 
 To repair one dashboard reference, ask **Edit dashboard Operations: Replace dashboard link old-gate with project-explorer**. Use the exact old and new IDs. The editor previews one change and keeps the link in its original position. Ctrl+Z undoes the repair. Ctrl+S reviews the update. A link may refer to a Mod you plan to install later, so check **Diagnose Mod Operations** for availability.
+
+### Repair a missing link from Mod status
+
+Ask **Diagnose Mod Operations**. If the dashboard has unresolved links, press **r**. Choose a link, search the compatible saved Mods, and press Enter to preview one replacement. Existing links and the source itself are excluded. If the missing target becomes available again, reopen Mod status. Press Ctrl+Z to undo or Ctrl+S to review saving. A repeated destination needs a unique match before it can be repaired this way.

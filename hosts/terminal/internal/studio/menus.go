@@ -31,6 +31,7 @@ func (w *workspace) menuAt(name string) {
 	if w.menu == "Runs" {
 		w.runs.held = nil
 	}
+	w.mods.repair = linkRepair{}
 	w.mods.templates = nil
 	w.mods.launcher = modLauncher{}
 	w.mods.library = nil
@@ -136,13 +137,13 @@ func (w *workspace) options() []option {
 		rows = w.packOptions()
 	case pausedModsMenu:
 		rows = w.pausedOptions()
-	case launcherMenu, dashboardLauncherMenu, workflowLibrary, dashboardLibrary:
+	case replacementMenu, launcherMenu, dashboardLauncherMenu, workflowLibrary, dashboardLibrary:
 		return w.libraryResults()
 	case dashboardTemplatesMenu:
 		return w.templateOptions()
 	case savedLayoutsMenu:
 		rows = w.layoutChoices()
-	case modGuideMenu, formGuide, workflowMenu, designHistoryMenu, projectFilesMenu, taskListMenu, taskActionsMenu, tableColumnMenu, tableValueMenu, replyTablesMenu:
+	case repairMenu, modGuideMenu, formGuide, workflowMenu, designHistoryMenu, projectFilesMenu, taskListMenu, taskActionsMenu, tableColumnMenu, tableValueMenu, replyTablesMenu:
 		rows = slices.Clone(w.mods.formChoices)
 	case dashboardGuide:
 		return w.dashboardExampleOptions()

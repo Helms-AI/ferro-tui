@@ -23,6 +23,8 @@ func (w *workspace) libraryResults() []option {
 	if search.first != &refs[0] || len(search.rows) != len(refs) || search.menu != w.menu {
 		*search = librarySearch{first: &refs[0], menu: w.menu}
 		switch w.menu {
+		case replacementMenu:
+			search.rows = w.libraryOptions(w.menu, w.previewReplacement)
 		case launcherMenu, dashboardLauncherMenu:
 			search.rows = w.libraryOptions(w.menu, w.previewLauncher)
 		case workflowLibrary:

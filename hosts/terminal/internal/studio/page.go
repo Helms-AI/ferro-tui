@@ -420,6 +420,12 @@ func (w *workspace) footer(width int) string {
 		if w.diagnosisSource() == nil {
 			return "Esc Back"
 		}
+		if len(w.missingLinks()) > 0 {
+			if width < 52 {
+				return "r Repair  Enter Manage  Esc Back"
+			}
+			return "↑↓ Scroll  r Repair links  Enter Manage  Esc Back"
+		}
 		return "↑↓ Scroll  Enter Manage  Esc Back"
 	}
 	if w.menu == tableRecordMenu {
@@ -488,6 +494,9 @@ func (w *workspace) footer(width int) string {
 	if w.libraryMenu() {
 		if !w.libraryMatch() {
 			return "Esc Back"
+		}
+		if w.menu == replacementMenu {
+			return "Enter Preview  Esc Back"
 		}
 		if w.choosingLauncher() {
 			return "Tab Mark  Enter Preview  Esc Back"
