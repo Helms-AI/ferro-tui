@@ -115,6 +115,12 @@ func (w *workspace) includeMods(rows []option) []option {
 		}
 	}
 	if w.menu == "Mods" {
+		counts := make(map[mod.OpenKey]int)
+		for _, e := range w.mods.entries {
+			if e.OpenKey.Valid() && canRevise(e) {
+				counts[e.OpenKey]++
+			}
+		}
 		for _, e := range w.mods.entries {
 			name, detail := e.Name, e.Menu
 			if name == "" {
@@ -128,6 +134,13 @@ func (w *workspace) includeMods(rows []option) []option {
 				detail = agentLabel(e.Bindings[i].Provider) + " paused"
 			} else if e.ChatEnabled {
 				detail = "Chat enabled"
+			}
+			if e.OpenKey.Valid() && canRevise(e) {
+				cue := "Alt+" + string(e.OpenKey)
+				if counts[e.OpenKey] > 1 {
+					cue += " conflict"
+				}
+				detail = cue + " · " + detail
 			}
 			add("Manage "+name, detail, func() { w.mods.path = e.Path; w.menuAt(modDetailMenu) })
 		}
@@ -306,4 +319,30 @@ func (w *workspace) keepModChoice() func() {
 		}
 		w.mods.reselect = true
 	}
+}
+
+// Resolve on the key press, never by the displayed row number. A conflict
+// remains a conflict across provider switches, even if one route is offline.
+func (w *workspace) openModKey(key mod.OpenKey) {
+	var target *mod.Entry
+	for i := range w.mods.entries {
+		e := &w.mods.entries[i]
+		if e.OpenKey != key || !canRevise(*e) {
+			continue
+		}
+		if target != nil {
+			w.notice = "Shortcut conflict · Change one Mod’s open_key"
+			return
+		}
+		target = e
+	}
+	if target == nil {
+		w.notice = "No Mod assigned to Alt+" + string(key)
+		return
+	}
+	if w.bindingEntry(target.ID, target.Path, target.SchemaVersion) != target || !target.Current() {
+		w.notice = "Mod unavailable · Rescan or check the selected agent"
+		return
+	}
+	w.openMod(target.ID)
 }

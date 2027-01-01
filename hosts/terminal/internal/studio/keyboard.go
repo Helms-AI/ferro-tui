@@ -1,6 +1,7 @@
 package studio
 
 import (
+	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
 	"github.com/gdamore/tcell/v2"
 	"slices"
 	"strings"
@@ -419,6 +420,13 @@ func (w *workspace) page(key tcell.Key) {
 	}
 }
 func (w *workspace) menuKey(k *tcell.EventKey) {
+	if w.menu == "Mods" && k.Key() == tcell.KeyRune && k.Modifiers() == tcell.ModAlt && !w.pasting {
+		key := mod.OpenKey(string(k.Rune()))
+		if key.Valid() {
+			w.openModKey(key)
+			return
+		}
+	}
 	if w.menu == "Pane bindings" && k.Key() == tcell.KeyTab {
 		w.revealBinding()
 		return

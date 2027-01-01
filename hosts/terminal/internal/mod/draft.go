@@ -21,7 +21,7 @@ func (d *Draft) Push(m Manifest) error {
 	if err := Validate(m); err != nil {
 		return err
 	}
-	if m.ID != "preview" || m.Name != "Preview" || m.Menu != "Mods" || m.Before != "" || m.After != "" {
+	if m.ID != "preview" || m.Name != "Preview" || m.Menu != "Mods" || m.OpenKey != "" || m.Before != "" || m.After != "" {
 		return errors.New("draft identity and menu placement are reserved")
 	}
 	if m.SchemaVersion == formVersion && !renderOnlyForm(m) {
