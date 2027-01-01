@@ -28,7 +28,7 @@ type tabEdit struct {
 	component     mod.Component
 }
 
-func parseTabEdit(instruction string) (tabEdit, bool, error) {
+func (w *workspace) parseTabEdit(instruction string) (tabEdit, bool, error) {
 	if title, next, ok, err := requestedTabRename(instruction); ok {
 		return tabEdit{title: title, rename: next}, true, err
 	}
@@ -37,6 +37,19 @@ func parseTabEdit(instruction string) (tabEdit, bool, error) {
 	}
 	if title, position, ok, err := requestedTabMove(instruction); ok {
 		return tabEdit{title: title, position: position}, true, err
+	}
+	text := strings.TrimSuffix(strings.TrimSpace(instruction), ".")
+	if target := tabComponentTarget.FindStringSubmatchIndex(text); target != nil && metricReferenceStart.MatchString(text) {
+		name, remove, _, err := parseMetricReference(text[:target[0]])
+		title, valid := tabDestinationTitle(text, target)
+		if err != nil || remove || !valid {
+			return tabEdit{}, true, fmt.Errorf("Try “Add live metrics from dashboard Pulse to tab Checks”")
+		}
+		id, err := w.metricReferenceID(name)
+		if err != nil {
+			return tabEdit{}, true, err
+		}
+		return tabEdit{title: title, component: mod.Component{Kind: "metrics", Value: "dashboard:" + id}}, true, nil
 	}
 	title, c, matched, err := requestedTabComponent(instruction)
 	return tabEdit{title: title, component: c}, matched, err
@@ -73,7 +86,7 @@ func (edit tabEdit) summary(label string, index, total int, change string) strin
 
 func (w *workspace) applyTargetedTabEdit(instruction string) bool {
 	b := &w.mods.builder
-	edit, matched, err := parseTabEdit(instruction)
+	edit, matched, err := w.parseTabEdit(instruction)
 	if !matched {
 		return false
 	}

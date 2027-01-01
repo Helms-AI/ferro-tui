@@ -19,18 +19,27 @@ func (w *workspace) editMetricReference(name string, remove bool) error {
 		}
 		return b.history.RemoveMetricReference(source.ID)
 	}
-	source, err := w.verifiedDashboardSource(name)
+	id, err := w.metricReferenceID(name)
 	if err != nil {
 		return err
 	}
+	return b.history.AddMetricReference(id)
+}
+
+func (w *workspace) metricReferenceID(name string) (string, error) {
+	b := &w.mods.builder
+	source, err := w.verifiedDashboardSource(name)
+	if err != nil {
+		return "", err
+	}
 	if w.mods.catalogIndex().duplicatePaths[source.Path] {
-		return errors.New("Multiple Mods share this file · Check F9")
+		return "", errors.New("Multiple Mods share this file · Check F9")
 	}
 	if b.original != nil && (source.ID == b.original.ID || source.Path == b.original.Path) {
-		return errors.New("Choose another dashboard as the source")
+		return "", errors.New("Choose another dashboard as the source")
 	}
 	if len(source.ProjectedMetrics()) == 0 {
-		return errors.New("Choose a dashboard with its own metrics")
+		return "", errors.New("Choose a dashboard with its own metrics")
 	}
-	return b.history.AddMetricReference(source.ID)
+	return source.ID, nil
 }
