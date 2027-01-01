@@ -49,6 +49,7 @@ const (
 )
 
 type modBuilder struct {
+	reviewPane    string
 	comparedLabel string
 	comparison    designComparison
 	sections      mod.DashboardSections

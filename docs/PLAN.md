@@ -43,6 +43,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Contextual revisions](MOD-DASHBOARDS.md#edit-the-dashboard-in-front-of-you) | Saved Mod identity and visible pane bindings | Edit a focused dashboard by verified identity and preserve its pane after approval |
 | [Local dashboard templates](MOD-DASHBOARDS.md#start-with-a-local-template) | Dashboard contract and draft history | Preview, review and register a fresh declarative template offline |
 | Extend a saved board from a reply table | Reply picker and verified board revision | Add one named searchable table, undo the insertion and review the exact change before saving. |
+| Create a replacement in one conversation | Local template and verified registration | Review the new Mod before saving, then review placement separately without adding a duplicate pane. |
 | Replace the project explorer from Chat | Shared pane choices and verified dashboard identity | Stage named replacements for all nine slots and restore the original Project pane with explicit review. |
 | Build a Project explorer | Local starter and shared dashboard guide | Preview the file picker link, live project and Git metrics and Runs link offline. Review before saving. |
 | Open project files from dashboards | Schema 2 navigation and host source picker | Filter indexed Ferro files and open one beside the dashboard without sharing it or replacing Chat. |

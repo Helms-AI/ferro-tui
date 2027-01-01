@@ -35,6 +35,8 @@ If two registered Mods share an ID or file path, a previously selected dashboard
 
 Ask “Use dashboard Pulse in Tools” with the installed Mod name or ID. Ferro highlights the selection locally. Press Enter to apply it across layouts, or Esc to keep your draft. “Show Tools pane choices” and “Restore built-in Tools” both open the picker with the original pane highlighted. Use the pane label from Settings. If you replace Chat itself, you can always return through Settings.
 
+For a new design, ask “Replace the current project explorer with something better”. Customize the local preview, then use Ctrl+S to review the save. After saving, **Bind Project** highlights the new dashboard. Press Enter to use it across layouts, or Esc to keep the saved Mod without changing Project.
+
 After saving a Project explorer, say “Replace the current project explorer with dashboard Project explorer”. Check the highlighted dashboard in **Bind Project** before pressing Enter. To switch back, say “Restore the built-in project explorer” and confirm **Built-in**. The same replacement wording works with other pane labels, for example “Replace the Tools pane with dashboard Pulse”. Changes apply across layouts.
 
 Open **F5 → Pane bindings**, choose a pane and select an installed dashboard. This changes its presentation across layouts. Choose **Built-in** to restore the original view. Only Status also accepts render-only forms.

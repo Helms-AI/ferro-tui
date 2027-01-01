@@ -377,7 +377,9 @@ func (w *workspace) wizardKey(k *tcell.EventKey) {
 			w.notice = err.Error()
 			return
 		}
+		reviewPane := ""
 		if z.fromBuilder {
+			reviewPane = w.mods.builder.reviewPane
 			w.mods.builder = modBuilder{}
 		}
 		w.prefs.ModDirectory = z.folder
@@ -390,6 +392,7 @@ func (w *workspace) wizardKey(k *tcell.EventKey) {
 		}
 		source, _ := json.MarshalIndent(m, "", "  ") // Create validated and serialized the same value.
 		w.reloadSavedMod(m.ID, path, string(source)+"\n")
+		w.mods.reviewPane = reviewPane
 		return
 	}
 	if z.fromBuilder {
@@ -459,6 +462,9 @@ func (w *workspace) drawWizard(p painter, r rect) {
 			kind = "Dashboard"
 		}
 		items := []string{kind + " · " + m.Name, "Menu · " + m.Menu}
+		if slot, ok := contribution(w.mods.builder.reviewPane); z.fromBuilder && ok {
+			items = append(items, "Review "+slot.Label+" binding after save")
+		}
 		if z.placement != 0 {
 			items = append(items, placements[z.placement]+" "+z.neighbor)
 		}

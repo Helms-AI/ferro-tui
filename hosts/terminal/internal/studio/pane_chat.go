@@ -3,6 +3,12 @@ package studio
 // Chat can only stage a reviewed Settings choice. The picker verifies the
 // selected revision again at Enter, even if the catalog has since reloaded.
 func (w *workspace) stagePaneRequest(text string) bool {
+	if isNewExplorerReplacement(text) {
+		if w.previewNamedDashboard("Project explorer") {
+			w.mods.builder.reviewPane = "files"
+		}
+		return true
+	}
 	if paneGuideRequest.MatchString(text) {
 		w.menuAt("Pane bindings")
 		return true
