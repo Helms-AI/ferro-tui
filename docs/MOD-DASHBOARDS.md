@@ -195,3 +195,9 @@ A replacement needs one matching source and an unused target. Nested groups and 
 ## Remove a live metric
 
 In the builder, ask “Remove the Tests metric” or “Remove run.test”. A test button in the same group stays put. Ctrl+Z brings the metric back. If removing it would leave a group, tab or dashboard empty, replace it with another metric first or revise the layout.
+
+## Preview a previous design
+
+After saving a change, ask “Restore dashboard Pulse” in Chat. Ferro opens the last valid design from this session in the builder. The current dashboard stays installed. Press Ctrl+Z to compare with the current design, then Ctrl+Y to return to the previous one.
+
+Press Ctrl+S to review the changes and confirm to apply them. Saving keeps the current Mod ID, name and menu placement and clears Chat permission. This restores the view and title only. For a full file restore, use Manage Mod in F9. Session history does not survive a restart.
