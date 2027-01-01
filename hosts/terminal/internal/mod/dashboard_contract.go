@@ -7,20 +7,21 @@ const (
 	dashboardDepth   = 6
 	dashboardSize    = 64
 
-	dashboardGroup  = "group"
-	dashboardTabs   = "tabs"
-	dashboardText   = "text"
-	dashboardMetric = "metric"
-	dashboardList   = "list"
-	dashboardTable  = "table"
-	dashboardButton = "button"
+	dashboardGroup    = "group"
+	dashboardTabs     = "tabs"
+	dashboardText     = "text"
+	dashboardMetric   = "metric"
+	dashboardList     = "list"
+	dashboardTable    = "table"
+	dashboardButton   = "button"
+	dashboardNavigate = "navigate"
 
 	dashboardCheck = "check"
 	dashboardTest  = "test"
 	dashboardBuild = "build"
 )
 
-var dashboardKinds = []string{dashboardGroup, dashboardTabs, dashboardText, dashboardMetric, dashboardList, dashboardTable, dashboardButton}
+var dashboardKinds = []string{dashboardGroup, dashboardTabs, dashboardText, dashboardMetric, dashboardList, dashboardTable, dashboardButton, dashboardNavigate}
 
 // DashboardContract describes the host vocabulary for declarative dashboards.
 type DashboardContract struct {
@@ -28,6 +29,7 @@ type DashboardContract struct {
 	Components    []string `json:"components"`
 	Bindings      []string `json:"bindings"`
 	Actions       []string `json:"actions"`
+	Destinations  []string `json:"destinations"`
 	MaxDepth      int      `json:"max_depth"`
 	MaxComponents int      `json:"max_components"`
 }
@@ -40,8 +42,9 @@ func DashboardCapabilities() DashboardContract {
 	}
 	return DashboardContract{
 		SchemaVersion: dashboardVersion, MaxDepth: dashboardDepth, MaxComponents: dashboardSize,
-		Components: slices.Clone(dashboardKinds),
-		Bindings:   bindings,
-		Actions:    []string{dashboardCheck, dashboardTest, dashboardBuild},
+		Components:   slices.Clone(dashboardKinds),
+		Destinations: []string{string(DestinationPausedMods), string(DestinationSavedDashboards)},
+		Bindings:     bindings,
+		Actions:      []string{dashboardCheck, dashboardTest, dashboardBuild},
 	}
 }

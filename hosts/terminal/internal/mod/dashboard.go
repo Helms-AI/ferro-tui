@@ -115,7 +115,8 @@ func (d *dashboardSpec) walk(nodes []Component, depth int, tabGroups bool) error
 		if !safe(n.Label, 80) || n.Label != "" && !label(n.Label) ||
 			n.Binding != "" && n.Kind != dashboardMetric ||
 			n.Action != "" && n.Kind != dashboardButton ||
-			n.Value != "" && n.Kind != dashboardGroup && n.Kind != dashboardText ||
+			n.Value != "" && n.Kind != dashboardGroup && n.Kind != dashboardText && n.Kind != dashboardNavigate ||
+			n.Label != "" && n.Kind == dashboardNavigate ||
 			n.Columns != nil && n.Kind != dashboardTable ||
 			n.Rows != nil && n.Kind != dashboardTable && n.Kind != dashboardList ||
 			n.Children != nil && n.Kind != dashboardTabs && n.Kind != dashboardGroup {
@@ -160,6 +161,10 @@ func (d *dashboardSpec) walk(nodes []Component, depth int, tabGroups bool) error
 		case dashboardMetric:
 			if _, ok := LookupMetric(MetricID(n.Binding)); !ok {
 				return d.compatibility(depth, "binding", "unknown dashboard metric", DashboardCapabilities().Bindings)
+			}
+		case dashboardNavigate:
+			if _, ok := DestinationLabel(DestinationID(n.Value)); !ok {
+				return d.compatibility(depth, "value", "unknown dashboard destination", DashboardCapabilities().Destinations)
 			}
 		case dashboardList, dashboardTable:
 			if err := n.validateRows(); err != nil {

@@ -1,0 +1,53 @@
+package mod_test
+
+import (
+	"errors"
+	"reflect"
+	"testing"
+
+	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
+)
+
+func TestDashboardNavigation(t *testing.T) {
+	view := []mod.Component{{Kind: "group", Children: []mod.Component{{Kind: "navigate", Value: "mods.paused"}, {Kind: "navigate", Value: "dashboards.saved"}}}}
+	m, err := mod.Dashboard("Library", view)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(m.Commands, []mod.Command{{ID: "show", Label: "Show", Action: "render"}}) {
+		t.Fatalf("navigation added commands: %+v", m.Commands)
+	}
+	outline, err := mod.DashboardOutline(m)
+	want := []mod.DashboardPart{{Label: "Group"}, {Depth: 1, Label: "Paused Mods", Detail: "Navigation"}, {Depth: 1, Label: "Saved dashboards", Detail: "Navigation"}}
+	if err != nil || !reflect.DeepEqual(outline, want) {
+		t.Fatalf("outline %v: %v", outline, err)
+	}
+	m.Commands = append(m.Commands, mod.Command{ID: "build", Label: "Build project", Action: "build"})
+	if mod.Validate(m) == nil {
+		t.Fatal("navigation accepted a command")
+	}
+}
+
+func TestDashboardNavigationClosedVocabulary(t *testing.T) {
+	for _, value := range []string{"", "MODS.PAUSED", "mods.paused ", "/private/file", "https://private", "build", "mods.paused\x1b"} {
+		_, err := mod.Dashboard("Library", []mod.Component{{Kind: "navigate", Value: value}})
+		var problem *mod.DashboardCompatibilityError
+		if !errors.As(err, &problem) || problem.Error() != "view[0].value · unknown dashboard destination · choose mods.paused, dashboards.saved" {
+			t.Fatalf("unexpected diagnostic: %v", err)
+		}
+	}
+	for _, node := range []mod.Component{{Label: "Custom"}, {Action: "build"}, {Binding: "mods.ready"}, {Tone: "accent"}, {Shortcut: "a"}, {Children: []mod.Component{}}, {Rows: [][]string{}}, {Columns: []string{}}} {
+		node.Kind, node.Value = "navigate", "mods.paused"
+		if _, err := mod.Dashboard("Library", []mod.Component{node}); err == nil {
+			t.Errorf("unexpectedly accepted %+v", node)
+		}
+	}
+}
+
+func TestDestinationLabels(t *testing.T) {
+	for id, want := range map[mod.DestinationID]string{mod.DestinationPausedMods: "Paused Mods", mod.DestinationSavedDashboards: "Saved dashboards", "unknown": ""} {
+		if label, ok := mod.DestinationLabel(id); label != want || ok != (want != "") {
+			t.Fatalf("destination %s: %q %t", id, label, ok)
+		}
+	}
+}
