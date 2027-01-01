@@ -264,6 +264,9 @@ func (w *workspace) drawMenu(p painter) {
 				label = "Path"
 			}
 		}
+		if w.menu == tableSearchMenu && w.mods.tables != nil && w.mods.tables.facetLabel != "" {
+			p.line(r, 1, taskRowLabel(w.mods.tables.facetLabel, r.w-4), p.Muted, p.Canvas, false)
+		}
 		if w.menu == launcherMenu && len(w.mods.launcher.marked) > 0 {
 			p.line(r, 1, fmt.Sprintf("%d marked · In mark order", len(w.mods.launcher.marked)), p.Muted, p.Canvas, false)
 		}
@@ -338,7 +341,7 @@ func (w *workspace) drawMenu(p painter) {
 	if w.menu == workflowMenu && w.mods.workflow != nil {
 		w.mods.workflow.display.fitVisible(rows, r, w.choice)
 	}
-	if w.menu == tableSearchMenu {
+	if w.menu == tableSearchMenu || w.menu == tableColumnMenu || w.menu == tableValueMenu {
 		rows = slices.Clone(rows)
 		start := rangeStart(len(rows), w.choice, r.h)
 		for i := start; i < min(len(rows), start+r.h); i++ {
@@ -421,6 +424,12 @@ func (w *workspace) footer(width int) string {
 	}
 	if w.menu == tableRecordMenu {
 		return "↑↓ Scroll  Esc Results"
+	}
+	if w.menu == tableSearchMenu {
+		if width < 50 {
+			return "Tab Filter  Enter Read  Esc Back"
+		}
+		return "↑↓ Select  Tab Filter  Enter Read  Esc Back"
 	}
 	if w.menu == layoutCheckMenu || w.menu == agentStatusMenu || w.menu == modProblem || w.menu == dashboardInspector {
 		return "↑↓ Scroll   Esc Back"

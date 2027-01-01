@@ -9,15 +9,20 @@ import (
 )
 
 const tableSearchMenu = "Table search"
+const tableColumnMenu = "Filter by column"
+const tableValueMenu = "Filter by value"
 const tableRecordMenu = "Table record"
 
 type tableSearch struct {
-	board      libraryRef
-	tables     []mod.TableSnapshot
-	results    []option
-	filter     string
-	table, row int
-	page       int
+	facet             *tableFacet
+	position, columns filterPosition
+	facetLabel        string
+	board             libraryRef
+	tables            []mod.TableSnapshot
+	results           []option
+	filter            string
+	table, row        int
+	page              int
 }
 
 func (w *workspace) browseTables(text string) bool {
@@ -64,11 +69,15 @@ func (w *workspace) tableResults() []option {
 	if s.results != nil && s.filter == filter {
 		return s.results
 	}
+	facet := s.facet
 	s.filter = filter
 	s.results = make([]option, 0)
 	for i, t := range s.tables {
 		tableMatch := strings.Contains(strings.ToLower(t.Label), filter)
 		for j, values := range t.Rows {
+			if !facet.matches(i, values) {
+				continue
+			}
 			col := 0
 			if !tableMatch {
 				for col < len(values) && !strings.Contains(strings.ToLower(values[col]), filter) {
@@ -84,7 +93,7 @@ func (w *workspace) tableResults() []option {
 				detail = t.Label + " · " + detail
 			}
 			s.results = append(s.results, option{label, detail, func() {
-				if w.menu != tableSearchMenu || w.mods.tables != s || filter != strings.ToLower(w.query.text()) {
+				if w.menu != tableSearchMenu || w.mods.tables != s || s.facet != facet || filter != strings.ToLower(w.query.text()) {
 					return
 				}
 				e, err := w.verifiedDashboardSource(s.board.id)
