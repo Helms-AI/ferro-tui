@@ -4,7 +4,7 @@ This map describes revision `1e468f8`. Source paths below are relative to [the t
 
 ## View and pane identity
 
-A **view** is a named layout. The embedded [workspace.json](../hosts/terminal/internal/studio/workspace.json) declares three defaults. A **pane** is a leaf in the layout tree. Its lowercase identifier selects behavior. Multiple leaves can use the same identifier.
+A **view** is a named layout. The embedded [workspace.json](../hosts/terminal/internal/hostspec/workspace.json) declares three defaults. A **pane** is a leaf in the layout tree. Its lowercase identifier selects behavior. Multiple leaves can use the same identifier.
 
 | View | Default panes in layout order |
 | --- | --- |

@@ -5,6 +5,7 @@ import "slices"
 // ContractCatalog describes the Mod contracts provided by this host.
 type ContractCatalog struct {
 	Version          int                      `json:"version"`
+	Themes           ThemeContract            `json:"themes"`
 	Dashboard        DashboardContract        `json:"dashboard"`
 	Form             FormContract             `json:"form"`
 	Tasks            TaskContract             `json:"tasks"`
@@ -18,6 +19,7 @@ type ContractCatalog struct {
 func HostContracts() ContractCatalog {
 	return ContractCatalog{
 		Version:          1,
+		Themes:           ThemeCapabilities(),
 		Dashboard:        DashboardCapabilities(),
 		Form:             FormCapabilities(),
 		Tasks:            TaskCapabilities(),

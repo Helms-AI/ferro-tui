@@ -10,7 +10,7 @@ import (
 
 func TestHostContracts(t *testing.T) {
 	want := mod.ContractCatalog{
-		Version: 1, Dashboard: mod.DashboardCapabilities(), Form: mod.FormCapabilities(),
+		Version: 1, Themes: mod.ThemeCapabilities(), Dashboard: mod.DashboardCapabilities(), Form: mod.FormCapabilities(),
 		Tasks: mod.TaskCapabilities(), Panes: mod.PaneCapabilities(),
 		DashboardPack: mod.DashboardPackCapabilities(), WorkflowTemplate: mod.WorkflowTemplateCapabilities(),
 	}
@@ -45,7 +45,7 @@ func TestHostContractsJSON(t *testing.T) {
 	if err := json.Unmarshal(raw, &fields); err != nil {
 		t.Fatal(err)
 	}
-	keys := []string{"version", "dashboard", "form", "tasks", "panes", "dashboard_pack", "workflow_template", "metrics"}
+	keys := []string{"version", "dashboard", "form", "tasks", "panes", "dashboard_pack", "workflow_template", "metrics", "themes"}
 	if len(fields) != len(keys) {
 		t.Fatal("unexpected catalog fields", string(raw))
 	}

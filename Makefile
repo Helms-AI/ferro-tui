@@ -1,7 +1,7 @@
 FERRO_BIN ?= ferro
 ARCHITECT ?= ferro-architect
 HOST := hosts/terminal
-MANIFEST := $(HOST)/internal/studio/workspace.json
+MANIFEST := $(HOST)/internal/hostspec/workspace.json
 THEME := d5f92898998c28cfa40eaa7020edd2e9dcb1ad70
 BIN_DIR ?= $(HOME)/.local/bin
 VERSION := $(shell cat VERSION)

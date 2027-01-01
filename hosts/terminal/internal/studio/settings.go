@@ -1,7 +1,6 @@
 package studio
 
 import (
-	_ "embed"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -11,11 +10,11 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/hostspec"
 	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/runner"
 )
 
-//go:embed workspace.json
-var compiled []byte
+var compiled = hostspec.Workspace()
 
 type palette struct{ ID, Name, Canvas, Rail, Surface, Edge, Text, Muted, Quiet, Accent, Focus, Selected, Good, Warning, Danger string }
 type manifest struct {

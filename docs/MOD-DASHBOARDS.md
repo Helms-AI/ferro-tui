@@ -37,7 +37,7 @@ Press **Tab** to edit the draft and type `Add task Review API`. Use **Ctrl+S** t
 
 Ask **What can I build with Mods?** or type `/mod contracts` for a searchable version guide. Select **Tasks** and press Enter to stage **Show project boards**. Press Enter again to browse eligible boards. Esc from the guide keeps the original request. If a Mod already uses the name Contracts, the question still opens the built-in guide.
 
-Run `ferro-tui mod contracts` for a version summary and commands to inspect each contract. Use `ferro-tui mod contracts --json` for one offline snapshot. Catalog version 1 groups `dashboard`, `form`, `panes`, `tasks`, `dashboard_pack` and `workflow_template`. Each retains its own schema or version. The ordered `metrics` entries map binding IDs to display titles and discovery labels. These describe host support only. They include no current readings, installed Mod names, project files or permissions.
+Run `ferro-tui mod contracts` for a version summary and commands to inspect each contract. Use `ferro-tui mod contracts --json` for one offline snapshot. Catalog version 1 groups `dashboard`, `form`, `panes`, `tasks`, `dashboard_pack`, `workflow_template` and `themes`. Each retains its own schema or version. The ordered `metrics` entries map binding IDs to display titles and discovery labels. These describe host support only. They include no current readings, installed Mod names, project files or permissions.
 
 Run `ferro-tui mod task-capabilities` to inspect the supported Tasks table and matching statuses for each destination. Add `--json` for version 1 of the contract. The output describes the host vocabulary and reads no personal boards. Dashboard design instructions use this mapping so a provider can generate compatible task links.
 
@@ -435,6 +435,8 @@ To extend an existing saved board, say **Add this checklist to Project board** a
 Use **Add this table to Project board as Services** to add one reply table to an existing dashboard. For multiple tables, select one by its headings. The table and any new search link are a single undoable edit. On a tabbed board the table goes in the first tab. If the destination changes while you choose, reopen the request.
 
 ### Open a file beside a dashboard
+
+Use `ferro-tui mod theme-capabilities --json` to read the version 1 catalog of built-in theme IDs and names in picker order. The catalog comes from the compiled workspace manifest and excludes your current preference. For example, type **Preview theme high-contrast** in Chat to try one ID.
 
 Ask **Build a dashboard with a link to Preview theme** or **Add a link to Preview theme** in a dashboard draft. The save review lists **Theme picker**. The live **Preview theme** link opens that picker. Use ↑ and ↓ to preview, Enter to apply or Esc to cancel. The dashboard cannot specify colors or apply a theme.
 

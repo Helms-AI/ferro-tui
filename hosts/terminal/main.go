@@ -39,6 +39,8 @@ const help = `Ferro TUI
                               List dashboard components, metrics and actions
   ferro-tui mod task-capabilities [--json]
                               List task table limits, views and statuses
+  ferro-tui mod theme-capabilities [--json]
+                              List built-in theme names and IDs
   ferro-tui mod form-capabilities [--json]
                               List render-only form fields and limits
   ferro-tui mod pane-capabilities [--json]
