@@ -44,7 +44,7 @@ type modBuilder struct {
 	progress    chan mod.Manifest
 	partial     *draftPreview
 	history     mod.Draft
-	redoAnswers []map[string]string
+	redoAnswers []map[string]redoAnswer
 	preview     draftPreview
 	stage       builderStage
 	instruction editor
@@ -307,6 +307,18 @@ func (w *workspace) localDraftEdit(text string) (bool, error) {
 	b := &w.mods.builder
 	if b.preview.entry.SchemaVersion != 1 {
 		return w.localDashboardEdit(text)
+	}
+	if label, matched, err := requestedToggleField(text); matched {
+		if err != nil {
+			return true, err
+		}
+		return true, b.history.AddToggleField(label)
+	}
+	if label, options, matched, err := requestedChoiceField(text); matched {
+		if err != nil {
+			return true, err
+		}
+		return true, b.history.AddChoiceField(label, options)
 	}
 	label, matched, err := requestedTextField(text)
 	if !matched || err != nil {

@@ -13,6 +13,7 @@ type draftPreview struct {
 	dashboard      dashboardView
 	entry          mod.Entry
 	form           *modForm
+	choiceEdits    map[string]uint64
 	height, scroll int
 }
 
@@ -27,9 +28,10 @@ func (v *draftPreview) update(m mod.Manifest) {
 	}
 	if v.entry.ID != m.ID {
 		v.form = nil
+		v.choiceEdits = nil
 	}
 	e := mod.Entry{Manifest: m}
-	*v = draftPreview{entry: e, form: reconcileModInputs(e, v.form)}
+	*v = draftPreview{entry: e, form: reconcileModInputs(e, v.form), choiceEdits: v.choiceEdits}
 	// Every button in a draft refreshes the same local template.
 	v.form.reselect = false
 }
@@ -55,7 +57,18 @@ func (v *draftPreview) key(k *tcell.EventKey) {
 	case tcell.KeyEnter:
 		v.scroll = 0
 	default:
+		var id, before string
+		if i := v.form.chosen; i < len(v.entry.Fields) && v.entry.Fields[i].Kind == "select" {
+			id = v.entry.Fields[i].ID
+			before = v.form.fields[id].text()
+		}
 		v.form.editKey(&v.entry, k)
+		if id != "" && v.form.fields[id].text() != before {
+			if v.choiceEdits == nil {
+				v.choiceEdits = make(map[string]uint64)
+			}
+			v.choiceEdits[id]++
+		}
 	}
 }
 
@@ -111,33 +124,41 @@ func (v *draftPreview) draw(p painter, r rect, focus bool) {
 	v.scroll = p.markdown(body, f.result, v.scroll)
 }
 
-// Keep only disappearing text answers on the matching redo step. Answers
-// for fields that remain visible may still be edited after Undo.
-func (v *draftPreview) removedAnswers(previous mod.Manifest) map[string]string {
+type redoAnswer struct {
+	value      string
+	choiceEdit uint64
+}
+
+// Undo can remove one option while leaving its field in place. Track
+// explicit edits separately from the fallback selected by reconciliation.
+func (v *draftPreview) removedAnswers(previous mod.Manifest) map[string]redoAnswer {
 	if v.form == nil {
 		return nil
 	}
-	var removed map[string]string
+	var removed map[string]redoAnswer
 	for _, f := range v.entry.Fields {
-		if f.Kind != "text" || slices.ContainsFunc(previous.Fields, func(other mod.Field) bool { return other.ID == f.ID && other.Kind == f.Kind }) {
+		answer := v.form.fields[f.ID].text()
+		if answer == "" || slices.ContainsFunc(previous.Fields, func(other mod.Field) bool {
+			return other.ID == f.ID && other.Kind == f.Kind &&
+				(f.Kind != "select" || slices.Contains(other.Options, answer))
+		}) {
 			continue
 		}
-		if answer := v.form.fields[f.ID].text(); answer != "" {
-			if removed == nil {
-				removed = make(map[string]string)
-			}
-			removed[f.ID] = answer
+		if removed == nil {
+			removed = make(map[string]redoAnswer)
 		}
+		removed[f.ID] = redoAnswer{value: answer, choiceEdit: v.choiceEdits[f.ID]}
 	}
 	return removed
 }
-func (v *draftPreview) restoreAnswers(answers map[string]string) {
+
+func (v *draftPreview) restoreAnswers(answers map[string]redoAnswer) {
 	if v.form == nil {
 		return
 	}
-	for id, value := range answers {
-		if v.form.kinds[id] == "text" {
-			v.form.fields[id].set(value)
+	for id, answer := range answers {
+		if buf := v.form.fields[id]; buf != nil && (v.form.kinds[id] != "select" || answer.choiceEdit == v.choiceEdits[id]) {
+			buf.set(answer.value)
 		}
 	}
 }

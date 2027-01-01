@@ -2,23 +2,53 @@ package mod
 
 import (
 	"errors"
+	"fmt"
 	"regexp"
 	"strings"
 )
 
 var (
-	textFieldLabel  = regexp.MustCompile(`^[A-Za-z](?:[A-Za-z0-9 _-]*[A-Za-z0-9])?$`)
+	draftFieldLabel = regexp.MustCompile(`^[A-Za-z](?:[A-Za-z0-9 _-]*[A-Za-z0-9])?$`)
 	fieldSeparators = regexp.MustCompile(`[ _-]+`)
 )
 
 // AddTextField appends a labeled placeholder as one undoable form edit.
-// Keep existing field IDs intact so values survive a revision.
 func (d *Draft) AddTextField(name string) error {
+	return d.addField(Field{Label: name, Kind: fieldText})
+}
+
+// AddToggleField appends a toggle that starts off.
+func (d *Draft) AddToggleField(name string) error {
+	return d.addField(Field{Label: name, Kind: fieldToggle})
+}
+
+// AddChoiceField preserves the order of the choices, initially selecting the first.
+func (d *Draft) AddChoiceField(name string, options []string) error {
+	if len(options) < 2 || len(options) > formMaxOptions {
+		return fmt.Errorf("Use 2 to %d choices", formMaxOptions)
+	}
+	for i, value := range options {
+		if !label(value) || value != strings.TrimSpace(value) {
+			return errors.New("Use nonempty choices up to 80 bytes without surrounding spaces")
+		}
+		for _, previous := range options[:i] {
+			if strings.EqualFold(previous, value) {
+				return errors.New("Use distinct choices")
+			}
+		}
+	}
+	// Push copies the options into the new snapshot.
+	return d.addField(Field{Label: name, Kind: fieldSelect, Options: options})
+}
+
+// Keep existing field IDs intact so values survive a revision.
+func (d *Draft) addField(field Field) error {
+	name := field.Label
 	m, ok := d.Current()
 	if !ok || m.SchemaVersion != formVersion {
 		return errors.New("Open a form preview first")
 	}
-	if !label(name) || !textFieldLabel.MatchString(name) {
+	if !label(name) || !draftFieldLabel.MatchString(name) {
 		return errors.New("Start with a letter · use letters, digits, spaces, hyphens or underscores")
 	}
 	id := fieldSeparators.ReplaceAllString(strings.ToLower(name), "_")
@@ -30,7 +60,8 @@ func (d *Draft) AddTextField(name string) error {
 			return errors.New("Field label or ID already in use")
 		}
 	}
-	m.Fields = append(m.Fields, Field{ID: id, Label: name, Kind: fieldText})
+	field.ID = id
+	m.Fields = append(m.Fields, field)
 	m.Template += "\n\n**" + name + "**   {" + id + "}"
 	return d.Push(m)
 }
