@@ -460,6 +460,10 @@ func (w *workspace) submit() {
 		return
 	}
 	text := strings.TrimSpace(w.draft.text())
+	if isChatMoveUndo(text) {
+		w.undoChatMove()
+		return
+	}
 	if side, matched := parseChatDock(text); matched {
 		if w.active().Pane != "chat" || w.menu != "" || w.confirm != nil || w.pointer.dock != nil {
 			w.notice = "Focus the Chat pane first"

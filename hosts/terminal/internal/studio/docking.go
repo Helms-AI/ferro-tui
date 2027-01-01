@@ -90,6 +90,10 @@ func (w *workspace) applyDock(d *dockIntent) {
 		w.notice = "Chat is already on this side"
 		return
 	}
+	w.lastChatMove = nil
+	if d.request != "" {
+		w.lastChatMove = recordChatMove(w, &plan)
+	}
 	w.layout, w.focus = plan.root, plan.focus
 	if d.request != "" {
 		w.draft.set("")
