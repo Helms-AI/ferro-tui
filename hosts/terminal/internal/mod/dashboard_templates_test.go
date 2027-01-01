@@ -9,8 +9,8 @@ import (
 
 func TestDashboardTemplates(t *testing.T) {
 	templates, err := DashboardTemplates()
-	if err != nil || len(templates) != 6 {
-		t.Fatalf("wanted six ready dashboards, got %d and %v", len(templates), err)
+	if err != nil || len(templates) != 7 {
+		t.Fatalf("wanted seven ready dashboards, got %d and %v", len(templates), err)
 	}
 	expected := []struct {
 		title             string
@@ -22,6 +22,7 @@ func TestDashboardTemplates(t *testing.T) {
 		{"Git dashboard", []string{"git.branch", "git.operation", "run.check", "run.test"}, []string{"render"}},
 		{"Agent monitor", []string{"agents.running", "agents.activity"}, []string{"render"}},
 		{"Mod health", []string{"mods.ready", "mods.paused", "mods.disabled"}, []string{"render"}},
+		{"Test monitor", []string{"run.test"}, []string{"test"}},
 	}
 	monitor := []Component{
 		{Kind: "metric", Binding: "agents.running"},
@@ -40,6 +41,14 @@ func TestDashboardTemplates(t *testing.T) {
 	}
 	if !reflect.DeepEqual(templates[5].View, health) {
 		t.Fatal("expected three Mod counters and navigation to Paused Mods")
+	}
+	testMonitor := []Component{
+		{Kind: "metric", Binding: "run.test"},
+		{Kind: "navigate", Value: "runs.menu"},
+		{Kind: "button", Action: "test"},
+	}
+	if !reflect.DeepEqual(templates[6].View, testMonitor) {
+		t.Fatal("expected test status, Runs link and test button")
 	}
 	var draft Draft
 	for i, template := range templates {

@@ -86,16 +86,8 @@ func (w *workspace) modChat(text string) bool {
 	if w.startDestinationDashboard(text) {
 		return true
 	}
-	if modHealthRequest.MatchString(text) {
-		w.previewNamedDashboard("Mod health")
-		return true
-	}
-	if agentMonitorRequest.MatchString(text) {
-		w.previewNamedDashboard("Agent monitor")
-		return true
-	}
-	if gitDashboardRequest.MatchString(text) {
-		w.previewNamedDashboard("Git dashboard")
+	if title := requestedDashboardStarter(text); title != "" {
+		w.previewNamedDashboard(title)
 		return true
 	}
 	if pausedModsRequest(text) {
