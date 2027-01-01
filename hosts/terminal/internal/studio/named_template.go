@@ -9,8 +9,8 @@ import (
 
 const namedTemplatePrefix = `(?i)^(?:please +)?(?:create|build) +(?:me +)?a +(dashboard|workflow|form) +(?:named|called) +`
 
-var namedTemplateStart = regexp.MustCompile(namedTemplatePrefix + `(?s:.*?) +using +templates?\b`)
-var workflowCompositionTarget = regexp.MustCompile(namedTemplatePrefix + sectionTitlePattern + ` +using +templates +(.+)$`)
+var namedTemplateStart = regexp.MustCompile(namedTemplatePrefix + `(?s:.*?) +using +(?:templates?|saved +workflows)\b`)
+var workflowCompositionTarget = regexp.MustCompile(namedTemplatePrefix + sectionTitlePattern + ` +using +(templates|saved +workflows) +(.+)$`)
 var namedTemplateTarget = regexp.MustCompile(namedTemplatePrefix + sectionTitlePattern + ` +using +template +` + sectionTitlePattern + `\.?$`)
 
 func starterSchema(dashboard bool) int {
@@ -32,7 +32,7 @@ func (w *workspace) namedTemplate(text string) bool {
 			return true
 		}
 		if w.canPreviewTemplate() && w.availableModName(title) {
-			w.composeWorkflowStarters(title, match[3], text)
+			w.composeWorkflowStarters(title, match[4], text, !strings.EqualFold(match[3], "templates"))
 		}
 		return true
 	}
