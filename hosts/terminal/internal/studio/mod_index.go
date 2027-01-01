@@ -9,14 +9,15 @@ import (
 // Each accepted scan replaces the catalog. Store positions so lookups always
 // return the current entry, including its current provider bindings.
 type modIndex struct {
-	first          *mod.Entry
-	count          int
-	byID           map[string][]int
-	byPath         map[string]int
-	duplicatePaths map[string]bool
-	groups         []string
-	paneProvider   string
-	paneCounts     map[int]int
+	readyCount, pausedCount, disabledCount int
+	first                                  *mod.Entry
+	count                                  int
+	byID                                   map[string][]int
+	byPath                                 map[string]int
+	duplicatePaths                         map[string]bool
+	groups                                 []string
+	paneProvider                           string
+	paneCounts                             map[int]int
 }
 
 func (m *modWorkspace) catalogIndex() *modIndex {
@@ -32,6 +33,14 @@ func (m *modWorkspace) catalogIndex() *modIndex {
 	seen := make(map[string]bool)
 	for i := range entries {
 		e := &entries[i]
+		switch {
+		case e.Disabled:
+			index.disabledCount++
+		case e.Problem != "" || slices.ContainsFunc(e.Bindings, func(b mod.Binding) bool { return b.Problem != "" }):
+			index.pausedCount++
+		default:
+			index.readyCount++
+		}
 		if e.ID != "" {
 			index.byID[e.ID] = append(index.byID[e.ID], i)
 		}

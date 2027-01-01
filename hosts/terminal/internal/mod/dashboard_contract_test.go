@@ -11,7 +11,7 @@ func TestDashboardCapabilities(t *testing.T) {
 	want := mod.DashboardContract{
 		SchemaVersion: 2, MaxDepth: 6, MaxComponents: 64,
 		Components: []string{"group", "tabs", "text", "metric", "list", "table", "button"},
-		Bindings:   []string{"workspace.files", "tools.ready", "run.check", "run.test", "run.build", "git.branch", "agents.running", "git.operation"},
+		Bindings:   []string{"workspace.files", "tools.ready", "run.check", "run.test", "run.build", "git.branch", "agents.running", "git.operation", "mods.ready", "mods.paused", "mods.disabled"},
 		Actions:    []string{"check", "test", "build"},
 	}
 	got := mod.DashboardCapabilities()

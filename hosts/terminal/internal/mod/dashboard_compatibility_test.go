@@ -28,6 +28,9 @@ func TestDashboardCompatibility(t *testing.T) {
 			group := mod.Component{Kind: "group", Label: "Private", Children: []mod.Component{ready, ready, tt.node}}
 			view := []mod.Component{ready, {Kind: "tabs", Children: []mod.Component{group}}}
 			expected := "view[1].children[0].children[2]." + tt.field + " · unknown dashboard " + tt.reason + " · choose " + strings.Join(tt.choices, ", ")
+			if tt.field == "binding" {
+				expected = "view[1].children[0].children[2].binding unknown metric " + strings.Join(tt.choices, ",")
+			}
 			m, previewErr := mod.Dashboard("Private", view)
 			if m.View != nil || m.Commands != nil {
 				t.Fatal("unreviewable preview escaped validation")
@@ -54,7 +57,7 @@ func TestDashboardCompatibilityBounds(t *testing.T) {
 		view = []mod.Component{{Kind: "group", Children: view}}
 	}
 	_, err := mod.Dashboard("Preview", view)
-	prefix := "view[0]" + strings.Repeat(".children[0]", c.MaxDepth-1) + ".binding"
+	prefix := "view[0]" + strings.Repeat("[0]", c.MaxDepth-1) + ".binding"
 	var problem *mod.DashboardCompatibilityError
 	if !errors.As(err, &problem) || !strings.HasPrefix(problem.Error(), prefix) || len(problem.Error()) > 192 {
 		t.Fatalf("unexpected bounded diagnostic: %v", err)
@@ -84,9 +87,19 @@ func TestDashboardCompatibilityDeepMetricChoices(t *testing.T) {
 		bad = mod.Component{Kind: "group", Children: append(nodes, bad)}
 	}
 	_, err := mod.Dashboard("Preview", []mod.Component{bad})
-	prefix := "view[0]" + strings.Repeat(".children[10]", c.MaxDepth-1) + ".binding"
+	prefix := "view[0]" + strings.Repeat("[10]", c.MaxDepth-1) + ".binding"
 	var problem *mod.DashboardCompatibilityError
 	if !errors.As(err, &problem) || len(problem.Error()) > 192 || problem.Error() != prefix+" unknown metric "+strings.Join(c.Bindings, ",") {
 		t.Fatalf("expected bounded guidance with complete path and metrics: %v", err)
+	}
+}
+
+func TestDashboardCompatibilityShallowMetricChoices(t *testing.T) {
+	bad := mod.Component{Kind: "metric", Binding: "private"}
+	_, err := mod.Dashboard("Preview", []mod.Component{{Kind: "group", Children: []mod.Component{bad}}})
+	want := "view[0].children[0].binding · unknown metric · " + strings.Join(mod.DashboardCapabilities().Bindings, ", ")
+	var problem *mod.DashboardCompatibilityError
+	if !errors.As(err, &problem) || len(problem.Error()) > 192 || problem.Error() != want {
+		t.Fatalf("expected full child path and spaced choices: %v", err)
 	}
 }

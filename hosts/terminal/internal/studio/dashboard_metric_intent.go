@@ -30,6 +30,10 @@ func requestedDashboardMetric(text string) (string, bool) {
 			return binding, true
 		}
 		switch panelBinding(binding) {
+		case panelBinding(mod.MetricModsReady), panelBinding(mod.MetricModsPaused), panelBinding(mod.MetricModsDisabled):
+			if target == strings.ToLower(panelBinding(binding).title()) {
+				return binding, true
+			}
 		case panelBinding(mod.MetricOperation):
 			if target == "git operation" {
 				return binding, true

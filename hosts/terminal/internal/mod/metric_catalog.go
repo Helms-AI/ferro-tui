@@ -7,14 +7,17 @@ type MetricDescriptor struct {
 }
 
 const (
-	MetricFiles     MetricID = "workspace.files"
-	MetricTools     MetricID = "tools.ready"
-	MetricCheck     MetricID = "run.check"
-	MetricTest      MetricID = "run.test"
-	MetricBuild     MetricID = "run.build"
-	MetricBranch    MetricID = "git.branch"
-	MetricAgents    MetricID = "agents.running"
-	MetricOperation MetricID = "git.operation"
+	MetricFiles        MetricID = "workspace.files"
+	MetricTools        MetricID = "tools.ready"
+	MetricCheck        MetricID = "run.check"
+	MetricTest         MetricID = "run.test"
+	MetricBuild        MetricID = "run.build"
+	MetricBranch       MetricID = "git.branch"
+	MetricAgents       MetricID = "agents.running"
+	MetricOperation    MetricID = "git.operation"
+	MetricModsReady    MetricID = "mods.ready"
+	MetricModsPaused   MetricID = "mods.paused"
+	MetricModsDisabled MetricID = "mods.disabled"
 )
 
 // Preserve the order used by schema 2 clients and the example picker.
@@ -27,6 +30,9 @@ var dashboardMetrics = [...]MetricDescriptor{
 	{MetricBranch, "Branch", "Git branch"},
 	{MetricAgents, "Agent requests", "Running agents"},
 	{MetricOperation, "Operation", "Git operation"},
+	{MetricModsReady, "Ready Mods", "Ready Mods"},
+	{MetricModsPaused, "Paused Mods", "Paused Mods"},
+	{MetricModsDisabled, "Disabled Mods", "Disabled Mods"},
 }
 
 func LookupMetric(id MetricID) (MetricDescriptor, bool) {
