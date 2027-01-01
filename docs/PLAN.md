@@ -43,6 +43,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Contextual revisions](MOD-DASHBOARDS.md#edit-the-dashboard-in-front-of-you) | Saved Mod identity and visible pane bindings | Edit a focused dashboard by verified identity and preserve its pane after approval |
 | [Local dashboard templates](MOD-DASHBOARDS.md#start-with-a-local-template) | Dashboard contract and draft history | Preview, review and register a fresh declarative template offline |
 | Extend a saved board from a reply table | Reply picker and verified board revision | Add one named searchable table, undo the insertion and review the exact change before saving. |
+| Fit comparison prompts to the terminal | Mission planning and shared composer | Keep the whole brief visible at 100×30 and preserve caret and recipients across resizing |
 | Plan an engineering mission | Reviewed agent comparisons and checklist previews | Stage an editable planning brief, compare selected replies and turn one checklist into a local board without automatically running tasks |
 | Move a Mod to a menu | Contribution inspection and shared registration review | Review the destination and cleared ordering, preserve the assigned key and block stale approvals |
 | Discover menu contributions | Versioned menu and shortcut contract | Inspect the host offline, search installed contributions by menu and open management without launching the Mod |

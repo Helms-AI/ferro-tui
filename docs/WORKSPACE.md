@@ -139,3 +139,5 @@ One [`ferro-mod` block](CHAT-MODS.md) can request a command from a Mod you enabl
 Ask **Plan a mission: Ship offline search** to select idle agents, or **Plan a mission with Codex and Claude Code: Ship offline search**. Edit the objective and planning instructions, choose recipients, then press Enter to review before sending. The request asks for a dependency-ordered checklist with verification and a stopping condition. Existing conversation and attachments are excluded by default. Explicit file mentions use normal file review.
 
 Focus a completed checklist reply and use **Ctrl+P → Create board from checklist**. Inspect the proposed tasks before saving a dashboard. Only that reply supplies tasks. Planning and preview do not start an execution loop.
+
+The **Ask agents** editor grows beneath the recipient list as your question wraps. It uses the available rows before scrolling. Resize the terminal or use Tab to adjust recipients without losing your draft.
