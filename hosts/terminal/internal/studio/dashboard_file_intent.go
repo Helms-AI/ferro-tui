@@ -1,0 +1,51 @@
+package studio
+
+import (
+	"regexp"
+	"strings"
+)
+
+type templateRequestSpec struct{ Source, Path, Problem string }
+
+var (
+	openTemplatesStart   = regexp.MustCompile(`(?i)^(?:please\s+)?open\s+dashboard\s+templates(?:\s+|:|$)`)
+	exportDashboardStart = regexp.MustCompile(`(?i)^(?:please\s+)?export\s+dashboard(?:\s+|:|$)`)
+	templateFrom         = regexp.MustCompile(`(?i)(?:^| )from(?: |$)`)
+	templateTo           = regexp.MustCompile(`(?i)(?:^| )to(?: |$)`)
+)
+
+// Parse only the local file request. Leave path expansion and validation to
+// the editable field, and never guess between multiple possible delimiters.
+func parseTemplateRequest(text string) (templateRequestSpec, bool) {
+	text = strings.TrimSuffix(strings.TrimSpace(text), ".")
+	prefix := openTemplatesStart.FindString(text)
+	open := prefix != ""
+	delimiter := templateFrom
+	hint := "Try “Open dashboard templates from team.json”"
+	if !open {
+		prefix = exportDashboardStart.FindString(text)
+		if prefix == "" {
+			return templateRequestSpec{}, false
+		}
+		delimiter = templateTo
+		hint = "Try “Export dashboard Pulse to team.json”"
+	}
+	problem := templateRequestSpec{Problem: hint}
+	args := strings.TrimSpace(text[len(prefix):])
+	if strings.HasSuffix(prefix, ":") || strings.HasPrefix(args, ":") || clean(text) != text ||
+		dashboardCopyContinuation.MatchString(args) || strings.Contains(args, "&&") || strings.Contains(args, "|") {
+		return problem, true
+	}
+	source, path := args, ""
+	if split := delimiter.FindStringIndex(args); split != nil {
+		source = strings.TrimSpace(args[:split[0]])
+		path = strings.TrimSpace(args[split[1]:])
+		if path == "" || len(path) > 4096 || strings.HasSuffix(path, "/") || delimiter.MatchString(path) {
+			return problem, true
+		}
+	}
+	if open != (source == "") {
+		return problem, true
+	}
+	return templateRequestSpec{Source: source, Path: path}, true
+}
