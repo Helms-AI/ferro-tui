@@ -62,6 +62,7 @@ type modBuilder struct {
 	progress      chan mod.Manifest
 	partial       *draftPreview
 	history       mod.Draft
+	undoAnswers   []map[string]redoAnswer
 	redoAnswers   []map[string]redoAnswer
 	preview       draftPreview
 	stage         builderStage
@@ -230,6 +231,7 @@ func (w *workspace) receiveBuilder(reply designReply) {
 func (b *modBuilder) recordRevision(next mod.Manifest) {
 	b.comparison = noComparison
 	b.redoAnswers = nil
+	b.rememberUndo(next)
 	b.showRevision(b.instruction.text(), next)
 	b.instruction.set("")
 }
@@ -366,6 +368,9 @@ func (w *workspace) builderKey(k *tcell.EventKey) {
 		if key == tcell.KeyCtrlZ {
 			b.redoAnswers = append(b.redoAnswers, b.preview.removedAnswers(m))
 		}
+		if key == tcell.KeyCtrlY {
+			b.rememberUndo(m)
+		}
 		tab := b.preview.movedHistoryTab(m)
 		if tab < 0 {
 			tab = b.preview.renamedHistoryTab(m)
@@ -374,10 +379,14 @@ func (w *workspace) builderKey(k *tcell.EventKey) {
 		if tab >= 0 && b.preview.dashboard.selected == "" {
 			b.preview.selectRootTab(tab)
 		}
-		if last := len(b.redoAnswers) - 1; key == tcell.KeyCtrlY && last >= 0 {
-			b.preview.restoreAnswers(b.redoAnswers[last])
-			b.redoAnswers[last] = nil
-			b.redoAnswers = b.redoAnswers[:last]
+		stack := &b.undoAnswers
+		if key == tcell.KeyCtrlY {
+			stack = &b.redoAnswers
+		}
+		if last := len(*stack) - 1; last >= 0 {
+			b.preview.restoreAnswers((*stack)[last])
+			(*stack)[last] = nil
+			*stack = (*stack)[:last]
 		}
 	case tcell.KeyCtrlS:
 		w.keepBuilder("")
@@ -693,4 +702,17 @@ func (w *workspace) stageNewMod(menu, requestedName string) {
 	w.mods.wizard = modWizard{fromBuilder: true, named: named, name: name, menu: menu, folder: folder, kind: designTemplate, design: modDesign{proposal: m}}
 	w.menuAt(wizardMenu)
 	w.wizardStep(5)
+}
+
+// Keep missing inputs in memory only while the corresponding undo is reachable.
+func (b *modBuilder) rememberUndo(next mod.Manifest) {
+	depth := b.history.UndoDepth()
+	if depth == 0 || b.preview.form == nil {
+		return
+	}
+	b.undoAnswers = append(b.undoAnswers, b.preview.removedAnswers(next))
+	for len(b.undoAnswers) > depth {
+		b.undoAnswers[0] = nil
+		b.undoAnswers = b.undoAnswers[1:]
+	}
 }
