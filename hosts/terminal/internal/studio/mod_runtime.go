@@ -48,7 +48,7 @@ type modWorkspace struct {
 	starters                          starterGuideState
 	pack                              []mod.Manifest
 	templateDetail                    *templateInspection
-	stepDetail                        *workflowStepInspection
+	workflowDetail                    *workflowInspection
 	launcher                          modLauncher
 	library                           []libraryRef
 	pausedRefs                        []pausedModRef

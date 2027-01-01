@@ -169,8 +169,8 @@ func (w *workspace) drawMenu(p painter) {
 		w.drawDiagnosis(p, r)
 		return
 	}
-	if w.menu == stepDetailMenu {
-		w.drawWorkflowStep(p, r)
+	if w.menu == workflowDetailMenu || w.menu == stepDetailMenu {
+		w.drawWorkflowDetails(p, r)
 		return
 	}
 	if w.menu == templateDetailMenu {
@@ -515,8 +515,11 @@ func (w *workspace) footer(width int) string {
 		}
 		return keys + "  Esc Back"
 	}
+	if w.menu == workflowDetailMenu {
+		return "Enter Open  ↑↓ Scroll  Esc Back"
+	}
 	if w.menu == stepDetailMenu {
-		if d := w.mods.stepDetail; d != nil && d.reuse {
+		if d := w.mods.workflowDetail; d != nil && d.reuse {
 			return "Ctrl+R Reuse  ↑↓ Scroll  Esc Back"
 		} else if d != nil && d.problem == "" {
 			return "Enter Add step  ↑↓ Scroll  Esc Back"
@@ -618,7 +621,7 @@ func (w *workspace) footer(width int) string {
 			return "Tab Mark  Enter Preview  Esc Back"
 		}
 		if w.menu == workflowLibrary {
-			return "↑↓ Select  Enter Open  Esc Back"
+			return "Tab Details  Enter Open  Esc Back"
 		}
 		return "↑↓ Select  Enter Manage  Esc Back"
 	}

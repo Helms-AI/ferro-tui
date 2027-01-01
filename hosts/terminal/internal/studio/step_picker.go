@@ -33,7 +33,7 @@ func (w *workspace) chooseWorkflowStep(instruction string) bool {
 		}
 		m, err := w.starterFrom(ref, "")
 		if err == nil {
-			if d := w.mods.stepDetail; w.menu == stepDetailMenu && d != nil && d.reuse {
+			if d := w.mods.workflowDetail; w.menu == stepDetailMenu && d != nil && d.reuse {
 				err = b.history.AppendSharedWorkflowStep(m)
 			} else {
 				err = b.history.AppendWorkflowStep(m)

@@ -99,6 +99,8 @@ In a workflow preview, focus **Ask** and type **Set the review question to Which
 
 A schema 1 form with one render command can include an optional `"review_question": "Which blockers could prevent release and how can we verify them?"` at the top level. Use a single line up to 240 UTF-8 bytes without braces, file mentions or surrounding whitespace. The question is static. It cannot choose a provider, insert fields or run a tool.
 
+Ask **Show my saved workflows**, search by name or ID and press **Tab**. Details show the render command, fields and optional agent question without current answers, defaults or the template body. Press **Esc** to return to the same search or **Enter** to open the workflow.
+
 After rendering, ask **Review workflow Daily** in Chat to select available agents or **Review workflow Daily with Codex and Claude Code** to require both. The question opens for editing. If a name contains “with”, use the workflow ID. Missing questions and stale briefs stay local.
 
 Render the saved workflow in its own pane. With agent comparisons available, choose **Ctrl+P → Review workflow question**. Edit the question, select agents and inspect the rendered brief separately. **Enter** opens the send approval. **Esc** cancels. After changing the form, render it again before reviewing. The regular mission action remains available.

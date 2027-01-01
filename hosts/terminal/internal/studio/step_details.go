@@ -4,16 +4,17 @@ import (
 	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
 )
 
+const workflowDetailMenu = "Workflow details"
 const stepDetailMenu = "Workflow step details"
 
-type workflowStepInspection struct {
+type workflowInspection struct {
 	ref     libraryRef
 	fields  []string
 	problem string
 	reuse   bool
 }
 
-func (w *workspace) inspectWorkflowStep() {
+func (w *workspace) inspectWorkflowDetails() {
 	rows := w.libraryResults()
 	i := w.choice
 	if i < 0 || i >= len(rows) {
@@ -29,6 +30,11 @@ func (w *workspace) inspectWorkflowStep() {
 		w.notice = err.Error()
 		return
 	}
+	if w.menu == workflowLibrary {
+		w.mods.workflowDetail = &workflowInspection{ref: ref, fields: formReviewDetails(source)}
+		w.menu, w.scroll, w.notice = workflowDetailMenu, 0, ""
+		return
+	}
 	current, ok := w.mods.builder.history.Current()
 	if !ok {
 		return
@@ -38,7 +44,7 @@ func (w *workspace) inspectWorkflowStep() {
 		w.notice = err.Error()
 		return
 	}
-	info := &workflowStepInspection{ref: ref, fields: formReviewDetails(source)[len(source.Commands) : len(source.Commands)+len(source.Fields)]}
+	info := &workflowInspection{ref: ref, fields: formReviewDetails(source)[len(source.Commands) : len(source.Commands)+len(source.Fields)]}
 	if err := trial.AppendWorkflowStep(source); err != nil {
 		info.problem = err.Error()
 		if trial.AppendSharedWorkflowStep(source) == nil {
@@ -56,16 +62,16 @@ func (w *workspace) inspectWorkflowStep() {
 		}
 	}
 	// Keep the frozen picker, including its selection and validation callback.
-	w.mods.stepDetail = info
+	w.mods.workflowDetail = info
 	w.menu, w.scroll, w.notice = stepDetailMenu, 0, ""
 }
 
-func (w *workspace) drawWorkflowStep(p painter, r rect) {
-	info := w.mods.stepDetail
+func (w *workspace) drawWorkflowDetails(p painter, r rect) {
+	info := w.mods.workflowDetail
 	if info == nil {
 		return
 	}
-	p.line(r, 0, stepDetailMenu, p.Text, p.Canvas, true)
+	p.line(r, 0, w.menu, p.Text, p.Canvas, true)
 	var rows []line
 	add := func(text, color string, bold bool) {
 		for _, part := range wrap(text, r.w-4) {
@@ -73,7 +79,9 @@ func (w *workspace) drawWorkflowStep(p painter, r rect) {
 		}
 	}
 	add(info.ref.name, p.Text, true)
-	if info.reuse {
+	if w.menu == workflowDetailMenu {
+		add(info.ref.id, p.Muted, false)
+	} else if info.reuse {
 		add("Cannot add duplicate fields · Reuse existing answers instead", p.Muted, false)
 	} else if info.problem != "" {
 		add("Cannot add · "+info.problem, p.Warning, false)
