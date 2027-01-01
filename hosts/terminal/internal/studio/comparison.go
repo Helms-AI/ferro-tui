@@ -10,6 +10,7 @@ import (
 
 type contextItem struct{ label, body string }
 type comparisonForm struct {
+	taskBack   *taskReturn
 	source     *questionSnapshot
 	original   string
 	roster     []agent.Provider

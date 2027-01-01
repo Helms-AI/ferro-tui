@@ -107,7 +107,7 @@ func (w *workspace) chooseTask(s taskSelection) {
 		index := len(rows)
 		rows = append(rows, option{"Ask agents", "Review", func() {
 			if current(index) {
-				w.askAboutSelection(s)
+				w.askAboutSelection(s, filter, choice)
 			}
 		}})
 	}
