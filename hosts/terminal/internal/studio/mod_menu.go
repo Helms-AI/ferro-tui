@@ -169,6 +169,14 @@ func (w *workspace) modActions() []option {
 			add("Edit locally", e.Name, func() { w.reviseMod(*e) })
 		}
 		if canRevise(*e) && e.SchemaVersion == 2 && e.Supports(w.provider().ID) {
+			add("Explain dashboard", "Outline", func() {
+				current, err := w.verifiedDashboardSource(e.ID)
+				if err != nil || current.Path != e.Path || current.Digest != e.Digest {
+					w.notice = revisionChanged
+					return
+				}
+				w.inspectDashboard(*current)
+			})
 			add("Copy dashboard", "New draft", func() {
 				source := *e
 				w.field("Name for new dashboard", func(name string) {

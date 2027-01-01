@@ -173,3 +173,9 @@ The builder previews an independent draft. Refine it, then press Ctrl+S to revie
 In a dashboard preview, press Tab to focus the instruction field and ask “Add saved dashboard Pulse as a section”. Choose an enabled dashboard available to your current agent. You can use its exact Mod ID to resolve a naming conflict.
 
 The new section is a snapshot. Its metrics stay live, but editing the source later leaves this section unchanged. Review the combined actions before saving. No Chat permission transfers. Ctrl+Z removes the whole section in one step.
+
+## Inspect a saved dashboard
+
+Ask “Explain dashboard Pulse” or select **Explain dashboard** from Manage Mod. Use the registered name or exact ID. Scroll the outline to see which live metrics and action buttons each group or tab contains, even for inactive tabs. Esc returns to your previous screen.
+
+The outline is local and read-only. Opening it never runs actions or sends the dashboard to an agent. It leaves out table data, text values, and current readings. If the Mod reloads while you read, reopen the outline to inspect the new version.

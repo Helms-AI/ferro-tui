@@ -24,6 +24,7 @@ type modEvent struct {
 	err       error
 }
 type modWorkspace struct {
+	inspection                        dashboardInspection
 	templates                         []mod.Manifest
 	index                             modIndex
 	builder                           modBuilder
@@ -253,6 +254,18 @@ func (w *workspace) showNewPlugin(p mod.Progress) bool {
 	return p.Writing || !slices.ContainsFunc(w.mods.entries, func(e mod.Entry) bool { return e.Path == p.Path })
 }
 func (w *workspace) modActivityKey(k *tcell.EventKey) {
+	if w.menu == dashboardInspector {
+		switch k.Key() {
+		case tcell.KeyCtrlC:
+			w.menuAt(w.mods.inspection.back)
+			return
+		case tcell.KeyEscape, tcell.KeyEnter:
+			w.dismissMenuTo(w.mods.inspection.back)
+			return
+		case tcell.KeyRune:
+			return
+		}
+	}
 	if w.menu == modProblem {
 		switch k.Key() {
 		case tcell.KeyEnter, tcell.KeyEscape, tcell.KeyCtrlC:
