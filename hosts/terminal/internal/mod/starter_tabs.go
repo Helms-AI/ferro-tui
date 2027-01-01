@@ -25,9 +25,39 @@ func StarterTabs(req StarterTabsRequest) (Draft, error) {
 	if err != nil {
 		return Draft{}, err
 	}
+	return composeNamedTabs(req.Title, templates[0], sections)
+}
 
+// DashboardTabsRequest names a dashboard and its ordered preview designs.
+type DashboardTabsRequest struct {
+	Title     string
+	Templates []Manifest
+}
+
+// ComposeDashboardTabs gives each validated preview exactly one tab and
+// records the combined dashboard as one edit of the renamed first design.
+func ComposeDashboardTabs(req DashboardTabsRequest) (Draft, error) {
+	templates := req.Templates
+	if len(templates) < 2 || len(templates) > 4 {
+		return Draft{}, errors.New("Choose 2 to 4 dashboard templates")
+	}
+	sections, err := NewDashboardSections(templates)
+	if err != nil {
+		return Draft{}, err
+	}
+	for _, m := range templates {
+		if m.ID != "preview" || m.Name != "Preview" || m.Menu != "Mods" || m.OpenKey != "" || m.Before != "" || m.After != "" {
+			return Draft{}, errors.New("Choose unregistered dashboard previews")
+		}
+		if hasDashboardComponent(m.View, func(c Component) bool { return c.Kind == dashboardTabs }) {
+			return Draft{}, errors.New("Choose dashboards without existing tabs")
+		}
+	}
+	return composeNamedTabs(req.Title, templates[0], sections)
+}
+
+func composeNamedTabs(title string, base Manifest, sections DashboardSections) (Draft, error) {
 	// Compose before renaming so the first tab retains its template label.
-	base := templates[0]
 	var staged Draft
 	if err := staged.Push(base); err != nil {
 		return Draft{}, err
@@ -39,7 +69,7 @@ func StarterTabs(req StarterTabsRequest) (Draft, error) {
 
 	var history Draft
 	for _, m := range []Manifest{base, combined} {
-		named, err := m.WithTitle(req.Title)
+		named, err := m.WithTitle(title)
 		if err != nil {
 			return Draft{}, err
 		}
