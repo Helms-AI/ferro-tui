@@ -212,6 +212,11 @@ func (w *workspace) drawMenu(p painter) {
 		w.scroll = p.lines(r, rows, w.scroll, false)
 		return
 	}
+	if w.menu == dashboardLibrary && len(w.mods.library) == 0 {
+		p.line(r, 2, "No available dashboards", p.Text, p.Canvas, true)
+		p.line(r, 4, "Try /mod templates in Chat", p.Muted, p.Canvas, false)
+		return
+	}
 	if w.input != nil || w.filterMenu() {
 		label := "Search"
 		if w.input != nil {
@@ -370,6 +375,12 @@ func (w *workspace) footer(width int) string {
 			return "←→ Move  Enter Edit  Ctrl+D Remove"
 		}
 		return "↑↓ Select   ←→ Reorder   Enter Edit   Ctrl+D Remove   Esc Back"
+	}
+	if w.menu == dashboardLibrary {
+		if !w.dashboardMatch() {
+			return "Esc Back"
+		}
+		return "↑↓ Select  Enter Manage  Esc Back"
 	}
 	if w.menu == dashboardTemplatesMenu {
 		return "↑↓ Select  Enter Preview  Esc Back"

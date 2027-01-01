@@ -31,6 +31,10 @@ type modWizard struct {
 }
 
 func (w *workspace) modChat(text string) bool {
+	if w.dashboardLibraryRequest(text) {
+		w.browseSavedDashboards()
+		return true
+	}
 	if w.dashboardRestoreIntent(text) || w.dashboardInspectIntent(text) ||
 		w.dashboardCopyIntent(text) || w.browseTemplates(text) {
 		return true

@@ -207,3 +207,9 @@ Press Ctrl+S to review the changes and confirm to apply them. Saving keeps the c
 Use the main Chat input to inspect, copy, restore or edit a dashboard. If you type a dashboard command while editing a queued follow-up, Ferro keeps the edit open. Press Esc to restore the queued message, then use Chat for the command.
 
 When “Edit my saved dashboard Pulse” cannot find Pulse, the request stays in Chat with its attachment. Check the registered name in F9. Provider-assisted revisions still require review.
+
+## Find saved dashboards
+
+Ask “Show my dashboards” or open **F9 → Saved dashboards**. Search for part of a registered name or Mod ID, then press Enter to manage it. Selecting a result never runs a button. The list includes enabled dashboards available to the current agent. If a dashboard changes while the list is open, reopen the list to select its current version.
+
+If the list is empty, try “Show me dashboard templates” in Chat to start a new draft.
