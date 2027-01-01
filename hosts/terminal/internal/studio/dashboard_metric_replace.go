@@ -17,10 +17,10 @@ func requestedMetricReplacement(text string) (from, to mod.MetricID, matched boo
 	}
 	source, target, _ := strings.Cut(strings.TrimSuffix(args, ".")+" ", " with ")
 	from, matched = metricOperand(strings.TrimSpace(source), true)
-	if !matched {
+	to, _ = metricOperand(strings.TrimSpace(target), true)
+	if !matched && !(strings.HasPrefix(source, "metric ") && to != "") {
 		return "", "", false, nil
 	}
-	to, _ = metricOperand(strings.TrimSpace(target), true)
 	if from == "" || to == "" || clean(text) != text {
 		return "", "", true, errors.New("Try “Replace Tests with Tools”")
 	}
@@ -44,5 +44,5 @@ func metricOperand(label string, allowBareTitle bool) (mod.MetricID, bool) {
 			explicit = true
 		}
 	}
-	return "", explicit || name == "metric" || strings.Contains(name, " metric ") || (allowBareTitle && strings.HasPrefix(name, "metric "))
+	return "", explicit || name == "metric" || strings.Contains(name, " metric ")
 }
