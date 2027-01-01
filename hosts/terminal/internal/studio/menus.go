@@ -34,6 +34,7 @@ func (w *workspace) menuAt(name string) {
 	w.mods.templates = nil
 	w.mods.library = nil
 	w.mods.statusChoices = nil
+	w.mods.formChoices = nil
 	w.mods.pack = nil
 	w.menu = name
 	w.choiceProvider = providerPicker{}
@@ -116,6 +117,8 @@ func (w *workspace) options() []option {
 		rows = w.dashboardOptions()
 	case dashboardTemplatesMenu:
 		return w.templateOptions()
+	case formGuide:
+		rows = slices.Clone(w.mods.formChoices)
 	case dashboardGuide:
 		rows = w.dashboardExamples()
 	case "Mods":
@@ -283,7 +286,7 @@ func (w *workspace) options() []option {
 	return rows
 }
 func (w *workspace) filterMenu() bool {
-	return w.menu == templatePackMenu || (w.menu == dashboardLibrary && len(w.mods.library) > 0) || w.menu == dashboardGuide || w.menu == "Commands" || w.menu == "Open file" || w.menu == "Open beside" || w.menu == promptMenu
+	return w.menu == templatePackMenu || (w.menu == dashboardLibrary && len(w.mods.library) > 0) || w.menu == formGuide || w.menu == dashboardGuide || w.menu == "Commands" || w.menu == "Open file" || w.menu == "Open beside" || w.menu == promptMenu
 }
 func (w *workspace) agentName() string {
 	if name := w.provider().Name; name != "" {

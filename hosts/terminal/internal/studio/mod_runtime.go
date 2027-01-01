@@ -25,6 +25,7 @@ type modEvent struct {
 }
 type modWorkspace struct {
 	statusChoices                     []option
+	formChoices                       []option
 	pack                              []mod.Manifest
 	library                           []dashboardRef
 	inspection                        dashboardInspection

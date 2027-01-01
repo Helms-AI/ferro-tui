@@ -24,7 +24,7 @@ func (w *workspace) localDashboardRequest(text string) bool {
 		dashboardRestoreStart.MatchString(named) ||
 		dashboardInspectStart.MatchString(named) ||
 		dashboardCopyStart.MatchString(named) ||
-		dashboardQuestion(text) || w.dashboardLibraryRequest(text) || w.templateRequest(text) ||
+		formQuestion(text) || text == formGuideCommand || dashboardQuestion(text) || w.dashboardLibraryRequest(text) || w.templateRequest(text) ||
 		dashboardEntryIntent.MatchString(text) || buildIntent.MatchString(text) ||
 		createIntent.MatchString(text) || w.savedEditRequest(text)
 }

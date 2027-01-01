@@ -2,6 +2,8 @@ package studio
 
 import (
 	"fmt"
+
+	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
 	"github.com/gdamore/tcell/v2"
 )
 
@@ -61,7 +63,7 @@ func (w *workspace) drawBuilder(p painter) {
 					placeholder = "Add a metric"
 				}
 			}
-			if b.preview.entry.SchemaVersion == 1 && len(b.preview.entry.Fields) < 12 {
+			if b.preview.entry.SchemaVersion == 1 && len(b.preview.entry.Fields) < mod.FormCapabilities().MaxFields {
 				hint = "Try “Add a text field called Owner”"
 				if w.provider().ID == "" {
 					placeholder = "Add a text field"
