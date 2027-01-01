@@ -15,7 +15,7 @@ var (
 // Keep existing field IDs intact so values survive a revision.
 func (d *Draft) AddTextField(name string) error {
 	m, ok := d.Current()
-	if !ok || m.SchemaVersion != 1 {
+	if !ok || m.SchemaVersion != formVersion {
 		return errors.New("Open a form preview first")
 	}
 	if !label(name) || !textFieldLabel.MatchString(name) {
@@ -30,7 +30,7 @@ func (d *Draft) AddTextField(name string) error {
 			return errors.New("Field label or ID already in use")
 		}
 	}
-	m.Fields = append(m.Fields, Field{ID: id, Label: name, Kind: "text"})
+	m.Fields = append(m.Fields, Field{ID: id, Label: name, Kind: fieldText})
 	m.Template += "\n\n**" + name + "**   {" + id + "}"
 	return d.Push(m)
 }

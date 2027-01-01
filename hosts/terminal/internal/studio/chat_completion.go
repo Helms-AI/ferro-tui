@@ -69,6 +69,9 @@ func (w *workspace) commandChoices(query string) []option {
 	if strings.HasPrefix(dashboardTemplatesCommand, query) && w.modByName("templates") == nil {
 		add(option{label: dashboardTemplatesCommand, detail: "Preview dashboard templates"})
 	}
+	if strings.HasPrefix(formGuideCommand, query) && w.modByName("forms") == nil {
+		add(option{label: formGuideCommand, detail: "Browse local forms"})
+	}
 	if strings.HasPrefix(dashboardCommand, query) && w.modByName("capabilities") == nil {
 		add(option{label: dashboardCommand, detail: "Browse dashboard examples"})
 	}

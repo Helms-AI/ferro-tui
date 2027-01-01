@@ -18,6 +18,8 @@ func (app cli) modCommand(args []string) error {
 	switch {
 	case len(args) == 1 && args[0] == "capabilities":
 		return writeModCapabilities(app.out, jsonMode)
+	case len(args) == 1 && args[0] == "form-capabilities":
+		return writeFormCapabilities(app.out, jsonMode)
 	case len(args) == 2 && args[0] == "check" && args[1] != "" && !strings.HasPrefix(args[1], "-"):
 		result, err := mod.CheckManifest(args[1])
 		if outputErr := writeModCheck(app.out, result, jsonMode); outputErr != nil {

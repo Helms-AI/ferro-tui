@@ -30,6 +30,12 @@ Choose **F9 → Manage** followed by the Mod name to move its menu item, edit, d
 
 See the [manifest reference](MODS-FORMAT.md) for a working example, supported actions and executable approval rules.
 
+## Find form Mods
+
+Ask “What can form Mods do?” or enter `/mod forms`. Search for a starter, the Status picker or a saved form by name. Enter puts an example in Chat for editing. Submit it to open a local preview or picker. An installed Mod named `forms` keeps its slash command.
+
+Run `ferro-tui mod form-capabilities --json` for the supported field types and limits of render-only previews. Omit `--json` for the readable version. The command uses the host schema without reading personal forms.
+
 ## Use a form in the Status pane
 
 Ask “Build me a status report form” or “Create a greeting form” to try a working form offline. Type into the preview and press Ctrl+S to review the save. Esc returns to your draft. Saving registers the form locally without saving your sample answers or changing your Status binding.

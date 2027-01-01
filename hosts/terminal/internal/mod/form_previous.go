@@ -31,10 +31,6 @@ func (e Entry) PreviousForm() (Manifest, error) {
 	return preview, nil
 }
 
-func renderOnlyForm(m Manifest) bool {
-	return m.SchemaVersion == 1 && len(m.Fields) != 0 && len(m.Commands) == 1 && m.Commands[0].Action == "render"
-}
-
 func formDesignPreview(source, current Manifest) Manifest {
 	m := copyPreview(source)
 	m.ID, m.Name, m.Menu = "preview", "Preview", "Mods"

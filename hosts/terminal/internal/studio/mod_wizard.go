@@ -31,7 +31,7 @@ type modWizard struct {
 }
 
 func (w *workspace) modChat(text string) bool {
-	if w.stageStatusRequest(text) || w.stageTemplateRequest(text) {
+	if w.staleFormExample(text) || w.stageStatusRequest(text) || w.stageTemplateRequest(text) {
 		return true
 	}
 	if title, matched := starterFormRequest(text); matched {
@@ -48,6 +48,12 @@ func (w *workspace) modChat(text string) bool {
 	}
 	if w.stageFormRestore(text) || w.dashboardRestoreIntent(text) || w.dashboardInspectIntent(text) ||
 		w.dashboardCopyIntent(text) || w.browseTemplates(text) {
+		return true
+	}
+	if formQuestion(text) || text == formGuideCommand && w.modByName("forms") == nil {
+		w.draft.set("")
+		w.menuAt(formGuide)
+		w.mods.formChoices = w.formExamples()
 		return true
 	}
 	if dashboardQuestion(text) || text == dashboardCommand && w.modByName("capabilities") == nil {

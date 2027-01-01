@@ -23,6 +23,19 @@ Limits      Up to %d components · maximum depth %d
 	return err
 }
 
+func writeFormCapabilities(out io.Writer, jsonMode bool) error {
+	c := mod.FormCapabilities()
+	if jsonMode {
+		return json.NewEncoder(out).Encode(c)
+	}
+	_, err := fmt.Fprintf(out, `Form schema %d
+Field kinds  %s
+Action       %s only
+Limits       Up to %d fields · %d options per select · %d bytes per template
+`, c.SchemaVersion, strings.Join(c.FieldKinds, ", "), c.RenderAction, c.MaxFields, c.MaxOptions, c.MaxTemplateBytes)
+	return err
+}
+
 func writeModCheck(out io.Writer, check mod.ManifestCheck, jsonMode bool) error {
 	if jsonMode {
 		return json.NewEncoder(out).Encode(check)

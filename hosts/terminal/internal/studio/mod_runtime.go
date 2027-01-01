@@ -24,7 +24,9 @@ type modEvent struct {
 	err       error
 }
 type modWorkspace struct {
+	formTarget                        stagedForm
 	statusChoices                     []option
+	formChoices                       []option
 	pack                              []mod.Manifest
 	library                           []dashboardRef
 	inspection                        dashboardInspection
