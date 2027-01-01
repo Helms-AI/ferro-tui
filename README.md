@@ -19,6 +19,12 @@ The installer verifies the host binary and installs the supported public tools. 
 
 The TUI uses the agent CLIs you already have. The first launch offers Codex first when available, then Claude Code and a locally configured Ollama. Pick **Offline** to work without a model. Change your choice in **F5 Settings**. The app remembers the selection and leaves your shell and agent configuration alone.
 
+## Save a workspace layout
+
+Ask “Save this workspace as Engineering Review” in Chat. Edit the suggested name and press Enter. Replacing an existing layout requires confirmation. Press Esc to keep the request in Chat. Names accept up to 40 characters, including single spaces between words.
+
+This saves the current pane arrangement in local settings. Chats, attachments and temporary form answers stay out of the layout. Type `/load Engineering Review` to reopen it.
+
 ## Try it in a trusted project
 
 1. Open **F3 Project**. Move through the Ferro files with the arrow keys. Press **Enter** to focus the source or **Ctrl+G** to attach the file preview to a message.
