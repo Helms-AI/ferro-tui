@@ -58,8 +58,16 @@ func (w *workspace) saveMod(d *modDocument) {
 	d.issue = nil
 	source := d.buffer.text()
 	if err := w.modCatalog().Save(d.entry.Path, d.entry.Digest, source); err != nil {
-		if errors.As(err, &d.issue) {
+		// Only the submitted manifest returns a direct decoder error.
+		// Wrapped locations belong to another file, such as mods.json.
+		if issue, ok := err.(*mod.JSONLocationError); ok {
+			d.issue = issue
 			w.notice = "Mod not saved · Check the editor"
+			return
+		}
+		var external *mod.JSONLocationError
+		if errors.As(err, &external) {
+			w.notice = "Mod not saved · Check mods.json"
 			return
 		}
 		w.notice = err.Error()
@@ -129,7 +137,7 @@ func (w *workspace) modEditorKey(k *tcell.EventKey) {
 	}
 	switch k.Key() {
 	case tcell.KeyCtrlG:
-		if d.issue != nil && d.issue.Exact() {
+		if d.issue != nil && d.issue.Exact() && d.issue.Offset >= 0 && d.issue.Offset <= len(e.text()) {
 			e.pos = utf8.RuneCountInString(e.text()[:d.issue.Offset])
 			e.goal = 0
 			e.alignCaret()
