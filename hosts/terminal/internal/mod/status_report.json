@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "id": "status-report",
+  "name": "Status report",
+  "menu": "Mods",
+  "title": "Status report",
+  "template": "## {subject}\n\n**Status**   {status}\n\n{notes}",
+  "fields": [
+    {"id": "subject", "label": "Subject", "kind": "text"},
+    {"id": "status", "label": "Status", "kind": "select", "options": ["In progress", "Ready", "Blocked"]},
+    {"id": "notes", "label": "Notes", "kind": "text"}
+  ],
+  "commands": [
+    {"id": "report", "label": "Show report", "action": "render"}
+  ]
+}
