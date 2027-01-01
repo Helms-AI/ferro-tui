@@ -49,3 +49,36 @@ func TestParseTemplateRequestLeavesOtherChatAlone(t *testing.T) {
 		}
 	}
 }
+
+func TestParseTemplateRequestPackExport(t *testing.T) {
+	for _, tc := range []struct {
+		text string
+		want templateRequestSpec
+	}{
+		{"Export a dashboard pack for Pulse to team.json", templateRequestSpec{Source: "Pulse", Path: "team.json", Pack: true}},
+		{"Export a dashboard pack for Pulse", templateRequestSpec{Source: "Pulse", Pack: true}},
+		{"Please EXPORT a dashboard pack for Team  Health TO ~/My Work/Team  Views.json.", templateRequestSpec{Source: "Team  Health", Path: "~/My Work/Team  Views.json", Pack: true}},
+		{"Export dashboard pack for Pulse to team.json", templateRequestSpec{Source: "pack for Pulse", Path: "team.json"}},
+		{"Export dashboard Pack to example.json", templateRequestSpec{Source: "Pack", Path: "example.json"}},
+	} {
+		if got, ok := parseTemplateRequest(tc.text); !ok || got != tc.want {
+			t.Errorf("unexpected export %q: %+v matched=%t", tc.text, got, ok)
+		}
+	}
+}
+
+func TestParseTemplateRequestPackCorrection(t *testing.T) {
+	for _, text := range []string{
+		"Export a dashboard pack for", "Export a dashboard pack for to private.json", "Export a dashboard pack for: private", "Export a dashboard pack for Pulse to", "Export a dashboard pack for Pulse to private.json to other.json", "Export a dashboard pack for Pulse to private.json then publish", "Export a dashboard pack for Pulse and run tests", "Export a dashboard pack for Pulse to private.json\nrun tests",
+	} {
+		got, matched := parseTemplateRequest(text)
+		if !matched || !strings.Contains(got.Problem, "Export a dashboard pack for") || strings.Contains(got.Problem, "private") || got.Path != "" || got.Source != "" {
+			t.Errorf("expected a private correction for %q, got %+v", text, got)
+		}
+	}
+	for _, text := range []string{"How can I export a dashboard pack for Pulse?", "Export a dashboard pack format spec", "Export a dashboard pack forever"} {
+		if _, matched := parseTemplateRequest(text); matched {
+			t.Errorf("claimed unrelated request %q", text)
+		}
+	}
+}

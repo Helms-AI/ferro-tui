@@ -5,10 +5,14 @@ import (
 	"strings"
 )
 
-type templateRequestSpec struct{ Source, Path, Problem string }
+type templateRequestSpec struct {
+	Source, Path, Problem string
+	Pack                  bool
+}
 
 var (
 	openTemplatesStart   = regexp.MustCompile(`(?i)^(?:please\s+)?open\s+dashboard\s+templates(?:\s+|:|$)`)
+	exportPackStart      = regexp.MustCompile(`(?i)^(?:please\s+)?export\s+a\s+dashboard\s+pack\s+for(?:\s+|:|$)`)
 	exportDashboardStart = regexp.MustCompile(`(?i)^(?:please\s+)?export\s+dashboard(?:\s+|:|$)`)
 	templateFrom         = regexp.MustCompile(`(?i)(?:^| )from(?: |$)`)
 	templateTo           = regexp.MustCompile(`(?i)(?:^| )to(?: |$)`)
@@ -20,17 +24,24 @@ func parseTemplateRequest(text string) (templateRequestSpec, bool) {
 	text = strings.TrimSuffix(strings.TrimSpace(text), ".")
 	prefix := openTemplatesStart.FindString(text)
 	open := prefix != ""
+	pack := false
 	delimiter := templateFrom
 	hint := "Try “Open dashboard templates from team.json”"
 	if !open {
-		prefix = exportDashboardStart.FindString(text)
-		if prefix == "" {
-			return templateRequestSpec{}, false
-		}
 		delimiter = templateTo
-		hint = "Try “Export dashboard Pulse to team.json”"
+		prefix = exportPackStart.FindString(text)
+		pack = prefix != ""
+		if pack {
+			hint = "Try “Export a dashboard pack for Pulse to team.json”"
+		} else {
+			prefix = exportDashboardStart.FindString(text)
+			if prefix == "" {
+				return templateRequestSpec{}, false
+			}
+			hint = "Try “Export dashboard Pulse to team.json”"
+		}
 	}
-	problem := templateRequestSpec{Problem: hint}
+	problem := templateRequestSpec{Problem: hint, Pack: pack}
 	args := strings.TrimSpace(text[len(prefix):])
 	if strings.HasSuffix(prefix, ":") || strings.HasPrefix(args, ":") || clean(text) != text ||
 		dashboardCopyContinuation.MatchString(args) || strings.Contains(args, "&&") || strings.Contains(args, "|") {
@@ -47,5 +58,5 @@ func parseTemplateRequest(text string) (templateRequestSpec, bool) {
 	if open != (source == "") {
 		return problem, true
 	}
-	return templateRequestSpec{Source: source, Path: path}, true
+	return templateRequestSpec{Source: source, Path: path, Pack: pack}, true
 }

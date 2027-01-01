@@ -21,7 +21,10 @@ func (w *workspace) stageTemplateRequest(text string) bool {
 			return true
 		}
 		field = templateExportField
-		w.exportDashboard(*entry)
+		if request.Pack {
+			field = packExportField
+		}
+		w.reviewDashboardExport(*entry, field)
 	}
 	if w.menu == field && w.input != nil {
 		w.query.set(request.Path)
