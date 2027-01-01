@@ -2,13 +2,10 @@ package studio
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
-	"io"
 	"os"
 	"strings"
 	"time"
-	"unicode/utf8"
 
 	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/agent"
 	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
@@ -40,22 +37,6 @@ type designReply struct {
 	err      error
 }
 
-// Only the form description crosses the provider boundary. A saved
-// field's default belongs to the local registration.
-type designField struct {
-	ID      string   `json:"id"`
-	Label   string   `json:"label"`
-	Kind    string   `json:"kind"`
-	Options []string `json:"options,omitempty"`
-}
-
-type formDesign struct {
-	Title    string        `json:"title"`
-	Fields   []designField `json:"fields"`
-	Template string        `json:"template"`
-	Button   string        `json:"button"`
-}
-
 func (d *modDesign) stop() {
 	if d.cancel != nil {
 		d.cancel()
@@ -64,60 +45,8 @@ func (d *modDesign) stop() {
 	d.stage = designIdle
 }
 
-// A valid form has only three levels of containers below the root. Reject
-// duplicate JSON keys instead of merging an ambiguous proposal.
-func uniqueDesign(d *json.Decoder, depth int) bool {
-	if depth > 4 {
-		return false
-	}
-	t, err := d.Token()
-	if err != nil || t == nil {
-		return false
-	}
-	switch t {
-	case json.Delim('{'):
-		keys := make(map[string]bool)
-		for d.More() {
-			k, err := d.Token()
-			key, ok := k.(string)
-			if err != nil || !ok || len(key) != utf8.RuneCountInString(key) || key != strings.ToLower(key) || keys[key] || !uniqueDesign(d, depth+1) {
-				return false
-			}
-			keys[key] = true
-		}
-	case json.Delim('['):
-		for d.More() {
-			if !uniqueDesign(d, depth+1) {
-				return false
-			}
-		}
-	default:
-		return true
-	}
-	_, err = d.Token()
-	return err == nil
-}
-
 func decodeModDesign(source string) (mod.Manifest, error) {
-	invalid := errors.New("Invalid form · Revise and retry")
-	if len(source) > 16<<10 || !utf8.ValidString(source) || !uniqueDesign(json.NewDecoder(strings.NewReader(source)), 0) {
-		return mod.Manifest{}, invalid
-	}
-	var f formDesign
-	dec := json.NewDecoder(strings.NewReader(source))
-	dec.DisallowUnknownFields()
-	if dec.Decode(&f) != nil || dec.Decode(new(json.RawMessage)) != io.EOF || strings.TrimSpace(f.Title) == "" || len(f.Fields) == 0 {
-		return mod.Manifest{}, invalid
-	}
-	contract := mod.FormCapabilities()
-	m := mod.Manifest{SchemaVersion: contract.SchemaVersion, ID: "preview", Name: "Preview", Menu: "Mods", Title: f.Title, Template: f.Template, Commands: []mod.Command{{ID: "show", Label: f.Button, Action: contract.RenderAction}}}
-	for _, field := range f.Fields {
-		m.Fields = append(m.Fields, mod.Field{ID: field.ID, Label: field.Label, Kind: field.Kind, Options: field.Options})
-	}
-	if err := mod.Validate(m); err != nil {
-		return mod.Manifest{}, err
-	}
-	return m, nil
+	return mod.DecodeFormDesign(source)
 }
 
 func (w *workspace) sendModDesign() {
