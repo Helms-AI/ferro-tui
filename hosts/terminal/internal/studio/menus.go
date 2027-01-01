@@ -88,8 +88,8 @@ func (w *workspace) options() []option {
 		return w.bindingOptions()
 	}
 	for _, c := range builtins {
-		if w.menu == "Bind "+c.label {
-			return w.choicesForPane(c.id)
+		if w.menu == "Bind "+c.Label {
+			return w.choicesForPane(c.ID)
 		}
 	}
 	var rows []option

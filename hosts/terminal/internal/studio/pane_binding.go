@@ -18,26 +18,38 @@ type paneBinding struct {
 	Path      string `json:"path,omitempty"`
 }
 
+type paneRenderer func(*workspace, painter, rect, *node, bool)
 type paneContribution struct {
-	id, label string
-	draw      func(*workspace, painter, rect, *node, bool)
+	mod.PaneSlot
+	draw paneRenderer
 }
 
-var builtins = []paneContribution{
-	{"tools", "Tools", func(w *workspace, p painter, r rect, _ *node, focus bool) { w.toolsSnapshot().draw(p, r, focus) }},
-	{"output", "Output", (*workspace).paintOutput},
-	{"panel", "Dashboard", (*workspace).drawPanel},
-	{"files", "Project", (*workspace).paintFiles},
-	{"source", "Source", (*workspace).paintSource},
-	{"chat", "Chat", (*workspace).paintChat},
-	{"agent", "Comparison", (*workspace).paintAgent},
-	{"status", "Status", (*workspace).paintStatus},
-	{"review", "Review", (*workspace).paintReview},
+var builtins = paneRenderers(mod.PaneCapabilities())
+
+func paneRenderers(contract mod.PaneContract) []paneContribution {
+	renderers := map[string]paneRenderer{
+		"tools":  func(w *workspace, p painter, r rect, _ *node, focus bool) { w.toolsSnapshot().draw(p, r, focus) },
+		"output": (*workspace).paintOutput,
+		"panel":  (*workspace).drawPanel,
+		"files":  (*workspace).paintFiles,
+		"source": (*workspace).paintSource,
+		"chat":   (*workspace).paintChat,
+		"agent":  (*workspace).paintAgent,
+		"status": (*workspace).paintStatus,
+		"review": (*workspace).paintReview,
+	}
+	panes := make([]paneContribution, 0, len(contract.Slots))
+	for _, slot := range contract.Slots {
+		if draw := renderers[slot.ID]; draw != nil {
+			panes = append(panes, paneContribution{PaneSlot: slot, draw: draw})
+		}
+	}
+	return panes
 }
 
 func contribution(kind string) (paneContribution, bool) {
 	for _, c := range builtins {
-		if c.id == kind {
+		if c.ID == kind {
 			return c, true
 		}
 	}
@@ -74,7 +86,7 @@ func (b paneBinding) description() string {
 func (w *workspace) bindingOptions() []option {
 	var rows []option
 	for _, c := range builtins {
-		rows = append(rows, option{c.label, w.prefs.Panes[c.id].description(), func() {
+		rows = append(rows, option{c.Label, w.prefs.Panes[c.ID].description(), func() {
 			w.openPaneChoices(c, paneBinding{})
 		}})
 	}
@@ -89,18 +101,18 @@ func (w *workspace) openStatusChoices(id, path string) bool {
 }
 
 func (w *workspace) openPaneChoices(c paneContribution, target paneBinding) bool {
-	rows, selected := w.paneChoices(c.id, target)
+	rows, selected := w.paneChoices(c.ID, target)
 	if selected < 0 {
 		return false
 	}
-	w.menuAt("Bind " + c.label)
+	w.menuAt("Bind " + c.Label)
 	w.mods.bindingRows = rows
 	w.choice = selected
 	return true
 }
 
 func (w *workspace) choicesForPane(kind string) []option {
-	if c, ok := contribution(kind); ok && w.menu == "Bind "+c.label && w.mods.bindingRows != nil {
+	if c, ok := contribution(kind); ok && w.menu == "Bind "+c.Label && w.mods.bindingRows != nil {
 		return w.mods.bindingRows
 	}
 	rows, _ := w.paneChoices(kind, paneBinding{})
@@ -152,7 +164,7 @@ func (w *workspace) paneChoices(kind string, target paneBinding) ([]option, int)
 	}
 	for _, e := range w.mods.entries {
 		id, path, digest, version := e.ID, e.Path, e.Digest, e.SchemaVersion
-		if version != 2 && kind != "status" {
+		if !c.Accepts(version) {
 			continue
 		}
 		if w.bindingEntry(id, path, version) == nil {
@@ -160,7 +172,7 @@ func (w *workspace) paneChoices(kind string, target paneBinding) ([]option, int)
 		}
 		label, detail := e.Title, "Mod · "+id
 		b := paneBinding{Dashboard: id, Path: path}
-		if version == 1 {
+		if version == c.FormSchema {
 			label, detail = e.Name, "Form · "+id
 			b = paneBinding{Form: id, Path: path}
 		}
@@ -174,7 +186,7 @@ func (w *workspace) paneChoices(kind string, target paneBinding) ([]option, int)
 			if rejected || current == nil || current.Digest != digest || w.provider() != provider || !current.Current() {
 				rejected = true
 				rows[row].detail = rejectedBinding
-				w.notice = "Mod changed · reopen " + c.label + " bindings"
+				w.notice = "Mod changed · reopen " + c.Label + " bindings"
 				return
 			}
 			set(b)()
@@ -198,10 +210,11 @@ func (w *workspace) bindingEntry(id, path string, version int) *mod.Entry {
 
 func (w *workspace) boundForm(n *node) *mod.Entry {
 	b := w.binding(n)
-	if n.Pane != "status" || b.Disabled || b.Dashboard != "" || b.Form == "" {
+	slot, ok := contribution(n.Pane)
+	if !ok || slot.FormSchema == 0 || b.Disabled || b.Dashboard != "" || b.Form == "" {
 		return nil
 	}
-	return w.bindingEntry(b.Form, b.Path, 1)
+	return w.bindingEntry(b.Form, b.Path, slot.FormSchema)
 }
 
 func (w *workspace) boundDashboard(n *node) *mod.Entry {
@@ -209,11 +222,11 @@ func (w *workspace) boundDashboard(n *node) *mod.Entry {
 	if b.Disabled || b.Form != "" || b.Dashboard == "" {
 		return nil
 	}
-	e := w.modNamed(b.Dashboard)
-	if e == nil || e.Path != b.Path || e.SchemaVersion != 2 || !e.Supports(w.provider().ID) {
+	slot, ok := contribution(n.Pane)
+	if !ok || slot.DashboardSchema == 0 {
 		return nil
 	}
-	return e
+	return w.bindingEntry(b.Dashboard, b.Path, slot.DashboardSchema)
 }
 
 func (w *workspace) drawBound(p painter, r rect, n *node, focus bool) {
@@ -236,7 +249,7 @@ func (w *workspace) drawBound(p painter, r rect, n *node, focus bool) {
 	if w.binding(n).Disabled {
 		reason = " disabled"
 	}
-	p.line(r, 0, c.label+reason, p.Muted, p.Canvas, true)
+	p.line(r, 0, c.Label+reason, p.Muted, p.Canvas, true)
 	p.line(r, 1, "F5 → Pane bindings", p.Text, p.Canvas, false)
 }
 
