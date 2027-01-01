@@ -9,6 +9,7 @@ import (
 )
 
 type questionSnapshot struct {
+	marks                               mod.TaskMarks
 	taskView                            bool
 	filter                              string
 	component                           int
@@ -40,23 +41,28 @@ func (w *workspace) captureQuestionSource(name, task string, scope mod.TaskScope
 	if scope == "" {
 		return w.questionSource(name, task)
 	}
-	return w.taskRowsSource(name, scope, "")
+	return w.taskRowsSource(name, mod.TaskQuery{Scope: scope})
 }
 
-// Only the displayed task rows enter the brief. Preserve the exact filter
+// Only the selected rows enter the brief. Preserve the exact selection
 // separately so the host can repeat the selection at send time.
 func (w *workspace) taskViewSource(name string, scope mod.TaskScope, query string) (questionSnapshot, error) {
-	snapshot, err := w.taskRowsSource(name, scope, query)
+	return w.selectedTaskSource(name, mod.TaskQuery{Scope: scope, Filter: query})
+}
+
+func (w *workspace) selectedTaskSource(name string, selection mod.TaskQuery) (questionSnapshot, error) {
+	snapshot, err := w.taskRowsSource(name, selection)
 	if err != nil {
 		return questionSnapshot{}, err
 	}
 	snapshot.taskView = true
-	snapshot.filter = query
+	snapshot.filter = selection.Filter
+	snapshot.marks = selection.Marked
 	snapshot.label = "Selected tasks"
 	return snapshot, nil
 }
 
-func (w *workspace) taskRowsSource(name string, scope mod.TaskScope, query string) (questionSnapshot, error) {
+func (w *workspace) taskRowsSource(name string, q mod.TaskQuery) (questionSnapshot, error) {
 	e, err := w.verifiedDashboardSource(name)
 	if err != nil {
 		return questionSnapshot{}, err
@@ -65,10 +71,11 @@ func (w *workspace) taskRowsSource(name string, scope mod.TaskScope, query strin
 		return questionSnapshot{}, errors.New("Multiple Mods share this file · Check F9")
 	}
 	var rows []mod.TaskSnapshot
-	if scope != "" && query == "" {
+	scope := q.Scope
+	if scope != "" && q.Filter == "" && q.Marked == 0 {
 		rows, err = e.Manifest.ScopedDashboardTasks(scope)
 	} else {
-		rows, err = e.Manifest.QueryTasks(mod.TaskQuery{Scope: scope, Filter: query})
+		rows, err = e.Manifest.QueryTasks(q)
 	}
 	if err != nil {
 		return questionSnapshot{}, err

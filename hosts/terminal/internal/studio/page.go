@@ -292,8 +292,8 @@ func (w *workspace) drawMenu(p painter) {
 				label = "Path"
 			}
 		}
-		if w.menu == taskListMenu && w.mods.taskTarget.scope != "" {
-			p.line(r, 1, string(w.mods.taskTarget.scope), p.Muted, p.Canvas, false)
+		if w.menu == taskListMenu {
+			p.line(r, 1, w.taskListHint(r.w-4), p.Muted, p.Canvas, false)
 		}
 		if w.menu == tableSearchMenu && w.mods.tables != nil && w.mods.tables.facetLabel != "" {
 			p.line(r, 1, taskRowLabel(w.mods.tables.facetLabel, r.w-4), p.Muted, p.Canvas, false)
@@ -397,6 +397,9 @@ func (w *workspace) drawMenu(p painter) {
 	}
 	if w.menu == taskListMenu || w.menu == projectFilesMenu {
 		for i := range rows {
+			if w.menu == taskListMenu && w.mods.taskTarget.marks != 0 && w.mods.taskTarget.marks.Contains(w.taskIndex(rows[i].label)) {
+				rows[i].label = "◆ " + rows[i].label
+			}
 			rows[i].label = taskRowLabel(rows[i].label, r.w-width(rows[i].detail)-6)
 		}
 	}
@@ -613,9 +616,12 @@ func (w *workspace) footer(width int) string {
 		return "Tab Next  Shift+Tab Prev  Esc Back"
 	}
 	if w.menu == taskListMenu {
-		if len(w.options()) > 0 {
+		if w.mods.taskTarget.marks != 0 || len(w.options()) > 0 {
 			if _, err := w.questionTargets(nil); err == nil && w.canAskAboutTasks(w.mods.taskTarget) {
 				if width >= 76 {
+					if w.mods.taskTarget.marks != 0 {
+						return "Tab New task  ^K Ask about marks  ^R Handoff  Enter Actions  Esc Back"
+					}
 					return "Tab New task  ^K Ask about results  ^R Handoff  Enter Actions  Esc Back"
 				}
 				if width >= 57 {

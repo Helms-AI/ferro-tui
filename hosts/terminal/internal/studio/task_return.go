@@ -24,6 +24,7 @@ func (w *workspace) restoreTaskList(back *taskReturn) bool {
 	if w.menu != taskListMenu {
 		return false
 	}
+	w.mods.taskTarget.marks = s.marks
 	w.query.set(back.filter)
 	w.choice = max(0, min(back.choice, len(w.options())-1))
 	return true
