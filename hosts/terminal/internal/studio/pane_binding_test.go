@@ -63,7 +63,8 @@ func TestPaneBindingSwap(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	e := mod.Entry{Manifest: m, Digest: "good", Path: "test"}
+	catalog, e := withMod(t, m, nil)
+	t.Cleanup(catalog.mods.stop)
 	w.mods.entries = []mod.Entry{e}
 	w.reconcileForm(e)
 	w.menuAt("Settings")

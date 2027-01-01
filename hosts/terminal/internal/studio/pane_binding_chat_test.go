@@ -45,9 +45,9 @@ func TestOpenStatusChoicesRejectsMissingForm(t *testing.T) {
 	manageOption(t, w, "Status")
 	keyboard(w, tcell.KeyDown)
 	w.query.set("original")
-	rows := w.mods.statusChoices
+	rows := w.mods.bindingRows
 	for _, tc := range []struct{ id, path string }{{"missing", e.Path}, {e.ID, "elsewhere"}, {"", e.Path}, {e.ID, ""}} {
-		if w.openStatusChoices(tc.id, tc.path) || w.menu != "Bind Status" || w.choice != 1 || w.query.text() != "original" || &w.mods.statusChoices[0] != &rows[0] {
+		if w.openStatusChoices(tc.id, tc.path) || w.menu != "Bind Status" || w.choice != 1 || w.query.text() != "original" || &w.mods.bindingRows[0] != &rows[0] {
 			t.Fatal("failed lookup disturbed existing picker")
 		}
 	}

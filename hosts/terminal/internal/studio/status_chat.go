@@ -20,7 +20,7 @@ func (w *workspace) stageStatusRequest(text string) bool {
 		w.notice = err.Error()
 		return true
 	}
-	current := w.statusEntry(e.ID, e.Path, 1)
+	current := w.bindingEntry(e.ID, e.Path, 1)
 	if current == nil || !current.Current() || !w.openStatusChoices(e.ID, e.Path) {
 		w.notice = missing
 	}

@@ -59,6 +59,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | Interactive local fields | Form contract, draft history and preview controls | Add a toggle or choice and keep selections through redo |
 | Form design requests | Shared validator contract and restricted field descriptions | Show supported limits before sending and keep defaults under local control |
 | Unnamed layout edits | Layout checkpoints and shortcut navigation | Confirm before discarding edits, including after restore, and clear the warning on successful save |
+| Stable pane bindings | Frozen catalog rows and provider, path and version checks | Keep the highlighted Mod through catalog reordering and reject stale selections before saving |
 | Chat move undo | Previous split geometry and live pane identities | Restore the latest conversational move without rolling back form edits or overwriting a reopened layout |
 | Chat docking | Local instruction recognition and existing keyboard move preview | Choose a destination, confirm or cancel without sending the request |
 | Saved layout navigation | Local layout names, picker and switch review | Search by name and confirm before dropping an unnamed layout or unfinished Status answers |

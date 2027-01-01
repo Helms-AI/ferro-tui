@@ -9,6 +9,12 @@ In **F2 Chat**, type `Create a mod called Project Checks. Put it in a new Qualit
 5. Place the item at the end, before or after a label. Enter the exact label for a relative position. If the label is missing, Ferro appends the item.
 6. Check the proposed file and actions. Press **Enter** to create and register, **Esc** to go back or **Ctrl+C** to leave. Ferro refuses to replace a pre-existing manifest.
 
+## Replace a pane with a dashboard
+
+Open **F5 → Pane bindings**, choose a pane and select an installed dashboard. This changes its presentation across layouts. Choose **Built-in** to restore the original view. Only Status also accepts render-only forms.
+
+The list stays in place while Mods reload. If your selection changes on disk, becomes ambiguous or no longer matches the provider, Ferro leaves settings alone. Close the picker and reopen it to review the current choices.
+
 ## Use the pane
 
 To [invoke a command from Chat](CHAT-MODS.md), enable that Mod in **F9**. You can still use its pane with Chat disabled.
