@@ -157,6 +157,10 @@ func (w *workspace) drawMenu(p painter) {
 		w.mods.workflow.reader.draw(p, r, w.mods.workflow.marked(w.choice))
 		return
 	}
+	if w.menu == diagnosisMenu {
+		w.drawDiagnosis(p, r)
+		return
+	}
 	if w.menu == agentStatusMenu {
 		w.drawAgentStatus(p, r)
 		return
@@ -372,6 +376,12 @@ func (w *workspace) footer(width int) string {
 			return "Enter Create Mod    Esc Back"
 		}
 		return "Enter Next    Esc Back   Ctrl+C Exit"
+	}
+	if w.menu == diagnosisMenu {
+		if w.diagnosisSource() == nil {
+			return "Esc Back"
+		}
+		return "↑↓ Scroll  Enter Manage  Esc Back"
 	}
 	if w.menu == agentStatusMenu || w.menu == modProblem || w.menu == dashboardInspector {
 		return "↑↓ Scroll   Esc Back"
@@ -717,7 +727,7 @@ func (w *workspace) paint(s tcell.Screen) {
 			msg = fit(msg, width-4) + "\n" + w.notice
 		}
 	}
-	if w.menu == agentStatusMenu {
+	if w.menu == diagnosisMenu || w.menu == agentStatusMenu {
 		// The view already shows live phases. Keep task names and prior notices out of it.
 		msg = ""
 	}
