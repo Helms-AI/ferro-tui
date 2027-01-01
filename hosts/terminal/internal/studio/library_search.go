@@ -67,7 +67,7 @@ func (w *workspace) libraryResults() []option {
 	for i, key := range search.keys {
 		if strings.Contains(key, needle) {
 			matches = append(matches, search.rows[i])
-			if w.markingLibrary() || w.menu == workflowStepMenu {
+			if w.markingLibrary() || w.menu == workflowStepMenu || w.menu == workflowLibrary {
 				search.indices = append(search.indices, i)
 			}
 		}

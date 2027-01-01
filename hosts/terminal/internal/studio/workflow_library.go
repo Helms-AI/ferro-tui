@@ -15,15 +15,17 @@ func (w *workspace) workflowSnapshot() []libraryRef {
 }
 
 func (w *workspace) workflowOptions() []option {
-	return w.libraryOptions(workflowLibrary, func(ref libraryRef) {
-		if !w.canPreviewTemplate() {
-			return
-		}
-		e, err := w.verifiedWorkflowSource(ref.id)
-		if err != nil || !ref.matches(e) {
-			w.notice = "Workflow changed · reopen the library"
-			return
-		}
-		w.openMod(e.ID)
-	})
+	return w.libraryOptions(workflowLibrary, w.openSavedWorkflow)
+}
+
+func (w *workspace) openSavedWorkflow(ref libraryRef) {
+	if !w.canPreviewTemplate() {
+		return
+	}
+	e, err := w.verifiedWorkflowSource(ref.id)
+	if err != nil || !ref.matches(e) {
+		w.notice = "Workflow changed · reopen the library"
+		return
+	}
+	w.openMod(e.ID)
 }
