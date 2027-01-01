@@ -245,7 +245,7 @@ func (w *workspace) drawMenu(p painter) {
 		p.line(r, 4, "Try /mod forms in Chat", p.Muted, p.Canvas, false)
 		return
 	}
-	if w.menu == dashboardLibrary && len(w.mods.library) == 0 {
+	if (w.menu == dashboardLibrary || w.menu == dashboardLauncherMenu) && len(w.mods.library) == 0 {
 		p.line(r, 2, "No available dashboards", p.Text, p.Canvas, true)
 		p.line(r, 4, "Try /mod templates in Chat", p.Muted, p.Canvas, false)
 		return
@@ -267,7 +267,7 @@ func (w *workspace) drawMenu(p painter) {
 		if w.menu == tableSearchMenu && w.mods.tables != nil && w.mods.tables.facetLabel != "" {
 			p.line(r, 1, taskRowLabel(w.mods.tables.facetLabel, r.w-4), p.Muted, p.Canvas, false)
 		}
-		if w.menu == launcherMenu && len(w.mods.launcher.marked) > 0 {
+		if w.choosingLauncher() && len(w.mods.launcher.marked) > 0 {
 			p.line(r, 1, fmt.Sprintf("%d marked · In mark order", len(w.mods.launcher.marked)), p.Muted, p.Canvas, false)
 		}
 		p.entry(rect{r.x, r.y + 2, r.w, 1}, label, w.query, "", true)
@@ -489,7 +489,7 @@ func (w *workspace) footer(width int) string {
 		if !w.libraryMatch() {
 			return "Esc Back"
 		}
-		if w.menu == launcherMenu {
+		if w.choosingLauncher() {
 			return "Tab Mark  Enter Preview  Esc Back"
 		}
 		if w.menu == workflowLibrary {

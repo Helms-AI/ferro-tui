@@ -425,7 +425,7 @@ func (w *workspace) menuKey(k *tcell.EventKey) {
 		w.previewGuideExample()
 		return
 	}
-	if w.menu == launcherMenu && k.Key() == tcell.KeyTab {
+	if w.choosingLauncher() && k.Key() == tcell.KeyTab {
 		w.toggleLauncher()
 		return
 	}

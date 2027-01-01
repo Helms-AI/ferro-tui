@@ -8,17 +8,27 @@ import (
 
 const launcherMenu = "Choose workflows"
 
-type workflowLauncher struct {
+const dashboardLauncherMenu = "Choose dashboards"
+
+func (w *workspace) choosingLauncher() bool {
+	return w.menu == launcherMenu || w.menu == dashboardLauncherMenu
+}
+
+type modLauncher struct {
 	request string
 	marked  []libraryRef
 }
 
-func (w *workspace) chooseLauncher() {
+func (w *workspace) chooseLauncher(menu string) {
 	if !w.canPreviewTemplate() {
 		return
 	}
-	w.menuAt(launcherMenu)
-	w.mods.library = w.workflowSnapshot()
+	w.menuAt(menu)
+	if menu == dashboardLauncherMenu {
+		w.mods.library = w.dashboardSnapshot()
+	} else {
+		w.mods.library = w.workflowSnapshot()
+	}
 	w.mods.launcher.request = w.draft.text()
 }
 
@@ -38,7 +48,7 @@ func (w *workspace) toggleLauncher() {
 			l.marked = slices.Delete(l.marked, j, j+1)
 		} else {
 			if len(l.marked) >= mod.DashboardCapabilities().MaxComponents {
-				w.notice = "Dashboard full · unmark a workflow first"
+				w.notice = "Dashboard full · unmark an item first"
 				return
 			}
 			l.marked = append(l.marked, ref)
@@ -65,16 +75,20 @@ func (w *workspace) previewLauncher(ref libraryRef) {
 	if len(refs) == 0 {
 		refs = []libraryRef{ref}
 	}
+	verify, build, label := w.verifiedWorkflowSource, mod.WorkflowDashboard, "Workflow"
+	if w.menu == dashboardLauncherMenu {
+		verify, build, label = w.verifiedDashboardSource, mod.DashboardLauncher, "Dashboard"
+	}
 	ids := make([]string, len(refs))
 	for i, item := range refs {
-		e, err := w.verifiedWorkflowSource(item.id)
+		e, err := verify(item.id)
 		if err != nil || !item.matches(e) {
-			w.notice = "Workflow changed · reopen the picker"
+			w.notice = label + " changed · reopen the picker"
 			return
 		}
 		ids[i] = item.id
 	}
-	m, err := mod.WorkflowDashboard(ids)
+	m, err := build(ids)
 	if err != nil {
 		w.notice = err.Error()
 		return
