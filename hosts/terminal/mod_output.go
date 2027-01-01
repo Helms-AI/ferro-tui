@@ -150,6 +150,20 @@ func writeWorkflowCheck(out io.Writer, check mod.WorkflowTemplateCheck, jsonMode
 	return err
 }
 
+func writeThemeCapabilities(out io.Writer, jsonMode bool) error {
+	catalog := mod.ThemeCapabilities()
+	if jsonMode {
+		return json.NewEncoder(out).Encode(catalog)
+	}
+	var summary strings.Builder
+	fmt.Fprintf(&summary, "Theme contract v%d\n", catalog.Version)
+	for _, theme := range catalog.Themes {
+		fmt.Fprintf(&summary, "%s (%s)\n", theme.Name, theme.ID)
+	}
+	_, err := io.WriteString(out, summary.String())
+	return err
+}
+
 func writeModContracts(out io.Writer, jsonMode bool) error {
 	c := mod.HostContracts()
 	if jsonMode {
@@ -161,6 +175,7 @@ func writeModContracts(out io.Writer, jsonMode bool) error {
 	row(fmt.Sprintf("Dashboard schema %d · %d metrics", c.Dashboard.SchemaVersion, len(c.Metrics)), "capabilities")
 	row(fmt.Sprintf("Form schema %d", c.Form.SchemaVersion), "form-capabilities")
 	row(fmt.Sprintf("Tasks v%d · %d views", c.Tasks.Version, len(c.Tasks.Views)), "task-capabilities")
+	row(fmt.Sprintf("Themes v%d · %d palettes", c.Themes.Version, len(c.Themes.Themes)), "theme-capabilities")
 	row(fmt.Sprintf("Panes v%d · %d slots", c.Panes.Version, len(c.Panes.Slots)), "pane-capabilities")
 	row(fmt.Sprintf("Dashboard pack v%d", c.DashboardPack.PackVersion), "pack-capabilities")
 	row(fmt.Sprintf("Workflow template v%d", c.WorkflowTemplate.PackVersion), "workflow-capabilities")
