@@ -73,6 +73,10 @@ func (w *workspace) dashboardAction(e *mod.Entry, action string) {
 		switch destination {
 		case mod.DestinationRuns:
 			w.menuAt("Runs")
+		case mod.DestinationAgentStatus:
+			w.menuAt(agentStatusMenu)
+		case mod.DestinationAskAgents:
+			w.openDashboardQuestion()
 		case mod.DestinationAgents:
 			w.chooseAgents()
 		case mod.DestinationPausedMods:

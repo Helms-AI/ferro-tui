@@ -158,7 +158,7 @@ func (w *workspace) previewQuestion() {
 	if !w.currentQuestionWorkflow(f) {
 		return
 	}
-	if f.original != "" && !slices.Equal(f.roster, w.agents) {
+	if f.roster != nil && !slices.Equal(f.roster, w.agents) {
 		w.notice = "Agents changed · reopen the question"
 		return
 	}
@@ -206,7 +206,7 @@ func (w *workspace) previewQuestion() {
 		if !w.currentQuestionWorkflow(f) || f.include && !w.currentLocal(f.local) {
 			return
 		}
-		if f.original != "" {
+		if f.roster != nil {
 			if !slices.Equal(f.roster, w.agents) || !w.canAskAgents() {
 				w.notice = "Agents changed · reopen the question"
 				return
@@ -217,7 +217,7 @@ func (w *workspace) previewQuestion() {
 					return
 				}
 			}
-			if w.draft.text() == f.original {
+			if f.original != "" && w.draft.text() == f.original {
 				w.draft.set("")
 			}
 		}
@@ -262,4 +262,20 @@ func (w *workspace) retrySide() {
 		return
 	}
 	restore()
+}
+
+// A dashboard can open the host composer but never supply question text,
+// recipients or context. Preserve any draft in the separate Chat pane.
+func (w *workspace) openDashboardQuestion() {
+	if !w.canAskAgents() {
+		w.notice = "Open a standalone dashboard with the built-in Comparison pane"
+		return
+	}
+	selected, err := w.questionTargets(nil)
+	if err != nil {
+		w.notice = err.Error()
+		return
+	}
+	w.parallel.form = comparisonForm{selected: selected, roster: slices.Clone(w.agents)}
+	w.menuAt("Ask agents")
 }

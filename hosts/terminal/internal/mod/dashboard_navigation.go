@@ -14,6 +14,8 @@ const (
 	DestinationAgents          DestinationID = "agents.menu"
 	DestinationSavedWorkflows  DestinationID = "workflows.saved"
 	DestinationRuns            DestinationID = "runs.menu"
+	DestinationAgentStatus     DestinationID = "agents.status"
+	DestinationAskAgents       DestinationID = "agents.ask"
 )
 
 type dashboardDestination struct {
@@ -27,6 +29,8 @@ var dashboardDestinations = [...]dashboardDestination{
 	{DestinationAgents, "Agents"},
 	{DestinationSavedWorkflows, "Saved workflows"},
 	{DestinationRuns, "Runs"},
+	{DestinationAgentStatus, "Agent activity"},
+	{DestinationAskAgents, "Ask agents"},
 }
 
 // DestinationLabel looks up the host label of a supported navigation link.
