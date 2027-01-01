@@ -27,29 +27,36 @@ func parseMetricRollup(text string) (names []string, matched bool, err error) {
 	}
 	plural := prefix[1] != ""
 	limit := mod.DashboardCapabilities().MaxMetricReferences
-	rest := raw[len(prefix[0]):]
+	names, ok := dashboardTitleList(raw[len(prefix[0]):], plural, limit)
+	if !ok {
+		return nil, true, errMetricRollup
+	}
+	return names, true, nil
+}
+
+func dashboardTitleList(rest string, plural bool, limit int) (names []string, ok bool) {
 	afterAnd := false
 	for {
 		part := rollupItem.FindStringSubmatch(rest)
 		if part == nil || len(names) >= limit || len(names) > 0 && rollupAction.MatchString(part[1]) {
-			return nil, true, errMetricRollup
+			return nil, false
 		}
 		title, ok := sectionTitle(part[1])
 		if !ok {
-			return nil, true, errMetricRollup
+			return nil, false
 		}
 		names = append(names, title)
 		if part[2] == "" {
 			break
 		}
 		if !plural || afterAnd {
-			return nil, true, errMetricRollup
+			return nil, false
 		}
 		afterAnd = strings.EqualFold(strings.Trim(part[2], ", "), "and")
 		rest = rest[len(part[0]):]
 	}
 	if plural && len(names) < 2 {
-		return nil, true, errMetricRollup
+		return nil, false
 	}
-	return names, true, nil
+	return names, true
 }
