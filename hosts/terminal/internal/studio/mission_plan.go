@@ -7,9 +7,13 @@ import (
 	"unicode/utf8"
 )
 
-var missionStart = regexp.MustCompile(`(?i)^(?:please,? +)?plan +(?:a +)?mission(?:\s+using\s+workflow\b| +with\b| *:|$)`)
+var missionStart = regexp.MustCompile(`(?i)^(?:please,? +)?plan +(?:a +)?mission(?:\s+using\s+workflow\b|\s+from\s+(?:[\pL-]+\s+)?tasks\b| +with\b| *:|$)`)
 var missionHeader = regexp.MustCompile(`(?i)^(?:please,? +)?plan +(?:a +)?mission(?: +with +(.+))?$`)
 
+var missionTasksMarker = regexp.MustCompile(`(?i)\s+from\s+(?:[\pL-]+\s+)?tasks\b`)
+var missionTasksTarget = regexp.MustCompile(`(?i)^ +from +` + taskScopePattern + ` +tasks +on +` + sectionTitlePattern + ` *(:|\.?$)`)
+
+const taskMissionObjective = "Use the attached tasks as the mission objective."
 const workflowObjective = "Use the attached workflow brief as the mission objective."
 
 const missionBrief = `Plan only. Do not execute tasks or edit files.
@@ -25,10 +29,13 @@ func parseMission(text string) (comparisonQuestion, bool, error) {
 	if !missionStart.MatchString(text) {
 		return comparisonQuestion{}, false, nil
 	}
-	hint := errors.New("Try “Plan a mission with Codex and Claude Code: Add offline search”")
 	header, goal, ok := strings.Cut(text, ":")
 	var q comparisonQuestion
-	if marker := workflowQuestionMarker.FindStringIndex(header); marker != nil {
+	workflow := workflowQuestionMarker.FindStringIndex(header)
+	if tasks := missionTasksMarker.FindStringIndex(header); tasks != nil && (workflow == nil || tasks[0] < workflow[0]) {
+		return taskMission(text, tasks[0])
+	}
+	if marker := workflow; marker != nil {
 		source, valid := workflowSelector(header, marker[1])
 		if !valid || ok && strings.TrimSpace(goal) == "" {
 			return comparisonQuestion{}, true, errors.New("Try “Plan a mission using workflow Release plan”")
@@ -37,12 +44,38 @@ func parseMission(text string) (comparisonQuestion, bool, error) {
 		header = header[:marker[0]]
 		if !ok {
 			goal = workflowObjective
-			ok = true
 		}
 	}
+	return missionWithGoal(header, goal, q)
+}
+
+func taskMission(text string, start int) (comparisonQuestion, bool, error) {
+	target := missionTasksTarget.FindStringSubmatch(text[start:])
+	correction := errors.New("Try “Plan a mission from open tasks on Desk: Include verification”")
+	if target == nil || clean(text[:start+len(target[0])]) != text[:start+len(target[0])] {
+		return comparisonQuestion{}, true, correction
+	}
+	board, valid := taskQuestionName(target[2])
+	if !valid {
+		return comparisonQuestion{}, true, correction
+	}
+	q := comparisonQuestion{source: board, scope: taskScopeFor(target[1])}
+
+	goal := taskMissionObjective
+	if target[3] == ":" {
+		goal = text[start+len(target[0]):]
+	}
+	if strings.TrimSpace(goal) == "" {
+		return comparisonQuestion{}, true, correction
+	}
+	return missionWithGoal(text[:start], goal, q)
+}
+
+func missionWithGoal(header, goal string, q comparisonQuestion) (comparisonQuestion, bool, error) {
+	hint := errors.New("Try “Plan a mission with Codex and Claude Code: Add offline search”")
 	parts := missionHeader.FindStringSubmatch(strings.TrimSpace(header))
 	goal = strings.TrimSpace(goal)
-	if !ok || parts == nil || goal == "" || clean(header) != header {
+	if parts == nil || goal == "" || clean(header) != header {
 		return comparisonQuestion{}, true, hint
 	}
 	if utf8.RuneCountInString(goal)+len(missionBrief) > inputLimit {
