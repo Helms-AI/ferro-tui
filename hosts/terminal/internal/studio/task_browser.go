@@ -10,6 +10,7 @@ const taskListMenu = "Project tasks"
 const taskActionsMenu = "Task actions"
 
 type taskSelection struct {
+	scope    mod.TaskScope
 	board    libraryRef
 	row      mod.TaskSnapshot
 	draft    string
@@ -17,7 +18,7 @@ type taskSelection struct {
 }
 
 func (w *workspace) browseTasks(text string) bool {
-	board, matched, err := parseTaskBrowser(text)
+	board, scope, matched, err := parseTaskView(text)
 	if !matched {
 		return false
 	}
@@ -33,17 +34,27 @@ func (w *workspace) browseTasks(text string) bool {
 		w.notice = err.Error()
 		return true
 	}
-	w.openTaskList(e, true)
+	w.openTaskList(e, true, scope)
 	return true
 }
 
-func (w *workspace) openTaskList(e *mod.Entry, fromChat bool) {
-	tasks, err := e.Manifest.DashboardTasks()
+func (w *workspace) openTaskList(e *mod.Entry, fromChat bool, scope mod.TaskScope) {
+	var tasks []mod.TaskSnapshot
+	var err error
+	if scope != "" {
+		tasks, err = e.Manifest.ScopedDashboardTasks(scope)
+		if err != nil {
+			w.notice = err.Error()
+			return
+		}
+	} else {
+		tasks, err = e.Manifest.DashboardTasks()
+	}
 	if err != nil && !errors.Is(err, mod.ErrNoTaskTable) {
 		w.notice = err.Error()
 		return
 	}
-	target := taskSelection{board: libraryRef{e.Name, e.ID, e.Path, e.Digest}, draft: w.draft.text(), fromChat: fromChat}
+	target := taskSelection{scope: scope, board: libraryRef{e.Name, e.ID, e.Path, e.Digest}, draft: w.draft.text(), fromChat: fromChat}
 	if len(tasks) == 0 {
 		w.enterTask(target, "")
 		w.notice = "Add a task first"
