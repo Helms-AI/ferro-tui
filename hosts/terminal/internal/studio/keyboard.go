@@ -519,7 +519,7 @@ func (w *workspace) menuKey(k *tcell.EventKey) {
 		w.previewGuideExample()
 		return
 	}
-	if w.choosingLauncher() && k.Key() == tcell.KeyTab {
+	if w.markingLibrary() && k.Key() == tcell.KeyTab {
 		w.toggleLauncher()
 		return
 	}

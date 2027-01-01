@@ -42,6 +42,7 @@ func (w *workspace) pickStarter(title string, dashboard bool, missing *linkRepai
 			return
 		}
 		load = w.dashboardStarterFrom
+		w.mods.launcher.tabs = missing == nil
 	} else {
 		w.menuAt(starterMenu)
 		for _, s := range mod.WorkflowStarters().Starters {
@@ -59,6 +60,13 @@ func (w *workspace) pickStarter(title string, dashboard bool, missing *linkRepai
 		}
 		if missing != nil && !w.missingDependencyCurrent(*missing) {
 			return
+		}
+		if marks := w.mods.launcher.marked; w.mods.launcher.tabs && len(marks) > 0 {
+			if len(marks) > 1 {
+				w.previewMarkedTabs(title, marks)
+				return
+			}
+			ref = marks[0]
 		}
 		m, err := load(ref, title)
 		if err != nil {
