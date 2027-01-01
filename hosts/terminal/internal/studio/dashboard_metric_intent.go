@@ -15,6 +15,15 @@ func requestedDashboardMetric(text string) (string, bool) {
 		return "", false
 	}
 	target = strings.TrimPrefix(strings.TrimPrefix(target, "a metric for "), "the ")
+	if label, ok := strings.CutSuffix(target, " metric"); ok {
+		for _, id := range mod.DashboardCapabilities().Bindings {
+			metric, _ := mod.LookupMetric(mod.MetricID(id))
+			if strings.EqualFold(label, metric.Title) || strings.EqualFold(label, metric.Discovery) {
+				return id, true
+			}
+		}
+		return "", false
+	}
 	target = strings.TrimPrefix(strings.TrimPrefix(target, "last "), "latest ")
 	for _, binding := range mod.DashboardCapabilities().Bindings {
 		if binding == target {

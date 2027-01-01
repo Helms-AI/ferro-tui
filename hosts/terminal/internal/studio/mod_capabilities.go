@@ -29,11 +29,8 @@ func (w *workspace) dashboardExamples() []option {
 		}})
 	}
 	for _, name := range c.Bindings {
-		title := panelBinding(name).title()
-		if action, ok := strings.CutPrefix(name, "run."); ok {
-			title = "Last " + action
-		}
-		add(title, name, "showing the "+name+" metric")
+		metric, _ := mod.LookupMetric(mod.MetricID(name))
+		add(metric.Discovery, name, "showing the "+name+" metric")
 	}
 	for _, name := range c.Actions {
 		add("Button · "+name, "Reviewed action", "with a button to run "+name+" after approval")
