@@ -89,6 +89,8 @@ Select **Open Agents** on a saved monitor to see the same choices as F8. Busy si
 
 ## Combine workflow templates
 
+Ask **Create a workflow called Release from a template** to mix built-in and saved workflows. Press **Tab** to mark up to four, **Ctrl+U** to clear the search and **Ctrl+R** to review. Reorder with **←→**, remove with **Tab** and preview with **Enter**. A conflicting or changed workflow is selected for correction. Source instructions travel with the design. Saved defaults, live answers and grants stay behind. Review the text before saving or sharing it.
+
 Ask **Create a workflow called Release using templates Mission planning and Pull request review**. Use two to four distinct built-in titles or IDs. Separate longer lists with commas. Ferro combines the original instructions and fields in order. **Show workflow** renders a single brief locally. It does not run an agent or send a review.
 
 Press **Ctrl+Z** to return to the first workflow under the new name, **Ctrl+Y** to restore the combination, and **Ctrl+S** to review registration. A conflict leaves your original prompt in Chat.

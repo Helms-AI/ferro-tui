@@ -590,8 +590,8 @@ func (w *workspace) footer(width int) string {
 		if w.menu == projectBoardsMenu {
 			return "Enter Open tasks  Esc Back"
 		}
-		if w.menu == dashboardStarterMenu && w.markingLibrary() {
-			return "Tab Mark tabs  Enter Preview  Esc Back"
+		if (w.menu == starterMenu || w.menu == dashboardStarterMenu) && w.markingLibrary() {
+			return "Tab Mark  Enter Preview  Esc Back"
 		}
 		if w.menu == dashboardStarterMenu || w.menu == starterMenu || w.menu == boardChoiceMenu || w.menu == replacementMenu {
 			return "Enter Preview  Esc Back"

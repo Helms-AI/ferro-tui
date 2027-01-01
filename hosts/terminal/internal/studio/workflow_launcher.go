@@ -15,13 +15,13 @@ func (w *workspace) choosingLauncher() bool {
 }
 
 func (w *workspace) markingLibrary() bool {
-	return w.choosingLauncher() || w.menu == dashboardStarterMenu && w.mods.launcher.tabs
+	return w.choosingLauncher() || (w.menu == dashboardStarterMenu || w.menu == starterMenu) && w.mods.launcher.compose
 }
 
 type modLauncher struct {
 	review  []option
 	back    int
-	tabs    bool
+	compose bool
 	request string
 	marked  []libraryRef
 }
@@ -52,7 +52,7 @@ func (w *workspace) toggleLauncher() {
 	ref := w.mods.library[i]
 	l := &w.mods.launcher
 	limit := mod.DashboardCapabilities().MaxComponents
-	if l.tabs {
+	if l.compose {
 		limit = 4
 	}
 	label := ref.name
