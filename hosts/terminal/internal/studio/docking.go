@@ -5,6 +5,7 @@ import "github.com/gdamore/tcell/v2"
 // A pane move is a preview until the pointer is released or Enter is pressed.
 // Source and target refer to the painted tree, even when some leaves are hidden.
 type dockIntent struct {
+	selector        *dockMod
 	stack           []dockTarget
 	target          dockTarget
 	source          *node
@@ -32,7 +33,7 @@ func (d dockIntent) plan(w *workspace) dockPlan {
 		return dockPlan{blocked: "Target unavailable"}
 	}
 	if d.target.node != nil {
-		target, index, problem := w.visibleDockTarget(d.target.kind)
+		target, index, problem := w.visibleDockTarget(d.target.kind, d.selector)
 		if problem != "" || target != d.target || index != d.to || d.source.Pane != "chat" || w.focus != d.from {
 			return dockPlan{blocked: "Pane changed · Review the move again"}
 		}
