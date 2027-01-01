@@ -307,7 +307,7 @@ func (w *workspace) localDashboardEdit(text string) (bool, error) {
 	}
 	if savedSectionStart.MatchString(text) {
 		match := savedSectionIntent.FindStringSubmatch(text)
-		if match == nil || compoundSection.MatchString(match[1]) {
+		if match == nil {
 			return true, errors.New("Try “Add saved dashboard Pulse as a section”")
 		}
 		source, err := w.verifiedDashboardSource(strings.TrimSpace(match[1]))

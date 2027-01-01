@@ -44,3 +44,26 @@ func TestCannotImportOriginal(t *testing.T) {
 		t.Fatal(w.notice)
 	}
 }
+
+func TestSavedSectionLiteralNames(t *testing.T) {
+	for _, name := range []string{"Build and Test", "build-and-test"} {
+		t.Run(name, func(t *testing.T) {
+			m, err := mod.Dashboard("Build status", []mod.Component{{Kind: "button", Action: "build"}})
+			if err != nil {
+				t.Fatal(err)
+			}
+			m.ID, m.Name, m.Menu = "build-and-test", "Build and Test", "Team"
+			w, _ := withMod(t, m, nil)
+			t.Cleanup(w.mods.stop)
+			t.Cleanup(w.mods.builder.stop)
+			templates, err := mod.DashboardTemplates()
+			if err != nil || !w.previewDashboardTemplate(templates[0]) {
+				t.Fatal(err, w.notice)
+			}
+			w.mods.builder.instruction.set("Add saved dashboard " + name + " as a section")
+			if !w.localBuilderAction() || w.mods.builder.history.Revision() != 2 {
+				t.Fatal(w.notice)
+			}
+		})
+	}
+}
