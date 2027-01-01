@@ -29,6 +29,8 @@ const help = `Ferro TUI
   ferro-tui setup             Install or verify public tools
   ferro-tui doctor [--json]   Locate tools, providers and prerequisites
   ferro-tui actions [--json]  List built-in actions
+  ferro-tui mod contracts [--json]
+                              Inspect all declarative Mod contracts offline
   ferro-tui mod capabilities [--json]
                               List dashboard components, metrics and actions
   ferro-tui mod task-capabilities [--json]
