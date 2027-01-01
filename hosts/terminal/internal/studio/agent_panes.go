@@ -239,14 +239,17 @@ func (w *workspace) agentKey(k *tcell.EventKey) {
 }
 func (w *workspace) sendToAgent(id string, s *agentThread) {
 	text := strings.TrimSpace(s.draft.text())
-	if text == "" || w.sideCommand(id, &s.draft, text) {
+	// A restored comparison question is still literal text, even if a
+	// workflow supplied a command name. Edits can introduce new commands.
+	literal := s.retry != nil && s.retry.isolated && text == strings.TrimSpace(s.retry.text)
+	if text == "" || (!literal && w.sideCommand(id, &s.draft, text)) {
 		return
 	}
 	if s.cancel != nil {
 		w.notice = "Wait for this agent or press Esc"
 		return
 	}
-	if text == "/new" {
+	if !literal && text == "/new" {
 		s.fileStamps = nil
 		s.details = agent.Details{}
 		s.history = nil
