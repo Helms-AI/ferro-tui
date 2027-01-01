@@ -107,6 +107,8 @@ Ask **Show my saved workflows**, search by name or ID and press **Tab**. Details
 
 Uncheck the workflow in **Ask agents** to send just the edited question. Ferro still verifies the saved workflow before preview, approval and retry. If the workflow changed, reopen the question.
 
+For a one-off review, fill in an unsaved workflow with an agent question and press **Ctrl+K** in the builder. Edit the question, recipients and optional brief. **Enter** previews the request before approval. Blank-field hints stay local. **Tab** switches between replies and **Ctrl+C** stops the selected review. Once all reviews finish, **Esc** returns to the same answers. The reviews use the selected agent conversations without registering the draft or changing your pane layout.
+
 If a dashboard links to this workflow, select that link and choose **Ctrl+P → Review linked workflow**. The action uses the latest matching result from the standalone workflow pane. It leaves dashboard content and separate bound form answers out of the request. **Enter** on the link still opens the form.
 
 After rendering, ask **Review workflow Daily** in Chat to select available agents or **Review workflow Daily with Codex and Claude Code** to require both. The question opens for editing. If a name contains “with”, use the workflow ID. Missing questions and stale briefs stay local.

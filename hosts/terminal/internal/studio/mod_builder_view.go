@@ -45,6 +45,10 @@ func (b *modBuilder) referenceReview(cols int) (string, string) {
 
 func (w *workspace) drawBuilder(p painter) {
 	b := &w.mods.builder
+	if b.results != nil {
+		b.results.draw(w, p)
+		return
+	}
 	if b.repairs != nil {
 		w.drawDraftRepair(p, b.repairs)
 		return
@@ -199,6 +203,12 @@ func (w *workspace) drawBuilder(p painter) {
 				foot = "Tab Switch   Ctrl+S Keep   Ctrl+Z Undo   Ctrl+Y Redo   Esc Back"
 			}
 		}
+		if w.draftReviewReady() && len(w.agents) > 0 {
+			foot = "Tab Switch  ^K Review  ^S Keep  Esc"
+			if p.w >= 72 {
+				foot = "Tab Switch  ^K Review draft  ^S Keep  ^Z Undo  ^Y Redo  Esc Back"
+			}
+		}
 		if b.original != nil {
 			foot = "Tab Switch  ^S Review changes  Esc"
 			if p.w >= 76 {
@@ -236,6 +246,12 @@ func (w *workspace) drawBuilder(p painter) {
 
 func (w *workspace) builderMouse(width, height, x, y int, click bool, direction tcell.Key) {
 	b := &w.mods.builder
+	if b.results != nil {
+		if !click {
+			w.builderKey(tcell.NewEventKey(direction, 0, 0))
+		}
+		return
+	}
 	if b.repairs != nil {
 		w.draftRepairMouse(b.repairs, width, height, x, y, click, direction)
 		return

@@ -49,6 +49,7 @@ const (
 )
 
 type modBuilder struct {
+	results       *draftReviewResults
 	missing       *linkRepair
 	repairs       *draftRepairView
 	reviewPane    string
@@ -272,6 +273,17 @@ func (b *modBuilder) showRevision(request string, next mod.Manifest) {
 func (w *workspace) builderKey(k *tcell.EventKey) {
 	b := &w.mods.builder
 	key := k.Key()
+	if b.results != nil {
+		if !w.pasting && b.results.key(w, k) {
+			b.results = nil
+			w.notice = ""
+		}
+		return
+	}
+	if !w.pasting && key == tcell.KeyCtrlK && w.reviewableDraft() {
+		w.reviewDraft()
+		return
+	}
 	if b.repairs != nil {
 		w.draftRepairKey(b.repairs, k)
 		return

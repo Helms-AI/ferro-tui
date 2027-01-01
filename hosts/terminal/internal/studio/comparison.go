@@ -10,6 +10,7 @@ import (
 
 type contextItem struct{ label, body string }
 type comparisonForm struct {
+	draftReview  *draftReview
 	linkedReview *workflowLinkSelection
 	reviewOrigin *libraryRef
 	taskBack     *taskReturn
@@ -225,7 +226,13 @@ func (w *workspace) previewQuestion() {
 				w.draft.set("")
 			}
 		}
-		w.compareProviders(selected)
+		if f.draftReview != nil {
+			w.parallel.form = comparisonForm{}
+			w.menuAt(builderMenu)
+			w.mods.builder.results = &draftReviewResults{recipients: selected}
+		} else {
+			w.compareProviders(selected)
+		}
 		if len(selected) > 1 {
 			q.batch = &comparisonBatch{}
 			for _, p := range selected {
