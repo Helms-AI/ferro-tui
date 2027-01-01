@@ -13,8 +13,18 @@ func (w *workspace) startDestinationDashboard(text string) bool {
 	if len(request) <= len(prefix) || !strings.EqualFold(request[:len(prefix)], prefix) {
 		return false
 	}
-	value, _, matched, err := requestedDestinationEdit("Add a link to " + request[len(prefix):])
+	instruction := "Add a link to " + request[len(prefix):]
+	edit, err := w.resolveStatusLink(instruction)
+	if err != nil {
+		w.notice = err.Error()
+		return true
+	}
+	value, _, matched, err := requestedDestinationEdit(edit)
 	if !matched || err != nil {
+		if edit != instruction {
+			w.notice = "Try “Build a dashboard with a link to my Status form”"
+			return true
+		}
 		return false
 	}
 	label, ok := mod.DestinationLabel(value)
