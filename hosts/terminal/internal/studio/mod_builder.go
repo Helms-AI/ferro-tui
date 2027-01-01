@@ -434,6 +434,12 @@ func (w *workspace) localDraftEdit(text string) (bool, error) {
 		return true, b.history.AddChoiceField(label, options)
 	}
 	label, matched, err := requestedTextField(text)
+	if matched && err != nil {
+		if b.preview.fieldExample == "" {
+			return true, errors.New("Choose a distinct text field name")
+		}
+		return true, errors.New(b.preview.fieldExample)
+	}
 	if !matched || err != nil {
 		return matched, err
 	}

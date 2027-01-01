@@ -57,7 +57,7 @@ func (w *workspace) drawBuilder(p painter) {
 		if b.preview.entry.SchemaVersion == 2 {
 			p.line(area, 1, b.reviewContent, p.Muted, p.Canvas, false)
 			p.line(area, 2, "No live readings or chat history", p.Muted, p.Canvas, false)
-		} else if b.preview.entry.SchemaVersion == 1 {
+		} else if b.preview.entry.SchemaVersion == mod.FormCapabilities().SchemaVersion {
 			p.line(area, 1, "Includes form and template text", p.Muted, p.Canvas, false)
 			p.line(area, 2, "No preview answers", p.Muted, p.Canvas, false)
 		} else {
@@ -110,10 +110,13 @@ func (w *workspace) drawBuilder(p painter) {
 				if w.provider().ID == "" {
 					hint = "Offline · Review with Ctrl+S"
 					placeholder = "Add a metric"
+					if b.preview.entry.SchemaVersion == mod.FormCapabilities().SchemaVersion {
+						placeholder = "Describe a change"
+					}
 				}
 			}
-			if b.preview.entry.SchemaVersion == 1 && len(b.preview.entry.Fields) < mod.FormCapabilities().MaxFields {
-				hint = "Try “Add a text field called Owner”"
+			if b.preview.fieldExample != "" {
+				hint = b.preview.fieldExample
 				if w.provider().ID == "" {
 					placeholder = "Add a text field"
 				}

@@ -10,6 +10,7 @@ import (
 
 // The draft has its own input buffers. No provider or catalog is consulted.
 type draftPreview struct {
+	fieldExample   string
 	sectionExample string
 	editExample    string
 	dashboard      dashboardView
@@ -33,7 +34,7 @@ func (v *draftPreview) update(m mod.Manifest) {
 		v.choiceEdits = nil
 	}
 	e := mod.Entry{Manifest: m}
-	*v = draftPreview{entry: e, form: reconcileModInputs(e, v.form), choiceEdits: v.choiceEdits}
+	*v = draftPreview{entry: e, fieldExample: formEditExample(m), form: reconcileModInputs(e, v.form), choiceEdits: v.choiceEdits}
 	// Every button in a draft refreshes the same local template.
 	v.form.reselect = false
 }
@@ -168,4 +169,19 @@ func (v *draftPreview) restoreAnswers(answers map[string]redoAnswer) {
 			buf.set(answer.value)
 		}
 	}
+}
+
+// Test suggestions against an independent draft once per revision. A form
+// can run out of template space before reaching the field count limit.
+func formEditExample(m mod.Manifest) string {
+	var probe mod.Draft
+	if len(m.Fields) >= mod.FormCapabilities().MaxFields || probe.Push(m) != nil {
+		return ""
+	}
+	for _, name := range []string{"Owner", "Deadline", "Notes", "Team"} {
+		if probe.AddTextField(name) == nil {
+			return "Try “Add a text field called " + name + "”"
+		}
+	}
+	return ""
 }
