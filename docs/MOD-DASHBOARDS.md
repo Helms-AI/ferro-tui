@@ -75,3 +75,11 @@ The builder generates `commands` automatically. When editing by hand, include ea
 Omit `template` when buttons are present. For a display-only dashboard use `"template": "Dashboard"` and `"commands": [{"id":"show","label":"Show","action":"render"}]`.
 
 Dashboard buttons use the host's existing availability and approval rules. Custom programs, arguments and executable digests are unsupported.
+
+## Customize a pane
+
+Open **F5 → Pane bindings** and choose Tools, Output or Dashboard. Choose an installed dashboard, disable the pane, or restore its built-in renderer. The choice applies to that pane type across layouts. Dashboard refers to the panel panes in generated layouts. Ferro keeps the original layout intact and saves the binding locally. A missing or disabled replacement shows a recovery hint. A different file with the same Mod ID cannot take its place.
+
+The replacement receives no tool output, private commands or diagnostic contents. Run history remains available in F7. Restore the built-in Output pane to browse its original report and diagnostics.
+
+Ask the builder to accent a heading or give a tab a shortcut. Text and named groups support a theme-relative `tone` of `default`, `accent` or `muted`. Each group directly under `tabs` can set a unique lowercase `shortcut` such as `g`. Press the letter while the pane has focus and the tab strip is visible. Shortcuts only select tabs.

@@ -81,7 +81,7 @@ func (w *workspace) hasDashboard() bool {
 		return false
 	}
 	for _, t := range w.frame.panes {
-		if w.dashboardEntry(t.pane) != nil {
+		if w.boundDashboard(t.pane) != nil || w.dashboardEntry(t.pane) != nil {
 			return true
 		}
 		for _, it := range t.pane.Items {

@@ -73,6 +73,14 @@ func (w *workspace) options() []option {
 	if c := w.choiceProvider; c.setting != "" && w.menu == c.title() {
 		return w.providerChoices(c)
 	}
+	if w.menu == "Pane bindings" {
+		return w.bindingOptions()
+	}
+	for _, c := range builtins {
+		if w.menu == "Bind "+c.label {
+			return w.choicesForPane(c.id)
+		}
+	}
 	var rows []option
 	add := func(name, value string, fn func()) { rows = append(rows, option{name, value, fn}) }
 	next := func(list []string, v string) string { return list[(slices.Index(list, v)+1)%len(list)] }
@@ -172,6 +180,7 @@ func (w *workspace) options() []option {
 			layoutName = "Unsaved"
 		}
 		add("Manage layout", layoutName, func() { w.menuAt("Layout") })
+		add("Pane bindings", "Tools, Output, Dashboard", func() { w.menuAt("Pane bindings") })
 		add("Refresh tools", "Scan again", func() { w.refresh(); w.notice = "Tool paths refreshed" })
 		if len(w.agents) > 0 {
 			add(detailsMenu, "/details", func() { w.providerDetails("") })
@@ -362,6 +371,10 @@ func (w *workspace) saveAs(name string) {
 	}
 }
 func (w *workspace) attach(kind string) {
+	if w.binding(w.active()).active() {
+		w.notice = "Choose the original pane before sharing"
+		return
+	}
 	if kind == "mod" {
 		local, ok := w.localContextFor(kind)
 		if !ok {

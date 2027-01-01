@@ -25,6 +25,7 @@ text: nonempty single-line value up to 512 bytes.
 metric: binding is workspace.files, tools.ready, run.check, run.test or run.build. Do not invent project data.
 list: rows of one string each, e.g. [["Task A"],["Task B"]].
 table: columns of 1–8 nonempty names up to 80 bytes each and rows of matching width. Lists and tables use 1–32 rows, cells up to 160 bytes.
+Text and named groups accept optional tone "default", "accent" or "muted". Direct child groups of tabs accept an optional shortcut of one lowercase ASCII letter unique in the dashboard.
 button: action is check, test or build. Preview never executes buttons.
 
 `

@@ -14,8 +14,17 @@ import (
 type dashboardView struct {
 	tabs                  map[string]int
 	cells                 []dashboardCell
+	shortcuts             []dashboardShortcut
+	focused               bool
 	selected              string
 	height, total, scroll int
+}
+
+// Compact strips paint only one title. Keep every sibling shortcut tied
+// to the strip's position so scrolling it out of view disables the keys.
+type dashboardShortcut struct {
+	key        rune
+	strip, tab int
 }
 
 type dashboardCell struct {
@@ -28,8 +37,10 @@ type dashboardCell struct {
 
 func (d *dashboardView) draw(w *workspace, p painter, r rect, e *mod.Entry, focus, preview bool) {
 	d.cells = d.cells[:0]
+	d.shortcuts = d.shortcuts[:0]
+	d.focused = focus
 	d.height = max(0, r.h)
-	if r.w < 3 || d.height == 0 || e == nil {
+	if r.w < 3 || d.height == 0 || e == nil || e.Disabled {
 		return
 	}
 	if d.tabs == nil {
@@ -63,6 +74,17 @@ func (d *dashboardView) draw(w *workspace, p painter, r rect, e *mod.Entry, focu
 	}
 }
 
+func dashboardTone(p painter, tone, fallback string) string {
+	switch tone {
+	case "accent":
+		return p.Accent
+	case "muted":
+		return p.Muted
+	default:
+		return fallback
+	}
+}
+
 func (d *dashboardView) layout(w *workspace, p painter, items []mod.Component, path string, x, y, cols int, horizontal, preview bool) int {
 	across := horizontal && len(items) > 1 && cols >= 24*len(items)
 	end := y
@@ -78,7 +100,7 @@ func (d *dashboardView) layout(w *workspace, p painter, items []mod.Component, p
 			top++
 		}
 		if c.Label != "" && c.Kind != "button" && c.Kind != "metric" {
-			row(c.Label, p.Text, true)
+			row(c.Label, dashboardTone(p, c.Tone, p.Text), true)
 		}
 		switch c.Kind {
 		case "group":
@@ -95,7 +117,7 @@ func (d *dashboardView) layout(w *workspace, p painter, items []mod.Component, p
 			top = d.layout(w, p, section.Children, id+"/"+strconv.Itoa(active), left, top+1, size, section.Value == "horizontal", preview)
 		case "text":
 			for _, line := range wrap(c.Value, size-1) {
-				row(line, p.Text, false)
+				row(line, dashboardTone(p, c.Tone, p.Text), false)
 			}
 		case "metric":
 			b := panelBinding(c.Binding)
@@ -151,23 +173,43 @@ func (d *dashboardView) layout(w *workspace, p painter, items []mod.Component, p
 // At narrow widths keep one readable title and wrap-around mouse targets.
 func (d *dashboardView) tabStrip(p painter, sections []mod.Component, id string, active, x, y, cols int) {
 	n := len(sections)
-	tab := func(index, left, size int, label string) {
-		cell := dashboardCell{x: x + left, y: y, cols: size, text: label, color: p.Muted, tab: index, count: n, target: id}
+	if d.focused {
+		for i, section := range sections {
+			if key := section.Shortcut; len(key) == 1 && key[0] >= 'a' && key[0] <= 'z' {
+				d.shortcuts = append(d.shortcuts, dashboardShortcut{key: rune(key[0]), strip: len(d.cells), tab: i})
+			}
+		}
+	}
+	compact := n > 1 && cols < 8*n
+	tab := func(index, left, size int, arrow string) {
+		cell := dashboardCell{x: x + left, y: y, cols: size, text: arrow, color: p.Muted, tab: index, count: n, target: id}
 		if index == active {
 			cell.color, cell.bold = p.Accent, true
 		}
+		if arrow == "" {
+			section := sections[index]
+			cell.color = dashboardTone(p, section.Tone, cell.color)
+			prefix := ""
+			if section.Shortcut != "" {
+				prefix = "[" + section.Shortcut + "] "
+			}
+			if compact && size >= 8+len(prefix) {
+				prefix = strconv.Itoa(active+1) + "/" + strconv.Itoa(n) + " " + prefix
+			}
+			cell.text = prefix + fit(section.Label, size-1-len(prefix))
+		}
 		d.cells = append(d.cells, cell)
 	}
-	if n > 1 && cols < 8*n {
+	if compact {
 		edge := min(3, cols/3)
 		tab((active+n-1)%n, 0, edge, "‹")
-		tab(active, edge, cols-2*edge, strconv.Itoa(active+1)+"/"+strconv.Itoa(n)+" "+sections[active].Label)
+		tab(active, edge, cols-2*edge, "")
 		tab((active+1)%n, cols-edge, edge, "›")
 		return
 	}
-	for i, section := range sections {
+	for i := range sections {
 		start, stop := i*cols/n, (i+1)*cols/n
-		tab(i, start, stop-start, section.Label)
+		tab(i, start, stop-start, "")
 	}
 }
 
@@ -230,11 +272,22 @@ func (d *dashboardView) changeTab(c dashboardCell, tab int) {
 	d.tabs[c.target] = tab
 	// Do not dispatch an old tab's button before the next paint.
 	d.cells = d.cells[:0]
+	d.shortcuts = d.shortcuts[:0]
 }
 
 func (d *dashboardView) key(k *tcell.EventKey) string {
 	i := d.selection()
 	switch k.Key() {
+	case tcell.KeyRune:
+		if k.Modifiers() == tcell.ModNone {
+			for _, shortcut := range d.shortcuts {
+				if c := d.cells[shortcut.strip]; k.Rune() == shortcut.key && d.visible(c) {
+					d.changeTab(c, shortcut.tab)
+					break
+				}
+			}
+		}
+		return ""
 	case tcell.KeyEnter:
 		if i >= 0 && d.visible(d.cells[i]) {
 			return d.cells[i].action

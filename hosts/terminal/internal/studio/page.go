@@ -344,6 +344,12 @@ func (w *workspace) footer(width int) string {
 		}
 		return "↑ ↓ Select    Enter Choose    Esc Back"
 	}
+	if w.binding(w.active()).active() {
+		if w.boundDashboard(w.active()) == nil {
+			return "F5 Pane bindings"
+		}
+		return "↑↓ Move  ←→ Tabs  Enter  F5 Settings"
+	}
 	if w.dashboardEntry(w.active()) != nil {
 		if width < 72 {
 			return "↑↓ Move  ←→ Tab  Enter  PgUp/PgDn"
@@ -727,6 +733,16 @@ func (w *workspace) mouse(s tcell.Screen, e *tcell.EventMouse) {
 			w.focus = t.index
 			w.scroll = 0
 		}
+		if w.binding(t.pane).active() {
+			if e := w.boundDashboard(t.pane); e != nil {
+				if click {
+					w.dashboardAction(e, t.pane.dashboardFor(e).click(x-t.x, y-t.y-2))
+				} else {
+					w.dashboardKey(t.pane, e, dashboardWheel(direction))
+				}
+			}
+			return
+		}
 		if !click {
 			if w.dashboardEntry(t.pane) != nil {
 				w.modKey(dashboardWheel(direction))
@@ -774,14 +790,7 @@ func (w *workspace) mouse(s tcell.Screen, e *tcell.EventMouse) {
 				w.preview()
 			}
 		case "tools":
-			c := w.commands[w.tool]
-			info := c.Detail
-			if !w.ready[c.ID] {
-				info = "Unavailable · Run ferro-tui setup"
-			}
-			room := t.h - 4 - min(len(wrap(info, t.w-4)), max(1, t.h-7))
-			i := rangeStart(len(w.commands), w.tool, room) + row
-			if row < room && i < len(w.commands) {
+			if i, ok := w.toolsSnapshot().hit(rect{t.x, t.y + 2, t.w, t.h - 2}, row); ok {
 				w.tool = i
 			}
 		case "output":

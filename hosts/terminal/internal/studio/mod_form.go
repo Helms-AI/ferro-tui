@@ -135,23 +135,7 @@ func (w *workspace) modKey(k *tcell.EventKey) {
 		return
 	}
 	if e.SchemaVersion == 2 {
-		if !e.Supports(w.provider().ID) {
-			w.notice = "Mod paused · F9 for details"
-			return
-		}
-		n := w.active()
-		view := n.dashboardFor(e)
-		state := n.local().dashboard
-		switch k.Key() {
-		case tcell.KeyEnter:
-			if state.reselect || f.reselect {
-				w.notice = "Mod changed · Choose an action with ↑ ↓"
-				return
-			}
-		case tcell.KeyUp, tcell.KeyDown, tcell.KeyLeft, tcell.KeyRight:
-			state.reselect, f.reselect = false, false
-		}
-		w.dashboardAction(e, view.key(k))
+		w.dashboardKey(w.active(), e, k)
 		return
 	}
 	if f.reselect && k.Key() == tcell.KeyEnter {
