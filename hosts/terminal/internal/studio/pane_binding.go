@@ -126,6 +126,9 @@ func (w *workspace) paneChoices(kind string, target paneBinding) ([]option, int)
 				return
 			}
 			changed := w.prefs.Panes[kind] != b
+			if changed && kind == "status" {
+				w.checkSavedForms(true)
+			}
 			w.prefs = next
 			for _, n := range w.layout.leaves() {
 				if n.Pane == kind {
