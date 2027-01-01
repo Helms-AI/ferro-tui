@@ -167,3 +167,9 @@ For an installed Mod, open **F9 → Manage → View details** on the paused entr
 Ask “Copy dashboard Pulse as Release Pulse” in Chat or choose **Copy dashboard** in Manage Mod and enter a name. Use the exact Mod ID if several names match. The source must be enabled and available to the selected agent. This also works offline for dashboards available offline.
 
 The builder previews an independent draft. Refine it, then press Ctrl+S to review the new registration. The original stays intact. The copy gets its own menu placement and permissions. Copying a view never runs its actions.
+
+## Use a saved dashboard as a section
+
+In a dashboard preview, press Tab to focus the instruction field and ask “Add saved dashboard Pulse as a section”. Choose an enabled dashboard available to your current agent. You can use its exact Mod ID to resolve a naming conflict.
+
+The new section is a snapshot. Its metrics stay live, but editing the source later leaves this section unchanged. Review the combined actions before saving. No Chat permission transfers. Ctrl+Z removes the whole section in one step.
