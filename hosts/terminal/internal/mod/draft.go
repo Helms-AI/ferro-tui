@@ -131,3 +131,6 @@ func hasDashboardComponent(view []Component, matches func(Component) bool) bool 
 	}
 	return visit(view)
 }
+
+// UndoDepth returns the number of older designs still reachable by undo.
+func (d *Draft) UndoDepth() int { return d.cursor }
