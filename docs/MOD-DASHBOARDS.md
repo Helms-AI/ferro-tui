@@ -248,22 +248,31 @@ If the list is empty, try “Show me dashboard templates” in Chat to start a n
 
 Choose **F9 → Open template file**, enter a project-relative path, an absolute path or a path under `~/`, then press Enter. Search by title and press Enter to preview. Files are read once. Nothing is registered, run or sent to a provider. Press Ctrl+S to review saving a draft as a Mod.
 
-A pack is a JSON array of dashboards with distinct titles. Use a regular file up to 16 KiB. Each item contains only a title and a view. Ferro validates the whole pack before offering any previews. A file such as `team views.json` can contain the following.
+Try “Open dashboard templates from docs/examples/team-dashboards.json” from this checkout. Confirm the staged path and choose **Release Watch** or **Mod operations**. The [example pack](examples/team-dashboards.json) uses format version 1 with dashboard schema 2.
+
+Use a regular UTF-8 file up to 16 KiB. Each template contains only a distinct title and a view. Ferro derives the commands from the view. Unsupported versions or a single invalid template stop the entire import. Legacy arrays remain supported, including one-item arrays from Export template.
 
 ```json
-[
-  {
-    "title": "Release Watch",
-    "view": [
-      {"kind": "metric", "binding": "run.check"},
-      {"kind": "button", "action": "test"}
-    ]
-  },
-  {
-    "title": "My Tools",
-    "view": [{"kind": "metric", "binding": "tools.ready"}]
-  }
-]
+{
+  "pack_version": 1,
+  "dashboard_schema": 2,
+  "templates": [
+    {
+      "title": "Release Watch",
+      "view": [
+        {"kind": "metric", "binding": "run.check"},
+        {"kind": "button", "action": "test"}
+      ]
+    },
+    {
+      "title": "Mod operations",
+      "view": [
+        {"kind": "metric", "binding": "mods.paused"},
+        {"kind": "navigate", "value": "mods.paused"}
+      ]
+    }
+  ]
+}
 ```
 
 ## Export a reusable template
