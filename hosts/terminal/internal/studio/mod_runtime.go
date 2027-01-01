@@ -29,7 +29,7 @@ type modWorkspace struct {
 	bindingRows                       []option
 	formChoices                       []option
 	pack                              []mod.Manifest
-	library                           []dashboardRef
+	library                           []libraryRef
 	pausedRefs                        []pausedModRef
 	inspection                        dashboardInspection
 	templates                         []mod.Manifest

@@ -75,6 +75,8 @@ In the builder, press Tab from the preview to **Ask** and type **Name this workf
 
 To reuse a prompt with different inputs, try **Replace "feature/orders" with a field called Branch**. Quote the exact text as it appears once in the template. The preview substitutes a new, empty text field in place. Type an example value to test the result. Undo restores the original text. Check the entire save review for other private details.
 
+Ask **Show my saved workflows** or choose **Saved workflows** from F9. Type part of a name or ID and press Enter to open the selected form. The list includes enabled render-only forms available to the current provider. If a file changes during selection, reopen the library. The picker keeps your Chat draft and attachments.
+
 To return later, ask **Open workflow Reusable workflow** or **Open my saved form Release gate**. If names overlap, use the exact Mod ID. Ferro checks the source, then opens or focuses the pane without running it. Existing answers remain in place.
 
 ## Prepare a pull request review

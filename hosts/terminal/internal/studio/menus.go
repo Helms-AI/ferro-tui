@@ -122,6 +122,8 @@ func (w *workspace) options() []option {
 		rows = w.packOptions()
 	case pausedModsMenu:
 		rows = w.pausedOptions()
+	case workflowLibrary:
+		rows = w.workflowOptions()
 	case dashboardLibrary:
 		rows = w.dashboardOptions()
 	case dashboardTemplatesMenu:
@@ -135,6 +137,7 @@ func (w *workspace) options() []option {
 	case "Mods":
 		add("Create Mod", "Chat", func() { w.createMod("") })
 		add(dashboardLibrary, "Search", w.browseSavedDashboards)
+		add(workflowLibrary, "Search", w.browseSavedWorkflows)
 		add("Open template file", "Preview", w.chooseTemplateFile)
 	case "Runs":
 		rows = w.runOptions()
@@ -297,7 +300,7 @@ func (w *workspace) options() []option {
 	return rows
 }
 func (w *workspace) filterMenu() bool {
-	return (w.menu == pausedModsMenu && len(w.mods.pausedRefs) > 0) || w.menu == templatePackMenu || (w.menu == dashboardLibrary && len(w.mods.library) > 0) || w.menu == savedLayoutsMenu || w.menu == formGuide || w.menu == dashboardGuide || w.menu == "Commands" || w.menu == "Open file" || w.menu == "Open beside" || w.menu == promptMenu
+	return (w.menu == pausedModsMenu && len(w.mods.pausedRefs) > 0) || w.menu == templatePackMenu || (w.libraryMenu() && len(w.mods.library) > 0) || w.menu == savedLayoutsMenu || w.menu == formGuide || w.menu == dashboardGuide || w.menu == "Commands" || w.menu == "Open file" || w.menu == "Open beside" || w.menu == promptMenu
 }
 func (w *workspace) agentName() string {
 	if name := w.provider().Name; name != "" {
