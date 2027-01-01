@@ -37,6 +37,7 @@ func (w *workspace) menuAt(name string) {
 	w.mods.librarySearch = librarySearch{}
 	w.mods.bindingRows = nil
 	w.mods.formChoices = nil
+	w.mods.taskTitle = ""
 	w.mods.workflow = nil
 	w.mods.pack = nil
 	w.layoutMap = layoutMapSelection{}
@@ -131,7 +132,7 @@ func (w *workspace) options() []option {
 		return w.templateOptions()
 	case savedLayoutsMenu:
 		rows = w.layoutChoices()
-	case modGuideMenu, formGuide, workflowMenu, designHistoryMenu:
+	case modGuideMenu, formGuide, workflowMenu, designHistoryMenu, taskListMenu, taskActionsMenu:
 		rows = slices.Clone(w.mods.formChoices)
 	case dashboardGuide:
 		return w.dashboardExampleOptions()
@@ -301,7 +302,7 @@ func (w *workspace) options() []option {
 	return rows
 }
 func (w *workspace) filterMenu() bool {
-	return (w.menu == pausedModsMenu && len(w.mods.pausedRefs) > 0) || w.menu == templatePackMenu || (w.libraryMenu() && len(w.mods.library) > 0) || w.menu == savedLayoutsMenu || w.menu == modGuideMenu || w.menu == formGuide || w.menu == dashboardGuide || w.menu == "Commands" || w.menu == "Open file" || w.menu == "Open beside" || w.menu == promptMenu
+	return w.menu == taskListMenu || (w.menu == pausedModsMenu && len(w.mods.pausedRefs) > 0) || w.menu == templatePackMenu || (w.libraryMenu() && len(w.mods.library) > 0) || w.menu == savedLayoutsMenu || w.menu == modGuideMenu || w.menu == formGuide || w.menu == dashboardGuide || w.menu == "Commands" || w.menu == "Open file" || w.menu == "Open beside" || w.menu == promptMenu
 }
 func (w *workspace) agentName() string {
 	if name := w.provider().Name; name != "" {
@@ -470,7 +471,7 @@ func (w *workspace) submit() {
 		return
 	}
 	text := strings.TrimSpace(w.draft.text())
-	if w.stageAgentQuestion(text) {
+	if w.browseTasks(text) || w.stageAgentQuestion(text) {
 		return
 	}
 	if agentStatusQuestion(text) {

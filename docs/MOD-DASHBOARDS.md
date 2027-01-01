@@ -343,3 +343,7 @@ These requests stay local. Esc leaves the original message available for editing
 Ask “Build me a Git dashboard beside Chat”. The local preview shows the branch, current Git operation and last check and test outcomes. Press Ctrl+S to review, then confirm to open the saved dashboard alongside Chat. This works offline.
 
 The branch is read at startup and on refresh. Press Ctrl+L in the workspace after switching branches. Open the repository or linked worktree root directly. Ferro reads bounded Git metadata without running Git or searching parent directories. The template and design request contain the binding ID, with the observed branch name kept local.
+
+### Find and update a task
+
+Type **Show tasks on Project board** in Chat. Substitute your saved dashboard name. Filter by title or status, press Enter and choose a change. Back to tasks keeps the filter. Review the preview and use Ctrl+S to review saving. If the board changed, reopen the list. No provider is needed.

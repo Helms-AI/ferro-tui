@@ -5,6 +5,9 @@ import "strings"
 // A follow-up editor sends plain text directly. Recognize local entry points
 // without opening a menu, consuming a draft or starting a design request.
 func (w *workspace) localDashboardRequest(text string) bool {
+	if _, matched, _ := parseTaskBrowser(text); matched {
+		return true
+	}
 	if _, _, _, _, matched, _ := parseTaskQuestion(text); matched {
 		return true
 	}

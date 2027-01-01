@@ -71,7 +71,7 @@ func (m *Manifest) dashboardTasks(create bool) (*Component, error) {
 		if table.Label != "Tasks" || !slices.Equal(table.Columns, columns) {
 			return nil, errors.New("Use a Tasks table with Task and Status columns")
 		}
-		return table, nil
+		return table, table.validateTasks()
 	}
 	if !create {
 		return nil, errors.New("Add a task first")
@@ -87,12 +87,29 @@ func (m *Manifest) dashboardTasks(create bool) (*Component, error) {
 // TaskSnapshot contains only the selected task's saved title and status.
 type TaskSnapshot struct{ Title, Status string }
 
+func (m Manifest) savedTasks() (*Component, error) {
+	if m.SchemaVersion != dashboardVersion || Validate(m) != nil {
+		return nil, errors.New("Choose a valid dashboard")
+	}
+	return m.dashboardTasks(false)
+}
+
+// DashboardTasks returns independent task snapshots in saved row order.
+func (m Manifest) DashboardTasks() ([]TaskSnapshot, error) {
+	table, err := m.savedTasks()
+	if err != nil {
+		return nil, err
+	}
+	tasks := make([]TaskSnapshot, len(table.Rows))
+	for i, row := range table.Rows {
+		tasks[i] = TaskSnapshot{Title: row[0], Status: row[1]}
+	}
+	return tasks, nil
+}
+
 // DashboardTask reads one unambiguous task without creating a table.
 func (m Manifest) DashboardTask(title string) (TaskSnapshot, error) {
-	if m.SchemaVersion != dashboardVersion || Validate(m) != nil {
-		return TaskSnapshot{}, errors.New("Choose a valid dashboard")
-	}
-	table, err := m.dashboardTasks(false)
+	table, err := m.savedTasks()
 	if err != nil {
 		return TaskSnapshot{}, err
 	}
@@ -106,29 +123,33 @@ func (m Manifest) DashboardTask(title string) (TaskSnapshot, error) {
 	return TaskSnapshot{Title: row[0], Status: row[1]}, nil
 }
 
-// Validate all rows, even after a match, to catch ambiguous task names.
 func (table *Component) taskRow(title string) ([]string, error) {
 	if !label(title) {
 		return nil, errors.New("Use a task name of 1–80 bytes")
 	}
 	taskKey := dashboardTitleKey(title)
-	seen := make(map[string]bool)
-	var target []string
+	for _, row := range table.Rows {
+		if dashboardTitleKey(row[0]) == taskKey {
+			return row, nil
+		}
+	}
+	return nil, nil
+}
+
+// Validate the entire table before exposing any row to readers or edits.
+func (table *Component) validateTasks() error {
+	seen := make(map[string]bool, len(table.Rows))
 	for _, row := range table.Rows {
 		key := dashboardTitleKey(row[0])
 		if !label(row[0]) || seen[key] {
-			return nil, errors.New("Use distinct, nonempty task names")
+			return errors.New("Use distinct, nonempty task names")
 		}
 		seen[key] = true
 		switch row[1] {
 		case taskToDo, taskInProgress, taskDone:
 		default:
-			return nil, errors.New("Use To do, In progress or Done in the Status column")
-		}
-		if key == taskKey {
-			target = row
+			return errors.New("Use To do, In progress or Done in the Status column")
 		}
 	}
-
-	return target, nil
+	return nil
 }

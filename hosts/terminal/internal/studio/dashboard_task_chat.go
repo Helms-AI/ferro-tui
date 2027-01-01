@@ -17,11 +17,19 @@ func (w *workspace) applyDashboardTask(text string) bool {
 		return false
 	}
 	if err == nil {
-		err = b.history.EditDashboardTask(edit, title)
+		w.previewTaskChange(edit, title)
+		return true
 	}
+	w.notice = err.Error()
+	return true
+}
+
+func (w *workspace) previewTaskChange(edit mod.TaskEdit, title string) bool {
+	b := &w.mods.builder
+	err := b.history.EditDashboardTask(edit, title)
 	if err != nil {
 		w.notice = err.Error()
-		return true
+		return false
 	}
 	next, _ := b.history.Current()
 	b.recordRevision(next)

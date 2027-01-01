@@ -24,6 +24,7 @@ type modEvent struct {
 	err       error
 }
 type modWorkspace struct {
+	taskTitle                         string
 	diagnosis                         libraryRef
 	librarySearch                     librarySearch
 	formTarget                        stagedForm
