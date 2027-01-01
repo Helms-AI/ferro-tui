@@ -65,10 +65,16 @@ func (w *workspace) previewChecklistAppend(name string, tasks []mod.TaskSnapshot
 	if !ok {
 		return
 	}
-	b := w.previewBoardChange(target, func(d *mod.Draft) error { return d.AddChecklist(tasks) })
+	if w.addChecklistPreview(target, tasks, w.draft.text()) {
+		w.draft.set("")
+	}
+}
+func (w *workspace) addChecklistPreview(target libraryRef, tasks []mod.TaskSnapshot, request string) bool {
+	b := w.previewBoardChange(target, request, func(d *mod.Draft) error { return d.AddChecklist(tasks) })
 	if b == nil {
-		return
+		return false
 	}
 	b.revealTask(b.preview.entry.Manifest, tasks[0].Title)
 	b.turns[len(b.turns)-1].result = "Tasks added · " + strconv.Itoa(len(tasks))
+	return true
 }

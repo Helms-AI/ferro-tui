@@ -103,7 +103,9 @@ func (w *workspace) previewTableSource(design replyTableDesign, body string) {
 		return
 	}
 	if design.target.id != "" {
-		w.previewBoardChange(design.target, func(d *mod.Draft) error { return d.AddSearchableTable(t) })
+		if w.previewBoardChange(design.target, w.draft.text(), func(d *mod.Draft) error { return d.AddSearchableTable(t) }) != nil {
+			w.draft.set("")
+		}
 		return
 	}
 	w.previewSearchableTable(t)

@@ -8,6 +8,10 @@ type libraryRef struct {
 }
 
 func (w *workspace) dashboardSnapshot() []libraryRef {
+	return w.dashboardChoices(0)
+}
+
+func (w *workspace) dashboardChoices(limit int) []libraryRef {
 	ids := w.mods.catalogIndex().byID
 	provider := w.provider().ID
 	version := mod.DashboardCapabilities().SchemaVersion
@@ -15,6 +19,9 @@ func (w *workspace) dashboardSnapshot() []libraryRef {
 	for _, e := range w.mods.entries {
 		if e.SchemaVersion == version && canRevise(e) && len(ids[e.ID]) == 1 && e.Supports(provider) {
 			refs = append(refs, libraryRef{name: e.Name, id: e.ID, path: e.Path, digest: e.Digest})
+			if len(refs) == limit {
+				break
+			}
 		}
 	}
 	return refs

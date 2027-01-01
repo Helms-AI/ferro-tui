@@ -17,7 +17,7 @@ func (w *workspace) replyBoard(name string) (libraryRef, bool) {
 
 // Compute the complete revision off-screen. Reject a changed destination
 // before opening the editor or consuming the user's request.
-func (w *workspace) previewBoardChange(target libraryRef, change func(*mod.Draft) error) *modBuilder {
+func (w *workspace) previewBoardChange(target libraryRef, request string, change func(*mod.Draft) error) *modBuilder {
 	e, err := w.verifiedDashboardSource(target.id)
 	if err != nil || !target.matches(e) || w.mods.catalogIndex().duplicatePaths[e.Path] {
 		w.notice = revisionChanged
@@ -38,7 +38,6 @@ func (w *workspace) previewBoardChange(target libraryRef, change func(*mod.Draft
 	b := &w.mods.builder
 	b.history = history
 	next, _ := history.Current()
-	b.showRevision(w.draft.text(), next)
-	w.draft.set("")
+	b.showRevision(request, next)
 	return b
 }
