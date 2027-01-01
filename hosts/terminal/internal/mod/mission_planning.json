@@ -4,6 +4,7 @@
   "name": "Mission planning",
   "menu": "Mods",
   "title": "Mission planning",
+  "review_question": "Which dependencies, verification gaps or unclear stop conditions could block this mission? Suggest concrete checks.",
   "template": "Objective\n{objective}\n\nScope\n{scope}\n\nVerification\n{verification}\n\nStop condition\n{stop}",
   "fields": [
     {"id": "objective", "label": "Objective", "kind": "text"},
