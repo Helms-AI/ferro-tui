@@ -1,89 +1,93 @@
-[
-  {
-    "title": "Project Pulse",
-    "view": [
-      {
-        "kind": "group",
-        "value": "horizontal",
-        "children": [
-          {"kind": "metric", "binding": "run.build"},
-          {"kind": "metric", "binding": "run.test"}
-        ]
-      },
-      {"kind": "button", "action": "test"}
-    ]
-  },
-  {
-    "title": "Tool Readiness",
-    "view": [
-      {
-        "kind": "group",
-        "value": "horizontal",
-        "children": [
-          {"kind": "metric", "binding": "tools.ready"},
-          {"kind": "metric", "binding": "workspace.files"}
-        ]
-      }
-    ]
-  },
-  {
-    "title": "Quality Checks",
-    "view": [
-      {
-        "kind": "group",
-        "value": "horizontal",
-        "children": [
-          {"kind": "metric", "binding": "run.check"},
-          {"kind": "button", "action": "check"}
-        ]
-      },
-      {
-        "kind": "group",
-        "value": "horizontal",
-        "children": [
-          {"kind": "metric", "binding": "run.test"},
-          {"kind": "button", "action": "test"}
-        ]
-      },
-      {
-        "kind": "group",
-        "value": "horizontal",
-        "children": [
-          {"kind": "metric", "binding": "run.build"},
-          {"kind": "button", "action": "build"}
-        ]
-      }
-    ]
-  },
-  {
-    "title": "Git dashboard",
-    "view": [
-      {"kind": "metric", "binding": "git.branch"},
-      {"kind": "metric", "binding": "git.operation"},
-      {
-        "kind": "group",
-        "value": "horizontal",
-        "children": [
-          {"kind": "metric", "binding": "run.check"},
-          {"kind": "metric", "binding": "run.test"}
-        ]
-      }
-    ]
-  },
-  {
-    "title": "Agent monitor",
-    "view": [
-      {"kind": "metric", "binding": "agents.running"},
-      {"kind": "text", "value": "Chat and side agents in this workspace."}
-    ]
-  },
-  {
-    "title": "Mod health",
-    "view": [
-      {"kind": "metric", "binding": "mods.ready"},
-      {"kind": "metric", "binding": "mods.paused"},
-      {"kind": "metric", "binding": "mods.disabled"},
-      {"kind": "navigate", "value": "mods.paused"}
-    ]
-  }
-]
+{
+  "pack_version": 1,
+  "dashboard_schema": 2,
+  "templates": [
+    {
+      "title": "Project Pulse",
+      "view": [
+        {
+          "kind": "group",
+          "value": "horizontal",
+          "children": [
+            {"kind": "metric", "binding": "run.build"},
+            {"kind": "metric", "binding": "run.test"}
+          ]
+        },
+        {"kind": "button", "action": "test"}
+      ]
+    },
+    {
+      "title": "Tool Readiness",
+      "view": [
+        {
+          "kind": "group",
+          "value": "horizontal",
+          "children": [
+            {"kind": "metric", "binding": "tools.ready"},
+            {"kind": "metric", "binding": "workspace.files"}
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Quality Checks",
+      "view": [
+        {
+          "kind": "group",
+          "value": "horizontal",
+          "children": [
+            {"kind": "metric", "binding": "run.check"},
+            {"kind": "button", "action": "check"}
+          ]
+        },
+        {
+          "kind": "group",
+          "value": "horizontal",
+          "children": [
+            {"kind": "metric", "binding": "run.test"},
+            {"kind": "button", "action": "test"}
+          ]
+        },
+        {
+          "kind": "group",
+          "value": "horizontal",
+          "children": [
+            {"kind": "metric", "binding": "run.build"},
+            {"kind": "button", "action": "build"}
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Git dashboard",
+      "view": [
+        {"kind": "metric", "binding": "git.branch"},
+        {"kind": "metric", "binding": "git.operation"},
+        {
+          "kind": "group",
+          "value": "horizontal",
+          "children": [
+            {"kind": "metric", "binding": "run.check"},
+            {"kind": "metric", "binding": "run.test"}
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Agent monitor",
+      "view": [
+        {"kind": "metric", "binding": "agents.running"},
+        {"kind": "text", "value": "Chat and side agents in this workspace."}
+      ]
+    },
+    {
+      "title": "Mod health",
+      "view": [
+        {"kind": "metric", "binding": "mods.ready"},
+        {"kind": "metric", "binding": "mods.paused"},
+        {"kind": "metric", "binding": "mods.disabled"},
+        {"kind": "navigate", "value": "mods.paused"}
+      ]
+    }
+  ]
+}

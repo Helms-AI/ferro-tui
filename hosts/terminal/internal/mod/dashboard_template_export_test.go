@@ -45,7 +45,7 @@ func TestExportDashboardTemplate(t *testing.T) {
 		t.Fatal(err)
 	}
 	raw, err := os.ReadFile(out)
-	if err != nil || !bytes.HasSuffix(raw, []byte("\n")) {
+	if err != nil || !bytes.HasPrefix(raw, []byte("[")) || !bytes.HasSuffix(raw, []byte("\n")) {
 		t.Fatal("missing newline or output", err)
 	}
 	info, err := os.Stat(out)
