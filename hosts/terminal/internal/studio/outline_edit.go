@@ -46,7 +46,11 @@ func (w *workspace) stageOutlineRemoval() {
 		w.notice = revisionChanged
 		return
 	}
+	selected := w.mods.inspection.selected
 	if w.reviseMod(*entry) {
-		w.mods.builder.instruction.set(request)
+		b := &w.mods.builder
+		d := &b.preview.dashboard
+		d.tabs, d.selected = outlineTabs(b.preview.entry.View, selected)
+		b.instruction.set(request)
 	}
 }
