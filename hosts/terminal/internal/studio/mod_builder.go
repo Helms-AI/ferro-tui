@@ -674,7 +674,12 @@ func (w *workspace) stageNewMod(menu, requestedName string) {
 		suggested := suggestedModName(name, w.mods.entries)
 		named = suggested != name
 		if named {
-			m.Title = suggested
+			var err error
+			m, err = m.WithTitle(suggested)
+			if err != nil {
+				w.notice = err.Error()
+				return
+			}
 		}
 		name = suggested
 	}
