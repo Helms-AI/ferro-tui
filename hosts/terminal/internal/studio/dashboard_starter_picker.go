@@ -50,6 +50,7 @@ func (w *workspace) previewMarkedTabs(title string, marks []libraryRef) {
 		m, err := w.dashboardStarterFrom(ref, "")
 		if err != nil {
 			w.notice = err.Error()
+			w.reviewMark(i)
 			return
 		}
 		previews[i] = m
@@ -57,6 +58,10 @@ func (w *workspace) previewMarkedTabs(title string, marks []libraryRef) {
 	history, err := mod.ComposeDashboardTabs(mod.DashboardTabsRequest{Title: title, Templates: previews})
 	if err != nil {
 		w.notice = err.Error()
+		var source *mod.TabSourceError
+		if errors.As(err, &source) {
+			w.reviewMark(source.Index)
+		}
 		return
 	}
 	w.openComposedTabs(history, "Combine marked dashboards as tabs")

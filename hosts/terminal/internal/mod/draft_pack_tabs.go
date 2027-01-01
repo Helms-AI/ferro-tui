@@ -22,12 +22,12 @@ func (d *Draft) AddPackTabs(sections DashboardSections, originalTitle string) er
 	if err := staged.Push(current); err != nil {
 		return err
 	}
-	for _, title := range sections.titles {
+	for i, title := range sections.titles {
 		if title == original.Title {
 			continue
 		}
 		if err := staged.AddPackTab(sections, title); err != nil {
-			return err
+			return &TabSourceError{Index: i, Err: err}
 		}
 	}
 	next, _ := staged.Current()

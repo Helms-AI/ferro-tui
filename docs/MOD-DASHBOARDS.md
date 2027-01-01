@@ -51,6 +51,8 @@ Press **Tab** to mark a design. Clear the search with **Ctrl+U** and mark anothe
 
 Press **Ctrl+R** to review marked items across searches, including when the current search has no matches. Use **↑↓** to select, **←→** to reorder and **Tab** to remove. **Esc** returns to the same search with the new order. **Enter** continues to preview or, for pack exports, the destination field. The same controls apply to workflow and dashboard launchers.
 
+If a marked dashboard has changed or two designs conflict, Ferro opens the review with the affected row selected. For example, Test monitor and Project explorer both link to Runs. Press **Tab** to remove one, then **Enter** to preview the remaining designs. **Esc** returns to your search to choose a replacement.
+
 The copy keeps the view, including any links, and derives its commands from the buttons. The original keeps its registration, menu placement, shortcut and permissions. If the selected source or your message changes while the picker is open, reopen it to use the new version.
 
 ## Build a workspace launcher
