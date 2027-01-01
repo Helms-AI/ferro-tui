@@ -30,6 +30,10 @@ func requestedDashboardMetric(text string) (string, bool) {
 			return binding, true
 		}
 		switch panelBinding(binding) {
+		case panelBinding(mod.MetricOperation):
+			if target == "git operation" {
+				return binding, true
+			}
 		case fileCount:
 			if target == "file count" || target == "ferro file count" {
 				return binding, true

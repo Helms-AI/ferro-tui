@@ -140,6 +140,8 @@ Ask the builder to accent a heading or give a tab a shortcut. Text and named gro
 
 ## Revise an installed Mod
 
+For a registered dashboard, type **Edit dashboard Alpha**. To open the preview with an edit already applied, try **Edit dashboard Alpha: Add Git operation**. Press Ctrl+Z to undo it or Ctrl+S to review the change before saving. Instructions that need an agent stay in the builder for review. Use the registered name or ID. An unknown name with a colon stays local.
+
 Type `/mod edit Project Pulse` or use **F9 → Manage → Edit with Chat**. Dashboards and single-command render forms support conversational revisions. Review the design request before sending. Use **Ctrl+Z** and **Ctrl+Y** to compare revisions, then **Ctrl+S** to inspect the diff. Confirm once to update the registered file. If another editor changed it, reopen the Mod first.
 
 The Mod keeps its ID, name and menu. To roll back during this session, use **Restore** in F9. Both editing and restoring clear Chat permission. Enable it again only after reviewing the saved version.
