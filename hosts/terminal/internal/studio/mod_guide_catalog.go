@@ -12,6 +12,7 @@ func (w *workspace) modGuideItems() []modGuideItem {
 		{"Agent monitor", "Preview running requests", "Build an agent monitor"},
 		{"Git dashboard", "Preview branch and operation", "Build a Git dashboard"},
 		{"Project board", "Track tasks, agents and checks", "Build a project management workspace"},
+		{"Project explorer", "Find and open Ferro files", "Build a project explorer"},
 		{"Pull request review", "Create a review brief", "Build me a pull request review workflow"},
 		{"Import workflow", "Choose a template file", "Import workflow template"},
 		{workflowLibrary, "Find a reusable form", "Show my saved workflows"},

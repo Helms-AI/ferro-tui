@@ -51,7 +51,7 @@ func TestOfflineMetricSuggestion(t *testing.T) {
 		if m.Title == "Project board" {
 			want = "Add task Review API"
 		}
-		if i == 1 {
+		if i == 1 || m.Title == "Project explorer" {
 			want = "Add the last test result"
 		}
 		if !strings.Contains(screenText(s), want) {

@@ -395,3 +395,5 @@ Use **Add this table to Project board as Services** to add one reply table to an
 ### Open a file beside a dashboard
 
 Try **Add a link to Project files** in the editor. Save and activate the link, filter by path, then press Enter to open the selected local `.ferro` file in a pinned Source pane. Esc returns without changing the layout. The schema 2 link `project.files` uses the existing project index. A Mod cannot supply a path, read the file contents or send them to an agent through this link. Restore the built-in Source pane first if you have disabled or replaced it.
+
+Say **Build me a project explorer beside Chat** or choose **Project explorer** in **Show Mod commands**. The local preview combines Project files, the indexed file count, Git branch and operation, and a link to Runs. Customize the draft and press Ctrl+S to review it. Saving the Mod leaves the built-in Project pane available.

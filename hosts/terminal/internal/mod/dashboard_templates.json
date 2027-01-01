@@ -140,6 +140,16 @@
           ]
         }
       ]
+    },
+    {
+      "title": "Project explorer",
+      "view": [
+        {"kind": "navigate", "value": "project.files"},
+        {"kind": "metric", "binding": "workspace.files"},
+        {"kind": "metric", "binding": "git.branch"},
+        {"kind": "metric", "binding": "git.operation"},
+        {"kind": "navigate", "value": "runs.menu"}
+      ]
     }
   ]
 }
