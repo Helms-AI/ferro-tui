@@ -99,3 +99,24 @@ func writePackCheck(out io.Writer, check mod.DashboardPackCheck, jsonMode bool) 
 	_, err := fmt.Fprintf(out, "Valid dashboard pack · %d %s\n", check.Templates, noun)
 	return err
 }
+
+func writeWorkflowCapabilities(out io.Writer, jsonMode bool) error {
+	c := mod.WorkflowTemplateCapabilities()
+	if jsonMode {
+		return json.NewEncoder(out).Encode(c)
+	}
+	_, err := fmt.Fprintf(out, "Workflow template v%d\nForm schema   %d\nMaximum size  %d bytes\nAction        %s\n", c.PackVersion, c.FormSchema, c.MaxBytes, c.RenderAction)
+	return err
+}
+
+func writeWorkflowCheck(out io.Writer, check mod.WorkflowTemplateCheck, jsonMode bool) error {
+	if jsonMode {
+		return json.NewEncoder(out).Encode(check)
+	}
+	if !check.Valid {
+		_, err := fmt.Fprintf(out, "Invalid workflow template\n%s\n", check.Issue)
+		return err
+	}
+	_, err := fmt.Fprintf(out, "Valid workflow template\nFields  %d\n", check.Fields)
+	return err
+}

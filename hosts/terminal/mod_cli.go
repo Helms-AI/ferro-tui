@@ -2,12 +2,14 @@ package main
 
 import (
 	"errors"
+	"io"
 	"strings"
 
 	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
 )
 
 // Validation failures have already produced the requested report on stdout.
+var errInvalidWorkflow = errors.New("Workflow template validation failed")
 var errInvalidPack = errors.New("Dashboard pack validation failed")
 var errInvalidManifest = errors.New("Mod manifest validation failed")
 
@@ -26,25 +28,26 @@ func (app cli) modCommand(args []string) error {
 		return writePackCapabilities(app.out, jsonMode)
 	case len(args) == 1 && args[0] == "pane-capabilities":
 		return writePaneCapabilities(app.out, jsonMode)
+	case len(args) == 1 && args[0] == "workflow-capabilities":
+		return writeWorkflowCapabilities(app.out, jsonMode)
+	case fileArg && args[0] == "check-workflow":
+		return checkFile(app.out, args[1], jsonMode, mod.CheckWorkflowTemplate, writeWorkflowCheck, errInvalidWorkflow)
 	case fileArg && args[0] == "check-pack":
-		result, err := mod.CheckDashboardPack(args[1])
-		if outputErr := writePackCheck(app.out, result, jsonMode); outputErr != nil {
-			return outputErr
-		}
-		if err != nil {
-			return errInvalidPack
-		}
-		return nil
+		return checkFile(app.out, args[1], jsonMode, mod.CheckDashboardPack, writePackCheck, errInvalidPack)
 	case fileArg && args[0] == "check":
-		result, err := mod.CheckManifest(args[1])
-		if outputErr := writeModCheck(app.out, result, jsonMode); outputErr != nil {
-			return outputErr
-		}
-		if err != nil {
-			return errInvalidManifest
-		}
-		return nil
+		return checkFile(app.out, args[1], jsonMode, mod.CheckManifest, writeModCheck, errInvalidManifest)
 	default:
-		return errors.New("use mod capabilities, mod form-capabilities, mod pane-capabilities, mod pack-capabilities, mod check-pack FILE or mod check FILE, optionally followed by --json")
+		return errors.New("use mod capabilities, mod form-capabilities, mod pane-capabilities, mod pack-capabilities, mod workflow-capabilities, mod check-workflow FILE, mod check-pack FILE or mod check FILE, optionally followed by --json")
 	}
+}
+
+func checkFile[T mod.WorkflowTemplateCheck | mod.DashboardPackCheck | mod.ManifestCheck](out io.Writer, path string, jsonMode bool, check func(string) (T, error), write func(io.Writer, T, bool) error, invalid error) error {
+	result, err := check(path)
+	if outputErr := write(out, result, jsonMode); outputErr != nil {
+		return outputErr
+	}
+	if err != nil {
+		return invalid
+	}
+	return nil
 }
