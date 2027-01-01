@@ -26,7 +26,7 @@ func (w *workspace) createStarterTabs(text string) bool {
 	}
 	title, valid := sectionTitle(match[1])
 	source := savedTabSources.FindString(match[2])
-	templates, ok := dashboardTitleList(match[2][len(source):], true, 4)
+	templates, ok := templateTitleList(match[2][len(source):], true, 4)
 	if !valid || !ok {
 		w.notice = hint
 		return true
@@ -43,11 +43,11 @@ func (w *workspace) createStarterTabs(text string) bool {
 		w.notice = err.Error()
 		return true
 	}
-	w.openComposedTabs(history, raw)
+	w.openComposedPreview(history, raw)
 	return true
 }
 
-func (w *workspace) openComposedTabs(history mod.Draft, raw string) {
+func (w *workspace) openComposedPreview(history mod.Draft, raw string) {
 	// Move a separate cursor to the base for the builder's change summary.
 	previous := history
 	previous.Undo()
@@ -55,7 +55,11 @@ func (w *workspace) openComposedTabs(history mod.Draft, raw string) {
 	next := modBuilder{history: history, focus: true}
 	next.preview.update(base)
 	next.instruction.set(raw)
-	next.showPackTabs()
+	combined, _ := history.Current()
+	next.recordRevision(combined)
+	if tabs := rootTabs(combined); len(tabs) > 0 {
+		next.preview.selectRootTab(len(tabs) - 1)
+	}
 	w.openTemplatePreview(next)
 	w.draft.set("")
 }

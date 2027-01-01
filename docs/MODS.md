@@ -87,6 +87,12 @@ The **Agent activity** row shows how many requests are reading, searching, using
 
 Select **Open Agents** on a saved monitor to see the same choices as F8. Busy side agents show their current phase. Select one to focus its pane. Opening the menu sends no request.
 
+## Combine workflow templates
+
+Ask **Create a workflow called Release using templates Mission planning and Pull request review**. Use two to four distinct built-in titles or IDs. Separate longer lists with commas. Ferro combines the original instructions and fields in order. **Show workflow** renders a single brief locally. It does not run an agent or send a review.
+
+Press **Ctrl+Z** to return to the first workflow under the new name, **Ctrl+Y** to restore the combination, and **Ctrl+S** to review registration. A conflict leaves your original prompt in Chat.
+
 ## Reuse an instruction from Chat
 
 Ask **Turn this conversation into a reusable workflow**. Press Enter on a completed prompt to preview it alone. To combine instructions, mark prompts with Space or click their checkboxes. Enter previews just the marked prompts, numbered in conversation order. Repeated prompts appear once at their latest position. Replies, attachments and other turns stay out. Press Esc in the picker to cancel.
