@@ -21,27 +21,67 @@ func (v *draftPreview) selectRootTab(index int) {
 	v.dashboard.scroll = 0
 }
 
+type tabEdit struct {
+	title, rename string
+	shortcut      *string
+	position      mod.TabPosition
+	component     mod.Component
+}
+
+func parseTabEdit(instruction string) (tabEdit, bool, error) {
+	if title, next, ok, err := requestedTabRename(instruction); ok {
+		return tabEdit{title: title, rename: next}, true, err
+	}
+	if title, key, ok, err := requestedTabShortcut(instruction); ok {
+		return tabEdit{title: title, shortcut: &key}, true, err
+	}
+	if title, position, ok, err := requestedTabMove(instruction); ok {
+		return tabEdit{title: title, position: position}, true, err
+	}
+	title, c, matched, err := requestedTabComponent(instruction)
+	return tabEdit{title: title, component: c}, matched, err
+}
+
+func (edit tabEdit) apply(d *mod.Draft) error {
+	switch {
+	case edit.rename != "":
+		return d.RenameDashboardTab(edit.title, edit.rename)
+	case edit.shortcut != nil:
+		return d.SetDashboardTabShortcut(edit.title, *edit.shortcut)
+	case edit.position != "":
+		return d.MoveDashboardTab(edit.title, edit.position)
+	default:
+		return d.AddToDashboardTab(edit.title, edit.component)
+	}
+}
+
+func (edit tabEdit) summary(label string, index, total int, change string) string {
+	switch {
+	case edit.rename != "":
+		return edit.title + " → " + label
+	case edit.shortcut != nil:
+		if *edit.shortcut == "" {
+			return label + " · Shortcut cleared"
+		}
+		return label + " · Shortcut " + *edit.shortcut
+	case edit.position != "":
+		return fmt.Sprintf("Moved %s to tab %d of %d", label, index+1, total)
+	default:
+		return label + " · " + change
+	}
+}
+
 func (w *workspace) applyTargetedTabEdit(instruction string) bool {
 	b := &w.mods.builder
-	title, key, shortcut, err := requestedTabShortcut(instruction)
-	var position mod.TabPosition
-	var move bool
-	if !shortcut {
-		title, position, move, err = requestedTabMove(instruction)
-	}
-	var component mod.Component
-	if !move && !shortcut {
-		var matched bool
-		title, component, matched, err = requestedTabComponent(instruction)
-		if !matched {
-			return false
-		}
+	edit, matched, err := parseTabEdit(instruction)
+	if !matched {
+		return false
 	}
 	if err != nil {
 		w.notice = err.Error()
 		return true
 	}
-	if title == "" {
+	if edit.title == "" {
 		d := &b.preview.dashboard
 		tabs := rootTabs(b.preview.entry.Manifest)
 		i, painted := d.tabs["/0"]
@@ -49,35 +89,24 @@ func (w *workspace) applyTargetedTabEdit(instruction string) bool {
 			w.notice = "Select a top-level tab or name it"
 			return true
 		}
-		title = tabs[i].Label
+		edit.title = tabs[i].Label
 	}
-	if shortcut {
-		err = b.history.SetDashboardTabShortcut(title, key)
-	} else if move {
-		err = b.history.MoveDashboardTab(title, position)
-	} else {
-		err = b.history.AddToDashboardTab(title, component)
-	}
+	err = edit.apply(&b.history)
 	if err != nil {
 		w.notice = err.Error()
 		return true
 	}
 	m, _ := b.history.Current()
 	b.recordRevision(m)
+	title := edit.title
+	if edit.rename != "" {
+		title = edit.rename
+	}
 	for i, tab := range rootTabs(m) {
 		if strings.ToLower(strings.TrimSpace(tab.Label)) == strings.ToLower(strings.TrimSpace(title)) {
 			b.preview.selectRootTab(i)
 			last := &b.turns[len(b.turns)-1]
-			if shortcut {
-				last.result = tab.Label + " · Shortcut " + key
-				if key == "" {
-					last.result = tab.Label + " · Shortcut cleared"
-				}
-			} else if move {
-				last.result = fmt.Sprintf("Moved %s to tab %d of %d", tab.Label, i+1, len(rootTabs(m)))
-			} else {
-				last.result = tab.Label + " · " + last.result
-			}
+			last.result = edit.summary(tab.Label, i, len(rootTabs(m)), last.result)
 			break
 		}
 	}
@@ -111,4 +140,31 @@ func (v *draftPreview) movedHistoryTab(next mod.Manifest) int {
 		}
 	}
 	return found
+}
+
+// During explicit history navigation, keep the same tab index only when
+// exactly one heading changed and the entire tab content still matches.
+func (v *draftPreview) renamedHistoryTab(next mod.Manifest) int {
+	old, tabs := rootTabs(v.entry.Manifest), rootTabs(next)
+	selected, ok := v.dashboard.tabs["/0"]
+	if !ok || len(old) != len(tabs) || selected < 0 || selected >= len(old) {
+		return -1
+	}
+	changed := false
+	for i, tab := range old {
+		if tab.Label != tabs[i].Label {
+			if changed {
+				return -1
+			}
+			changed = true
+			tab.Label = tabs[i].Label
+		}
+		if !reflect.DeepEqual(tab, tabs[i]) {
+			return -1
+		}
+	}
+	if changed {
+		return selected
+	}
+	return -1
 }
