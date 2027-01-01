@@ -43,6 +43,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Contextual revisions](MOD-DASHBOARDS.md#edit-the-dashboard-in-front-of-you) | Saved Mod identity and visible pane bindings | Edit a focused dashboard by verified identity and preserve its pane after approval |
 | [Local dashboard templates](MOD-DASHBOARDS.md#start-with-a-local-template) | Dashboard contract and draft history | Preview, review and register a fresh declarative template offline |
 | Extend a saved board from a reply table | Reply picker and verified board revision | Add one named searchable table, undo the insertion and review the exact change before saving. |
+| Keep dashboard tabs on direct edit | Live selection and isolated preview state | Preserve nested tabs for standalone and replacement panes while keeping preview navigation independent. |
 | Explain the live dashboard selection | Painted pane identity and typed outline | Jump to the selected action or tab without activating it, then return to the same pane. |
 | Ask agents about a dashboard component | Typed outline and reviewed question editor | Share a host description only, recheck the source before sending and preserve Chat drafts. |
 | Keep the selected dashboard tab when editing | Verified outline position and preview navigation | Open the component’s enclosing tabs and retain them through preview and undo. |

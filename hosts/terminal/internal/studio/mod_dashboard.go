@@ -1,6 +1,8 @@
 package studio
 
 import (
+	"maps"
+
 	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
 	"github.com/gdamore/tcell/v2"
 )
@@ -158,7 +160,17 @@ func (w *workspace) dashboardKey(n *node, e *mod.Entry, k *tcell.EventKey) {
 			w.notice = "Choose an available dashboard to edit"
 			return
 		}
-		w.reviseMod(*e)
+		live := n.dashboardFor(e)
+		if w.reviseMod(*e) {
+			// Only copy navigation. Live actions and hit targets never
+			// cross into the read-only preview.
+			d := &w.mods.builder.preview.dashboard
+			d.tabs = maps.Clone(live.tabs)
+			d.scroll = live.scroll
+			if len(d.tabs) > 0 {
+				_, d.selected = outlineTabs(e.View, live.outlineIndex(e.View))
+			}
+		}
 		return
 	}
 
