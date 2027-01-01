@@ -4,7 +4,7 @@ While a dashboard preview has focus, type to continue your instruction at the cu
 
 ## Explore what Ferro can build
 
-Ask **What can dashboard Mods do?** in Chat or enter `/mod capabilities`. The guide works offline. If you already have a Mod named Capabilities, the slash command still opens it. Use the question to open the guide.
+Ask **What can dashboard Mods do?** in Chat or enter `/mod capabilities`. The guide works offline. Filter by label or ID. Press **Tab** for an editable local preview of the highlighted item, or **Enter** to put a request in Chat. For example, filter by **tabs** and press Tab to try the Git and Checks views. Preview buttons and links are inactive. If you already have a Mod named Capabilities, the slash command still opens it. Use the question to open the guide.
 
 Search for **Last test** or `run.test`. Press **Enter** to put an example in the composer. Edit it to say **Build a dashboard showing the last test result and a button to run tests.** Press **Enter** again to review the design request with your chosen agent. Browsing and drafting send nothing. **Esc** closes the guide.
 
