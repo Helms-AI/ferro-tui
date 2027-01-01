@@ -73,6 +73,7 @@ func Run(dir, configDir, binDir string, extra []runner.Command) error {
 		}
 		select {
 		case <-modTick.C:
+			w.refreshAppearance()
 			w.beginModScan("", false)
 		case e := <-w.mods.events:
 			w.receiveMods(e)

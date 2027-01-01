@@ -4,7 +4,11 @@
 
 ## Preview a theme
 
-Type **Show themes** or **Preview theme Cobalt** in Chat. You can also choose **Ctrl+P → Preview theme** while keeping another draft. Use ↑ and ↓ to compare palettes and their sample status colors. Enter saves the selected theme. Esc restores your original colors.
+By default the terminal reads `~/.config/ferro/ui/theme/appearance.json` on startup, once a second and on **Ctrl+L**. Set `FERRO_THEME_HOME` to use a different directory. The terminal follows the exact built-in theme ID. An unavailable theme or invalid update leaves the last usable palette in place. The initial fallback is Ferro.
+
+Type **Show themes** or **Preview theme Cobalt** in Chat. You can also choose **Ctrl+P → Preview theme** while keeping another draft. Use ↑ and ↓ to compare palettes and their sample status colors. Enter saves a terminal override. Esc returns to the active theme, including any changes received during the preview.
+
+A saved terminal theme takes priority, including Ferro saved by earlier versions. Choose **Use shared theme** in the preview when a shared palette is available, or cycle **F5 → Theme** past High Contrast to **Shared**. Both controls leave the shared file untouched. Missing themes preserve your other settings. Installed theme packages still need a published engine projection before the terminal can use them.
 
 ## Layouts
 

@@ -2,6 +2,7 @@ package studio
 
 import (
 	"regexp"
+	"slices"
 	"strings"
 )
 
@@ -22,11 +23,24 @@ func themeRequest(text string) (string, bool) {
 	return strings.TrimSuffix(text[len(prefix):], "."), true
 }
 
-func (w *workspace) previewTheme(name, request string) {
-	if name == "" {
-		name = w.prefs.Theme
+func (w *workspace) previewPalettes() []palette {
+	if w.localPalette.ID != "" && w.localPalette.ID == w.prefs.Theme {
+		return append(slices.Clip(spec.Themes), w.localPalette)
 	}
-	for i, t := range spec.Themes {
+	return spec.Themes
+}
+
+func (w *workspace) previewTheme(name, request string) {
+	themes := w.previewPalettes()
+	if name == "" {
+		name = w.currentPalette().ID
+		if !slices.ContainsFunc(themes, func(p palette) bool { return p.ID == name }) {
+			w.menuAt(themeMenu)
+			w.themeRequest, w.choice = request, len(themes)
+			return
+		}
+	}
+	for i, t := range themes {
 		if strings.EqualFold(t.Name, name) || strings.EqualFold(t.ID, name) {
 			w.menuAt(themeMenu)
 			w.themeRequest = request
@@ -38,10 +52,17 @@ func (w *workspace) previewTheme(name, request string) {
 }
 
 func (w *workspace) displayPalette() palette {
-	if w.menu == themeMenu && w.choice >= 0 && w.choice < len(spec.Themes) {
-		return spec.Themes[w.choice]
+	if w.menu != themeMenu {
+		return w.currentPalette()
 	}
-	return w.prefs.palette()
+	themes := w.previewPalettes()
+	if w.choice == len(themes) && w.sharedPalette.ID != "" {
+		return w.sharedPalette
+	}
+	if w.choice >= 0 && w.choice < len(themes) {
+		return themes[w.choice]
+	}
+	return w.currentPalette()
 }
 
 func (w *workspace) applyTheme(id string) {
@@ -59,7 +80,7 @@ func (w *workspace) applyTheme(id string) {
 		w.draft.set("")
 	}
 	w.menuAt("")
-	w.notice = "Theme applied · " + w.prefs.palette().Name
+	w.notice = "Theme applied · " + w.currentPalette().Name
 }
 
 func (p painter) themeSample(r rect) {

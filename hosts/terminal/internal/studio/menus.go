@@ -122,12 +122,16 @@ func (w *workspace) options() []option {
 	add := func(name, value string, fn func()) { rows = append(rows, option{name, value, fn}) }
 	switch w.menu {
 	case themeMenu:
-		for _, theme := range spec.Themes {
+		current := w.currentPalette().ID
+		for _, theme := range w.previewPalettes() {
 			detail := ""
-			if theme.ID == w.prefs.Theme {
+			if theme.ID == current {
 				detail = "Current"
 			}
 			add(theme.Name, detail, func() { w.applyTheme(theme.ID) })
+		}
+		if w.sharedPalette.ID != "" {
+			add("Use shared theme", w.sharedPalette.Name, func() { w.applyTheme("") })
 		}
 		return rows
 	case tableSearchMenu:

@@ -17,7 +17,7 @@ type settingsSnapshot struct {
 
 func (w *workspace) settingsSnapshot() settingsSnapshot {
 	s := settingsSnapshot{
-		startup: w.prefs.Start, theme: w.prefs.palette().Name, layout: w.name, policy: w.prefs.Mode,
+		startup: w.prefs.Start, theme: w.currentPalette().Name, layout: w.name, policy: w.prefs.Mode,
 		providerID: w.provider().ID, providerName: w.agentName(), hasProviders: len(w.agents) > 0,
 		compact: w.prefs.CompactSettings, compactDiagnostics: w.prefs.CompactDiagnostics,
 	}
@@ -49,6 +49,9 @@ func (s settingsSnapshot) hint(detail string) string {
 
 func (w *workspace) settingsOptions() []option {
 	s := w.settingsSnapshot()
+	if w.prefs.Theme == "" {
+		s.theme = "Shared · " + s.theme
+	}
 	rows := []option{
 		{"Startup view", s.startup, w.nextStartup},
 		{"Theme", s.theme, w.nextTheme},
@@ -124,8 +127,16 @@ func (w *workspace) nextStartup() {
 
 func (w *workspace) nextTheme() {
 	i := slices.IndexFunc(spec.Themes, func(t palette) bool { return t.ID == w.prefs.Theme })
-	w.prefs.Theme = spec.Themes[(i+1)%len(spec.Themes)].ID
-	w.persist()
+	next := w.prefs
+	next.Theme = ""
+	if i+1 < len(spec.Themes) {
+		next.Theme = spec.Themes[i+1].ID
+	}
+	if err := next.save(w.config); err != nil {
+		w.notice = "Cannot save theme · Check settings folder"
+		return
+	}
+	w.prefs = next
 }
 
 func (w *workspace) chooseProvider() {

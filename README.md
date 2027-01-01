@@ -92,7 +92,7 @@ Choose **Design with** your active agent to generate a custom form, or start fro
 | Ctrl+L · Ctrl+G | Refresh files and tools · attach a file, diagnostic, result or completed agent reply |
 | Esc · Ctrl+C | Back or stop work · cancel a task or quit when idle |
 
-Use **Ctrl+P** for layout actions if a terminal multiplexer intercepts a shortcut. The terminal must be at least 40 columns by 14 rows. **F5** also selects one of seven Ferro themes. Terminals that set `NO_COLOR` request monochrome output.
+Use **Ctrl+P** for layout actions if a terminal multiplexer intercepts a shortcut. The terminal must be at least 40 columns by 14 rows. **F5 → Theme** switches between the [shared Ferro theme](docs/WORKSPACE.md#preview-a-theme) and seven terminal overrides. Terminals that set `NO_COLOR` request monochrome output.
 
 ## Agents and permissions
 
