@@ -43,6 +43,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Contextual revisions](MOD-DASHBOARDS.md#edit-the-dashboard-in-front-of-you) | Saved Mod identity and visible pane bindings | Edit a focused dashboard by verified identity and preserve its pane after approval |
 | [Local dashboard templates](MOD-DASHBOARDS.md#start-with-a-local-template) | Dashboard contract and draft history | Preview, review and register a fresh declarative template offline |
 | Extend a saved board from a reply table | Reply picker and verified board revision | Add one named searchable table, undo the insertion and review the exact change before saving. |
+| Return to an open workflow form | Verified workflow links and Status bindings | Reuse an existing form without copying private pane answers into a standalone workflow. |
 | Leave a saved form preview without a false warning | Initial field values and draft history | Close directly after browsing while preserving any changed answers, pending edits and redo history. |
 | Fit Status form guidance in narrow panes | Local render state and keyboard selection | Keep preview hints readable at 24 columns and show when an updated action needs selection. |
 | Edit the bound Status form | Verified binding and revision editor | Open the right form without knowing its name and keep temporary answers out of the preview. |
