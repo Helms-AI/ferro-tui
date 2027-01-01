@@ -339,6 +339,12 @@ func (w *workspace) localDraftEdit(text string) (bool, error) {
 	if b.preview.entry.SchemaVersion != 1 {
 		return w.localDashboardEdit(text)
 	}
+	if literal, label, matched, err := requestedWorkflowField(text); matched {
+		if err != nil {
+			return true, err
+		}
+		return true, b.history.Parameterize(literal, label)
+	}
 	if label, matched, err := requestedToggleField(text); matched {
 		if err != nil {
 			return true, err
