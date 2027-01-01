@@ -31,7 +31,7 @@ func (w *workspace) copyDashboardFrom(source, name string, snapshot *mod.Entry) 
 		w.notice = revisionChanged
 		return false
 	}
-	if !w.availableCopyName(name) {
+	if !w.availableModName(name) {
 		return false
 	}
 	preview, err := mod.Dashboard(name, current.View)
@@ -87,7 +87,7 @@ func (w *workspace) verifiedDashboardSource(source string) (*mod.Entry, error) {
 	return chosen, nil
 }
 
-func (w *workspace) availableCopyName(name string) bool {
+func (w *workspace) availableModName(name string) bool {
 	if len(name) > 64 || strings.TrimSpace(name) != name || clean(name) != name || strings.ContainsAny(name, "/\\") || modID(name) == "mod" {
 		w.notice = "Choose a short name with letters or numbers"
 		return false

@@ -13,7 +13,7 @@ func (w *workspace) copyFormFrom(source, name string) bool {
 		w.notice = "Form unavailable for this agent"
 		return false
 	}
-	if !w.availableCopyName(name) {
+	if !w.availableModName(name) {
 		return false
 	}
 	m, err := e.FormTemplate(name)

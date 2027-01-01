@@ -34,6 +34,9 @@ func (w *workspace) modChat(text string) bool {
 	if w.staleFormExample(text) || w.stageStatusRequest(text) || w.stageTemplateRequest(text) {
 		return true
 	}
+	if w.namedStarter(text) {
+		return true
+	}
 	if title, matched := starterFormRequest(text); matched {
 		w.previewStarterForm(title)
 		return true
@@ -186,9 +189,11 @@ func (z modWizard) manifest() mod.Manifest {
 		m.Fields = []mod.Field{{ID: "filter", Kind: "text", Label: "Filter diagnostics"}, {ID: "failures", Label: "Failures only", Kind: "toggle"}}
 		m.Commands = []mod.Command{{ID: "check", Label: "Check project", Action: "check"}, {ID: "test", Label: "Run tests", Action: "test"}, {ID: "build", Label: "Build project", Action: "build"}}
 	case 2:
-		m.Template = "## {subject}\n\n**Status**   {status}\n\n{notes}"
-		m.Fields = []mod.Field{{ID: "subject", Label: "Subject", Kind: "text"}, {ID: "status", Label: "Status", Kind: "select", Options: []string{"In progress", "Ready", "Blocked"}}, {ID: "notes", Label: "Notes", Kind: "text"}}
-		m.Commands = []mod.Command{{ID: "report", Label: "Show report", Action: "render"}}
+		report, err := mod.StatusReportTemplate()
+		if err != nil {
+			return mod.Manifest{}
+		}
+		m.Template, m.Fields, m.Commands = report.Template, report.Fields, report.Commands
 	default:
 		m.Template = "## Hello, {name}!\n\nWelcome to **" + z.name + "**."
 		m.Fields = []mod.Field{{ID: "name", Kind: "text", Label: "Your name"}}
@@ -266,6 +271,12 @@ func (w *workspace) wizardKey(k *tcell.EventKey) {
 		}
 		z.name = v
 	case 1:
+		if z.kind == 2 {
+			if _, err := mod.StatusReportTemplate(); err != nil {
+				w.notice = err.Error()
+				return
+			}
+		}
 		if z.kind == designTemplate {
 			if w.provider().ID == "" {
 				w.notice = "Connect an agent first"

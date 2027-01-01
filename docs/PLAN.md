@@ -57,6 +57,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Template export](MOD-DASHBOARDS.md#export-a-reusable-template) | Verified saved dashboard and portable template validation | Create a reusable local file after review without overwriting another file |
 | [Portable template files](MOD-DASHBOARDS.md#open-a-local-template-file) | Bounded local reads and schema 2 validation | Preview a reusable library without installation |
 | Interactive local fields | Form contract, draft history and preview controls | Add a toggle or choice and keep selections through redo |
+| Named starters | Bundled schema 1 report and shared name checks | Start a named form from Chat with the same design as the wizard |
 | Reuse installed forms | Verified render-only form design and independent draft | Copy a saved form under a new name, edit locally and review before registering |
 | Status continuity | Private, in-memory checkpoints and verified form identity | Recover unfinished answers after a comparison or layout undo |
 | [Agent monitor](MODS.md#monitor-active-requests) | Primary and side request counts with the dashboard metric contract | Preview and install an offline monitor without sharing conversation data |
