@@ -393,6 +393,9 @@ func (w *workspace) wizardKey(k *tcell.EventKey) {
 			return
 		}
 		m := z.manifest()
+		if z.fromBuilder && !w.checkDependencySave(w.mods.builder.missing, m.ID, m) {
+			return
+		}
 		if err := w.modCatalog().Create(filepath.Join(z.folder, m.ID), m); err != nil {
 			w.notice = err.Error()
 			return
@@ -488,6 +491,9 @@ func (w *workspace) drawWizard(p painter, r rect) {
 			kind = "Dashboard"
 		}
 		items := []string{kind + " · " + m.Name, "Menu · " + m.Menu}
+		if missing := w.mods.builder.missing; z.fromBuilder && missing != nil {
+			items = append(items, missing.saveSummary(m.ID))
+		}
 		if slot, ok := contribution(w.mods.builder.reviewPane); z.fromBuilder && ok {
 			items = append(items, "Review "+slot.Label+" binding after save")
 		}
