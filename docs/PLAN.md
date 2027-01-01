@@ -42,6 +42,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Dashboard discovery](MOD-DASHBOARDS.md) | Versioned dashboard contract | Search examples offline and edit one in Chat before provider review |
 | [Contextual revisions](MOD-DASHBOARDS.md#edit-the-dashboard-in-front-of-you) | Saved Mod identity and visible pane bindings | Edit a focused dashboard by verified identity and preserve its pane after approval |
 | [Local dashboard templates](MOD-DASHBOARDS.md#start-with-a-local-template) | Dashboard contract and draft history | Preview, review and register a fresh declarative template offline |
+| Arrange dashboard tabs | Top-level tab edits and verified history mapping | Move named or selected tabs with content and shortcuts intact. Preserve selection across undo of an exact reorder. |
 | Compose dashboards as tabs | Bundled, saved and imported design snapshots | Keep the original view, preview the appended tab and undo the entire change in one step. |
 | Preview dashboard examples offline | Dashboard contract and local starter catalog | Try every advertised metric, link, button and component without sending a request or executing an action. |
 | Test monitor | Public suite outcome, Runs navigation and reviewed test action | Build locally, inspect status and open the reports without adding logs to the dashboard. |
