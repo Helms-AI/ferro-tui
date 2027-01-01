@@ -1,6 +1,10 @@
 package studio
 
-import "github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
+import (
+	"slices"
+
+	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
+)
 
 const projectFilesMenu = "Project files"
 
@@ -27,8 +31,35 @@ func (w *workspace) openProjectFiles(e *mod.Entry) {
 				w.notice = "Workspace changed · Reopen Project files"
 				return
 			}
-			w.openFile(file, true)
+			w.openProjectSelection(file)
 		}}
 	}
 	w.mods.formChoices = rows
+}
+
+// A replacement for Project follows the workspace selection like the original.
+// A standalone dashboard keeps its own beside preview.
+func (w *workspace) openProjectSelection(file string) {
+	if w.active().Pane == "files" {
+		leaves := w.layout.leaves()
+		if index := projectSourceIndex(leaves, file); index >= 0 {
+			w.menuAt("")
+			text, err := w.readSource(file)
+			if err != nil {
+				w.notice = err.Error()
+				return
+			}
+			state := leaves[index].local()
+			if state.pinned == "" {
+				w.file, w.source = slices.Index(w.files, file), text
+				w.sourceFor(state)
+			} else if state.text != text {
+				state.text = text
+				state.find(state.query)
+			}
+			w.focus, w.zoom = index, false
+			return
+		}
+	}
+	w.openFile(file, true)
 }
