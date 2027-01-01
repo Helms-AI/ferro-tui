@@ -234,7 +234,13 @@ func (w *workspace) key(k *tcell.EventKey) {
 		w.menuAt("Shortcuts")
 		return
 	case tcell.KeyF2, tcell.KeyF3, tcell.KeyF4:
-		w.open(spec.Views[key-tcell.KeyF2])
+		for _, v := range viewCatalog {
+			if v.key == key && slices.Contains(spec.Views, v.name) {
+				w.open(v.name)
+				return
+			}
+		}
+		w.notice = "View unavailable"
 		return
 	case tcell.KeyF5:
 		w.menuAt("Settings")

@@ -28,7 +28,7 @@ type manifest struct {
 
 func contract() manifest {
 	var m manifest
-	if json.Unmarshal(compiled, &m) != nil || m.Schema != 1 || len(m.Views) != 3 || len(m.Themes) < 1 || len(m.Actions) == 0 {
+	if json.Unmarshal(compiled, &m) != nil || m.Schema != 1 || !validViews(m.Views) || len(m.Themes) < 1 || len(m.Actions) == 0 {
 		panic("invalid embedded Ferro contract")
 	}
 	return m

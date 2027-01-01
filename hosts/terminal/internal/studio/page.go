@@ -3,6 +3,7 @@ package studio
 import (
 	"fmt"
 	"github.com/gdamore/tcell/v2"
+	"slices"
 	"strings"
 	"time"
 )
@@ -475,23 +476,32 @@ type headerTab struct {
 	name, label string
 }
 
-func headerTabs(width int) []headerTab {
-	names := []string{"Chat", "Project", "Tools", "Settings"}
+func headerTabs(cols int) []headerTab {
 	x, gap := 12, 3
-	if width >= 110 {
-		names = append(names, "Review", "Runs", "Agents")
-		if width >= 121 {
-			names = append(names, "Mods")
-		}
-	} else if width < 72 {
-		names = names[:3]
+	if cols < 72 {
 		x, gap = 10, 2
 	}
-	tabs := make([]headerTab, len(names))
-	for i, name := range names {
-		label := fmt.Sprintf("F%d %s", i+2, name)
-		tabs[i] = headerTab{x, tcell.KeyF2 + tcell.Key(i), name, label}
-		x += len(label) + gap
+	tabs := make([]headerTab, 0, 8)
+	add := func(key tcell.Key, name string) {
+		label := fmt.Sprintf("F%d %s", key-tcell.KeyF1+1, name)
+		tabs = append(tabs, headerTab{x, key, name, label})
+		x += width(label) + gap
+	}
+	for _, v := range viewCatalog {
+		if slices.Contains(spec.Views, v.name) {
+			add(v.key, v.name)
+		}
+	}
+	if cols >= 72 {
+		add(tcell.KeyF5, "Settings")
+	}
+	if cols >= 110 {
+		add(tcell.KeyF6, "Review")
+		add(tcell.KeyF7, "Runs")
+		add(tcell.KeyF8, "Agents")
+	}
+	if cols >= 121 {
+		add(tcell.KeyF9, "Mods")
 	}
 	return tabs
 }
