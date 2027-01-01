@@ -33,6 +33,8 @@ Ask **Show me dashboard templates** or enter `/mod templates`. If a Mod already 
 
 Press **Tab** and type **Keep it under Quality**. Press **Enter** to review the destination and manifest, then confirm to register the Mod. You can also press **Ctrl+S** to review a save directly. This works offline. With an agent, try **Group the results into tabs** before saving and review the design request. Changes to saved copies leave the bundled originals intact.
 
+Run `ferro-tui mod dashboard-starters` for bundled designs and local Chat prompts. Add `--json` for catalog version 1, the dashboard schema, stable IDs, titles, prompts and `supplies_metrics`. The last field tells you whether a design provides metrics for another dashboard. Use **Preview dashboard template Project Pulse** or **Preview dashboard template project-pulse** for a local, editable preview.
+
 ## Inspect a template
 
 In **Dashboard templates** or **File templates**, highlight a row and press **Tab**. Inspect the actions that need approval, navigation targets, metrics and local dependency warnings, including items in inactive tabs. The summary uses the catalog at inspection time. It does not execute actions or display live readings. Scroll with the arrows or Page Up and Page Down.
