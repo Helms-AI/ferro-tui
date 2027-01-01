@@ -1,5 +1,7 @@
 # Create a Mod in Chat
 
+Ask `Show Mod commands` or `What can I do with Mods?` in Chat. Type to filter, then press **Enter** to put an example in the composer. Edit it or press **Enter** again to submit. The local guide includes a workflow shortcut when this chat has a reusable prompt. The shortcuts `/mod help` and `/mod workflows` open the guide and saved workflows unless a Mod already owns that name.
+
 In **F2 Chat**, type `Create a mod called Project Checks. Put it in a new Quality menu.` This opens a local wizard. You can also start with `/mod new`, **F9 → Create Mod** or **Ctrl+P → Create Mod**.
 
 1. Confirm the name or change it. Ferro uses it to suggest a stable folder name and ID.

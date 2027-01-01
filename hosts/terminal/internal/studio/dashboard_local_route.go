@@ -73,7 +73,7 @@ func (w *workspace) localDashboardRequest(text string) bool {
 		dashboardRestoreStart.MatchString(named) ||
 		dashboardInspectStart.MatchString(named) ||
 		modCopyStart.MatchString(named) ||
-		formQuestion(text) || text == formGuideCommand || dashboardQuestion(text) || w.dashboardLibraryRequest(text) || w.workflowLibraryRequest(text) || w.templateRequest(text) ||
+		w.guideFor(text) != "" || text == formGuideCommand || w.dashboardLibraryRequest(text) || w.workflowLibraryRequest(text) || w.templateRequest(text) ||
 		dashboardEntryIntent.MatchString(text) || buildIntent.MatchString(text) ||
 		createIntent.MatchString(text) || w.savedEditRequest(text)
 }
