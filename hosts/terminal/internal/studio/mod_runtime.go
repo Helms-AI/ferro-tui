@@ -43,6 +43,7 @@ type modWorkspace struct {
 	index                             modIndex
 	builder                           modBuilder
 	openTarget                        *savedMod
+	reviewPane                        string
 	reloadOrigin                      *paneState
 	running                           *modRequest
 	registry                          *mod.Catalog
@@ -117,6 +118,7 @@ func (w *workspace) beginModScan(openID string, manual bool) {
 	m.paused = false
 	m.stop()
 	m.openTarget = nil
+	m.reviewPane = ""
 	catalog := w.modCatalog()
 	ctx, cancel := context.WithCancel(context.Background())
 	updates := make(chan modEvent, 32)
@@ -270,6 +272,13 @@ func (w *workspace) receiveMods(event modEvent) {
 				}
 				w.menuAt("")
 				w.notice = "Updated · " + e.Name
+				return
+			}
+			if m.reviewPane != "" {
+				slot, ok := contribution(m.reviewPane)
+				if !ok || !e.Current() || !w.openPaneChoices(slot, paneBinding{Dashboard: e.ID, Path: e.Path}) {
+					w.notice = "Dashboard saved · Reopen pane choices in Settings"
+				}
 				return
 			}
 			w.openMod(e.ID)
