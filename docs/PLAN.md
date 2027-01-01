@@ -45,6 +45,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Local metric edits](MOD-DASHBOARDS.md#add-a-metric-without-an-agent) | Validated dashboard tree and undo history | Add one missing metric offline, then undo and redo before saving |
 | [Offline revisions](MOD-DASHBOARDS.md#edit-the-dashboard-in-front-of-you) | Contextual revisions and local metric edits | Review and save a dashboard change without a provider while preserving stale-file guards |
 | [Template composition](MOD-DASHBOARDS.md#combine-dashboard-templates) | Bundled templates and draft validation | Combine dashboards as independently saved sections with one-step undo |
+| [Metric arrangement](MOD-DASHBOARDS.md#arrange-the-metrics) | Dashboard groups and local revision history | Switch between stacked and horizontal metrics without losing the requested layout on resize |
 | [Compatibility guidance](MOD-DASHBOARDS.md#fix-an-unsupported-component) | Capability discovery and manifest validation | Explain unsupported features and keep the last working version available |
 
 ## Next milestones

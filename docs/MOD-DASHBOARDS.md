@@ -26,6 +26,12 @@ Open the Tool Readiness template, switch to the instruction field with **Tab** a
 
 Other local requests include **Add the file count**, **Add tool readiness**, **Add build status**, **Add the latest check result** and **Add run.test**. These work in dashboard drafts. A duplicate, including one inside another tab, leaves your draft and undo history untouched. Requests that also change the layout or ask for multiple edits go through the usual provider review when an agent is available.
 
+## Arrange the metrics
+
+Open Project Pulse and say **Stack the metrics** in the builder. To reverse the arrangement, say **Put the metrics side by side**. This changes the preview locally. Review the result before saving. The builder keeps buttons and text in order and keeps metrics inside their original sections.
+
+A horizontal row needs room for all its metrics. When the preview says **Stacked to fit this pane**, widen the terminal to see the requested arrangement. The dashboard keeps the horizontal setting.
+
 ## Combine dashboard templates
 
 Open Project Pulse from **Show me dashboard templates**, press **Tab** and type **Add Tool Readiness as a section**. The preview now includes the tool and file counts beneath the build and test results. Say **Undo** to remove the whole section or **Redo** to put it back.
