@@ -502,7 +502,7 @@ func (w *workspace) submit() {
 		w.undoChatMove()
 		return
 	}
-	if w.previewChatStack(text) || w.namedChatDock(text) {
+	if w.previewOpenBeside(text) || w.previewChatStack(text) || w.namedChatDock(text) {
 		return
 	}
 	if side, matched := parseChatDock(text); matched {

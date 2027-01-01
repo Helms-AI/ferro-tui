@@ -24,26 +24,37 @@ type dockMod struct {
 	ref    libraryRef
 }
 
+func (selector *dockMod) resolve(w *workspace) (*mod.Entry, string) {
+	const missing = "Choose an enabled dashboard or render-only workflow · F9 to browse"
+	entry, err := w.uniqueModSource(selector.name, missing)
+	if err != nil {
+		return nil, err.Error()
+	}
+	if w.bindingEntry(entry.ID, entry.Path, selector.schema) != entry || !entry.Current() || (selector.ref.id != "" && !selector.ref.matches(entry)) {
+		return nil, missing
+	}
+	selector.ref = libraryRef{entry.Name, entry.ID, entry.Path, entry.Digest}
+	return entry, ""
+}
+
+func (w *workspace) showsDockMod(n *node, e *mod.Entry) bool {
+	return n.Pane == "mod" && n.Mod == e.ID || w.boundForm(n) == e || w.boundDashboard(n) == e
+}
+
 func (w *workspace) visibleDockTarget(kind string, selector *dockMod) (dockTarget, int, string) {
 	var e *mod.Entry
 	if selector != nil {
-		const missing = "Choose an enabled dashboard or render-only workflow · F9 to browse"
-		entry, err := w.uniqueModSource(selector.name, missing)
-		if err != nil {
-			return dockTarget{}, -1, err.Error()
+		var problem string
+		e, problem = selector.resolve(w)
+		if problem != "" {
+			return dockTarget{}, -1, problem
 		}
-		if w.bindingEntry(entry.ID, entry.Path, selector.schema) != entry || !entry.Current() || (selector.ref.id != "" && !selector.ref.matches(entry)) {
-			return dockTarget{}, -1, missing
-		}
-		e = entry
-		selector.ref = libraryRef{e.Name, e.ID, e.Path, e.Digest}
 	}
-
 	var target dockTarget
 	index := -1
 	for _, t := range w.layout.tiles(w.frame.area, w.focus) {
 		if e != nil {
-			if !(t.pane.Pane == "mod" && t.pane.Mod == e.ID) && w.boundForm(t.pane) != e && w.boundDashboard(t.pane) != e {
+			if !w.showsDockMod(t.pane, e) {
 				continue
 			}
 		} else if t.pane.Pane != kind {
@@ -78,10 +89,8 @@ func (w *workspace) namedChatDock(text string) bool {
 			w.notice = err.Error()
 			return true
 		}
-		selector = &dockMod{name: name, schema: mod.FormCapabilities().SchemaVersion}
-		if strings.EqualFold(m[3], "dashboard") {
-			selector.schema = mod.DashboardCapabilities().SchemaVersion
-		}
+		selector = newDockMod(name, m[3])
+
 	}
 	if w.active().Pane != "chat" || w.menu != "" || w.confirm != nil || w.pointer.dock != nil || w.zoom || w.frame.area.w <= 0 {
 		w.notice = "Show Chat and the target pane first"

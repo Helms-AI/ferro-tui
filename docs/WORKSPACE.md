@@ -14,6 +14,8 @@ If your terminal intercepts mouse gestures, focus a pane and use Alt + or Alt âˆ
 
 Every split has two children and a ratio from 15 to 85 percent. A layout may contain 12 leaves, nested up to six splits deep. A main pane needs 60 columns, a tool list 28 and other rails 24. Stacked panes need eight rows each. These minimums can limit movement or prevent an even split. Smaller terminals show the focused branch and a pane index. Switch branches with Tab. Widening or lengthening the terminal restores the layout.
 
+Try **Open dashboard Desk beside Chat** or **Open workflow Daily below Chat**. Choose above, below, to the left of or to the right of Chat. Beside defaults to the right. Press Enter to place or Esc to cancel. Chat keeps focus. The new layout stays unsaved until you save it. **Undo the last Chat move** removes the added view and returns to your previous layout.
+
 Use **Move Chat below workflow Daily** or **Move Chat to the right of dashboard Desk** to target a visible Mod by name or exact ID. The Mod can occupy its own pane or replace a built-in pane. Ferro checks the registration, file and placement again on Enter. Duplicate or unavailable targets leave your draft intact.
 
 Ask **Move Chat below Status** or **Move Chat to the right of Output**. Choose a single visible Project, Source, Tools, Review, Output or Status pane. Diagnostics refers to Output. The preview highlights the requested pane. Enter places Chat, Esc keeps your draft and **Undo the last Chat move** restores the previous split if the layout is unchanged.
