@@ -169,6 +169,10 @@ func (w *workspace) drawMenu(p painter) {
 		w.drawDiagnosis(p, r)
 		return
 	}
+	if w.menu == stepDetailMenu {
+		w.drawWorkflowStep(p, r)
+		return
+	}
 	if w.menu == templateDetailMenu {
 		w.drawTemplateDetails(p, r)
 		return
@@ -511,6 +515,14 @@ func (w *workspace) footer(width int) string {
 		}
 		return keys + "  Esc Back"
 	}
+	if w.menu == stepDetailMenu {
+		if d := w.mods.stepDetail; d != nil && d.reuse {
+			return "Ctrl+R Reuse  ↑↓ Scroll  Esc Back"
+		} else if d != nil && d.problem == "" {
+			return "Enter Add step  ↑↓ Scroll  Esc Back"
+		}
+		return "↑↓ Scroll  Esc Back"
+	}
 	if w.menu == templateDetailMenu && w.mods.templateDetail != nil && w.mods.templateDetail.combined != nil {
 		if width < 50 {
 			return "Ctrl+T Preview tabs  ↑↓ Scroll  Esc"
@@ -582,7 +594,7 @@ func (w *workspace) footer(width int) string {
 			return "Esc Back"
 		}
 		if w.menu == workflowStepMenu {
-			return "Enter Add step  Esc Back"
+			return "Tab Details  Enter Add step  Esc Back"
 		}
 		if w.menu == packInsertMenu {
 			return "Enter Section  Tab New tab  Esc Back"

@@ -51,3 +51,35 @@ func TestAddWorkflowFields(t *testing.T) {
 		})
 	}
 }
+
+func TestFieldEditsAvoidInvisibleDuplicates(t *testing.T) {
+	c, _ := catalog(t)
+	source := sample("brief")
+	source.Fields[0].Label = "Reviewer"
+	if err := c.Create(t.TempDir(), source); err != nil {
+		t.Fatal(err)
+	}
+	entry := one(t, c)
+	base, err := mod.TextWorkflow("Review", []string{"Person", "Team"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	base.Fields[0].Label = "Revi\u200bewer"
+	var d mod.Draft
+	if err := d.Push(base); err != nil {
+		t.Fatal(err)
+	}
+	for _, edit := range []func() error{
+		func() error { return d.AddTextField("Reviewer") },
+		func() error { return d.RenameField("Team", "Reviewer") },
+		func() error { return d.AddWorkflowFields(entry) },
+	} {
+		if edit() == nil {
+			t.Error("created a second visible Reviewer")
+			d.Undo()
+		}
+	}
+	if d.Revision() != 1 {
+		t.Fatal("rejected changes must preserve history")
+	}
+}

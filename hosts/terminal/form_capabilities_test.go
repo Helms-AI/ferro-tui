@@ -28,7 +28,7 @@ func TestOfflineFormCapabilities(t *testing.T) {
 	if err := app.run([]string{"mod", "form-capabilities"}); err != nil || !strings.Contains(out.String(), "Form schema 1") {
 		t.Fatalf("form summary: %v %s", err, out)
 	}
-	for _, part := range []string{strings.Join(c.FieldKinds, ", "), c.RenderAction, fmt.Sprintf("%d fields", c.MaxFields), fmt.Sprintf("%d options", c.MaxOptions), fmt.Sprintf("%d bytes", c.MaxTemplateBytes)} {
+	for _, part := range []string{"240 bytes per review question", strings.Join(c.FieldKinds, ", "), c.RenderAction, fmt.Sprintf("%d fields", c.MaxFields), fmt.Sprintf("%d options", c.MaxOptions), fmt.Sprintf("%d bytes", c.MaxTemplateBytes)} {
 		if !strings.Contains(out.String(), part) {
 			t.Errorf("missing %q in %q", part, out)
 		}

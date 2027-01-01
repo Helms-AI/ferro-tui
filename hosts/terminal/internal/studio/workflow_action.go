@@ -11,25 +11,31 @@ func (w *workspace) workflowActions() *contextActions {
 		return nil
 	}
 	actions := &contextActions{}
-	actions.options = []option{{"Plan a mission from workflow", "Review", func() {
-		if w.menu != "Commands" || w.mods.contextActions != actions {
-			return
-		}
-		if w.active() != origin || origin.Mod != brief.id || !w.canAskAgents() || w.confirm != nil || w.busy != "" || w.chat.waiting || len(w.chat.queue) > 0 {
-			w.notice = "Workspace changed · Reopen commands"
-			return
-		}
-		current, err := w.workflowQuestionSource(brief.id)
-		if err != nil || current != brief {
-			w.notice = "Workflow changed · Render and reopen commands"
-			return
-		}
-		selected, err := w.questionTargets(nil)
-		if err != nil {
-			w.notice = err.Error()
-			return
-		}
-		w.openQuestionEditor(selected, &brief, missionBrief+workflowObjective)
-	}}}
+	add := func(label, prompt string) {
+		actions.options = append(actions.options, option{label, "Review", func() {
+			if w.menu != "Commands" || w.mods.contextActions != actions {
+				return
+			}
+			if w.active() != origin || origin.Mod != brief.id || !w.canAskAgents() || w.confirm != nil || w.busy != "" || w.chat.waiting || len(w.chat.queue) > 0 {
+				w.notice = "Workspace changed · Reopen commands"
+				return
+			}
+			current, err := w.workflowQuestionSource(brief.id)
+			if err != nil || current != brief {
+				w.notice = "Workflow changed · Render and reopen commands"
+				return
+			}
+			selected, err := w.questionTargets(nil)
+			if err != nil {
+				w.notice = err.Error()
+				return
+			}
+			w.openQuestionEditor(selected, &brief, prompt)
+		}})
+	}
+	add("Plan a mission from workflow", missionBrief+workflowObjective)
+	if brief.reviewQuestion != "" {
+		add("Review workflow question", brief.reviewQuestion)
+	}
 	return actions
 }

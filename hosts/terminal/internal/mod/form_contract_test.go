@@ -10,7 +10,7 @@ import (
 )
 
 func TestFormCapabilities(t *testing.T) {
-	want := mod.FormContract{SchemaVersion: 1, FieldKinds: []string{"text", "toggle", "select"}, MaxFields: 12, MaxOptions: 64, MaxTemplateBytes: 8192, RenderAction: "render"}
+	want := mod.FormContract{SchemaVersion: 1, FieldKinds: []string{"text", "toggle", "select"}, MaxFields: 12, MaxOptions: 64, MaxTemplateBytes: 8192, MaxReviewQuestionBytes: 240, RenderAction: "render"}
 	got := mod.FormCapabilities()
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("form capabilities = %+v, want %+v", got, want)

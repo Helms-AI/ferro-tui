@@ -93,9 +93,19 @@ Use `ferro-tui mod starter-guide --json` for the version 1 catalog of built-in d
 
 Ask **Show starter templates** in Chat. Search by title, kind or ID. For example, type **mission-planning**. Press **Tab** to preview the built-in design or **Enter** to place an editable creation request in Chat. Edit the name and press Enter to open the draft. **Esc** leaves the original request intact.
 
+## Offer a review question
+
+A schema 1 form with one render command can include an optional `"review_question": "Which blockers could prevent release and how can we verify them?"` at the top level. Use a single line up to 240 UTF-8 bytes without braces, file mentions or surrounding whitespace. The question is static. It cannot choose a provider, insert fields or run a tool.
+
+Render the saved workflow in its own pane. With agent comparisons available, choose **Ctrl+P → Review workflow question**. Edit the question, select agents and inspect the rendered brief separately. **Enter** opens the send approval. **Esc** cancels. After changing the form, render it again before reviewing. The regular mission action remains available.
+
 ## Combine workflow templates
 
-In a workflow preview, type **Add a workflow step** in Ask. Filter built-in and saved designs by title or ID. **Enter** appends the selected step and **Esc** returns to your unchanged instruction. If a field conflicts, choose a different design.
+When two steps should use the same answer, ask **Add saved workflow Desk as a step reusing matching fields**. A match requires identical field ID, label, kind and choice order. Existing answers remain in place and incoming defaults stay out. Field edits also detect labels that differ only by Unicode canonical spelling or a zero-width space. To resolve a collision, give the fields distinct visible names. The ordinary add command still rejects duplicate fields.
+
+In a workflow preview, type **Add a workflow step** in Ask. Filter built-in and saved designs by title or ID. **Enter** appends the selected step and **Esc** returns to your unchanged instruction. If a field conflicts, press **Tab** to check for a match. When details label each field **Reuse** or **Add**, press **Ctrl+R** to accept sharing. **Enter** never shares answers.
+
+Press **Tab** on a step to review its fields and compatibility. **Esc** returns to the same search and row. If the step fits, **Enter** checks it again and adds it. The details view excludes saved defaults, answers and template text.
 
 In the builder, focus **Ask** with **Tab** and try **Add saved workflow Status report as a step** or **Add workflow template pull-request-review as a step**. Ferro appends the fields and instructions without importing defaults. Your existing answers and render button stay in place. **Ctrl+Z** removes the entire addition and **Ctrl+Y** restores it. A step contributes text to the rendered brief. It cannot launch commands.
 

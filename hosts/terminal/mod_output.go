@@ -62,7 +62,8 @@ func writeFormCapabilities(out io.Writer, jsonMode bool) error {
 Field kinds  %s
 Action       %s only
 Limits       Up to %d fields · %d options per select · %d bytes per template
-`, c.SchemaVersion, strings.Join(c.FieldKinds, ", "), c.RenderAction, c.MaxFields, c.MaxOptions, c.MaxTemplateBytes)
+Review       %d bytes per review question · approval required
+`, c.SchemaVersion, strings.Join(c.FieldKinds, ", "), c.RenderAction, c.MaxFields, c.MaxOptions, c.MaxTemplateBytes, c.MaxReviewQuestionBytes)
 	return err
 }
 

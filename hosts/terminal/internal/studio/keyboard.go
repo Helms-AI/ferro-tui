@@ -42,6 +42,29 @@ func (w *workspace) key(k *tcell.EventKey) {
 		w.builderKey(k)
 		return
 	}
+	if w.menu == stepDetailMenu && w.confirm == nil && !w.pasting {
+		switch k.Key() {
+		case tcell.KeyEscape, tcell.KeyCtrlC:
+			w.menu, w.scroll, w.notice = workflowStepMenu, 0, ""
+			w.mods.stepDetail = nil
+			return
+		case tcell.KeyEnter, tcell.KeyCtrlR:
+			d := w.mods.stepDetail
+			if d != nil && w.mods.libraryChoice != nil && ((k.Key() == tcell.KeyEnter && d.problem == "") || (k.Key() == tcell.KeyCtrlR && d.reuse)) {
+				w.mods.libraryChoice(d.ref)
+				if w.menu == stepDetailMenu && w.notice != "" {
+					d.reuse = false
+					d.problem = "Reopen the picker to refresh"
+					w.scroll = 0
+				}
+			}
+			return
+		}
+	}
+	if w.menu == workflowStepMenu && w.confirm == nil && !w.pasting && k.Key() == tcell.KeyTab {
+		w.inspectWorkflowStep()
+		return
+	}
 	if w.menu == workflowStepMenu && w.confirm == nil && !w.pasting && (k.Key() == tcell.KeyEscape || k.Key() == tcell.KeyCtrlC) {
 		w.menuAt(builderMenu)
 		w.notice = ""
@@ -588,7 +611,7 @@ func (w *workspace) menuKey(k *tcell.EventKey) {
 		}
 		return
 	}
-	if w.menu == templateDetailMenu || w.menu == layoutCheckMenu || w.menu == agentStatusMenu || w.menu == "Review" || w.menu == "Shortcuts" {
+	if w.menu == stepDetailMenu || w.menu == templateDetailMenu || w.menu == layoutCheckMenu || w.menu == agentStatusMenu || w.menu == "Review" || w.menu == "Shortcuts" {
 		switch k.Key() {
 		case tcell.KeyUp:
 			w.scroll = max(0, w.scroll-1)
