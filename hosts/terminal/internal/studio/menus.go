@@ -45,6 +45,7 @@ func (w *workspace) menuAt(name string) {
 	w.mods.bindingParent = ""
 	w.mods.bindingRows = nil
 	w.mods.formChoices = nil
+	w.mods.starters = starterGuideState{}
 	w.mods.shortcutBack = shortcutSearch{}
 	w.mods.tables = nil
 	w.mods.taskTitle = ""
@@ -172,7 +173,7 @@ func (w *workspace) options() []option {
 		return w.templateOptions()
 	case savedLayoutsMenu:
 		rows = w.layoutChoices()
-	case dependenciesMenu, contributionGuide, menuContributions, shortcutGuide, shortcutSlots, repairMenu, contractGuide, modGuideMenu, formGuide, workflowMenu, designHistoryMenu, projectFilesMenu, taskActionsMenu, tableColumnMenu, tableValueMenu, replyTablesMenu:
+	case dependenciesMenu, contributionGuide, menuContributions, shortcutGuide, shortcutSlots, repairMenu, contractGuide, modGuideMenu, starterGuideMenu, formGuide, workflowMenu, designHistoryMenu, projectFilesMenu, taskActionsMenu, tableColumnMenu, tableValueMenu, replyTablesMenu:
 		rows = slices.Clone(w.mods.formChoices)
 	case planPickerMenu:
 		rows = w.planOptions()
@@ -351,7 +352,7 @@ func (w *workspace) filterMenu() bool {
 	if w.reviewingMarks() {
 		return false
 	}
-	return (w.menu == dependenciesMenu && len(w.mods.formChoices) > 0) || w.menu == planPickerMenu || w.menu == contributionGuide || w.menu == menuContributions || w.menu == shortcutGuide || w.menu == "Mods" || w.menu == projectFilesMenu || w.menu == replyTablesMenu || w.menu == tableColumnMenu || w.menu == tableValueMenu || w.menu == tableSearchMenu || w.menu == taskListMenu || (w.menu == pausedModsMenu && len(w.mods.pausedRefs) > 0) || w.menu == templatePackMenu || (w.libraryMenu() && len(w.mods.library) > 0) || w.menu == savedLayoutsMenu || w.menu == contractGuide || w.menu == modGuideMenu || w.menu == formGuide || w.menu == dashboardGuide || w.menu == "Commands" || w.menu == "Open file" || w.menu == "Open beside" || w.menu == promptMenu
+	return (w.menu == dependenciesMenu && len(w.mods.formChoices) > 0) || w.menu == planPickerMenu || w.menu == contributionGuide || w.menu == menuContributions || w.menu == shortcutGuide || w.menu == "Mods" || w.menu == projectFilesMenu || w.menu == replyTablesMenu || w.menu == tableColumnMenu || w.menu == tableValueMenu || w.menu == tableSearchMenu || w.menu == taskListMenu || (w.menu == pausedModsMenu && len(w.mods.pausedRefs) > 0) || w.menu == templatePackMenu || (w.libraryMenu() && len(w.mods.library) > 0) || w.menu == savedLayoutsMenu || w.menu == contractGuide || w.menu == modGuideMenu || w.menu == starterGuideMenu || w.menu == formGuide || w.menu == dashboardGuide || w.menu == "Commands" || w.menu == "Open file" || w.menu == "Open beside" || w.menu == promptMenu
 }
 func (w *workspace) agentName() string {
 	if name := w.provider().Name; name != "" {

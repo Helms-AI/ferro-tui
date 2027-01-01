@@ -15,6 +15,8 @@ func (w *workspace) guideFor(text string) string {
 		return shortcutGuide
 	case w.contractRequest(text):
 		return contractGuide
+	case strings.EqualFold(strings.TrimRight(strings.TrimSpace(text), ".!?"), "Show starter templates"):
+		return starterGuideMenu
 	case w.modGuideRequest(text):
 		return modGuideMenu
 	case formQuestion(text) || text == formGuideCommand && w.modByName("forms") == nil:
@@ -42,6 +44,8 @@ func (w *workspace) openGuide(text string) bool {
 	switch guide {
 	case contributionGuide:
 		w.stageGuideOptions(contributionItems())
+	case starterGuideMenu:
+		w.showStarterGuide()
 	case modGuideMenu:
 		w.stageGuideOptions(w.modGuideItems())
 	case contractGuide:
