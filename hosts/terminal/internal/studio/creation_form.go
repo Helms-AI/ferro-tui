@@ -39,6 +39,9 @@ func formReviewDetails(m mod.Manifest) []string {
 		}
 		rows = append(rows, field.Label+" · "+kind)
 	}
+	if m.ReviewQuestion != "" {
+		rows = append(rows, "Agent question · Approval required", m.ReviewQuestion)
+	}
 	return rows
 }
 

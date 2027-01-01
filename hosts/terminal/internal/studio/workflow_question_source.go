@@ -31,5 +31,5 @@ func (w *workspace) workflowQuestionSource(name string) (questionSnapshot, error
 	if err != nil || preview.Template != f.result {
 		return questionSnapshot{}, stale
 	}
-	return questionSnapshot{id: e.ID, path: e.Path, digest: e.Digest, label: e.Name, body: f.result}, nil
+	return questionSnapshot{reviewQuestion: e.ReviewQuestion, id: e.ID, path: e.Path, digest: e.Digest, label: e.Name, body: f.result}, nil
 }
