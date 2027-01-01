@@ -11,6 +11,8 @@ In **F2 Chat**, type `Create a mod called Project Checks. Put it in a new Qualit
 5. Place the item at the end, before or after a label. Enter the exact label for a relative position. If the label is missing, Ferro appends the item.
 6. Review the destination, actions and fields or dashboard components. Use **↑↓** to scroll. Press **Tab** to inspect the full JSON manifest and **Tab** again to return to the summary. Press **Enter** to create and register, **Esc** to go back or **Ctrl+C** to leave. Ferro refuses to replace a pre-existing manifest.
 
+The save summary groups the destination by folder and keeps the Mod ID beside `mod.json` when space allows. Press **Tab** for the full manifest and **Tab** again for the summary.
+
 ## Check a Mod in Chat
 
 Ask **Diagnose Mod Release gate** or **Is Mod Release gate working?** to see the latest scan for the selected provider. The status distinguishes a disabled registration, a broken Mod, a missing route and a binding that needs repair. Chat access is a separate permission. This check runs no commands and sends no request. Press Enter to manage the matching registration.
