@@ -75,6 +75,7 @@ func (w *workspace) pickStarter(title string, dashboard bool, missing *linkRepai
 			}
 			return
 		}
+		w.mods.builder.missing = missing
 		if missing == nil {
 			w.draft.set("")
 		}

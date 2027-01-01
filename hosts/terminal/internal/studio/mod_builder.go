@@ -49,6 +49,7 @@ const (
 )
 
 type modBuilder struct {
+	missing       *linkRepair
 	repairs       *draftRepairView
 	reviewPane    string
 	comparedLabel string
@@ -699,6 +700,14 @@ func (w *workspace) stageNewMod(menu, requestedName string) {
 	if !ok {
 		w.notice = "Design a form first"
 		return
+	}
+	if r := b.missing; r != nil {
+		if requestedName == "" {
+			requestedName = r.broken.id
+		}
+		if !w.checkDependencySave(r, modID(requestedName), m) || !w.availableModName(requestedName) {
+			return
+		}
 	}
 	name := m.Title
 	if len(name) > 64 || modID(name) == "mod" {
