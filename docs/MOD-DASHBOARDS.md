@@ -179,3 +179,9 @@ The new section is a snapshot. Its metrics stay live, but editing the source lat
 Ask “Explain dashboard Pulse” or select **Explain dashboard** from Manage Mod. Use the registered name or exact ID. Scroll the outline to see which live metrics and action buttons each group or tab contains, even for inactive tabs. Esc returns to your previous screen.
 
 The outline is local and read-only. Opening it never runs actions or sends the dashboard to an agent. It leaves out table data, text values, and current readings. If the Mod reloads while you read, reopen the outline to inspect the new version.
+
+## Add a metric by its display name
+
+In the builder, ask “Add the Tests metric” or “Add the Last test metric”. Both show the latest public test result. Neither starts a test. The same pattern works for Ferro files, Tools, Check, and Build. Use Ctrl+Z to undo.
+
+Schema 2 keeps the same binding IDs and order. The host resolves each ID against a typed catalog shared by validation, the outline, the example picker, and the live pane. A label cannot introduce a new data source.

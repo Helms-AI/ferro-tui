@@ -47,6 +47,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Template composition](MOD-DASHBOARDS.md#combine-dashboard-templates) | Bundled templates and draft validation | Combine dashboards as independently saved sections with one-step undo |
 | [Saved sections](MOD-DASHBOARDS.md#use-a-saved-dashboard-as-a-section) | Verified dashboard sources and section composition | Reuse another installed view as an independent, undoable section |
 | [Dashboard outline](MOD-DASHBOARDS.md#inspect-a-saved-dashboard) | Validated component tree and verified source | Inspect live bindings and actions across tabs without invoking them |
+| [Metric catalog](MOD-DASHBOARDS.md#add-a-metric-by-its-display-name) | Schema 2 bindings and host observations | Recognize compact and discovery names for the same live metric |
 | [Dashboard copies](MOD-DASHBOARDS.md#copy-a-saved-dashboard) | Verified catalog identity and template preview | Start an independent draft from an installed dashboard without copying permissions |
 | [Metric arrangement](MOD-DASHBOARDS.md#arrange-the-metrics) | Dashboard groups and local revision history | Switch between stacked and horizontal metrics without losing the requested layout on resize |
 | [Offline developer checks](MODS-FORMAT.md#check-a-mod-before-loading-it) | Typed capabilities and manifest validation | Let tools inspect the contract and check an unregistered file without a provider |
