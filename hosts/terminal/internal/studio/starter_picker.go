@@ -123,6 +123,10 @@ func (w *workspace) starterFrom(ref libraryRef, title string) (mod.Manifest, err
 	if err != nil || !ref.matches(e) {
 		return mod.Manifest{}, errors.New("Workflow changed · reopen the picker")
 	}
+	return workflowPreviewFrom(e, title)
+}
+
+func workflowPreviewFrom(e *mod.Entry, title string) (mod.Manifest, error) {
 	if title == "" {
 		title = e.Title
 		if title == "" {
