@@ -48,6 +48,9 @@ func (w *workspace) localDashboardRequest(text string) bool {
 	if _, matched := parseChatDock(text); matched {
 		return true
 	}
+	if _, matched, _ := parseLayoutPreview(text); matched {
+		return true
+	}
 	if _, _, _, matched, _ := parseLayoutRepair(text); matched {
 		return true
 	}

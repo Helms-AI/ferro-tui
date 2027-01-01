@@ -4,6 +4,8 @@ Open **F2** and try `Compare @basket.ferro and @shipping.ferro` with filenames f
 
 ## Share a saved layout
 
+Type `Preview layout Chat` or press **Tab** on a search result in `Show my layouts`. The preview shows pane positions without opening files, rendering private content or launching agents. Use **Tab** and **Shift+Tab** to visit each pane, including panes hidden at narrow widths. **Esc** returns to your draft or filtered list.
+
 Try `Show my layouts`, then `Export layout Chat to team.json`. Edit the destination and press **Enter** to inspect the path and the full version 1 document. Confirm to create a new file. Existing files are never replaced. The document includes the saved arrangement, pane IDs, static panel notes and any public check, test or build controls. Read notes before sharing. It omits live pane state, conversation text, local bindings and permissions.
 
 On another machine, type `Import layout team.json as Morning Review` or `Import layout` to enter the path. Review the new name and panes. Approval adds a layout without opening it. Open it separately with `/load Morning Review`. Existing names cannot be replaced. Imports reference local agents and Mods by ID and never install them. Files must be regular JSON files up to 64 KiB.

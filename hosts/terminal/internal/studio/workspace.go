@@ -66,6 +66,7 @@ const (
 )
 
 type workspace struct {
+	layoutMap                                              layoutMapSelection
 	previewCounts                                          requestCounts
 	branchName, gitOperation                               string
 	links                                                  sourceLinks

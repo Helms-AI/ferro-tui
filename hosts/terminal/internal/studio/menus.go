@@ -39,6 +39,7 @@ func (w *workspace) menuAt(name string) {
 	w.mods.formChoices = nil
 	w.mods.workflow = nil
 	w.mods.pack = nil
+	w.layoutMap = layoutMapSelection{}
 	w.menu = name
 	w.choiceProvider = providerPicker{}
 	w.choice = 0
@@ -493,7 +494,7 @@ func (w *workspace) submit() {
 		}
 		return
 	}
-	if w.stageLayoutRepair(text) || w.inspectLayout(text) || w.stageLayoutImport(text) || w.stageLayoutExport(text) || w.openLayoutRequest(text) {
+	if w.previewLayoutRequest(text) || w.stageLayoutRepair(text) || w.inspectLayout(text) || w.stageLayoutImport(text) || w.stageLayoutExport(text) || w.openLayoutRequest(text) {
 		return
 	}
 	if name, matched := parseLayoutSave(text); matched {
