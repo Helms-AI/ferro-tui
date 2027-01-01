@@ -77,6 +77,10 @@ func readAt(fd int, name string, limit int) ([]byte, error) {
 // readSourceFile resolves a user-selected parent directory before reading
 // a bounded, regular file. The final component must not be a symlink.
 func readSourceFile(path string) ([]byte, error) {
+	return readSourceLimit(path, sourceLimit)
+}
+
+func readSourceLimit(path string, limit int) ([]byte, error) {
 	if path == "" || !safe(path, 4096) || path[len(path)-1] == filepath.Separator {
 		return nil, errors.New("choose a file")
 	}
@@ -84,7 +88,7 @@ func readSourceFile(path string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	return read(filepath.Join(dir, filepath.Base(path)), sourceLimit)
+	return read(filepath.Join(dir, filepath.Base(path)), limit)
 }
 
 func read(path string, limit int) ([]byte, error) {
