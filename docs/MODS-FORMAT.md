@@ -2,6 +2,21 @@
 
 A Mod is a UTF-8 JSON file. Ferro owns the menu item, pane, form, command dispatch and Markdown display. A Mod can work offline, in a Codex workspace and in a Claude Code workspace without separate source files.
 
+## Check a Mod before loading it
+
+Run these commands from a terminal or an agent workflow. They do not start the interactive workspace, install a Mod, contact a provider or run a command from the manifest.
+
+```sh
+ferro-tui mod capabilities
+ferro-tui mod capabilities --json
+ferro-tui mod check ./release-note/mod.json
+ferro-tui mod check ./candidate.json --json
+```
+
+**Capabilities** lists the active host’s dashboard vocabulary, schema version and layout limits. **Check** validates one local file against the form or dashboard schema. It accepts a candidate file before you rename it to `mod.json`. The file must be a regular file no larger than 16 KiB. Use a path such as `./-candidate.json` for names starting with a dash.
+
+A valid manifest returns exit status zero. Invalid or unreadable input returns nonzero. With `--json`, read the report on standard output and inspect `valid` and `issue`. The report omits the file contents and location. A successful check covers static structure only. Loading, program verification, provider support and execution approvals are separate checks.
+
 ## Try a working Mod
 
 In Chat, enter `/mod new` or ask Ferro to “create a mod called Release Note”. The wizard creates `<chosen directory>/<id>/mod.json` and registers it. **Ctrl+E** opens the source from the Mod pane. Replace it with this example and press **Ctrl+S**. Alternatively, save the example as `release-note/mod.json` and choose **F9 → Load from folder**.

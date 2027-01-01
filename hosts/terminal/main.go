@@ -29,6 +29,10 @@ const help = `Ferro TUI
   ferro-tui setup             Install or verify public tools
   ferro-tui doctor [--json]   Locate tools, providers and prerequisites
   ferro-tui actions [--json]  List built-in actions
+  ferro-tui mod capabilities [--json]
+                              List dashboard components, metrics and actions
+  ferro-tui mod check FILE [--json]
+                              Validate a local manifest without installing it
   ferro-tui addon list        List private tools
   ferro-tui addon install OWNER/REPO@COMMIT ID
                               Install a reviewed tool at a full Git commit
@@ -47,7 +51,9 @@ type cli struct {
 func main() {
 	app := cli{out: os.Stdout, open: studio.Run, install: bundle.Install}
 	if err := app.run(os.Args[1:]); err != nil {
-		fmt.Fprintln(os.Stderr, "ferro-tui:", display(err.Error()))
+		if !errors.Is(err, errInvalidManifest) {
+			fmt.Fprintln(os.Stderr, "ferro-tui:", display(err.Error()))
+		}
 		os.Exit(1)
 	}
 }
@@ -64,6 +70,9 @@ func display(text string) string {
 func (app cli) run(args []string) error {
 	if len(args) == 0 {
 		return app.launch(".")
+	}
+	if len(args) > 1 && args[0] == "mod" {
+		return app.modCommand(args[1:])
 	}
 	if args[0] == "addon" {
 		return app.addons(args[1:])
