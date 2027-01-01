@@ -80,6 +80,14 @@ func (w *workspace) currentQuestionSource(f comparisonForm) bool {
 	if f.source.component != 0 {
 		return w.currentComponent(*f.source)
 	}
+	if f.source.taskView {
+		current, err := w.taskViewSource(f.source.id, f.source.scope, f.source.filter)
+		if err != nil || current != *f.source {
+			w.notice = "Dashboard changed · Review matching tasks again"
+			return false
+		}
+		return true
+	}
 	current, err := w.captureQuestionSource(f.source.id, f.source.task, f.source.scope)
 	if err != nil || current != *f.source {
 		w.notice = "Workflow changed · Review the result and ask again"
