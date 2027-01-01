@@ -35,7 +35,7 @@ func (w *workspace) modChat(text string) bool {
 		w.chooseLauncher()
 		return true
 	}
-	if w.diagnoseMod(text) || w.stageModActivation(text) {
+	if w.stageModConsent(text) || w.diagnoseMod(text) || w.stageModActivation(text) {
 		return true
 	}
 	if name, matched, err := parseWorkflowOpen(text); matched {

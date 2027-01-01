@@ -52,7 +52,6 @@ func (c *Catalog) SetChatEnabled(path, expectedDigest string, enabled bool) erro
 		if err != nil {
 			return err
 		}
-		r.forgetChat(path)
 		if enabled {
 			if e.Problem != "" || e.Disabled {
 				return errors.New("Mod unavailable")
@@ -61,8 +60,29 @@ func (c *Catalog) SetChatEnabled(path, expectedDigest string, enabled bool) erro
 			if err != nil || digest(raw) != expectedDigest {
 				return errors.New("Mod changed · review before enabling in Chat")
 			}
-			r.Chat = append(r.Chat, chatGrant{path, e.ID, expectedDigest})
 		}
+		r.setChat(e, enabled)
+		return nil
+	})
+}
+
+func (r *registry) setChat(e Entry, enabled bool) {
+	r.forgetChat(e.Path)
+	if enabled {
+		r.Chat = append(r.Chat, chatGrant{e.Path, e.ID, e.Digest})
+	}
+}
+
+// SetReviewedChatEnabled changes consent only for the exact offer and grant
+// state the user reviewed. Provider-specific checks still run at share time.
+func (c *Catalog) SetReviewedChatEnabled(snapshot Entry, enabled bool) error {
+	return c.change(func(r *registry) error {
+		e, err := c.reviewedEntry(r, snapshot, true)
+		if err != nil || e.Disabled || e.ChatEnabled != snapshot.ChatEnabled || e.ChatEnabled == enabled ||
+			r.chatEnabled(e) != snapshot.ChatEnabled || !e.ChatSpec().equal(snapshot.ChatSpec()) {
+			return errReviewChanged
+		}
+		r.setChat(e, enabled)
 		return nil
 	})
 }

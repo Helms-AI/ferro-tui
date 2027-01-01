@@ -253,10 +253,10 @@ func (w *workspace) modActions() []option {
 	})
 	return rows
 }
-func (w *workspace) reviewModAccess(e mod.Entry) {
+func modAccessQuestion(e mod.Entry) string {
 	spec := e.ChatSpec()
 	var text strings.Builder
-	fmt.Fprintf(&text, "Enable %q in Chat?\n\nFerro will share these names, IDs, labels, field types and choices with the selected Chat provider. This permission persists for this version. Each run still requires approval.\n\nMod   %q · %s\n", spec.Name, spec.Name, spec.ID)
+	fmt.Fprintf(&text, "Enable %q in Chat?\n\nFerro will share these names, IDs, labels, field types and choices with Chat providers you use across projects. This permission persists for this version. Each run still requires approval.\n\nMod   %q · %s\n", spec.Name, spec.Name, spec.ID)
 	for _, cmd := range spec.Commands {
 		fmt.Fprintf(&text, "Command   %q · %s\n", cmd.Label, cmd.ID)
 	}
@@ -267,7 +267,10 @@ func (w *workspace) reviewModAccess(e mod.Entry) {
 		}
 	}
 	text.WriteString("\nProgram paths, arguments, defaults and current form values stay local.")
-	w.ask(text.String(), func() { w.modChanged(w.modCatalog().SetChatEnabled(e.Path, e.Digest, true)) })
+	return text.String()
+}
+func (w *workspace) reviewModAccess(e mod.Entry) {
+	w.ask(modAccessQuestion(e), func() { w.modChanged(w.modCatalog().SetReviewedChatEnabled(e, true)) })
 	w.approval = modAccessApproval
 }
 
