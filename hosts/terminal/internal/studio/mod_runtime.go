@@ -27,6 +27,7 @@ type modWorkspace struct {
 	index                             modIndex
 	builder                           modBuilder
 	openTarget                        *savedMod
+	reloadOrigin                      *paneState
 	running                           *modRequest
 	registry                          *mod.Catalog
 	events                            chan modEvent
@@ -82,6 +83,7 @@ func (w *workspace) selectedMod() *mod.Entry {
 	return nil
 }
 func (m *modWorkspace) stop() {
+	m.reloadOrigin = nil
 	if m.cancel != nil {
 		m.cancel()
 		m.cancel = nil
@@ -144,6 +146,7 @@ func (w *workspace) receiveMods(event modEvent) {
 		m.progress = append(m.progress, event.progress)
 		return
 	}
+	origin := m.reloadOrigin
 	m.stop()
 	manual := m.manual
 	m.manual = false
@@ -215,6 +218,15 @@ func (w *workspace) receiveMods(event modEvent) {
 	restoreChoice()
 	if manual && w.menu == modSetup && m.openID != "" {
 		if e := w.modNamed(m.openID); e != nil && !e.Disabled && e.Problem == "" && m.openTarget.matches(e) {
+			if origin != nil {
+				if !w.revisionCurrent(origin, e) {
+					w.notice = "Saved dashboard or pane changed · F9 for details"
+					return
+				}
+				w.menuAt("")
+				w.notice = "Updated · " + e.Name
+				return
+			}
 			w.openMod(e.ID)
 			if w.active().Mod == e.ID {
 				w.notice = "Ready · " + e.Menu + " → " + e.Name + " · Ctrl+E to edit"
