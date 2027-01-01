@@ -6,6 +6,8 @@ import (
 	"strings"
 )
 
+const pasteTruncated = "Paste truncated · 16,384 limit"
+
 func (e *editor) edit(k *tcell.EventKey) {
 	e.goal = 0
 	switch k.Key() {
@@ -124,7 +126,7 @@ func (w *workspace) key(k *tcell.EventKey) {
 			w.pasteTarget = e
 		}
 		if !e.insert(r) {
-			w.notice = "Paste truncated · 16,384 limit"
+			w.notice = pasteTruncated
 		} else if d := w.mods.edit; d != nil && e == &d.buffer {
 			d.issue = nil
 		}

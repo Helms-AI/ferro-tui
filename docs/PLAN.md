@@ -45,6 +45,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | Versioned template packs | Pack v1 with dashboard schema 2 and legacy arrays | Validate all templates before preview. Keep default export compatible and reject unsupported versions locally. |
 | Builder history rendering | Viewport and palette keyed history cache | Match full wrap output across resizes, errors and edits. Compare allocations with 1 and 20 turns. |
 | Local dashboard button edits | Validated action catalog and draft history | Rebuild command declarations, preview without execution and keep save and run approvals separate. |
+| Builder paste limits | Shared editor insert result | Warn when pasted input exceeds the limit in instructions and form previews, including pasted line breaks. |
 | Typing in dashboard previews | Visible tab shortcuts and the existing instruction editor | Keep the first character, cursor and paste. Preserve form input and shortcut behavior. |
 | Discover and compose links | Destination examples and section validation | Stage exact offline starters and prevent ambiguous links without losing undo history. |
 | Local link edits | Destination catalog and draft history | Add or remove a named local link without changing commands. Include destinations in the change summary. |
