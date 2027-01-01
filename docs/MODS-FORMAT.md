@@ -17,6 +17,8 @@ ferro-tui mod check ./candidate.json --json
 
 **Capabilities** lists the active host’s dashboard vocabulary, navigation destinations, schema version and layout limits. **Pack capabilities** reports the supported template pack version, dashboard schema, size limit, legacy array support and default export format. **Check** validates one local file against the form or dashboard schema. It accepts a candidate file before you rename it to `mod.json`. The file must be a regular file no larger than 16 KiB. Use a path such as `./-candidate.json` for names starting with a dash.
 
+The JSON `references` array pairs a component with its accepted ID prefix and target schema. For example, `navigate` accepts `workflow:` for render-only forms and `dashboard:` for saved dashboards. The `metrics` component accepts only `dashboard:` and reads one hop. A dashboard can contain four metric references, each showing up to three distinct metrics. Discovery never enumerates installed IDs.
+
 **Check-pack** validates every dashboard in a versioned template pack or a legacy array. It reports the number of templates only when all of them pass. An invalid file returns a nonzero status and a safe diagnostic. The JSON report includes `valid`, `templates` and, on failure, `issue`.
 
 A valid manifest returns exit status zero. Invalid or unreadable input returns nonzero. With `--json`, read the report on standard output and inspect `valid` and `issue`. The report omits the file contents and location. A successful check covers static structure only. Loading, program verification, provider support and execution approvals are separate checks.

@@ -14,13 +14,28 @@ func writeModCapabilities(out io.Writer, jsonMode bool) error {
 	if jsonMode {
 		return json.NewEncoder(out).Encode(c)
 	}
+	var refs strings.Builder
+	for _, ref := range c.References {
+		fmt.Fprintf(&refs, "\n  %s · %s<id> · schema %d", ref.Component, ref.Prefix, ref.TargetSchema)
+		if ref.RenderOnly {
+			refs.WriteString(" · render only")
+		}
+		if ref.MaxHops > 0 {
+			fmt.Fprintf(&refs, " · %d hop", ref.MaxHops)
+			if ref.MaxHops != 1 {
+				refs.WriteString("s")
+			}
+		}
+	}
 	_, err := fmt.Fprintf(out, `Dashboard schema %d
 Components    %s
 Bindings      %s
 Actions       %s
 Destinations  %s
+References%s
 Limits        Up to %d components · maximum depth %d
-`, c.SchemaVersion, strings.Join(c.Components, ", "), strings.Join(c.Bindings, ", "), strings.Join(c.Actions, ", "), strings.Join(c.Destinations, ", "), c.MaxComponents, c.MaxDepth)
+              %d metric references · %d metrics per reference
+`, c.SchemaVersion, strings.Join(c.Components, ", "), strings.Join(c.Bindings, ", "), strings.Join(c.Actions, ", "), strings.Join(c.Destinations, ", "), refs.String(), c.MaxComponents, c.MaxDepth, c.MaxMetricReferences, c.MaxProjectedMetrics)
 	return err
 }
 

@@ -79,3 +79,43 @@ func TestDashboardSharedMetricsRefinement(t *testing.T) {
 		t.Fatal("refinement should include the declared source without local registration metadata", err)
 	}
 }
+
+func TestDashboardReferencePromptIsolation(t *testing.T) {
+	installed, err := mod.Dashboard("Private title", []mod.Component{{Kind: "text", Value: "private content"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	installed.ID, installed.Name = "private-board", "Private board"
+	w, _ := revisionFixture(t, installed)
+	if !w.modChat("Build a dashboard linking to workflow:review") {
+		t.Fatal("missing review")
+	}
+	b := &w.mods.builder
+	if b.stage != builderReview || b.replies != nil || !strings.Contains(b.request.Prompt, "workflow:review") || strings.Contains(strings.ToLower(b.request.Prompt), "private") {
+		t.Fatal("expected only user supplied references in review")
+	}
+	for _, rule := range []string{`{"kind":"navigate","value":"workflow:<id>"}`, `{"kind":"navigate","value":"dashboard:<id>"}`, "render-only", "Never guess IDs"} {
+		if !strings.Contains(b.request.Prompt, rule) {
+			t.Errorf("missing reference rule %q", rule)
+		}
+	}
+}
+
+func TestDashboardReferencePromptContract(t *testing.T) {
+	c := mod.DashboardCapabilities()
+	c.References = []mod.DashboardReference{
+		{Component: "navigate", Prefix: "note:", TargetSchema: 7, RenderOnly: true},
+		{Component: "metrics", Prefix: "signal:", TargetSchema: 8, MaxHops: 2},
+	}
+	prompt := dashboardDesignInstructions(c)
+	for _, rule := range []string{"note:<id>", "schema 7", "render-only", "signal:pulse", "2 hops", "only IDs supplied in the request or current design"} {
+		if !strings.Contains(prompt, rule) {
+			t.Errorf("ignored contract %q", rule)
+		}
+	}
+	for _, old := range []string{"workflow:<id>", "dashboard:<id>", "dashboard:pulse", "one hop"} {
+		if strings.Contains(prompt, old) {
+			t.Errorf("hardcoded reference %q", old)
+		}
+	}
+}

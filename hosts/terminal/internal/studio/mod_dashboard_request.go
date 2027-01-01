@@ -34,16 +34,40 @@ group: nonempty children, optional value "vertical" or "horizontal".
 tabs: children are 1–8 labeled groups.
 text: nonempty single-line value up to 512 bytes.
 metric: choose one binding from %s. Do not invent project data.
-metrics: show metrics from a saved dashboard, e.g. {"kind":"metrics","value":"dashboard:pulse"}. Use only IDs supplied in the request or current design, at most %d references per dashboard. Each shows the first %d distinct host metrics in layout order, one hop only, with no actions, content or custom labels from the source. Preview does not resolve references.
 list: rows of one string each, e.g. [["Task A"],["Task B"]].
 table: columns of 1–8 nonempty names up to 80 bytes each and rows of matching width. Lists and tables use 1–32 rows, cells up to 160 bytes.
 Text and named groups accept optional tone "default", "accent" or "muted". Direct child groups of tabs accept an optional shortcut of one lowercase ASCII letter unique in the dashboard.
 button: choose one action from %s. Preview never executes buttons.
-navigate: local host navigation only. Use one of these exact objects: %s. No labels, paths, or commands. Preview never opens a destination.
-
+navigate: local host navigation only. Built-in destinations: %s. No labels, paths, or commands. Preview never opens a destination.
+%s
 `, contract.Bindings[0], contract.Actions[0], contract.SchemaVersion, strings.Join(contract.Components, ", "),
 		contract.MaxComponents, contract.MaxDepth, strings.Join(contract.Bindings, ", "),
-		contract.MaxMetricReferences, contract.MaxProjectedMetrics, strings.Join(contract.Actions, ", "), strings.Join(navigation, " or "))
+		strings.Join(contract.Actions, ", "), strings.Join(navigation, " or "), dashboardReferenceInstructions(contract))
+}
+
+func dashboardReferenceInstructions(contract mod.DashboardContract) string {
+	if len(contract.References) == 0 {
+		return ""
+	}
+	var rules strings.Builder
+	rules.WriteString("Saved Mod references: use only IDs supplied in the request or current design. Never guess IDs. Preserve existing references unless asked to change them. Replace <id> or the example ID with the exact supplied ID.\n")
+	for _, ref := range contract.References {
+		switch ref.Component {
+		case "navigate":
+			qualifier := ""
+			if ref.RenderOnly {
+				qualifier = " render-only"
+			}
+			fmt.Fprintf(&rules, `navigate: {"kind":"navigate","value":%q} opens a schema %d%s Mod.`+"\n", ref.Prefix+"<id>", ref.TargetSchema, qualifier)
+		case "metrics":
+			hops := fmt.Sprintf("%d hops", ref.MaxHops)
+			if ref.MaxHops == 1 {
+				hops = "one hop"
+			}
+			fmt.Fprintf(&rules, `metrics: show metrics from a saved schema %d dashboard, e.g. {"kind":"metrics","value":%q}. Use at most %d references per dashboard. Each shows the first %d distinct host metrics in layout order, %s only, with no actions, content or custom labels from the source. Preview does not resolve references.`+"\n", ref.TargetSchema, ref.Prefix+"pulse", contract.MaxMetricReferences, contract.MaxProjectedMetrics, hops)
+		}
+	}
+	return rules.String()
 }
 
 const dashboardDesignLimit = 16 << 10
