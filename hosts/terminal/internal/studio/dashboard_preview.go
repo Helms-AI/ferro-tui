@@ -15,11 +15,12 @@ type layoutCheckpoint struct {
 	name   string
 	focus  int
 	zoom   bool
+	edited bool
 	preset []byte
 }
 
 func (w *workspace) saveLayout() *layoutCheckpoint {
-	prior := &layoutCheckpoint{root: w.layout.clone(), name: w.name, focus: w.focus, zoom: w.zoom}
+	prior := &layoutCheckpoint{root: w.layout.clone(), name: w.name, focus: w.focus, zoom: w.zoom, edited: w.layoutEdited}
 	prior.preset, _ = json.Marshal(w.prefs.Layouts[w.name])
 	for i, n := range w.layout.leaves() {
 		if n.state == nil || n.state.statusForm == nil {
@@ -53,6 +54,7 @@ func (w *workspace) installDashboard(n node) {
 	w.priorLayout = w.saveLayout()
 	w.layout = n
 	w.name = ""
+	w.layoutEdited = true
 	w.focus = 0
 	w.zoom = false
 	w.menuAt("")
@@ -71,6 +73,7 @@ func (w *workspace) undoDashboard() {
 }
 
 func (w *workspace) restoreLayout(saved *layoutCheckpoint) {
+	w.layoutEdited = saved.edited
 	w.layout, w.name, w.focus, w.zoom = saved.root.clone(), saved.name, saved.focus, saved.zoom
 	for i, n := range w.layout.leaves() {
 		view := saved.forms[i]
@@ -90,6 +93,7 @@ func (w *workspace) restoreLayout(saved *layoutCheckpoint) {
 	current, _ := json.Marshal(w.prefs.Layouts[w.name])
 	if !bytes.Equal(current, saved.preset) {
 		w.name = ""
+		w.layoutEdited = true
 	}
 }
 

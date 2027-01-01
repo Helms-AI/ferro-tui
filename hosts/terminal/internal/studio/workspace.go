@@ -81,6 +81,7 @@ type workspace struct {
 	mods                                                   modWorkspace
 	approval                                               approvalKind
 	scanned                                                time.Time
+	layoutEdited                                           bool
 	priorLayout                                            *layoutCheckpoint
 	edits                                                  sourceEdits
 	parallel                                               agentPanes
@@ -137,6 +138,7 @@ func (w *workspace) persist() {
 }
 func (w *workspace) remember() {
 	if w.name == "" {
+		w.layoutEdited = true
 		w.notice = "Unsaved layout · Ctrl+P to save"
 		return
 	}
@@ -158,6 +160,7 @@ func (w *workspace) open(name string) {
 	w.zoom = false
 	w.scroll = 0
 	w.name = name
+	w.layoutEdited = false
 	w.menuAt("")
 }
 func (w *workspace) active() *node { return w.layout.leaves()[w.focus] }
@@ -173,6 +176,7 @@ func (w *workspace) show(pane string) {
 	if home := homeView(pane); home != "" {
 		w.open(home)
 	} else {
+		w.layoutEdited = false
 		w.layout = node{Pane: pane}
 		w.focus = 0
 		w.name = ""
@@ -185,6 +189,7 @@ func (w *workspace) show(pane string) {
 			return
 		}
 	}
+	w.layoutEdited = false
 	w.layout = node{Pane: pane}
 	w.focus = 0
 	w.name = ""
