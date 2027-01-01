@@ -144,7 +144,12 @@ func (d *dashboardView) layout(w *workspace, p painter, items []mod.Component, p
 			case fact.stale || time.Since(fact.at) >= staleAfter:
 				row("Stale · "+fact.value, p.Warning, false)
 			default:
-				row("Live · "+fact.value, p.Muted, false)
+				live := "Live · " + fact.value
+				if (b == panelBinding(mod.MetricAgentActivity) || b == panelBinding(mod.MetricAgents)) && width(live) >= size {
+					mutedRows(strings.ReplaceAll(live, " · ", "\n"))
+				} else {
+					row(live, p.Muted, false)
+				}
 			}
 		case "list":
 			for _, record := range c.Rows {

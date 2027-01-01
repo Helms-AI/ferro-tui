@@ -20,15 +20,16 @@ func TestDashboardTemplates(t *testing.T) {
 		{"Tool Readiness", []string{"tools.ready", "workspace.files"}, []string{"render"}},
 		{"Quality Checks", []string{"run.check", "run.test", "run.build"}, []string{"check", "test", "build"}},
 		{"Git dashboard", []string{"git.branch", "git.operation", "run.check", "run.test"}, []string{"render"}},
-		{"Agent monitor", []string{"agents.running"}, []string{"render"}},
+		{"Agent monitor", []string{"agents.running", "agents.activity"}, []string{"render"}},
 		{"Mod health", []string{"mods.ready", "mods.paused", "mods.disabled"}, []string{"render"}},
 	}
 	monitor := []Component{
 		{Kind: "metric", Binding: "agents.running"},
+		{Kind: "metric", Binding: "agents.activity"},
 		{Kind: "text", Value: "Chat and side agents in this workspace."},
 	}
 	if !reflect.DeepEqual(templates[4].View, monitor) {
-		t.Fatal("expected only the live request metric and workspace scope")
+		t.Fatal("expected only the live request and activity metrics and workspace scope")
 	}
 	health := []Component{
 		{Kind: "metric", Binding: "mods.ready"},

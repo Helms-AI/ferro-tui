@@ -42,6 +42,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Dashboard discovery](MOD-DASHBOARDS.md) | Versioned dashboard contract | Search examples offline and edit one in Chat before provider review |
 | [Contextual revisions](MOD-DASHBOARDS.md#edit-the-dashboard-in-front-of-you) | Saved Mod identity and visible pane bindings | Edit a focused dashboard by verified identity and preserve its pane after approval |
 | [Local dashboard templates](MOD-DASHBOARDS.md#start-with-a-local-template) | Dashboard contract and draft history | Preview, review and register a fresh declarative template offline |
+| Agent activity | Anonymous workspace request phases | Count reading, searching, tool use, responding, working and stopping separately. Keep prompts and identities out of previews. |
 | Preview tab continuity | Named sections and draft history | Follow a unique tab through sibling removal and undo, including nested strips. Clear stale mouse and shortcut targets. |
 | Responsive dashboard actions | Component layout and hit testing | Reserve preview rows and disable action targets that cannot display the full command label. |
 | Selective section removal | Named dashboard groups and command derivation | Remove a unique section without losing later edits. Reject ambiguous or empty results and preserve undo. |

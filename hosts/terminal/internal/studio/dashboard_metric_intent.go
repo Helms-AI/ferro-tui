@@ -30,7 +30,7 @@ func requestedDashboardMetric(text string) (string, bool) {
 			return binding, true
 		}
 		switch panelBinding(binding) {
-		case panelBinding(mod.MetricModsReady), panelBinding(mod.MetricModsPaused), panelBinding(mod.MetricModsDisabled):
+		case panelBinding(mod.MetricAgentActivity), panelBinding(mod.MetricModsReady), panelBinding(mod.MetricModsPaused), panelBinding(mod.MetricModsDisabled):
 			if target == strings.ToLower(panelBinding(binding).title()) {
 				return binding, true
 			}

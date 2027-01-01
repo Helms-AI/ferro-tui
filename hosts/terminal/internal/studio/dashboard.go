@@ -48,6 +48,8 @@ func (w *workspace) observe(b panelBinding) observation {
 			count = index.disabledCount
 		}
 		return observation{value: strconv.Itoa(count), at: time.Now(), stale: w.mods.issue != ""}
+	case panelBinding(mod.MetricAgentActivity):
+		return observation{value: w.requestCounts().activityLabel(), at: time.Now()}
 	case panelBinding(mod.MetricAgents):
 		return observation{value: w.requestCounts().label(), at: time.Now()}
 	case panelBinding(mod.MetricOperation):
