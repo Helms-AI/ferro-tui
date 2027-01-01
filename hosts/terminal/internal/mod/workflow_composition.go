@@ -79,3 +79,15 @@ func (m *Manifest) appendWorkflow(source Manifest, prior []Manifest) error {
 	}
 	return nil
 }
+
+// AppendWorkflowStep adds a preview's fields and template without importing its defaults.
+func (d *Draft) AppendWorkflowStep(source Manifest) error {
+	current, ok := d.Current()
+	if !ok || !renderOnlyForm(current) {
+		return errors.New("Open a workflow preview first")
+	}
+	if err := current.appendWorkflow(source, []Manifest{current}); err != nil {
+		return err
+	}
+	return d.Push(current)
+}
