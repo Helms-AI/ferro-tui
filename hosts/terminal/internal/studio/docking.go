@@ -5,6 +5,7 @@ import "github.com/gdamore/tcell/v2"
 // A pane move is a preview until the pointer is released or Enter is pressed.
 // Source and target refer to the painted tree, even when some leaves are hidden.
 type dockIntent struct {
+	target          dockTarget
 	source          *node
 	from, to        int
 	side            string
@@ -24,6 +25,12 @@ func (d dockIntent) plan(w *workspace) dockPlan {
 	if d.from < 0 || d.to < 0 || d.from >= len(leaves) || d.to >= len(leaves) || d.from == d.to ||
 		leaves[d.from] != d.source || w.menu != "" || w.confirm != nil || w.zoom {
 		return dockPlan{blocked: "Target unavailable"}
+	}
+	if d.target.node != nil {
+		target, index, problem := w.visibleDockTarget(d.target.kind)
+		if problem != "" || target != d.target || index != d.to || d.source.Pane != "chat" || w.focus != d.from {
+			return dockPlan{blocked: "Pane changed · Review the move again"}
+		}
 	}
 	root := w.layout.dockingTree()
 	parts := root.leaves()
@@ -172,6 +179,9 @@ func (w *workspace) dockFocused(direction string) {
 }
 
 func (d *dockIntent) cycle(w *workspace, step int) {
+	if d.target.node != nil {
+		return
+	}
 	tiles := w.frame.panes
 	for i, t := range tiles {
 		if t.index != d.to {
@@ -219,6 +229,9 @@ func (w *workspace) dockKey(k *tcell.EventKey) bool {
 }
 
 func (d *dockIntent) hint() string {
+	if d.target.node != nil {
+		return "Enter Place   Esc Cancel"
+	}
 	if d.keyboard {
 		if d.blocked != "" {
 			return "Tab Target   Esc Cancel"
