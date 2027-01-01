@@ -42,6 +42,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Dashboard discovery](MOD-DASHBOARDS.md) | Versioned dashboard contract | Search examples offline and edit one in Chat before provider review |
 | [Contextual revisions](MOD-DASHBOARDS.md#edit-the-dashboard-in-front-of-you) | Saved Mod identity and visible pane bindings | Edit a focused dashboard by verified identity and preserve its pane after approval |
 | [Local dashboard templates](MOD-DASHBOARDS.md#start-with-a-local-template) | Dashboard contract and draft history | Preview, review and register a fresh declarative template offline |
+| Board editing hints | Preview validation outside the paint loop | Suggest a new task with an unused title only when it fits. |
 | Checklist display | Literal Markdown markers and shared task validation | Keep check marks, number order and wrapped indentation. Preserve links and the original transcript. |
 | Convert a checklist into a board | Completed Chat exchange and validated task template | Preserve checked states and turn a plan into an editable project workspace with separate approval for tests. |
 | Pick a reply table | Bounded extraction and source verification | Filter up to 32 table headings and preview only the chosen table from a completed reply. |
