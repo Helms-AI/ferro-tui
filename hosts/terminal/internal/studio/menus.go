@@ -493,7 +493,7 @@ func (w *workspace) submit() {
 		}
 		return
 	}
-	if w.inspectLayout(text) || w.stageLayoutImport(text) || w.stageLayoutExport(text) || w.openLayoutRequest(text) {
+	if w.stageLayoutRepair(text) || w.inspectLayout(text) || w.stageLayoutImport(text) || w.stageLayoutExport(text) || w.openLayoutRequest(text) {
 		return
 	}
 	if name, matched := parseLayoutSave(text); matched {
