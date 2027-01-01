@@ -73,19 +73,41 @@ func (w *workspace) bindingOptions() []option {
 	var rows []option
 	for _, c := range builtins {
 		rows = append(rows, option{c.label, w.prefs.Panes[c.id].description(), func() {
-			w.menuAt("Bind " + c.label)
 			if c.id == "status" {
-				// Keyboard and mouse rebuild menu rows on activation. Freeze their
-				// identities so a rescan cannot redirect a highlighted choice.
-				w.mods.statusChoices = w.choicesForPane(c.id)
+				w.openStatusChoices("", "")
+				return
 			}
+			w.menuAt("Bind " + c.label)
 		}})
 	}
 	return rows
 }
+
+// Stage the same picker for Settings and Chat. Resolve the highlight before
+// changing menus, and freeze the choices until the user confirms or leaves.
+func (w *workspace) openStatusChoices(id, path string) bool {
+	rows, selected := w.paneChoices("status", paneBinding{Form: id, Path: path})
+	if selected < 0 {
+		return false
+	}
+	w.menuAt("Bind Status")
+	w.mods.statusChoices = rows
+	w.choice = selected
+	return true
+}
+
 func (w *workspace) choicesForPane(kind string) []option {
 	if kind == "status" && w.mods.statusChoices != nil {
 		return w.mods.statusChoices
+	}
+	rows, _ := w.paneChoices(kind, paneBinding{})
+	return rows
+}
+
+func (w *workspace) paneChoices(kind string, target paneBinding) ([]option, int) {
+	selected := -1
+	if target == (paneBinding{}) {
+		selected = 0 // Built-in
 	}
 	set := func(b paneBinding) func() {
 		return func() {
@@ -129,6 +151,9 @@ func (w *workspace) choicesForPane(kind string) []option {
 			if version == 1 {
 				label, detail = e.Name, "Form · "+id
 				b = paneBinding{Form: id, Path: path}
+				if b == target {
+					selected = len(rows)
+				}
 			}
 			rows = append(rows, option{label, detail, func() {
 				current := w.statusEntry(id, path, version)
@@ -142,7 +167,7 @@ func (w *workspace) choicesForPane(kind string) []option {
 			rows = append(rows, option{e.Title, "Mod · " + e.ID, set(paneBinding{Dashboard: e.ID, Path: e.Path})})
 		}
 	}
-	return rows
+	return rows, selected
 }
 
 func (w *workspace) statusEntry(id, path string, version int) *mod.Entry {
