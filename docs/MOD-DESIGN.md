@@ -24,6 +24,8 @@ Ask **Build a workflow called Release check with fields Branch, Owner and Risks*
 
 Press Tab to edit and ask **Add a toggle called Reviewed**. Ctrl+Z undoes that edit. Ctrl+S takes you to the save wizard with the name filled in. The saved form renders a brief locally. It cannot run commands or submit a request.
 
+Use **Add fields from workflow Status report** in the builder to append the fields from a saved render-only workflow. The copy keeps field IDs, types, order and choices. Its output uses labeled lines. Original answers, defaults, commands and template text stay behind. If any ID or label conflicts or the result exceeds 12 fields, the entire edit is rejected. Ctrl+Z removes the whole addition.
+
 In the builder, try **Rename field Owner to Reviewer**. You can also select Owner in the preview, press Tab and ask **Rename this field to Reviewer**. The field ID and entered answer stay the same. Matching generated output labels change too. Custom prose stays untouched.
 Use **Move field Owner first** or **Move this field up** to rearrange inputs. You can also move a field down or last. For a generated brief, the output follows the new order. Ferro leaves custom templates untouched. Renaming a generated workflow also renames its output heading, including on copies.
 For a dedicated pane, ask **Build a workflow called Release check with fields Branch and Owner in Status**. Review the form and save with Ctrl+S and Enter. In **Bind Status**, press Enter to apply the selected form or Esc to keep your current pane. The saved workflow stays available either way.

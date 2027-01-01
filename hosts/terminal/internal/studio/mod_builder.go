@@ -396,6 +396,7 @@ func (w *workspace) builderKey(k *tcell.EventKey) {
 	}
 }
 
+var workflowFieldsStart = regexp.MustCompile(`(?i)^(?:please\s+)?add\s+fields\s+from\s+(?:saved\s+)?workflow(?:\s+|[:;,!?]|$)`)
 var savedSectionStart = regexp.MustCompile(`(?i)^(?:please )?add saved dashboard\b`)
 var savedSectionIntent = regexp.MustCompile(`(?i)^(?:please )?add saved dashboard ([\pL\pN][\pL\pN _-]{0,79}) as a section\.?$`)
 
@@ -411,6 +412,16 @@ func (w *workspace) localDraftEdit(text string) (bool, error) {
 			return true, errors.New(w.notice)
 		}
 		return true, b.history.Rename(name)
+	}
+	if name, matched, err := namedModRequest(text, workflowFieldsStart, "Add fields from workflow Daily"); matched {
+		if err != nil {
+			return true, err
+		}
+		e, err := w.verifiedWorkflowSource(name)
+		if err != nil {
+			return true, err
+		}
+		return true, b.history.AddWorkflowFields(*e)
 	}
 	if b.preview.entry.SchemaVersion != 1 {
 		return w.localDashboardEdit(text)
