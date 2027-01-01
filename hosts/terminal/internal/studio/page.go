@@ -581,6 +581,9 @@ func (w *workspace) footer(width int) string {
 		if !w.libraryMatch() {
 			return "Esc Back"
 		}
+		if w.menu == workflowStepMenu {
+			return "Enter Add step  Esc Back"
+		}
 		if w.menu == packInsertMenu {
 			return "Enter Section  Tab New tab  Esc Back"
 		}

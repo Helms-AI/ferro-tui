@@ -95,6 +95,8 @@ Ask **Show starter templates** in Chat. Search by title, kind or ID. For example
 
 ## Combine workflow templates
 
+In a workflow preview, type **Add a workflow step** in Ask. Filter built-in and saved designs by title or ID. **Enter** appends the selected step and **Esc** returns to your unchanged instruction. If a field conflicts, choose a different design.
+
 In the builder, focus **Ask** with **Tab** and try **Add saved workflow Status report as a step** or **Add workflow template pull-request-review as a step**. Ferro appends the fields and instructions without importing defaults. Your existing answers and render button stay in place. **Ctrl+Z** removes the entire addition and **Ctrl+Y** restores it. A step contributes text to the rendered brief. It cannot launch commands.
 
 Ask **Create a workflow called Release using saved workflows Brief and Status report**. Supply two to four enabled render-only workflows in order, using exact IDs or unique registered names. Quote names containing “and”. Each source must still match its registration. There is no fallback to a built-in with the same name. The preview copies the instructions and field definitions. Later source edits do not change the copy.
