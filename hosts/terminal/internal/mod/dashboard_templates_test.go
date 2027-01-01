@@ -81,6 +81,7 @@ func TestDashboardTemplatesStrict(t *testing.T) {
 		"unknown property":       `[{"title":"A","view":[{"kind":"button","action":"check","program":"run"}]}]`,
 		"manifest fields":        `[{"title":"A","view":[{"kind":"button","action":"check"}],"commands":[]}]`,
 		"invalid later template": "[" + good + `,{"title":"B","view":[{"kind":"button","action":"exec"}]}]`,
+		"ambiguous title":        "[" + good + "," + strings.Replace(good, "Available", " available ", 1) + "]",
 		"duplicate title":        "[" + good + "," + good + "]",
 		"over limit":             "[" + good + "]" + strings.Repeat(" ", sourceLimit),
 	} {

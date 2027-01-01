@@ -42,7 +42,7 @@ func decodeDashboardTemplates(raw []byte) ([]Manifest, error) {
 		if err != nil {
 			return nil, fmt.Errorf("dashboard template %d · %w", i+1, err)
 		}
-		key := strings.ToLower(strings.TrimSpace(m.Title))
+		key := dashboardTitleKey(m.Title)
 		if seen[key] {
 			return nil, errors.New("dashboard template titles must be unique")
 		}
@@ -50,4 +50,8 @@ func decodeDashboardTemplates(raw []byte) ([]Manifest, error) {
 		previews = append(previews, m)
 	}
 	return previews, nil
+}
+
+func dashboardTitleKey(title string) string {
+	return strings.ToLower(strings.TrimSpace(title))
 }
