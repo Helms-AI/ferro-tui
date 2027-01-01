@@ -27,8 +27,8 @@ func (d *dashboardSpec) compatibility(depth int, field, issue string, choices []
 	return &DashboardCompatibilityError{message: compatibilityMessage(prefix, issue, choices)}
 }
 
-// Keep every choice and index. Progressively compact the wording, then
-// omit repeated children keys, the only nested arrays of components.
+// Compact the wording before shortening paths. For navigation, link to
+// the complete offline contract when listing the targets would hide the path.
 func compatibilityMessage(prefix, issue string, choices []string) string {
 	const limit = 192
 	if len(choices) == 0 {
@@ -49,6 +49,9 @@ func compatibilityMessage(prefix, issue string, choices []string) string {
 	}
 	if message := prefix + " choose " + compact; len(message) <= limit {
 		return message
+	}
+	if issue == "unknown dashboard destination" {
+		return prefix + " · unknown destination · see ferro-tui mod capabilities"
 	}
 	nested := strings.ReplaceAll(prefix, ".children", "")
 	if len(nested)+len(suffix) <= limit {

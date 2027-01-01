@@ -103,3 +103,17 @@ func TestDashboardCompatibilityShallowMetricChoices(t *testing.T) {
 		t.Fatalf("expected full child path and complete choices: %v", err)
 	}
 }
+
+func TestDeepDestinationHelp(t *testing.T) {
+	c := mod.DashboardCapabilities()
+	view := []mod.Component{{Kind: "navigate", Value: "private"}}
+	for i := 1; i < c.MaxDepth; i++ {
+		view = []mod.Component{{Kind: "group", Children: view}}
+	}
+	_, err := mod.Dashboard("Preview", view)
+	prefix := "view[0]" + strings.Repeat(".children[0]", c.MaxDepth-1) + ".value"
+	var problem *mod.DashboardCompatibilityError
+	if !errors.As(err, &problem) || !strings.HasPrefix(err.Error(), prefix) || !strings.Contains(err.Error(), "ferro-tui mod capabilities") || strings.Contains(err.Error(), "private") || len(err.Error()) > 192 {
+		t.Fatal("expected bounded help and full path", err)
+	}
+}
