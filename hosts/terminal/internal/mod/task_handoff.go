@@ -14,15 +14,33 @@ var bundledTaskHandoff = bundledForm("Task handoff", taskHandoffSource)
 
 // TaskHandoff snapshots a named task scope into a new render-only form draft.
 func (m Manifest) TaskHandoff(scope TaskScope) (Manifest, error) {
+	return m.taskHandoff(scope, nil)
+}
+
+// TaskHandoffWith snapshots a task scope using a verified saved workflow.
+func (m Manifest) TaskHandoffWith(scope TaskScope, workflow Entry) (Manifest, error) {
+	return m.taskHandoff(scope, &workflow)
+}
+
+func (m Manifest) taskHandoff(scope TaskScope, workflow *Entry) (Manifest, error) {
 	tasks, err := m.ScopedDashboardTasks(scope)
 	if err != nil {
 		return Manifest{}, err
 	}
-	return taskHandoffForm(string(scope), tasks)
+	return taskHandoffForm(string(scope), tasks, workflow)
 }
 
 // TaskViewHandoff snapshots only the tasks matching a saved task list view.
 func (m Manifest) TaskViewHandoff(q TaskQuery) (Manifest, error) {
+	return m.taskViewHandoff(q, nil)
+}
+
+// TaskViewHandoffWith snapshots selected tasks using a verified saved workflow.
+func (m Manifest) TaskViewHandoffWith(q TaskQuery, workflow Entry) (Manifest, error) {
+	return m.taskViewHandoff(q, &workflow)
+}
+
+func (m Manifest) taskViewHandoff(q TaskQuery, workflow *Entry) (Manifest, error) {
 	tasks, err := m.QueryTasks(q)
 	if err != nil {
 		return Manifest{}, err
@@ -30,10 +48,10 @@ func (m Manifest) TaskViewHandoff(q TaskQuery) (Manifest, error) {
 	if len(tasks) == 0 {
 		return Manifest{}, errors.New("No matching tasks")
 	}
-	return taskHandoffForm("Selected tasks", tasks)
+	return taskHandoffForm("Selected tasks", tasks, workflow)
 }
 
-func taskHandoffForm(heading string, tasks []TaskSnapshot) (Manifest, error) {
+func taskHandoffForm(heading string, tasks []TaskSnapshot, workflow *Entry) (Manifest, error) {
 	var text strings.Builder
 	fmt.Fprintf(&text, "## %s\n\n", heading)
 	for _, task := range tasks {
@@ -43,7 +61,13 @@ func taskHandoffForm(heading string, tasks []TaskSnapshot) (Manifest, error) {
 		}
 		fmt.Fprintf(&text, "- %s · %s\n", task.Title, task.Status)
 	}
-	form, err := bundledTaskHandoff()
+	var form Manifest
+	var err error
+	if workflow == nil {
+		form, err = bundledTaskHandoff()
+	} else {
+		form, err = workflow.FormTemplate("Task handoff")
+	}
 	if err != nil {
 		return Manifest{}, err
 	}
