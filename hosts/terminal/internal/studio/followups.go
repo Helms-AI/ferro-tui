@@ -168,7 +168,7 @@ func (w *workspace) resumeQueue() {
 }
 
 func (w *workspace) readingMenu(menu string) bool {
-	return menu == agentStatusMenu || menu == detailsMenu || menu == "Shortcuts" ||
+	return menu == layoutCheckMenu || menu == agentStatusMenu || menu == detailsMenu || menu == "Shortcuts" ||
 		(menu == dashboardInspector && w.mods.inspection.back == "")
 }
 

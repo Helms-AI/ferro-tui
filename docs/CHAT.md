@@ -8,6 +8,8 @@ Try `Show my layouts`, then `Export layout Chat to team.json`. Edit the destinat
 
 On another machine, type `Import layout team.json as Morning Review` or `Import layout` to enter the path. Review the new name and panes. Approval adds a layout without opening it. Open it separately with `/load Morning Review`. Existing names cannot be replaced. Imports reference local agents and Mods by ID and never install them. Files must be regular JSON files up to 64 KiB.
 
+The import preview lists unavailable dependencies from the local catalog. To check again later, type `Inspect layout Morning Review`. This checks pane bindings, referenced Mods, installed agents and public project controls without opening the layout, loading any file or starting an agent.
+
 ## Compare answers
 
 Type `Ask Codex and Claude Code: Compare the failure modes.` or `Ask agents: Suggest a regression test.` to select all idle agents. Review the recipients and edit the question. Existing context starts unchecked. Review any explicit file references before confirming. Press **Enter** for a preview, then **y** to send the question without conversation history. Cancel to keep the draft.

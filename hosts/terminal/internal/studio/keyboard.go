@@ -450,7 +450,7 @@ func (w *workspace) menuKey(k *tcell.EventKey) {
 	if w.layoutReview() && w.previewKey(k) {
 		return
 	}
-	if w.menu == agentStatusMenu || w.menu == "Review" || w.menu == "Shortcuts" {
+	if w.menu == layoutCheckMenu || w.menu == agentStatusMenu || w.menu == "Review" || w.menu == "Shortcuts" {
 		switch k.Key() {
 		case tcell.KeyUp:
 			w.scroll = max(0, w.scroll-1)
