@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "mission-planning",
+  "name": "Mission planning",
+  "menu": "Mods",
+  "title": "Mission planning",
+  "template": "Objective\n{objective}\n\nScope\n{scope}\n\nVerification\n{verification}\n\nStop condition\n{stop}",
+  "fields": [
+    {"id": "objective", "label": "Objective", "kind": "text"},
+    {"id": "scope", "label": "Scope", "kind": "text"},
+    {"id": "verification", "label": "Verification", "kind": "text"},
+    {"id": "stop", "label": "Stop condition", "kind": "text"}
+  ],
+  "commands": [
+    {"id": "brief", "label": "Show brief", "action": "render"}
+  ]
+}
