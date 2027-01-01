@@ -8,9 +8,18 @@ import (
 	"strings"
 )
 
-// ExportDashboardTemplate creates a portable one-item pack. Use the current
-// catalog record, never mutable preview fields or the original registration.
+// ExportDashboardTemplate writes the legacy one-item array.
 func (e Entry) ExportDashboardTemplate(path string) error {
+	return e.exportDashboard(path, false)
+}
+
+// ExportDashboardPack writes one dashboard in the versioned pack format.
+func (e Entry) ExportDashboardPack(path string) error {
+	return e.exportDashboard(path, true)
+}
+
+// Export only the verified design, excluding registration and permission data.
+func (e Entry) exportDashboard(path string, versioned bool) error {
 	if e.CLI || e.Disabled || e.Problem != "" || e.SchemaVersion != dashboardVersion {
 		return errors.New("Choose an enabled dashboard")
 	}
@@ -23,7 +32,16 @@ func (e Entry) ExportDashboardTemplate(path string) error {
 		return err
 	}
 	pack := dashboardTemplateSet{{Title: current.Title, View: current.View}}
-	raw, err := json.Marshal(pack)
+	var raw []byte
+	if versioned {
+		raw, err = json.Marshal(dashboardTemplatePack{
+			PackVersion:     templatePackVersion,
+			DashboardSchema: dashboardVersion,
+			Templates:       pack,
+		})
+	} else {
+		raw, err = json.Marshal(pack)
+	}
 	if err != nil {
 		return errors.New("Cannot encode this dashboard")
 	}
