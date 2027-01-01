@@ -51,19 +51,35 @@ func decode[T Manifest | registry | profile | plugin | dashboardTemplateSet](src
 			}
 		}
 	}
-	offset := d.InputOffset()
+	return locateJSONError(src, d.InputOffset(), err)
+}
+
+func locateJSONError(src []byte, offset int64, err error) error {
+	hint, exact := "Check JSON", false
 	var syntax *json.SyntaxError
 	var wrongType *json.UnmarshalTypeError
 	switch {
 	case errors.As(err, &syntax):
 		offset = syntax.Offset - 1
+		exact = syntax.Offset > 0
 	case errors.As(err, &wrongType):
 		offset = wrongType.Offset - 1
+		hint, exact = "Wrong type", wrongType.Offset > 0
 	case err == io.ErrUnexpectedEOF:
 		offset = int64(len(src))
+		hint, exact = "Missing value", true
+	case err == io.EOF:
+		hint = "Missing value"
+	case strings.HasPrefix(err.Error(), "json: unknown field "):
+		hint = "Unknown field"
+	case strings.HasPrefix(err.Error(), "duplicate property "):
+		hint = "Duplicate field"
+	case err.Error() == "unexpected content after object":
+		hint = "Extra content"
 	}
-	line := 1 + bytes.Count(src[:min(int64(len(src)), max(0, offset))], []byte("\n"))
-	return fmt.Errorf("line %d · %w", line, err)
+	offset = min(int64(len(src)), max(0, offset))
+	line := 1 + bytes.Count(src[:offset], []byte("\n"))
+	return &JSONLocationError{Line: line, Offset: int(offset), cause: err, hint: hint, exact: exact}
 }
 
 func safe(v string, limit int) bool {
