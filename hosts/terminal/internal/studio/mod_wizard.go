@@ -115,8 +115,9 @@ func (w *workspace) modChat(text string) bool {
 	}
 	if arg, ok := strings.CutPrefix(text, "/mod "); ok {
 		if e := w.modByName(strings.TrimSpace(arg)); e != nil {
-			w.draft.set("")
-			w.openMod(e.ID)
+			if w.openMod(e.ID) {
+				w.draft.set("")
+			}
 		} else {
 			w.notice = "Unknown Mod · F9 to browse"
 		}
