@@ -5,7 +5,7 @@ import "github.com/gdamore/tcell/v2"
 // A pane move is a preview until the pointer is released or Enter is pressed.
 // Source and target refer to the painted tree, even when some leaves are hidden.
 type dockIntent struct {
-	selector        *dockMod
+	selector        *paneModRef
 	stack           []dockTarget
 	target          dockTarget
 	source          *node

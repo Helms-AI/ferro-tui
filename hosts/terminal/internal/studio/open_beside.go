@@ -3,8 +3,6 @@ package studio
 import (
 	"regexp"
 	"strings"
-
-	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
 )
 
 var openBesideStart = regexp.MustCompile(`(?i)^(?:please +)?open +(?:my +)?(?:saved +)?(dashboard|workflow) +`)
@@ -30,7 +28,7 @@ func (w *workspace) previewOpenBeside(text string) bool {
 	if side == "beside" {
 		side = "right"
 	}
-	selector := newDockMod(name, openBesideStart.FindStringSubmatch(text)[1])
+	selector := newPaneModRef(name, openBesideStart.FindStringSubmatch(text)[1])
 	d := &dockIntent{selector: selector, source: w.active(), from: w.focus, to: -1, side: side, keyboard: true, request: w.draft.text()}
 	for _, leaf := range w.layout.leaves() {
 		d.stack = append(d.stack, dockTarget{leaf, leaf.Pane, w.binding(leaf)})
@@ -41,14 +39,6 @@ func (w *workspace) previewOpenBeside(text string) bool {
 	}
 	w.pointer.dock = d
 	return true
-}
-
-func newDockMod(name, kind string) *dockMod {
-	schema := mod.FormCapabilities().SchemaVersion
-	if strings.EqualFold(kind, "dashboard") {
-		schema = mod.DashboardCapabilities().SchemaVersion
-	}
-	return &dockMod{name: name, schema: schema}
 }
 
 func (d dockIntent) openBesidePlan(w *workspace) dockPlan {

@@ -188,6 +188,8 @@ Run `go test -run '^$' -bench '^BenchmarkDashboardLinkScan$' -benchtime=100x ./i
 
 ## Open a Mod with a shortcut
 
+Ask **Set shortcut Alt+3 for dashboard Desk** or **Clear shortcut for workflow Daily**. Review the old and new keys and destination before approving. Ferro updates the registered file across projects and turns off its Chat permission. Your conversation stays open. If scanning is paused, use **F9 → Rescan**.
+
 Add `"open_key": "3"` at the top level of a dashboard or a render-only form with fields. Choose one digit from 1 through 9. After the next scan, press **F9** and then **Alt+3** to open the pane without running its commands. Plain digits search the menu. The shortcut is local to the Mods menu. It does not grant Chat access or change action approvals.
 
 Search **F9** for `Alt+3` to find a conflict. If two enabled Mods request the same digit, change or remove one assignment before using it. An unavailable or changed registration needs a fresh scan or a compatible agent. Older hosts that do not recognize `open_key` require removing the property.

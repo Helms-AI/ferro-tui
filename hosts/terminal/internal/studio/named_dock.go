@@ -18,30 +18,11 @@ type dockTarget struct {
 	binding paneBinding
 }
 
-type dockMod struct {
-	name   string
-	schema int
-	ref    libraryRef
-}
-
-func (selector *dockMod) resolve(w *workspace) (*mod.Entry, string) {
-	const missing = "Choose an enabled dashboard or render-only workflow · F9 to browse"
-	entry, err := w.uniqueModSource(selector.name, missing)
-	if err != nil {
-		return nil, err.Error()
-	}
-	if w.bindingEntry(entry.ID, entry.Path, selector.schema) != entry || !entry.Current() || (selector.ref.id != "" && !selector.ref.matches(entry)) {
-		return nil, missing
-	}
-	selector.ref = libraryRef{entry.Name, entry.ID, entry.Path, entry.Digest}
-	return entry, ""
-}
-
 func (w *workspace) showsDockMod(n *node, e *mod.Entry) bool {
 	return n.Pane == "mod" && n.Mod == e.ID || w.boundForm(n) == e || w.boundDashboard(n) == e
 }
 
-func (w *workspace) visibleDockTarget(kind string, selector *dockMod) (dockTarget, int, string) {
+func (w *workspace) visibleDockTarget(kind string, selector *paneModRef) (dockTarget, int, string) {
 	var e *mod.Entry
 	if selector != nil {
 		var problem string
@@ -78,7 +59,7 @@ func (w *workspace) visibleDockTarget(kind string, selector *dockMod) (dockTarge
 
 func (w *workspace) namedChatDock(text string) bool {
 	m := namedDockPhrase.FindStringSubmatch(strings.TrimSpace(text))
-	var selector *dockMod
+	var selector *paneModRef
 	if m == nil {
 		m = modDockStart.FindStringSubmatch(strings.TrimSpace(text))
 		if m == nil {
@@ -89,7 +70,7 @@ func (w *workspace) namedChatDock(text string) bool {
 			w.notice = err.Error()
 			return true
 		}
-		selector = newDockMod(name, m[3])
+		selector = newPaneModRef(name, m[3])
 
 	}
 	if w.active().Pane != "chat" || w.menu != "" || w.confirm != nil || w.pointer.dock != nil || w.zoom || w.frame.area.w <= 0 {
