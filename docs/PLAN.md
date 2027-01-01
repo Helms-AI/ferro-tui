@@ -43,6 +43,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Contextual revisions](MOD-DASHBOARDS.md#edit-the-dashboard-in-front-of-you) | Saved Mod identity and visible pane bindings | Edit a focused dashboard by verified identity and preserve its pane after approval |
 | [Local dashboard templates](MOD-DASHBOARDS.md#start-with-a-local-template) | Dashboard contract and draft history | Preview, review and register a fresh declarative template offline |
 | Extend a saved board from a reply table | Reply picker and verified board revision | Add one named searchable table, undo the insertion and review the exact change before saving. |
+| Check dashboard dependencies before saving | Local catalog resolution and review | Flag unavailable links and metric sources while retaining review of the complete manifest and optional save. |
 | Review actual dashboard content | Draft snapshot and reference disclosure | Describe the static data present and list link targets before the full request when they do not fit in the header. |
 | Disclose references at design review | Static dependency traversal and draft snapshot | Count unique linked Mod IDs, include inactive tabs and keep the entire request scrollable before sending. |
 | Discover dashboard references | Versioned dashboard vocabulary and typed link rules | Report target schemas and projection limits to authors and providers without revealing installed Mods. |

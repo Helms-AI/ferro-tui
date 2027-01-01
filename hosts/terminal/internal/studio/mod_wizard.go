@@ -477,7 +477,9 @@ func (w *workspace) drawWizard(p painter, r rect) {
 			items = append(items, placements[z.placement]+" "+z.neighbor)
 		}
 		if m.SchemaVersion == 2 {
-			items = append(items, dashboardReviewDetails(m)...)
+			review := w.reviewDependencies(m)
+			items = append(items, review.warnings...)
+			items = append(items, review.dashboardReviewDetails(m)...)
 		} else {
 			items = append(items, formReviewDetails(m)...)
 		}

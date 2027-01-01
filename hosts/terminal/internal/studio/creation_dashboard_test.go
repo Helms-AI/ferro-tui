@@ -28,7 +28,7 @@ func TestDashboardReviewDetails(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := []string{"Runs on selection · Check project", "Approval required · Run tests", "Approval required · Build project", "Tabs · 2", "Metrics · Last test, Last build", "Opens · Agent activity", "Opens · Workflow · brief"}
-	if got := dashboardReviewDetails(m); !slices.Equal(got, want) {
+	if got := (dependencyReview{}).dashboardReviewDetails(m); !slices.Equal(got, want) {
 		t.Fatalf("review %q, want %q", got, want)
 	}
 }
@@ -41,10 +41,10 @@ func TestDashboardReviewDetailsStatic(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := dashboardReviewDetails(m); !slices.Equal(got, []string{"Dashboard content · Text, Table"}) {
+	if got := (dependencyReview{}).dashboardReviewDetails(m); !slices.Equal(got, []string{"Dashboard content · Text, Table"}) {
 		t.Fatalf("static review %q", got)
 	}
-	if got := dashboardReviewDetails(mod.Manifest{SchemaVersion: 1}); len(got) != 0 {
+	if got := (dependencyReview{}).dashboardReviewDetails(mod.Manifest{SchemaVersion: 1}); len(got) != 0 {
 		t.Fatalf("unexpected form summary %q", got)
 	}
 }
@@ -54,7 +54,7 @@ func TestTaskStorageReview(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := dashboardReviewDetails(m); !slices.Contains(got, "Tasks saved in manifest · 1") {
+	if got := (dependencyReview{}).dashboardReviewDetails(m); !slices.Contains(got, "Tasks saved in manifest · 1") {
 		t.Fatal(got)
 	}
 }
@@ -65,7 +65,7 @@ func TestDashboardReviewSharedMetrics(t *testing.T) {
 		{Kind: "metrics", Value: "dashboard:quality"},
 	}}
 	want := []string{"Shared metrics · release, quality", "First 3 distinct host metrics per dashboard in layout order", "Direct sources only · preview does not load them"}
-	if got := dashboardReviewDetails(m); !slices.Equal(got, want) {
+	if got := (dependencyReview{}).dashboardReviewDetails(m); !slices.Equal(got, want) {
 		t.Fatalf("review %q, want %q", got, want)
 	}
 }
