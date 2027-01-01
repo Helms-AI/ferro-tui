@@ -141,3 +141,5 @@ Ask **Plan a mission: Ship offline search** to select idle agents, or **Plan a m
 Focus a completed checklist reply and use **Ctrl+P → Create board from checklist**. Inspect the proposed tasks before saving a dashboard. Only that reply supplies tasks. Planning and preview do not start an execution loop.
 
 The **Ask agents** editor grows beneath the recipient list as your question wraps. It uses the available rows before scrolling. Resize the terminal or use Tab to adjust recipients without losing your draft.
+
+Chat and comparison prompts wrap at word boundaries where possible. Long uninterrupted text wraps between graphemes. Visual line breaks do not alter sent text. Up and Down follow the displayed rows.
