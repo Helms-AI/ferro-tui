@@ -17,6 +17,9 @@ var keepIntent = regexp.MustCompile(`(?i)^(?:save|keep)(?: (?:this|it|this mod))
 
 var buildIntent = regexp.MustCompile(`(?i)^(?:/mod build|(?:please )?(?:build|design) (?:a |a new |an |new )?(?:mod|plugin))(?:[ .:]|$)`)
 
+var dashboardEntryIntent = regexp.MustCompile(`(?i)^(?:please )?(?:build|design) (?:me )?(?:a |a new |new )?(?:project )?dashboard\b`)
+var builderDestination = regexp.MustCompile(`(?i)[.!?] +put it under ([^.,!?\n]{1,64}?)(?:[.!?]|$)$`)
+
 type builderStage uint8
 
 const (
@@ -27,6 +30,9 @@ const (
 )
 
 type modBuilder struct {
+	destination string
+	progress    chan mod.Manifest
+	partial     *draftPreview
 	history     mod.Draft
 	preview     draftPreview
 	stage       builderStage
@@ -43,6 +49,7 @@ func (b *modBuilder) stop() {
 	if b.cancel != nil {
 		b.cancel()
 	}
+	b.progress, b.partial = nil, nil
 	b.cancel, b.replies = nil, nil
 	b.stage = builderChat
 	b.request = agent.Request{}
@@ -50,7 +57,7 @@ func (b *modBuilder) stop() {
 
 func (w *workspace) startBuilder(text string) bool {
 	prefix := buildIntent.FindString(text)
-	if prefix == "" || (strings.HasPrefix(text, "/mod ") && w.modByName(strings.TrimSpace(text[5:])) != nil) {
+	if (prefix == "" && !dashboardEntryIntent.MatchString(text)) || (strings.HasPrefix(text, "/mod ") && w.modByName(strings.TrimSpace(text[5:])) != nil) {
 		return false
 	}
 	if w.busy != "" || w.confirm != nil || w.chat.waiting {
@@ -76,11 +83,16 @@ func (w *workspace) startBuilder(text string) bool {
 
 func (w *workspace) reviewBuilder() {
 	b := &w.mods.builder
+	instruction := strings.TrimSpace(b.instruction.text())
+	if parts := builderDestination.FindStringSubmatch(instruction); parts != nil {
+		b.destination = strings.TrimSpace(parts[1])
+		instruction = strings.TrimSuffix(instruction, parts[0])
+	}
 	var current *mod.Manifest
 	if m, ok := b.history.Current(); ok {
 		current = &m
 	}
-	prompt, err := draftPrompt(b.instruction.text(), current)
+	prompt, err := draftPrompt(instruction, current)
 	if err != nil {
 		w.notice = err.Error()
 		return
@@ -188,7 +200,8 @@ func (w *workspace) builderKey(k *tcell.EventKey) {
 			ctx, cancel := context.WithCancel(context.Background())
 			b.cancel = cancel
 			b.stage = builderWaiting
-			b.replies = requestDraft(ctx, b.request, w.parallel.stream)
+			b.progress = make(chan mod.Manifest, 4)
+			b.replies = requestDraft(ctx, b.request, w.parallel.stream, b.progress)
 		}
 		return
 	}
@@ -205,7 +218,7 @@ func (w *workspace) builderKey(k *tcell.EventKey) {
 		m, _ := b.history.Current()
 		b.preview.update(m)
 	case tcell.KeyCtrlS:
-		w.keepBuilder("Mods")
+		w.keepBuilder("")
 	default:
 		if b.focus {
 			b.preview.key(k)
@@ -241,9 +254,7 @@ func (w *workspace) localBuilderAction() bool {
 			return false
 		}
 		menu := strings.TrimSpace(matches[1])
-		if menu == "" {
-			menu = "Mods"
-		}
+
 		if len(menu) > 64 || clean(menu) != menu {
 			w.notice = "Choose a short menu name"
 			return true
@@ -256,6 +267,16 @@ func (w *workspace) localBuilderAction() bool {
 
 func (w *workspace) keepBuilder(menu string) {
 	b := &w.mods.builder
+	if menu == "" {
+		menu = b.destination
+	}
+	if menu == "" {
+		menu = "Mods"
+	}
+	if len(menu) > 64 || clean(menu) != menu {
+		w.notice = "Choose a short menu name"
+		return
+	}
 	m, ok := b.history.Current()
 	if !ok {
 		w.notice = "Design a form first"

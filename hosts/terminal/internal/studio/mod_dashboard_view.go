@@ -1,0 +1,304 @@
+package studio
+
+import (
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
+	"github.com/gdamore/tcell/v2"
+)
+
+// All positions are relative to the pane, before scrolling. A component's
+// tree path stays the same when a horizontal group collapses into a stack.
+type dashboardView struct {
+	tabs                  map[string]int
+	cells                 []dashboardCell
+	selected              string
+	height, total, scroll int
+}
+
+type dashboardCell struct {
+	x, y, cols     int
+	text, color    string
+	bold           bool
+	target, action string
+	tab, count     int
+}
+
+func (d *dashboardView) draw(w *workspace, p painter, r rect, e *mod.Entry, focus, preview bool) {
+	d.cells = d.cells[:0]
+	d.height = max(0, r.h)
+	if r.w < 3 || d.height == 0 || e == nil {
+		return
+	}
+	if d.tabs == nil {
+		d.tabs = make(map[string]int)
+	}
+	d.total = d.layout(w, p, e.View, "", 0, 0, r.w-1, false, preview)
+	d.scroll = min(d.scroll, max(0, d.total-d.height))
+	if i := d.selection(); i >= 0 {
+		d.reveal(d.cells[i])
+	} else {
+		d.selectVisible()
+	}
+	for _, cell := range d.cells {
+		if !d.visible(cell) {
+			continue
+		}
+		y := r.y + cell.y - d.scroll
+		bg := p.Canvas
+		if cell.target != "" && cell.target == d.selected && (cell.count == 0 || d.tabs[cell.target] == cell.tab) {
+			bg = p.Surface
+			p.fill(rect{r.x + cell.x, y, cell.cols, 1}, bg)
+			if focus {
+				p.text(r.x+cell.x, y, 1, "▌", p.Focus, bg, true)
+			}
+		}
+		p.text(r.x+cell.x+1, y, cell.cols-1, cell.text, cell.color, bg, cell.bold)
+	}
+	if d.total > d.height {
+		y := d.scroll * (d.height - 1) / (d.total - d.height)
+		p.text(r.x+r.w-1, r.y+y, 1, "┃", p.Muted, p.Canvas, false)
+	}
+}
+
+func (d *dashboardView) layout(w *workspace, p painter, items []mod.Component, path string, x, y, cols int, horizontal, preview bool) int {
+	across := horizontal && len(items) > 1 && cols >= 24*len(items)
+	end := y
+	for index, c := range items {
+		id := path + "/" + strconv.Itoa(index)
+		left, size, top := x, cols, end
+		if across {
+			size = cols / len(items)
+			left, top = x+index*size, y
+		}
+		row := func(text, color string, bold bool) {
+			d.cells = append(d.cells, dashboardCell{x: left, y: top, cols: size, text: text, color: color, bold: bold})
+			top++
+		}
+		if c.Label != "" && c.Kind != "button" && c.Kind != "metric" {
+			row(c.Label, p.Text, true)
+		}
+		switch c.Kind {
+		case "group":
+			top = d.layout(w, p, c.Children, id, left, top, size, c.Value == "horizontal", preview)
+		case "tabs":
+			n := len(c.Children)
+			if n == 0 {
+				continue
+			}
+			active := min(d.tabs[id], n-1)
+			d.tabs[id] = active
+			d.tabStrip(p, c.Children, id, active, left, top, size)
+			section := c.Children[active]
+			top = d.layout(w, p, section.Children, id+"/"+strconv.Itoa(active), left, top+1, size, section.Value == "horizontal", preview)
+		case "text":
+			for _, line := range wrap(c.Value, size-1) {
+				row(line, p.Text, false)
+			}
+		case "metric":
+			b := panelBinding(c.Binding)
+			fact := w.observe(b)
+			label := b.title()
+			if c.Label != "" && c.Label != label {
+				label += " · " + c.Label
+			}
+			row(label, p.Text, true)
+			switch {
+			case fact.at.IsZero():
+				row("No result", p.Muted, false)
+			case fact.stale || time.Since(fact.at) >= staleAfter:
+				row("Stale · "+fact.value, p.Warning, false)
+			default:
+				row("Live · "+fact.value, p.Muted, false)
+			}
+		case "list":
+			for _, record := range c.Rows {
+				if len(record) == 1 {
+					row("• "+record[0], p.Text, false)
+				}
+			}
+		case "table":
+			top = d.table(p, c, left, top, size)
+		case "button":
+			if c.Action != "check" && c.Action != "test" && c.Action != "build" {
+				continue
+			}
+			cmd, ok := w.lookup(c.Action)
+			if !ok {
+				continue
+			}
+			label := cmd.Label
+			if preview {
+				row(label+" · Preview", p.Muted, false)
+			} else if !w.ready[c.Action] {
+				row(label+" · Unavailable", p.Muted, false)
+			} else {
+				if !strings.EqualFold(c.Label, label) && c.Label != "" && width(label)+width(c.Label)+6 <= size {
+					label += " · " + c.Label
+				}
+				row("↵ "+label, p.Text, true)
+				button := &d.cells[len(d.cells)-1]
+				button.target, button.action = id+":"+c.Action, c.Action
+			}
+		}
+		end = max(end, top)
+	}
+	return end
+}
+
+// At narrow widths keep one readable title and wrap-around mouse targets.
+func (d *dashboardView) tabStrip(p painter, sections []mod.Component, id string, active, x, y, cols int) {
+	n := len(sections)
+	tab := func(index, left, size int, label string) {
+		cell := dashboardCell{x: x + left, y: y, cols: size, text: label, color: p.Muted, tab: index, count: n, target: id}
+		if index == active {
+			cell.color, cell.bold = p.Accent, true
+		}
+		d.cells = append(d.cells, cell)
+	}
+	if n > 1 && cols < 8*n {
+		edge := min(3, cols/3)
+		tab((active+n-1)%n, 0, edge, "‹")
+		tab(active, edge, cols-2*edge, strconv.Itoa(active+1)+"/"+strconv.Itoa(n)+" "+sections[active].Label)
+		tab((active+1)%n, cols-edge, edge, "›")
+		return
+	}
+	for i, section := range sections {
+		start, stop := i*cols/n, (i+1)*cols/n
+		tab(i, start, stop-start, section.Label)
+	}
+}
+
+func (d *dashboardView) table(p painter, c mod.Component, x, y, cols int) int {
+	n := len(c.Columns)
+	if n == 0 {
+		return y
+	}
+	if cols < 10*n {
+		for _, record := range c.Rows {
+			for i, value := range record {
+				if i >= n {
+					break
+				}
+				d.cells = append(d.cells, dashboardCell{x: x, y: y, cols: cols, text: c.Columns[i] + " · " + value, color: p.Text})
+				y++
+			}
+		}
+		return y
+	}
+	for i, header := range c.Columns {
+		start, end := i*cols/n, (i+1)*cols/n
+		d.cells = append(d.cells, dashboardCell{x: x + start, y: y, cols: end - start, text: header, color: p.Muted, bold: true})
+		for j, record := range c.Rows {
+			if i < len(record) {
+				d.cells = append(d.cells, dashboardCell{x: x + start, y: y + j + 1, cols: end - start, text: record[i], color: p.Text})
+			}
+		}
+	}
+	return y + 1 + len(c.Rows)
+}
+
+func (d *dashboardView) visible(c dashboardCell) bool {
+	return c.y >= d.scroll && c.y < d.scroll+d.height
+}
+func (d *dashboardView) selection() int {
+	if d.selected != "" {
+		for i, c := range d.cells {
+			if c.target == d.selected && (c.count == 0 || d.tabs[c.target] == c.tab) {
+				return i
+			}
+		}
+	}
+	return -1
+}
+func (d *dashboardView) selectVisible() {
+	d.selected = ""
+	for _, c := range d.cells {
+		if c.target != "" && d.visible(c) {
+			d.selected = c.target
+			return
+		}
+	}
+}
+func (d *dashboardView) reveal(c dashboardCell) {
+	d.scroll = max(c.y-d.height+1, min(d.scroll, c.y))
+}
+func (d *dashboardView) changeTab(c dashboardCell, tab int) {
+	d.selected = c.target
+	d.tabs[c.target] = tab
+	// Do not dispatch an old tab's button before the next paint.
+	d.cells = d.cells[:0]
+}
+
+func (d *dashboardView) key(k *tcell.EventKey) string {
+	i := d.selection()
+	switch k.Key() {
+	case tcell.KeyEnter:
+		if i >= 0 && d.visible(d.cells[i]) {
+			return d.cells[i].action
+		}
+	case tcell.KeyLeft, tcell.KeyRight:
+		if i >= 0 && d.cells[i].count > 0 {
+			c := d.cells[i]
+			step := 1
+			if k.Key() == tcell.KeyLeft {
+				step = -1
+			}
+			d.changeTab(c, (c.tab+c.count+step)%c.count)
+		}
+		return ""
+	case tcell.KeyUp, tcell.KeyDown:
+		step := 1
+		if k.Key() == tcell.KeyUp {
+			step = -1
+		}
+		first := i + step
+		if i < 0 && step < 0 {
+			first = len(d.cells) - 1
+		}
+		for j := first; j >= 0 && j < len(d.cells); j += step {
+			c := d.cells[j]
+			if c.target == "" || c.target == d.selected || i < 0 && !d.visible(c) {
+				continue
+			}
+			d.selected = c.target
+			d.reveal(c)
+			return ""
+		}
+		d.scroll += step
+	case tcell.KeyHome:
+		d.scroll = 0
+	case tcell.KeyEnd:
+		d.scroll = d.total
+	case tcell.KeyPgUp:
+		d.scroll -= max(1, d.height-1)
+	case tcell.KeyPgDn:
+		d.scroll += max(1, d.height-1)
+	default:
+		return ""
+	}
+	d.scroll = max(0, min(d.scroll, d.total-d.height))
+	if i < 0 || !d.visible(d.cells[i]) {
+		d.selectVisible()
+	}
+	return ""
+}
+
+func (d *dashboardView) click(x, y int) string {
+	if y < 0 || y >= d.height {
+		return ""
+	}
+	for _, c := range d.cells {
+		if c.target != "" && c.y == y+d.scroll && x >= c.x && x < c.x+c.cols {
+			if c.count > 0 {
+				d.changeTab(c, c.tab)
+			} else {
+				d.selected = c.target
+			}
+			return c.action
+		}
+	}
+	return ""
+}

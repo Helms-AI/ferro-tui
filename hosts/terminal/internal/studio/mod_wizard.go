@@ -142,6 +142,7 @@ func (z modWizard) manifest() mod.Manifest {
 	switch z.kind {
 	case designTemplate:
 		d := z.design.proposal
+		m.SchemaVersion, m.View = d.SchemaVersion, d.View
 		m.Title, m.Template, m.Fields, m.Commands = d.Title, d.Template, d.Fields, d.Commands
 	case 1:
 		m.Fields = []mod.Field{{ID: "filter", Kind: "text", Label: "Filter diagnostics"}, {ID: "failures", Label: "Failures only", Kind: "toggle"}}

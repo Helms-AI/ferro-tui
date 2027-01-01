@@ -1,0 +1,77 @@
+# Dashboard Mods
+
+In Chat, try **Build a project dashboard with file count, last check and a Check project button.** Review the request and press **Enter** to send it. As complete components arrive, Ferro can preview them beside Chat. Preview buttons never run commands.
+
+Press **Tab** to switch between the preview and your instructions. Try **Put the metrics side by side**. The next request includes the current title and component definitions, including static text and table contents. Ferro leaves out chat history, resolved metric values and registration details. Keep sensitive information out of the design.
+
+Only a complete, valid reply enters draft history. **Ctrl+Z** and **Ctrl+Y** undo and redo revisions. **Ctrl+S** or **Keep it under Quality** opens a separate save review. Confirm to register the Mod and open its pane. Enabling the saved Mod in Chat is a [separate choice](CHAT-MODS.md).
+
+## Try a manifest
+
+Save this as `project-pulse/mod.json` and choose **F9 → Load from folder**. Select the `project-pulse` folder and open **Quality → Project Pulse**.
+
+```json
+{
+  "schema_version": 2,
+  "id": "project-pulse",
+  "name": "Project Pulse",
+  "menu": "Quality",
+  "title": "Project Pulse",
+  "view": [
+    {
+      "kind": "group",
+      "value": "horizontal",
+      "children": [
+        {"kind": "metric", "binding": "workspace.files"},
+        {"kind": "metric", "binding": "run.check"}
+      ]
+    },
+    {"kind": "button", "action": "check"}
+  ],
+  "commands": [
+    {"id": "check", "label": "Check project", "action": "check"}
+  ]
+}
+```
+
+Use **↑/↓** to select buttons or tab strips, **←/→** to switch tabs and **Enter** to activate the selected button. Horizontal groups stack in narrow panes. **Ctrl+E** opens the manifest editor. **Ctrl+S** saves and reloads it. Changing the source resets the pane's interaction state and requires a fresh Chat opt-in.
+
+## Schema version 2
+
+Use the [standard Mod identity and menu rules](MODS-FORMAT.md). Supply a nonempty `title` up to 80 bytes. Omit `fields` and `submit`. Keep the entire UTF-8 manifest within 16 KiB, including the host's two-space formatted version and final newline.
+
+The `view` array holds 1–64 components across the entire tree, up to six levels deep. Each component requires `kind` and may have a single-line `label` up to 80 bytes.
+
+| Kind | Properties |
+| --- | --- |
+| `group` | Nonempty `children`. Optional `value` is `vertical` (default) or `horizontal`. |
+| `tabs` | `children` contains 1–8 groups, each with a nonempty `label`. |
+| `text` | A nonempty, single-line `value` up to 512 bytes. |
+| `metric` | One read-only `binding` from the list below. |
+| `list` | `rows` contains 1–32 single-cell arrays, such as `[["Plan"],["Ship"]]`. |
+| `table` | `columns` contains 1–8 nonempty names up to 80 bytes each. Supply 1–32 `rows` of matching width. |
+| `button` | One `action` from the command table below. |
+
+List and table cells are single-line strings up to 160 bytes each.
+
+### Metrics
+
+- `workspace.files` shows the last local Ferro file count, capped at 2,000+.
+- `tools.ready` counts distinct available programs among the built-in tools.
+- `run.check`, `run.test` and `run.build` show the last recorded outcome for each action.
+
+Bindings expose no paths, logs, prompts or private tools. Viewing a metric never launches a run. Missing observations show **No result**. Observations become **Stale** after five minutes or when a recorded run predates the current revision.
+
+### Commands
+
+The builder generates `commands` automatically. When editing by hand, include each distinct button action once, in first appearance order through the tree, including inactive tabs. Use these exact values even if a button has its own label.
+
+| Button action | Command ID and action | Command label |
+| --- | --- | --- |
+| `check` | `check` | `Check project` |
+| `test` | `test` | `Run tests` |
+| `build` | `build` | `Build project` |
+
+Omit `template` when buttons are present. For a display-only dashboard use `"template": "Dashboard"` and `"commands": [{"id":"show","label":"Show","action":"render"}]`.
+
+Dashboard buttons use the host's existing availability and approval rules. Custom programs, arguments and executable digests are unsupported.

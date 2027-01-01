@@ -117,6 +117,7 @@ func (e *Entry) inspect(prior Entry) error {
 }
 
 func clone(e Entry) Entry {
+	e.View = cloneComponents(e.View)
 	e.Fields = slices.Clone(e.Fields)
 	for i := range e.Fields {
 		e.Fields[i].Options = slices.Clone(e.Fields[i].Options)

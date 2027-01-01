@@ -344,6 +344,12 @@ func (w *workspace) footer(width int) string {
 		}
 		return "↑ ↓ Select    Enter Choose    Esc Back"
 	}
+	if w.dashboardEntry(w.active()) != nil {
+		if width < 72 {
+			return "↑↓ Move  ←→ Tab  Enter  PgUp/PgDn"
+		}
+		return "↑↓ Move   ←→ Tabs   Enter Select   PgUp/PgDn Scroll   Ctrl+E Edit"
+	}
 	if w.active().Pane == "mod" {
 		if width < 72 {
 			return "↑↓ Move   Enter Run   Ctrl+E Edit"
@@ -722,6 +728,10 @@ func (w *workspace) mouse(s tcell.Screen, e *tcell.EventMouse) {
 			w.scroll = 0
 		}
 		if !click {
+			if w.dashboardEntry(t.pane) != nil {
+				w.modKey(dashboardWheel(direction))
+				return
+			}
 			if t.pane.Pane == "chat" || t.pane.Pane == "agent" {
 				d := 1
 				if direction == tcell.KeyDown {
@@ -750,6 +760,12 @@ func (w *workspace) mouse(s tcell.Screen, e *tcell.EventMouse) {
 				}
 			}
 		case "mod":
+			if e := w.dashboardEntry(t.pane); e != nil {
+				if e.Supports(w.provider().ID) {
+					w.dashboardAction(e, t.pane.dashboardFor(e).click(x-t.x, row))
+				}
+				return
+			}
 			w.clickMod(t, row)
 		case "files":
 			i := rangeStart(len(w.files), w.file, t.h-2) + row

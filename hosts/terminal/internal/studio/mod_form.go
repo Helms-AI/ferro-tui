@@ -134,6 +134,26 @@ func (w *workspace) modKey(k *tcell.EventKey) {
 		w.notice = "F9 to manage Mods"
 		return
 	}
+	if e.SchemaVersion == 2 {
+		if !e.Supports(w.provider().ID) {
+			w.notice = "Mod paused · F9 for details"
+			return
+		}
+		n := w.active()
+		view := n.dashboardFor(e)
+		state := n.local().dashboard
+		switch k.Key() {
+		case tcell.KeyEnter:
+			if state.reselect || f.reselect {
+				w.notice = "Mod changed · Choose an action with ↑ ↓"
+				return
+			}
+		case tcell.KeyUp, tcell.KeyDown, tcell.KeyLeft, tcell.KeyRight:
+			state.reselect, f.reselect = false, false
+		}
+		w.dashboardAction(e, view.key(k))
+		return
+	}
 	if f.reselect && k.Key() == tcell.KeyEnter {
 		w.notice = "Mod changed · Choose an action with ↑ ↓"
 		return
@@ -246,6 +266,19 @@ func (w *workspace) drawModForm(p painter, r rect, n *node, focus bool) {
 	e, f := w.modNamed(n.Mod), w.mods.forms[n.Mod]
 	if e == nil || e.Disabled || f == nil {
 		p.line(r, 0, "Unavailable · F9 to manage", p.Muted, p.Canvas, false)
+		return
+	}
+	if e.SchemaVersion == 2 {
+		if !e.Supports(w.provider().ID) {
+			p.line(r, 0, "Paused · F9 for details", p.Warning, p.Canvas, true)
+			if e.Path == f.path && mod.Validate(e.Manifest) == nil {
+				v := n.dashboardFor(e)
+				n.local().dashboard.reselect = true
+				v.draw(w, p, rect{r.x, r.y + 1, r.w, r.h - 1}, e, false, true)
+			}
+			return
+		}
+		n.dashboardFor(e).draw(w, p, r, e, focus, false)
 		return
 	}
 	body := f.drawControls(p, r, e, focus)
