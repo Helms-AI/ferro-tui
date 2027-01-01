@@ -10,7 +10,7 @@ import (
 var textWorkflowStart = regexp.MustCompile(`(?is)^(?:please +)?(?:build|create) +(?:me +)?a +(?:workflow|form) +(?:called|named) +(.+?) +with +(?:text +)?fields?\b`)
 var workflowClause = regexp.MustCompile(`(?i)^(?:run|send|execute|save|publish|install|delete|open|submit|launch|export|create|add) +`)
 
-func (w *workspace) startTextWorkflow(text string) bool {
+func (w *workspace) startTextWorkflow(text, reviewPane string) bool {
 	raw := strings.TrimSpace(text)
 	match := textWorkflowStart.FindStringSubmatch(raw)
 	if match == nil {
@@ -37,6 +37,7 @@ func (w *workspace) startTextWorkflow(text string) bool {
 	if err != nil {
 		w.notice = err.Error()
 	} else if w.previewFormTemplate(m) {
+		w.mods.builder.reviewPane = reviewPane
 		w.draft.set("")
 	} else {
 		w.notice = "Check the workflow name and fields"

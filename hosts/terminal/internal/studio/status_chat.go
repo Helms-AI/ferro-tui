@@ -20,6 +20,10 @@ func (w *workspace) stageStatusRequest(text string) bool {
 	}
 	if starter, matched, err := parseStatusCreation(text); matched {
 		if err != nil {
+			request, _ := statusFormRequest(text)
+			if w.startTextWorkflow(request, "status") {
+				return true
+			}
 			w.notice = err.Error()
 			return true
 		}
