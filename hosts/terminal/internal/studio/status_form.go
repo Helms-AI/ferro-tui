@@ -36,16 +36,20 @@ func (w *workspace) drawStatusForm(p painter, r rect, n *node, e *mod.Entry, foc
 	}
 	body := f.drawControls(p, r, e, focus)
 	if f.reselect {
-		p.line(body, 0, "Form changed · ↑↓ to select", p.Warning, p.Canvas, false)
+		p.line(body, 0, "Form changed", p.Warning, p.Canvas, false)
 		return
 	}
 	f.refreshTemplate(e)
 	if f.inputsChanged() {
-		p.line(body, 0, "Check the field values", p.Warning, p.Canvas, false)
+		p.line(body, 0, "Check field values", p.Warning, p.Canvas, false)
 	} else if f.renderID != "" {
 		state.scroll = p.markdown(body, f.result, state.scroll)
 	} else {
-		p.line(body, 0, "Enter to preview locally", p.Muted, p.Canvas, false)
+		hint := "Enter Preview"
+		if body.w >= 28 {
+			hint = "Enter to preview locally"
+		}
+		p.line(body, 0, hint, p.Muted, p.Canvas, false)
 	}
 }
 

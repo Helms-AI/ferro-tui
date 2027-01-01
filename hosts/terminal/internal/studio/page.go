@@ -590,7 +590,10 @@ func (w *workspace) footer(width int) string {
 		return dashboardEditFooter(width-2, w.active().Pane == "mod", w.provider().ID == "")
 	}
 	if w.binding(w.active()).active() {
-		if w.boundForm(w.active()) != nil {
+		if e := w.boundForm(w.active()); e != nil {
+			if f := w.paintedStatusForm(w.active(), e); f != nil && f.reselect {
+				return "↑↓ Select the preview action"
+			}
 			return "↑↓ Field  ←→ Change  Enter Preview"
 		}
 		if w.boundDashboard(w.active()) == nil {
