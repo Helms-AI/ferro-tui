@@ -31,6 +31,24 @@ type modWizard struct {
 }
 
 func (w *workspace) modChat(text string) bool {
+	if name, matched, err := parseWorkflowOpen(text); matched {
+		if err != nil {
+			w.notice = err.Error()
+			return true
+		}
+		if !w.canPreviewTemplate() {
+			return true
+		}
+		entry, err := w.verifiedWorkflowSource(name)
+		if err != nil {
+			w.notice = err.Error()
+			return true
+		}
+		if w.openMod(entry.ID) {
+			w.draft.set("")
+		}
+		return true
+	}
 	if w.recoverManifest(text) {
 		return true
 	}
@@ -115,8 +133,9 @@ func (w *workspace) modChat(text string) bool {
 	}
 	if arg, ok := strings.CutPrefix(text, "/mod "); ok {
 		if e := w.modByName(strings.TrimSpace(arg)); e != nil {
-			w.draft.set("")
-			w.openMod(e.ID)
+			if w.openMod(e.ID) {
+				w.draft.set("")
+			}
 		} else {
 			w.notice = "Unknown Mod · F9 to browse"
 		}

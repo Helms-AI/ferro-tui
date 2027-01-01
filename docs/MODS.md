@@ -69,6 +69,8 @@ Ask **Turn this conversation into a reusable workflow**. Press Enter on a comple
 
 The preview adds **Target** and **Notes** fields. Check the prompt for private details before saving. Ctrl+S opens the save review. Asking a provider to revise the draft includes its template text and requires a separate send review. Prompts with existing field placeholders or content above the form limits cannot be reused directly.
 
+To return later, ask **Open workflow Reusable workflow** or **Open my saved form Release gate**. If names overlap, use the exact Mod ID. Ferro checks the source, then opens or focuses the pane without running it. Existing answers remain in place.
+
 ## Prepare a pull request review
 
 Ask **Build a Mod that helps me review pull requests** or **Create a PR review form called Release gate**. You can also select **Pull request review** under `/mod forms`. Press Ctrl+S to review the design before saving it.

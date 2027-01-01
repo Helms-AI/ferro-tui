@@ -88,11 +88,11 @@ func (n *node) addMod(id string) *node {
 	return n.B
 }
 
-func (w *workspace) openMod(id string) {
+func (w *workspace) openMod(id string) bool {
 	e := w.modNamed(id)
 	if e == nil || e.Disabled || e.Problem != "" {
 		w.notice = "Mod unavailable · F9 for details"
-		return
+		return false
 	}
 	w.menuAt("")
 	if w.mods.forms[id] == nil {
@@ -101,7 +101,7 @@ func (w *workspace) openMod(id string) {
 	for i, n := range w.layout.leaves() {
 		if n.Mod == id {
 			w.focus = i
-			return
+			return true
 		}
 	}
 	var saved node
@@ -114,7 +114,7 @@ func (w *workspace) openMod(id string) {
 	if err := w.layout.validate(0); err != nil {
 		*n = backup
 		w.notice = "Close a pane first"
-		return
+		return false
 	}
 	if w.name != "" {
 		w.prefs.Layouts[w.name] = saved
@@ -122,6 +122,7 @@ func (w *workspace) openMod(id string) {
 	}
 	w.focus++
 	w.zoom = false
+	return true
 }
 
 func (w *workspace) modTextField() *editor {
