@@ -126,7 +126,7 @@ func designSummary(before, after mod.Manifest) string {
 		}
 	}
 	if old.totals["metrics"]+next.totals["metrics"] > 0 {
-		from, to := reviewMetricSources(before.View), reviewMetricSources(after.View)
+		from, to := slices.Collect(before.MetricReferences()), slices.Collect(after.MetricReferences())
 		if !slices.Equal(from, to) {
 			if len(from) == 0 {
 				from = []string{"none"}

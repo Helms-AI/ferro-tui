@@ -10,7 +10,7 @@ import (
 func (w *workspace) editMetricReference(name string, remove bool) error {
 	b := &w.mods.builder
 	if remove {
-		if slices.Contains(reviewMetricSources(b.preview.entry.View), name) {
+		if slices.Contains(slices.Collect(b.preview.entry.Manifest.MetricReferences()), name) {
 			return b.history.RemoveMetricReference(name)
 		}
 		source, err := w.uniqueModSource(name, "Remove shared metrics by dashboard ID")

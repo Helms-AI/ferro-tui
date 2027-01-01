@@ -32,6 +32,17 @@ func (w *workspace) missingLinks() []linkRepair {
 			}
 		}
 	}
+	seen := map[string]bool{}
+	for id := range e.Manifest.MetricReferences() {
+		if seen[id] {
+			continue
+		}
+		seen[id] = true
+		if target, status := w.metricSource(e.ID, id); target == nil {
+			link := linkedMod{id: id, dashboard: true, metrics: true}
+			out = append(out, linkRepair{w.mods.diagnosis, w.provider(), mod.DestinationID("dashboard:" + id), link, status})
+		}
+	}
 	return out
 }
 
@@ -44,6 +55,9 @@ func (w *workspace) chooseBrokenLink() {
 	rows := make([]option, len(links))
 	for i, r := range links {
 		label, _ := mod.DestinationLabel(r.from)
+		if r.broken.metrics {
+			label = "Metrics · " + r.broken.id
+		}
 		rows[i] = option{label, r.status, func() {
 			if w.menu == repairMenu && i < len(w.mods.formChoices) && &rows[i] == &w.mods.formChoices[i] {
 				w.chooseReplacement(r)
@@ -58,7 +72,7 @@ func (w *workspace) repairSource(r linkRepair) *mod.Entry {
 		return nil
 	}
 	e := w.diagnosisSource()
-	target, status := w.resolveLink(r.broken)
+	target, status := w.repairTarget(r.source.id, r.broken)
 	if !r.source.matches(e) || r.provider != w.provider() || target != nil || status != r.status || w.bindingEntry(e.ID, e.Path, mod.DashboardCapabilities().SchemaVersion) != e || !e.Current() {
 		w.notice = "Links changed · Reopen Mod status"
 		return nil
@@ -89,7 +103,7 @@ func (w *workspace) previewReplacement(ref libraryRef) {
 	}
 	next := r.broken
 	next.id = ref.id
-	target, _ := w.resolveLink(next)
+	target, _ := w.repairTarget(r.source.id, next)
 	if !ref.matches(target) || !target.Current() {
 		w.notice = "Replacement changed · Reopen Mod status"
 		return
@@ -103,7 +117,13 @@ func (w *workspace) previewReplacement(ref libraryRef) {
 		w.notice = err.Error()
 		return
 	}
-	if err := draft.ReplaceDashboardDestination(r.from, mod.DestinationID(prefix+ref.id)); err != nil {
+	var err error
+	if next.metrics {
+		err = draft.ReplaceMetricReference(r.broken.id, next.id)
+	} else {
+		err = draft.ReplaceDashboardDestination(r.from, mod.DestinationID(prefix+ref.id))
+	}
+	if err != nil {
 		w.notice = err.Error()
 		return
 	}

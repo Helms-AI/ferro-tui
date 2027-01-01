@@ -2,6 +2,7 @@ package studio
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
@@ -45,7 +46,7 @@ func dashboardReviewDetails(m mod.Manifest) []string {
 		lines = append(lines, "Metrics · "+strings.Join(metrics, ", "))
 	}
 	if counts.totals["metrics"] > 0 {
-		sources := reviewMetricSources(m.View)
+		sources := slices.Collect(m.MetricReferences())
 		lines = append(lines, "Shared metrics · "+strings.Join(sources, ", "),
 			fmt.Sprintf("First %d distinct host metrics per dashboard in layout order", caps.MaxProjectedMetrics),
 			"Direct sources only · preview does not load them")
@@ -90,17 +91,4 @@ func reviewTaskCount(view []mod.Component) int {
 		count += reviewTaskCount(c.Children)
 	}
 	return count
-}
-
-func reviewMetricSources(view []mod.Component) []string {
-	var sources []string
-	for _, c := range view {
-		if c.Kind == "metrics" {
-			if id, ok := mod.DashboardTarget(mod.DestinationID(c.Value)); ok {
-				sources = append(sources, id)
-			}
-		}
-		sources = append(sources, reviewMetricSources(c.Children)...)
-	}
-	return sources
 }

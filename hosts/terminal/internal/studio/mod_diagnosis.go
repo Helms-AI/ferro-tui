@@ -119,6 +119,22 @@ func (w *workspace) drawDiagnosis(p painter, r rect) {
 			}
 			details = append(details, line{link.id + " · " + status, color, false})
 		}
+		seen := make(map[string]bool)
+		for id := range e.Manifest.MetricReferences() {
+			if seen[id] {
+				continue
+			}
+			if len(seen) == 0 {
+				details = append(details, line{"Shared metrics", p.Text, true})
+			}
+			seen[id] = true
+			target, status := w.metricSource(e.ID, id)
+			color := p.Muted
+			if target == nil {
+				color = p.Warning
+			}
+			details = append(details, line{id + " · " + status, color, false})
+		}
 	}
 	for _, row := range details {
 		for _, part := range wrap(clean(row.s), max(1, r.w-4)) {
