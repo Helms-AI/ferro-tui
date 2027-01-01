@@ -59,6 +59,8 @@ Ask “Build a Mod that monitors my running agents”. The offline preview start
 
 The **Agent activity** row shows how many requests are reading, searching, using tools, responding or stopping. Requests without a more specific phase appear as working. To update a saved monitor, open it for editing and say **Add agent activity**.
 
+Select **Open Agents** on a saved monitor to see the same choices as F8. Busy side agents show their current phase. Select one to focus its pane. Opening the menu sends no request.
+
 ## Find form Mods
 
 Ask “What can form Mods do?” or enter `/mod forms`. Search for a starter, the Status picker or a saved form by name. Enter puts an example in Chat for editing. Submit it to open a local preview or picker. An installed Mod named `forms` keeps its slash command.

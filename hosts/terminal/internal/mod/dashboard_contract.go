@@ -43,7 +43,7 @@ func DashboardCapabilities() DashboardContract {
 	return DashboardContract{
 		SchemaVersion: dashboardVersion, MaxDepth: dashboardDepth, MaxComponents: dashboardSize,
 		Components:   slices.Clone(dashboardKinds),
-		Destinations: []string{string(DestinationPausedMods), string(DestinationSavedDashboards)},
+		Destinations: []string{string(DestinationPausedMods), string(DestinationSavedDashboards), string(DestinationAgents)},
 		Bindings:     bindings,
 		Actions:      []string{dashboardCheck, dashboardTest, dashboardBuild},
 	}

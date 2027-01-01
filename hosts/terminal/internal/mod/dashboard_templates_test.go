@@ -27,9 +27,10 @@ func TestDashboardTemplates(t *testing.T) {
 		{Kind: "metric", Binding: "agents.running"},
 		{Kind: "metric", Binding: "agents.activity"},
 		{Kind: "text", Value: "Chat and side agents in this workspace."},
+		{Kind: "navigate", Value: "agents.menu"},
 	}
 	if !reflect.DeepEqual(templates[4].View, monitor) {
-		t.Fatal("expected only the live request and activity metrics and workspace scope")
+		t.Fatal("expected request and activity metrics, workspace scope and Agents link")
 	}
 	health := []Component{
 		{Kind: "metric", Binding: "mods.ready"},

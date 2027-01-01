@@ -74,6 +74,7 @@ func TestDashboardGuideLinks(t *testing.T) {
 	for _, tc := range []struct{ label, id, request string }{
 		{"Link · Paused Mods", "mods.paused", "Build a dashboard with a link to Paused Mods."},
 		{"Link · Saved dashboards", "dashboards.saved", "Build a dashboard with a link to Saved dashboards."},
+		{"Link · Agents", "agents.menu", "Build a dashboard with a link to Agents."},
 	} {
 		t.Run(tc.id, func(t *testing.T) {
 			p := newPointerTest(t, "Chat")

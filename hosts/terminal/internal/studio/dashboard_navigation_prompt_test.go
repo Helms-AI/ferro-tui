@@ -20,6 +20,7 @@ func TestDashboardNavigationPrompt(t *testing.T) {
 		for _, rule := range []string{
 			`{"kind":"navigate","value":"mods.paused"}`,
 			`{"kind":"navigate","value":"dashboards.saved"}`,
+			`{"kind":"navigate","value":"agents.menu"}`,
 			"local host navigation only",
 			"No labels, paths, or commands",
 		} {
