@@ -1,0 +1,69 @@
+package mod_test
+
+import (
+	"reflect"
+	"testing"
+
+	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
+)
+
+func TestDashboardCapabilities(t *testing.T) {
+	want := mod.DashboardContract{
+		SchemaVersion: 2, MaxDepth: 6, MaxComponents: 64,
+		Components: []string{"group", "tabs", "text", "metric", "list", "table", "button"},
+		Bindings:   []string{"workspace.files", "tools.ready", "run.check", "run.test", "run.build"},
+		Actions:    []string{"check", "test", "build"},
+	}
+	got := mod.DashboardCapabilities()
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("dashboard inventory = %+v, want %+v", got, want)
+	}
+	for _, binding := range got.Bindings {
+		if _, err := mod.Dashboard("Metrics", []mod.Component{{Kind: "metric", Binding: binding}}); err != nil {
+			t.Errorf("advertised metric %q rejected: %v", binding, err)
+		}
+	}
+	for _, action := range got.Actions {
+		m, err := mod.Dashboard("Buttons", []mod.Component{{Kind: "button", Action: action}})
+		if err != nil || len(m.Commands) != 1 || m.Commands[0].Action != action {
+			t.Errorf("advertised button %q: %v %v", action, m.Commands, err)
+		}
+	}
+	got.Components[0], got.Bindings[0], got.Actions[0] = "shell", "private", "exec"
+	if !reflect.DeepEqual(mod.DashboardCapabilities(), want) {
+		t.Fatal("caller modified the host capability inventory")
+	}
+	for _, c := range []mod.Component{{Kind: "shell"}, {Kind: "metric", Binding: "private"}, {Kind: "button", Action: "exec"}} {
+		if _, err := mod.Dashboard("Invalid", []mod.Component{c}); err == nil {
+			t.Errorf("caller expanded validation permissions %+v", c)
+		}
+	}
+}
+
+func TestDashboardCapabilitiesLimits(t *testing.T) {
+	c := mod.DashboardCapabilities()
+	if c.MaxComponents < 1 || c.MaxDepth < 1 {
+		t.Fatal("missing limits")
+	}
+	line := mod.Component{Kind: "text", Value: "Hello"}
+	group := func(children []mod.Component) []mod.Component {
+		return []mod.Component{{Kind: "group", Children: children}}
+	}
+	deep := []mod.Component{line}
+	for i := 1; i < c.MaxDepth; i++ {
+		deep = group(deep)
+	}
+	wide := make([]mod.Component, c.MaxComponents)
+	for i := range wide {
+		wide[i] = line
+	}
+	for _, view := range [][]mod.Component{wide, deep} {
+		m, err := mod.Dashboard("At limit", view)
+		if err != nil || m.SchemaVersion != c.SchemaVersion {
+			t.Errorf("advertised limit or version disagrees with validator: %v, version %d", err, m.SchemaVersion)
+		}
+		if _, err := mod.Dashboard("Over limit", group(view)); err == nil {
+			t.Error("accepted one more level or component than advertised")
+		}
+	}
+}

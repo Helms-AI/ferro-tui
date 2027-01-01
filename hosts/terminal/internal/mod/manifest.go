@@ -149,7 +149,7 @@ func (cmd Command) validate(m Manifest) error {
 
 // Validate checks a form or dashboard manifest without touching the filesystem.
 func Validate(m Manifest) error {
-	if m.SchemaVersion != 1 && m.SchemaVersion != 2 {
+	if m.SchemaVersion != 1 && m.SchemaVersion != dashboardVersion {
 		return errors.New("expected schema_version 1 or 2")
 	}
 	if !validID.MatchString(m.ID) {
@@ -158,7 +158,7 @@ func Validate(m Manifest) error {
 	if !label(m.Name) || !label(m.Menu) || !safe(m.Title, 80) || !safe(m.Submit, 80) || !safe(m.Before, 120) || !safe(m.After, 120) || m.Before != "" && m.After != "" {
 		return errors.New("invalid name, menu or placement")
 	}
-	if m.SchemaVersion == 2 {
+	if m.SchemaVersion == dashboardVersion {
 		return validateDashboard(m)
 	}
 	if m.View != nil {
