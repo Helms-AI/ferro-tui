@@ -9,6 +9,10 @@ In **F2 Chat**, type `Create a mod called Project Checks. Put it in a new Qualit
 5. Place the item at the end, before or after a label. Enter the exact label for a relative position. If the label is missing, Ferro appends the item.
 6. Check the proposed file and actions. Press **Enter** to create and register, **Esc** to go back or **Ctrl+C** to leave. Ferro refuses to replace a pre-existing manifest.
 
+## Enable or disable a Mod
+
+Ask **Disable Mod Release gate** or **Enable Mod release-gate**. Check the selected registration and path before approving. This affects all projects using the same Mod catalog. Disabling leaves the files on disk and removes Chat access. Enabling makes the Mod available again without giving a provider access. Use F9 → Manage → Enable in Chat for that separate review.
+
 ## Recover a paused provider binding
 
 Select the affected provider in Chat and ask **Repair Mod Greeting**. Use the Mod ID for names containing punctuation or conjunctions. Ferro checks that provider locally. Review the provider, Mod and replacement path before approving. A modified binding loses its local edits on approval. Cancel to keep the file and draft. If the provider or file changes during review, request a fresh check.
