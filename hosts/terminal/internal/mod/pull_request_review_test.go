@@ -8,6 +8,7 @@ import (
 func TestPullRequestReviewTemplate(t *testing.T) {
 	want := Manifest{
 		SchemaVersion: 1, ID: "preview", Name: "Preview", Menu: "Mods", Title: "Pull request review",
+		ReviewQuestion: "What regressions and missing tests does this brief suggest? Distinguish evidence from assumptions and flag missing context.",
 		Fields: []Field{
 			{ID: "target", Kind: "text", Label: "PR or branch"},
 			{ID: "focus", Kind: "select", Label: "Focus", Options: []string{"Correctness", "Regression risk", "Tests"}},
