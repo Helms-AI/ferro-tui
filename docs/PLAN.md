@@ -49,6 +49,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Dashboard outline](MOD-DASHBOARDS.md#inspect-a-saved-dashboard) | Validated component tree and verified source | Inspect live bindings and actions across tabs without invoking them |
 | [Metric removal](MOD-DASHBOARDS.md#remove-a-live-metric) | Typed metrics and draft validation | Remove a single metric without deleting buttons, tabs or neighboring groups |
 | [Metric replacement](MOD-DASHBOARDS.md#replace-a-live-metric) | Typed metrics and draft history | Switch one live binding in place and show the change on undo and redo |
+| [Git dashboard](MOD-DASHBOARDS.md#build-a-git-dashboard-beside-chat) | Bundled templates, typed metrics and cached Git metadata | Preview a branch and recent checks beside Chat without running Git |
 | [Metric catalog](MOD-DASHBOARDS.md#add-a-metric-by-its-display-name) | Schema 2 bindings and host observations | Recognize compact and discovery names for the same live metric |
 | [Design rollback](MOD-DASHBOARDS.md#preview-a-previous-design) | Session history and revision review | Compare the prior view with the installed design before applying it |
 | [Local request routing](MOD-DASHBOARDS.md#keep-dashboard-requests-local) | Chat command detection and follow-up editor | Keep local requests out of queued messages and preserve attachments on missing dashboards |
