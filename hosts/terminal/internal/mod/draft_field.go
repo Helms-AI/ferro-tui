@@ -79,7 +79,7 @@ func (m Manifest) withDraftField(field Field) (Manifest, string, error) {
 		return Manifest{}, "", errors.New("Shorten the label · field IDs allow 48 characters")
 	}
 	for _, f := range m.Fields {
-		if f.ID == id || strings.EqualFold(strings.TrimSpace(f.Label), name) {
+		if f.ID == id || fieldLabelsCollide(f.Label, name) {
 			return Manifest{}, "", errors.New("Field label or ID already in use")
 		}
 	}

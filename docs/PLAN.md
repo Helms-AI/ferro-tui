@@ -45,6 +45,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | Extend a saved board from a reply table | Reply picker and verified board revision | Add one named searchable table, undo the insertion and review the exact change before saving. |
 | Readable dashboard tabs | Terminal cell widths and shortcuts | Redistribute space between titles before collapsing to one active name with arrow navigation. |
 | Faster repeated template previews | Immutable embedded catalog | Decode once per process and test isolated edits under concurrent access. Local template files continue to reload. |
+| Prevent ambiguous field edits | Shared workflow field checks | Reject canonical equivalents and labels differing by a zero-width space without rewriting stored labels or loosening exact reuse. |
 | Inspect and accept shared steps | Workflow step details and matching fields | Distinguish reused answers from new fields and recheck the source on Ctrl+R. |
 | Explicitly reuse shared workflow inputs | Validated step insertion | Share only identical definitions on request, keeping existing answers and rejecting ambiguous or mismatched fields. |
 | Check compatibility before appending | Isolated trial revision and picker snapshot | Show incoming field labels without answers or instructions, then recheck the selected source before appending. |

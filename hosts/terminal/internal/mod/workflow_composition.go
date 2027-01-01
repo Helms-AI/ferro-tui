@@ -67,7 +67,7 @@ func (m *Manifest) appendWorkflow(source Manifest, prior []Manifest, share bool)
 	for _, field := range source.Fields {
 		matched := false
 		for _, existing := range m.Fields {
-			if field.ID != existing.ID && !strings.EqualFold(strings.TrimSpace(field.Label), strings.TrimSpace(existing.Label)) {
+			if field.ID != existing.ID && !fieldLabelsCollide(field.Label, existing.Label) {
 				continue
 			}
 			if !share || matched || !sameWorkflowField(field, existing) {

@@ -41,7 +41,7 @@ func (d *Draft) RenameField(name, next string) error {
 		return errors.New("Start with a letter · use letters, digits, spaces, hyphens or underscores")
 	}
 	for i, f := range m.Fields {
-		if i != index && strings.EqualFold(strings.TrimSpace(f.Label), next) {
+		if i != index && fieldLabelsCollide(f.Label, next) {
 			return errors.New("Field label already in use")
 		}
 	}
