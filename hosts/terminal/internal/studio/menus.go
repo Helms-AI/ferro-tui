@@ -469,6 +469,9 @@ func (w *workspace) submit() {
 		return
 	}
 	text := strings.TrimSpace(w.draft.text())
+	if w.stageAgentQuestion(text) {
+		return
+	}
 	if agentStatusQuestion(text) {
 		w.menuAt(agentStatusMenu)
 		w.draft.set("")

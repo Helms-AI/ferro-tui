@@ -42,6 +42,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Dashboard discovery](MOD-DASHBOARDS.md) | Versioned dashboard contract | Search examples offline and edit one in Chat before provider review |
 | [Contextual revisions](MOD-DASHBOARDS.md#edit-the-dashboard-in-front-of-you) | Saved Mod identity and visible pane bindings | Edit a focused dashboard by verified identity and preserve its pane after approval |
 | [Local dashboard templates](MOD-DASHBOARDS.md#start-with-a-local-template) | Dashboard contract and draft history | Preview, review and register a fresh declarative template offline |
+| Ask agents from Chat | Local selection and host preview | Stage a question for named or idle agents. Check the roster and draft again before dispatch. |
 | Edit a specific dashboard tab | Shared top-level tab resolution | Add metrics, reviewed buttons or navigation links to the selected or named tab without affecting its siblings. |
 | Arrange dashboard tabs | Top-level tab edits and verified history mapping | Move named or selected tabs with content and shortcuts intact. Preserve selection across undo of an exact reorder. |
 | Compose dashboards as tabs | Bundled, saved and imported design snapshots | Keep the original view, preview the appended tab and undo the entire change in one step. |
