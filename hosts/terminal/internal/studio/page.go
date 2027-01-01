@@ -556,6 +556,9 @@ func (w *workspace) footer(width int) string {
 		if !w.libraryMatch() {
 			return "Esc Back"
 		}
+		if w.menu == packInsertMenu {
+			return "Enter Section  Tab New tab  Esc Back"
+		}
 		if w.menu == dashboardUsageMenu || w.menu == linkHealthMenu {
 			return "Enter Diagnose  Esc Back"
 		}

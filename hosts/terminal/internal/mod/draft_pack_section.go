@@ -1,10 +1,14 @@
 package mod
 
-import "errors"
+import (
+	"errors"
+	"slices"
+)
 
 // DashboardSections holds independent designs for the current editing session.
 type DashboardSections struct {
 	byTitle map[string]dashboardTemplate
+	titles  []string
 }
 
 // NewDashboardSections snapshots a validated pack without retaining its path,
@@ -13,7 +17,10 @@ func NewDashboardSections(templates []Manifest) (DashboardSections, error) {
 	if len(templates) == 0 {
 		return DashboardSections{}, errors.New("Choose a nonempty dashboard pack")
 	}
-	sections := DashboardSections{byTitle: make(map[string]dashboardTemplate, len(templates))}
+	sections := DashboardSections{
+		byTitle: make(map[string]dashboardTemplate, len(templates)),
+		titles:  make([]string, 0, len(templates)),
+	}
 	for _, m := range templates {
 		if m.SchemaVersion != dashboardVersion || Validate(m) != nil {
 			return DashboardSections{}, errors.New("Choose a valid dashboard pack")
@@ -22,9 +29,15 @@ func NewDashboardSections(templates []Manifest) (DashboardSections, error) {
 		if _, ok := sections.byTitle[key]; ok {
 			return DashboardSections{}, errors.New("Dashboard titles must be unique")
 		}
+		sections.titles = append(sections.titles, m.Title)
 		sections.byTitle[key] = dashboardTemplate{Title: m.Title, View: cloneComponents(m.View)}
 	}
 	return sections, nil
+}
+
+// Titles returns a copy of the dashboard titles in pack order.
+func (sections DashboardSections) Titles() []string {
+	return slices.Clone(sections.titles)
 }
 
 // AddPackSection derives actions from the selected view and applies the same

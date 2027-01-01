@@ -357,6 +357,8 @@ Choose **F9 → Open template file**, enter a project-relative path, an absolute
 
 Try “Open dashboard templates from docs/examples/team-dashboards.json” from this checkout. Confirm the staged path and choose **Release Watch** or **Mod operations**. The [example pack](examples/team-dashboards.json) uses format version 1 with dashboard schema 2.
 
+In a draft from a multi-template file, type **Add pack template** to search the original pack by title. Press **Enter** to add a section, **Tab** to add a tab or **Esc** to return to your instruction. Duplicate links leave the picker open for correction. Use **Ctrl+Z** and **Ctrl+Y** to undo and redo.
+
 With **Release Watch** open, type **Add pack template Mod operations as a section**. Ferro copies the design from the pack you opened, even if the file has since moved. Quote titles containing punctuation or conjunctions. Undo with Ctrl+Z or redo with Ctrl+Y. The other templates stay local to this draft. Saving the combined dashboard still requires review.
 
 Use a regular UTF-8 file up to 16 KiB. Each template contains only a distinct title and a view. Ferro derives the commands from the view. Unsupported versions or a single invalid template stop the entire import. Legacy arrays remain supported, including one-item arrays from Export template.

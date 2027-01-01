@@ -28,7 +28,7 @@ func (w *workspace) libraryResults() []option {
 		switch w.menu {
 		case dashboardStarterMenu, starterMenu:
 			search.rows = w.starterOptions()
-		case projectBoardsMenu, boardChoiceMenu:
+		case packInsertMenu, projectBoardsMenu, boardChoiceMenu:
 			search.rows = w.libraryOptions(w.menu, w.mods.libraryChoice)
 		case dashboardUsageMenu, linkHealthMenu:
 			search.rows = w.libraryOptions(w.menu, w.diagnoseBrokenLink)
