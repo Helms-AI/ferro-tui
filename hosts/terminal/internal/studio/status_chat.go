@@ -2,6 +2,22 @@ package studio
 
 // Chat proposes a selection. Only a choice in Pane bindings changes settings.
 func (w *workspace) stageStatusRequest(text string) bool {
+	if matched, err := parseStatusEdit(text); matched {
+		if err != nil {
+			w.notice = err.Error()
+			return true
+		}
+		if !w.canPreviewTemplate() {
+			return true
+		}
+		e := w.boundForm(&node{Pane: "status"})
+		if e == nil {
+			w.notice = "Choose a Status form in F5 → Pane bindings"
+		} else if w.openRevision(*e, nil) {
+			w.draft.set("")
+		}
+		return true
+	}
 	if starter, matched, err := parseStatusCreation(text); matched {
 		if err != nil {
 			w.notice = err.Error()

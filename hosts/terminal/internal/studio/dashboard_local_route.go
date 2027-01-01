@@ -105,6 +105,9 @@ func (w *workspace) localDashboardRequest(text string) bool {
 	if _, _, matched, _ := parsePaneRequest(text); matched {
 		return true
 	}
+	if matched, _ := parseStatusEdit(text); matched {
+		return true
+	}
 	if _, matched, _ := parseStatusCreation(text); matched {
 		return true
 	}

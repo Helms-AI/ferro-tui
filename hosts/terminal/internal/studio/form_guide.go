@@ -2,6 +2,7 @@ package studio
 
 import "strings"
 
+const editBoundFormExample = "Edit my Status form"
 const formGuide = "Form Mods"
 const formGuideCommand = "/mod forms"
 
@@ -23,6 +24,13 @@ func (w *workspace) staleFormExample(text string) bool {
 	if target.path == "" || target.text != text {
 		w.mods.formTarget = stagedForm{}
 		return false
+	}
+	if text == editBoundFormExample {
+		b := w.prefs.Panes["status"]
+		if b.Form != target.id || b.Path != target.path {
+			w.notice = "Status changed · reopen the form guide"
+			return true
+		}
 	}
 	matches := w.mods.catalogIndex().byID[target.id]
 	if len(matches) != 1 || w.mods.entries[matches[0]].Path != target.path {
@@ -47,6 +55,9 @@ func (w *workspace) formExamples() []option {
 	add("Greeting", "Text input", "Create a greeting form", "")
 	add("Pull request review", "Review workflow", "Build me a pull request review workflow", "")
 	add("Status pane", "Choose a form", "Show Status pane choices", "")
+	if e := w.boundForm(&node{Pane: "status"}); e != nil {
+		add("Edit bound form", e.ID, editBoundFormExample, e.Path)
+	}
 	for _, e := range w.mods.entries {
 		if e.SchemaVersion != 1 || !canRevise(e) {
 			continue
