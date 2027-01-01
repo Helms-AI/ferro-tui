@@ -21,6 +21,7 @@ Mods
 ↑ ↓ / Enter        Select a field or run an action
 ← → / Space        Change selection or toggle
 Ctrl+E / Ctrl+S    Edit Mod / save and reload
+/                  Edit focused dashboard with Chat
 Ctrl+G / Ctrl+K    Stage result / ask agents
 
 Layout
@@ -254,6 +255,25 @@ func (w *workspace) drawMenu(p painter) {
 		p.line(r, len(rows)+2, "Change it anytime in Settings.", p.Muted, p.Canvas, false)
 	}
 }
+func dashboardEditFooter(cols int, direct bool) string {
+	extra := "F5 Settings"
+	if direct {
+		extra = "Ctrl+E Source"
+	}
+	const edit = "/ Edit with Chat"
+	for _, label := range []string{
+		"↑↓ Move  ←→ Tabs  Enter Select  PgUp/PgDn Scroll  " + extra + "  " + edit,
+		"↑↓ Move  ←→ Tabs  Enter  " + extra + "  " + edit,
+		"↑↓ Move  ←→ Tabs  Enter  " + edit,
+		"↑↓  ←→  Enter  " + edit,
+	} {
+		if width(label) <= cols {
+			return label
+		}
+	}
+	return edit
+}
+
 func (w *workspace) footer(width int) string {
 	if d := w.pointer.dock; d != nil {
 		return d.hint()
@@ -353,6 +373,9 @@ func (w *workspace) footer(width int) string {
 			return "Enter Save    Esc Cancel"
 		}
 		return "↑ ↓ Select    Enter Choose    Esc Back"
+	}
+	if w.editableDashboard(w.active()) != nil {
+		return dashboardEditFooter(width-2, w.active().Pane == "mod")
 	}
 	if w.binding(w.active()).active() {
 		if w.boundDashboard(w.active()) == nil {
