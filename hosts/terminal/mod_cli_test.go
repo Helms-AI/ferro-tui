@@ -68,3 +68,13 @@ func TestPackCapabilitiesMentionedInUsage(t *testing.T) {
 		t.Fatal("missing pack command in usage")
 	}
 }
+
+func TestModDiscoveryDescriptions(t *testing.T) {
+	for command, description := range map[string]string{"pane-capabilities": "List panes and supported Mod schemas", "pack-capabilities": "List dashboard pack formats and limits"} {
+		_, rest, ok := strings.Cut(help, "mod "+command+" [--json]\n")
+		line, _, _ := strings.Cut(rest, "\n")
+		if !ok || strings.TrimSpace(line) != description {
+			t.Errorf("wrong description for %s: %s", command, line)
+		}
+	}
+}
