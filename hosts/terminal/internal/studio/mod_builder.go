@@ -439,14 +439,11 @@ func (w *workspace) localDashboardEdit(text string) (bool, error) {
 		if match == nil {
 			return true, errors.New("Try “Add saved dashboard Pulse as a section”")
 		}
-		source, err := w.verifiedDashboardSource(strings.TrimSpace(match[1]))
+		source, err := w.dashboardForComposition(strings.TrimSpace(match[1]))
 		if err != nil {
 			return true, err
 		}
-		if original := b.original; original != nil && (original.ID == source.ID || original.Path == source.Path) {
-			return true, errors.New("Cannot add a dashboard to itself")
-		}
-		return true, b.history.AddSavedSection(source.Manifest)
+		return true, b.history.AddSavedSection(source)
 	}
 	if match := sectionIntent.FindStringSubmatch(text); match != nil && !compoundSection.MatchString(match[1]) {
 		return true, b.history.AddDashboardSection(match[1])
@@ -468,6 +465,9 @@ func (w *workspace) localDashboardEdit(text string) (bool, error) {
 
 func (w *workspace) applyDraftEdit(instruction string) bool {
 	b := &w.mods.builder
+	if w.applyTabEdit(instruction) {
+		return true
+	}
 	if matched, err := w.localDraftEdit(instruction); matched {
 		if err != nil {
 			w.notice = err.Error()
