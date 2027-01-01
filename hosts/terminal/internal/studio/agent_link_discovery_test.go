@@ -12,6 +12,10 @@ func TestAgentLinkDiscovery(t *testing.T) {
 		{"Agent activity", "agents.status"},
 		{"Ask agents", "agents.ask"},
 		{"Project tasks", "tasks.local"},
+		{"Open tasks", "tasks.open"},
+		{"Active tasks", "tasks.active"},
+		{"Pending tasks", "tasks.pending"},
+		{"Completed tasks", "tasks.completed"},
 		{"Search tables", "tables.local"},
 		{"Project files", "project.files"},
 	} {

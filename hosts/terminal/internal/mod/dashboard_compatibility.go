@@ -47,9 +47,12 @@ func compatibilityMessage(prefix, issue string, choices []string) string {
 	if len(prefix)+len(suffix) <= limit {
 		return prefix + suffix
 	}
-	prefix = strings.ReplaceAll(prefix, ".children", "")
-	if len(prefix)+len(suffix) <= limit {
-		return prefix + suffix
+	if message := prefix + " choose " + compact; len(message) <= limit {
+		return message
 	}
-	return prefix + " choose " + compact
+	nested := strings.ReplaceAll(prefix, ".children", "")
+	if len(nested)+len(suffix) <= limit {
+		return nested + suffix
+	}
+	return nested + " choose " + compact
 }

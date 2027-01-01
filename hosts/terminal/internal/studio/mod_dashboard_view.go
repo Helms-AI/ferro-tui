@@ -198,8 +198,12 @@ func (d *dashboardView) layout(w *workspace, p painter, items []mod.Component, p
 				mutedRows("Widen pane")
 				break
 			}
+			action := "Open " + label
+			if scope, ok := mod.TaskDestination(mod.DestinationID(c.Value)); ok && scope != "" {
+				action = "Show " + strings.ToLower(label)
+			}
 			if preview {
-				if full := "Open " + label + " · Preview"; width(full) < size {
+				if full := action + " · Preview"; width(full) < size {
 					label = full
 				}
 				row(label, p.Muted, false)
@@ -209,8 +213,8 @@ func (d *dashboardView) layout(w *workspace, p painter, items []mod.Component, p
 				mutedRows(label + " · Unavailable")
 				break
 			}
-			if width("↵ Open "+label) < size {
-				label = "Open " + label
+			if width("↵ "+action) < size {
+				label = action
 			}
 			row("↵ "+label, p.Text, true)
 			link := &d.cells[len(d.cells)-1]

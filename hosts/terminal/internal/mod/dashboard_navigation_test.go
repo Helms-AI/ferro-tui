@@ -20,6 +20,10 @@ func TestDashboardNavigation(t *testing.T) {
 		{Kind: "navigate", Value: "tasks.local"},
 		{Kind: "navigate", Value: "tables.local"},
 		{Kind: "navigate", Value: "project.files"},
+		{Kind: "navigate", Value: "tasks.open"},
+		{Kind: "navigate", Value: "tasks.active"},
+		{Kind: "navigate", Value: "tasks.pending"},
+		{Kind: "navigate", Value: "tasks.completed"},
 	}}}
 	m, err := mod.Dashboard("Library", view)
 	if err != nil {
@@ -41,6 +45,10 @@ func TestDashboardNavigation(t *testing.T) {
 		{Depth: 1, Label: "Project tasks", Detail: "Navigation"},
 		{Depth: 1, Label: "Search tables", Detail: "Navigation"},
 		{Depth: 1, Label: "Project files", Detail: "Navigation"},
+		{Depth: 1, Label: "Open tasks", Detail: "Navigation"},
+		{Depth: 1, Label: "Active tasks", Detail: "Navigation"},
+		{Depth: 1, Label: "Pending tasks", Detail: "Navigation"},
+		{Depth: 1, Label: "Completed tasks", Detail: "Navigation"},
 	}
 	if err != nil || !reflect.DeepEqual(outline, want) {
 		t.Fatalf("outline %v: %v", outline, err)
@@ -52,10 +60,10 @@ func TestDashboardNavigation(t *testing.T) {
 }
 
 func TestDashboardNavigationClosedVocabulary(t *testing.T) {
-	for _, value := range []string{"", "MODS.PAUSED", "agents.running", "agents.menu ", "workflows.saved ", "WORKFLOWS.SAVED", "runs.menu ", "RUNS.MENU", "PROJECT.FILES", "project.files ", "project.files/private", "TABLES.LOCAL", "tables.local ", "tables.local/private", "TASKS.LOCAL", "tasks.local ", "tasks.local/private", "AGENTS.ASK", "agents.ask ", "AGENTS.STATUS", "agents.status ", "mods.paused ", "/private/file", "https://private", "build", "mods.paused\x1b"} {
+	for _, value := range []string{"", "MODS.PAUSED", "agents.running", "agents.menu ", "workflows.saved ", "WORKFLOWS.SAVED", "runs.menu ", "RUNS.MENU", "PROJECT.FILES", "project.files ", "project.files/private", "TABLES.LOCAL", "tables.local ", "tables.local/private", "TASKS.OPEN", "tasks.completed/private", "tasks.active ", "tasks.pending:other", "TASKS.LOCAL", "tasks.local ", "tasks.local/private", "AGENTS.ASK", "agents.ask ", "AGENTS.STATUS", "agents.status ", "mods.paused ", "/private/file", "https://private", "build", "mods.paused\x1b"} {
 		_, err := mod.Dashboard("Library", []mod.Component{{Kind: "navigate", Value: value}})
 		var problem *mod.DashboardCompatibilityError
-		if !errors.As(err, &problem) || problem.Error() != "view[0].value · unknown destination · mods.paused, dashboards.saved, agents.menu, workflows.saved, runs.menu, agents.status, agents.ask, tasks.local, tables.local, project.files" {
+		if !errors.As(err, &problem) || problem.Error() != "view[0].value unknown destination mods.paused dashboards.saved agents.{menu,status,ask} workflows.saved runs.menu tasks.{local,open,active,pending,completed} tables.local project.files" {
 			t.Fatalf("unexpected diagnostic: %v", err)
 		}
 	}
@@ -83,6 +91,28 @@ func TestDestinationLabels(t *testing.T) {
 	} {
 		if label, ok := mod.DestinationLabel(id); label != want || ok != (want != "") {
 			t.Fatalf("destination %s: %q %t", id, label, ok)
+		}
+	}
+}
+
+func TestTaskDestination(t *testing.T) {
+	for id, want := range map[mod.DestinationID]mod.TaskScope{
+		"tasks.local":     "",
+		"tasks.open":      mod.TasksOpen,
+		"tasks.active":    mod.TasksActive,
+		"tasks.pending":   mod.TasksPending,
+		"tasks.completed": mod.TasksCompleted,
+	} {
+		if got, ok := mod.TaskDestination(id); !ok || got != want {
+			t.Errorf("%s returned %q, %v", id, got, ok)
+		}
+		if label, ok := mod.DestinationLabel(id); !ok || want != "" && label != string(want) {
+			t.Errorf("label for %s: %q", id, label)
+		}
+	}
+	for _, id := range []mod.DestinationID{"project.files", "tasks.foo", "tasks.open ", "tasks.active:board", "TASKS.PENDING", "workflow:tasks", "dashboard:tasks", ""} {
+		if got, ok := mod.TaskDestination(id); ok || got != "" {
+			t.Errorf("unexpected scope for %s: %q", id, got)
 		}
 	}
 }

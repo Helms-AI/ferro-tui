@@ -173,7 +173,7 @@ func (d *dashboardSpec) walk(nodes []Component, depth int, tabGroups bool) error
 			}
 		case dashboardNavigate:
 			if _, ok := DestinationLabel(DestinationID(n.Value)); !ok {
-				return d.compatibility(depth, "value", "unknown dashboard destination", DashboardCapabilities().Destinations)
+				return d.compatibility(depth, "value", "unknown dashboard destination", destinationHints())
 			}
 		case dashboardList, dashboardTable:
 			if err := n.validateRows(); err != nil {
