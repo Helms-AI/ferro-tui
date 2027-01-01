@@ -109,6 +109,12 @@ func HasDashboardMetric(view []Component, binding string) bool {
 	if binding == "" {
 		return false
 	}
+	return hasDashboardComponent(view, func(node Component) bool {
+		return node.Kind == dashboardMetric && node.Binding == binding
+	})
+}
+
+func hasDashboardComponent(view []Component, matches func(Component) bool) bool {
 	remaining := dashboardSize
 	var visit func([]Component) bool
 	visit = func(nodes []Component) bool {
@@ -117,7 +123,7 @@ func HasDashboardMetric(view []Component, binding string) bool {
 				return false
 			}
 			remaining--
-			if node.Kind == dashboardMetric && node.Binding == binding || visit(node.Children) {
+			if matches(node) || visit(node.Children) {
 				return true
 			}
 		}
