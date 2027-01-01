@@ -407,6 +407,10 @@ func (w *workspace) page(key tcell.Key) {
 	}
 }
 func (w *workspace) menuKey(k *tcell.EventKey) {
+	if w.menu == "Pane bindings" && k.Key() == tcell.KeyTab {
+		w.revealBinding()
+		return
+	}
 	if w.menu == layoutMapMenu {
 		w.mapKey(k.Key())
 		return

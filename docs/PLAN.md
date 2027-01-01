@@ -43,6 +43,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Contextual revisions](MOD-DASHBOARDS.md#edit-the-dashboard-in-front-of-you) | Saved Mod identity and visible pane bindings | Edit a focused dashboard by verified identity and preserve its pane after approval |
 | [Local dashboard templates](MOD-DASHBOARDS.md#start-with-a-local-template) | Dashboard contract and draft history | Preview, review and register a fresh declarative template offline |
 | Extend a saved board from a reply table | Reply picker and verified board revision | Add one named searchable table, undo the insertion and review the exact change before saving. |
+| Focus a replacement pane | Registered pane identity and layout leaves | Jump from Settings to a form or dashboard already in the layout without resetting its state. |
 | Save repeated forms independently | Catalog name and ID checks | Offer an unused numbered title for a new form and select that exact form for binding review. |
 | Preserve pane binding selection | Stable pane IDs and registered file identity | Highlight the current binding when browsing, keep explicit resets separate and return to the same pane row. |
 | Create a Status form from Chat | Local starter forms and versioned pane contract | Preview a form, save it and review its Status binding separately. Cancel or reject a stale replacement. |

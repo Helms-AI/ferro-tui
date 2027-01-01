@@ -571,6 +571,12 @@ func (w *workspace) footer(width int) string {
 	if w.menu == modGuideMenu || w.menu == formGuide {
 		return "↑↓ Select  Enter Draft  Esc Back"
 	}
+	if w.menu == "Pane bindings" && w.revealTarget() != "" {
+		if width < 56 {
+			return "Tab Focus  Enter Change  Esc Back"
+		}
+		return "↑↓ Select   Tab Focus pane   Enter Change   Esc Back"
+	}
 	if w.menu == "Runs" {
 		return w.runsFooter()
 	}
