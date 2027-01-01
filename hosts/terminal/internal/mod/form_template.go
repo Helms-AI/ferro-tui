@@ -13,7 +13,10 @@ func (e Entry) FormTemplate(title string) (Manifest, error) {
 		return Manifest{}, err
 	}
 	preview := formDesignPreview(current, current)
-	preview.Title = title
+	preview, err = preview.WithTitle(title)
+	if err != nil {
+		return Manifest{}, err
+	}
 	var draft Draft
 	if err := draft.Push(preview); err != nil {
 		return Manifest{}, errors.New("Form cannot fit in a preview")
