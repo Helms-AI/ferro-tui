@@ -24,7 +24,7 @@ var (
 
 // Decode known contracts only. A typo in a permission-sensitive property
 // must surface as an error, never disappear into an extension map.
-func decode[T Manifest | registry | profile | plugin](src []byte, into *T) error {
+func decode[T Manifest | registry | profile | plugin | dashboardTemplateSet](src []byte, into *T) error {
 	if !utf8.Valid(src) {
 		return errors.New("expected UTF-8 JSON")
 	}
