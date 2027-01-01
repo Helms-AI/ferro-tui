@@ -138,6 +138,8 @@ One [`ferro-mod` block](CHAT-MODS.md) can request a command from a Mod you enabl
 
 Type **Create a mission planning workflow called Release plan** in Chat. Fill in the objective, scope, verification and stop condition to preview a brief locally. Use ↑ and ↓ to move between fields. Ctrl+S opens a separate review of the blank workflow. Preview answers stay out of the saved Mod.
 
+After saving, open **Release plan**, enter the brief and render it. Return to Chat with F2 and type **Plan a mission using workflow Release plan**. To choose agents and add direction, try **Plan a mission with Codex and Claude Code using workflow Release plan: Include rollback**. Review the recipients, instructions and attached brief before sending. Render again if the workflow or its answers change.
+
 Ask **Plan a mission: Ship offline search** to select idle agents, or **Plan a mission with Codex and Claude Code: Ship offline search**. Edit the objective and planning instructions, choose recipients, then press Enter to review before sending. The request asks for a dependency-ordered checklist with verification and a stopping condition. Existing conversation and attachments are excluded by default. Explicit file mentions use normal file review.
 
 Focus a completed checklist reply and use **Ctrl+P → Create board from checklist**. Inspect the proposed tasks before saving a dashboard. Only that reply supplies tasks. Planning and preview do not start an execution loop.

@@ -43,6 +43,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Contextual revisions](MOD-DASHBOARDS.md#edit-the-dashboard-in-front-of-you) | Saved Mod identity and visible pane bindings | Edit a focused dashboard by verified identity and preserve its pane after approval |
 | [Local dashboard templates](MOD-DASHBOARDS.md#start-with-a-local-template) | Dashboard contract and draft history | Preview, review and register a fresh declarative template offline |
 | Extend a saved board from a reply table | Reply picker and verified board revision | Add one named searchable table, undo the insertion and review the exact change before saving. |
+| Plan with a saved workflow | Verified render snapshot and mission editor | Review a current brief with the planning request and reject stale forms through final approval |
 | Create reusable mission briefs | Bundled schema 1 workflow and local form editor | Preview objective, scope, verification and stop condition locally. Save the blank template only after review. |
 | Add selected plan tasks to a saved dashboard | Agent task picker and verified dashboard edits | Preserve marks on return, recheck replies and destination, append once with undo and review before save |
 | Curate a plan from multiple agents | Approval-scoped task snapshots | Search by task or agent, mark across searches, resolve disagreements and preview just those rows without sharing replies |
