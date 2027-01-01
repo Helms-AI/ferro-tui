@@ -6,6 +6,7 @@ import (
 )
 
 type workflowSelection struct {
+	reader  *workflowReader
 	display workflowDisplay
 	sources []string
 	marks   map[int]bool

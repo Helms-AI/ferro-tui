@@ -153,6 +153,10 @@ func (w *workspace) drawMenu(p painter) {
 		w.drawWizard(p, r)
 		return
 	}
+	if w.menu == workflowMenu && w.mods.workflow != nil && w.mods.workflow.reader != nil {
+		w.mods.workflow.reader.draw(p, r, w.mods.workflow.marked(w.choice))
+		return
+	}
 	if w.menu == agentStatusMenu {
 		w.drawAgentStatus(p, r)
 		return
@@ -429,7 +433,13 @@ func (w *workspace) footer(width int) string {
 		return "Enter Open    Esc Cancel"
 	}
 	if w.menu == workflowMenu {
-		return "Space Mark  Enter Preview  Esc Back"
+		if w.mods.workflow != nil && w.mods.workflow.reader != nil {
+			return "↑↓ Scroll  Space Mark  Esc Back"
+		}
+		if width < 48 {
+			return "→ Read  Space Mark  Enter Preview"
+		}
+		return "→ Read   Space Mark   Enter Preview   Esc Back"
 	}
 	if w.menu == dashboardTemplatesMenu || w.menu == templatePackMenu {
 		return "↑↓ Select  Enter Preview  Esc Back"
@@ -818,6 +828,9 @@ func (w *workspace) mouse(s tcell.Screen, e *tcell.EventMouse) {
 			return
 		}
 		r := w.menuBox(painter{s, w.prefs.palette(), width, height})
+		if w.menu == workflowMenu && w.mods.workflow != nil && w.mods.workflow.reader != nil {
+			return
+		}
 		if w.menu == modEditor {
 			w.clickModEditor(r, x, y)
 			return
