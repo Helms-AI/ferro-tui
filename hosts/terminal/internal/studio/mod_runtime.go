@@ -50,6 +50,7 @@ type modWorkspace struct {
 	edit                              *modDocument
 }
 type modDocument struct {
+	issue  *mod.JSONLocationError
 	height int
 	entry  mod.Entry
 	buffer editor
