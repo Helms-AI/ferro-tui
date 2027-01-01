@@ -55,6 +55,7 @@ type modBuilder struct {
 	comparison    designComparison
 	sections      mod.DashboardSections
 	fromPack      bool
+	packTitle     string
 	original      *mod.Entry
 	boundOrigin   *paneState
 	issue         *mod.DashboardCompatibilityError
