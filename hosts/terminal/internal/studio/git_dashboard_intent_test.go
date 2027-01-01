@@ -11,7 +11,7 @@ import (
 )
 
 func TestGitDashboardLocalPreview(t *testing.T) {
-	for _, request := range []string{"Build me a Git dashboard beside Chat", "Build a Git dashboard", "Please build a git dashboard beside chat."} {
+	for _, request := range []string{"Build me a Git dashboard beside Chat", "Create a Git dashboard", "Create me a Git dashboard beside Chat", "Build a Git dashboard", "Please build a git dashboard beside chat."} {
 		t.Run(request, func(t *testing.T) {
 			w, _ := templatePreviewFixture(t)
 			scriptedChat(t, w, "unexpected reply", false)
