@@ -85,6 +85,17 @@ Ask **Export workflow Release gate to team.json**. Use the registered ID if the 
 
 The template includes the title, instructions, field definitions, choice labels and button label. Review those for private details. Form answers, saved defaults, menu placement, identity and permissions stay local. To try the file in a separate draft, ask **Import workflow template from team.json**.
 
+## Check a workflow before import
+
+Run these commands offline. Omit `--json` for plain text.
+
+```sh
+ferro-tui mod workflow-capabilities --json
+ferro-tui mod check-workflow team.json --json
+```
+
+The first command reports the file version, form schema, byte limit and render action. The second uses the same loader as Chat. It reports validity and field count. Invalid files return a nonzero exit code and a short issue. Neither command registers a Mod or prints template content.
+
 ## Import a workflow
 
 Ask **Import workflow template from team.json** or just **Import workflow template**. Check the path and press Enter to read the file. Relative paths start at the project folder. Esc cancels and keeps the request. Errors leave the path editable.
