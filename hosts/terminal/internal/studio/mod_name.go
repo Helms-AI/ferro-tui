@@ -10,7 +10,7 @@ import (
 )
 
 // Match strings.EqualFold even for characters with more than two case forms.
-func dashboardNameKey(name string) string {
+func modNameKey(name string) string {
 	return strings.Map(func(r rune) rune {
 		for {
 			next := unicode.SimpleFold(r)
@@ -22,15 +22,15 @@ func dashboardNameKey(name string) string {
 	}, name)
 }
 
-func suggestedDashboardName(base string, entries []mod.Entry) string {
+func suggestedModName(base string, entries []mod.Entry) string {
 	// Index both namespaces once, including disabled and paused registrations.
 	taken := make(map[string]bool, 2*len(entries))
 	for i := range entries {
-		taken[dashboardNameKey(entries[i].ID)] = true
-		taken[dashboardNameKey(entries[i].Name)] = true
+		taken[modNameKey(entries[i].ID)] = true
+		taken[modNameKey(entries[i].Name)] = true
 	}
 	available := func(name string) bool {
-		return !taken[dashboardNameKey(name)] && !taken[dashboardNameKey(modID(name))]
+		return !taken[modNameKey(name)] && !taken[modNameKey(modID(name))]
 	}
 	base = strings.TrimSpace(strings.ToValidUTF8(base, ""))
 	if len(base) > 64 {
