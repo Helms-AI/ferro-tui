@@ -241,6 +241,8 @@ func (w *workspace) key(k *tcell.EventKey) {
 	}
 	if key == tcell.KeyEscape {
 		switch {
+		case w.menu == boardChoiceMenu && w.mods.plans != nil:
+			w.returnToPlans(w.mods.plans)
 		case w.menu == shortcutSlots:
 			w.backToShortcuts()
 		case w.mods.bindingParent != "" && len(w.mods.bindingRows) > 0:
@@ -455,6 +457,9 @@ func (w *workspace) menuKey(k *tcell.EventKey) {
 	}
 	if w.menu == planPickerMenu && w.mods.plans != nil {
 		switch k.Key() {
+		case tcell.KeyTab:
+			w.choosePlanDestination(w.mods.plans)
+			return
 		case tcell.KeyCtrlT:
 			rows := w.options()
 			if w.choice < len(rows) {

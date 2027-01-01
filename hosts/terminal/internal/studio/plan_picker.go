@@ -10,6 +10,8 @@ import (
 const planPickerMenu = "Agent tasks"
 
 type planPicker struct {
+	filter        string
+	choice        int
 	batch         *comparisonBatch
 	replies       []agentReply
 	focus         *node
