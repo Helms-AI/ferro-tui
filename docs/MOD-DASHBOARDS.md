@@ -464,6 +464,8 @@ The host shows the first three distinct metric bindings in document order, inclu
 
 Change the metrics in Pulse and the next successful catalog scan updates every open parent. A draft shows the reference without resolving it. A missing, ambiguous, disabled, incompatible or self-referencing target shows **Unavailable**. A target with no direct metrics shows **No metrics**. Neither condition affects the rest of the dashboard.
 
+Start a combined dashboard with **Build a dashboard with live metrics from dashboards Pulse and Team**. You can name up to four sources in order. Quote names containing “and”. For one source, try **Create a dashboard with live metrics from dashboard Pulse**. Ferro checks each source locally before opening a single draft. A missing, repeated or incompatible source leaves the request editable. The draft stores references. The saved dashboard shows current readings.
+
 To make this connection in Chat, say **Edit dashboard Summary: Add live metrics from dashboard Pulse**. Use the registered name or ID of a dashboard with direct metrics. On tabbed dashboards the first tab is the default. Say **Add live metrics from dashboard Pulse to tab Checks** or **Add live metrics from dashboard Pulse to this tab** to place them elsewhere. The preview selects the affected tab. A dashboard can include each source once. The local preview shows the source ID. Ctrl+S opens the revision review.
 
 In the editor, **Remove live metrics from dashboard pulse** works by exact ID even if Pulse is gone. If the reference is the only item in its group, add another item first. Undo with Ctrl+Z.

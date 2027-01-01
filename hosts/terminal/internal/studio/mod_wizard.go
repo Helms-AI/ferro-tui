@@ -92,7 +92,7 @@ func (w *workspace) modChat(text string) bool {
 		w.previewStarterForm(title)
 		return true
 	}
-	if w.startDestinationDashboard(text) {
+	if w.startMetricRollup(text) || w.startDestinationDashboard(text) {
 		return true
 	}
 	if title := requestedDashboardStarter(text); title != "" {
