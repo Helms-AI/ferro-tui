@@ -26,7 +26,12 @@ func (w *workspace) drawBuilder(p painter) {
 	switch b.stage {
 	case builderReview:
 		p.line(area, 0, "Send to "+b.request.Provider.Name+"?", p.Text, p.Canvas, true)
-		p.line(area, 1, "No chat history or preview values", p.Muted, p.Canvas, false)
+		if b.preview.entry.SchemaVersion == 2 {
+			p.line(area, 1, "Includes text, lists and table data", p.Muted, p.Canvas, false)
+			p.line(area, 2, "No live readings or chat history", p.Muted, p.Canvas, false)
+		} else {
+			p.line(area, 1, "No chat history or preview values", p.Muted, p.Canvas, false)
+		}
 		// Review the full text, including any retained form definition.
 		w.designLines(p, rect{0, 0, p.w, p.h - 1}, b.request.Prompt)
 		foot = "Enter Send  PgDn More  Esc Edit"

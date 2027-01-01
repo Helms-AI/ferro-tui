@@ -290,7 +290,11 @@ func (w *workspace) builderKey(k *tcell.EventKey) {
 	}
 }
 
-func (b *modBuilder) localDashboardEdit(text string) (bool, error) {
+var savedSectionStart = regexp.MustCompile(`(?i)^(?:please )?add saved dashboard\b`)
+var savedSectionIntent = regexp.MustCompile(`(?i)^(?:please )?add saved dashboard ([\pL\pN][\pL\pN _-]{0,79}) as a section\.?$`)
+
+func (w *workspace) localDashboardEdit(text string) (bool, error) {
+	b := &w.mods.builder
 	if b.preview.entry.SchemaVersion != mod.DashboardCapabilities().SchemaVersion {
 		return false, nil
 	}
@@ -300,6 +304,20 @@ func (b *modBuilder) localDashboardEdit(text string) (bool, error) {
 		return true, b.history.ArrangeDashboardMetrics(false)
 	case alignMetrics.MatchString(text):
 		return true, b.history.ArrangeDashboardMetrics(true)
+	}
+	if savedSectionStart.MatchString(text) {
+		match := savedSectionIntent.FindStringSubmatch(text)
+		if match == nil {
+			return true, errors.New("Try “Add saved dashboard Pulse as a section”")
+		}
+		source, err := w.verifiedDashboardSource(strings.TrimSpace(match[1]))
+		if err != nil {
+			return true, err
+		}
+		if original := b.original; original != nil && (original.ID == source.ID || original.Path == source.Path) {
+			return true, errors.New("Cannot add a dashboard to itself")
+		}
+		return true, b.history.AddSavedSection(source.Manifest)
 	}
 	if match := sectionIntent.FindStringSubmatch(text); match != nil && !compoundSection.MatchString(match[1]) {
 		return true, b.history.AddDashboardSection(match[1])
@@ -317,7 +335,7 @@ func (w *workspace) localBuilderAction() bool {
 		return false
 	}
 	instruction := b.instruction.text()
-	if matched, err := b.localDashboardEdit(instruction); matched {
+	if matched, err := w.localDashboardEdit(instruction); matched {
 		if err != nil {
 			w.notice = err.Error()
 			return true

@@ -22,6 +22,24 @@ func (d *Draft) AddDashboardSection(title string) error {
 	if i < 0 {
 		return errors.New("Unknown dashboard template")
 	}
+	return d.appendSection(current, templates[i].Title, templates[i].View)
+}
+
+// AddSavedSection validates a saved dashboard, then copies only the title
+// and view. The resulting draft has no link to the source registration.
+func (d *Draft) AddSavedSection(source Manifest) error {
+	current, ok := d.Current()
+	if !ok || current.SchemaVersion != dashboardVersion {
+		return errors.New("Open a dashboard preview first")
+	}
+	if source.SchemaVersion != dashboardVersion || Validate(source) != nil {
+		return errors.New("Choose a valid saved dashboard")
+	}
+	return d.appendSection(current, source.Title, source.View)
+}
+
+func (d *Draft) appendSection(current Manifest, title string, view []Component) error {
+	key := dashboardTitleKey(title)
 	if dashboardTitleKey(current.Title) == key {
 		return errors.New("Cannot add a dashboard to itself")
 	}
@@ -30,7 +48,7 @@ func (d *Draft) AddDashboardSection(title string) error {
 	}) {
 		return errors.New("Section already on dashboard")
 	}
-	section := Component{Kind: dashboardGroup, Label: templates[i].Title, Children: templates[i].View}
+	section := Component{Kind: dashboardGroup, Label: title, Children: view}
 	// Derive the combined command list from validated buttons only.
 	next, err := Dashboard(current.Title, append(current.View, section))
 	if err != nil {
