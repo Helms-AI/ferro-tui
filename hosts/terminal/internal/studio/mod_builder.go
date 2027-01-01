@@ -228,6 +228,11 @@ func (w *workspace) builderKey(k *tcell.EventKey) {
 		if b.focus {
 			e = b.preview.textField()
 		}
+		// A pasted Markdown table needs physical row boundaries. Keep the
+		// ordinary single-line handling for other requests and form fields.
+		if e == &b.instruction && (key == tcell.KeyEnter || key == tcell.KeyCtrlJ) && tablePasteStart.MatchString(strings.TrimSpace(string(e.runes[:min(128, len(e.runes))]))) {
+			r = '\n'
+		}
 		if e != nil && !e.insert(r) {
 			w.notice = pasteTruncated
 		}
@@ -472,6 +477,18 @@ func (w *workspace) localDashboardEdit(text string) (bool, error) {
 
 func (w *workspace) applyDraftEdit(instruction string) bool {
 	b := &w.mods.builder
+	if table, matched, err := parseTablePaste(instruction); matched {
+		if err == nil {
+			err = b.history.AddSearchableTable(table)
+		}
+		if err != nil {
+			w.notice = err.Error()
+			return true
+		}
+		next, _ := b.history.Current()
+		b.recordRevision(next)
+		return true
+	}
 	if w.applyDashboardTask(instruction) || w.applyTabEdit(instruction) {
 		return true
 	}
