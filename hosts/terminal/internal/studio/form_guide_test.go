@@ -66,3 +66,25 @@ func TestFormGuideKeepsSelectionThroughReload(t *testing.T) {
 		t.Fatal("catalog change redirected selection", w.draft.text())
 	}
 }
+
+func TestGuideSelectionCannotFollowReplacement(t *testing.T) {
+	for _, id := range []string{"other", "daily"} {
+		t.Run(id, func(t *testing.T) {
+			w, _ := withMod(t, modWizard{name: "Daily", menu: "Mods"}.manifest(), nil)
+			t.Cleanup(w.mods.stop)
+			w.menuAt("")
+			w.modChat("What can form Mods do?")
+			typeText(w, "Edit Daily")
+			keyboard(w, tcell.KeyEnter)
+			m := modWizard{name: "Daily", menu: "Mods"}.manifest()
+			m.ID = id
+			other, _ := withMod(t, m, nil)
+			t.Cleanup(other.mods.stop)
+			w.mods.entries = other.mods.entries
+			w.submit()
+			if w.menu != "" || w.mods.builder.original != nil || w.notice == "" || w.draft.text() == "" {
+				t.Fatal("replacement opened from stale guide", w.menu, w.notice)
+			}
+		})
+	}
+}

@@ -44,7 +44,7 @@ type modBuilder struct {
 	progress    chan mod.Manifest
 	partial     *draftPreview
 	history     mod.Draft
-	redoAnswers []map[string]string
+	redoAnswers []map[string]redoAnswer
 	preview     draftPreview
 	stage       builderStage
 	instruction editor
