@@ -44,6 +44,7 @@ type modBuilder struct {
 	progress    chan mod.Manifest
 	partial     *draftPreview
 	history     mod.Draft
+	redoAnswers []map[string]string
 	preview     draftPreview
 	stage       builderStage
 	instruction editor
@@ -170,6 +171,7 @@ func (w *workspace) receiveBuilder(reply designReply) {
 }
 
 func (b *modBuilder) recordRevision(next mod.Manifest) {
+	b.redoAnswers = nil
 	b.showRevision(b.instruction.text(), next)
 	b.instruction.set("")
 }
@@ -272,7 +274,15 @@ func (w *workspace) builderKey(k *tcell.EventKey) {
 			action = "Redo"
 		}
 		m, _ := b.history.Current()
+		if key == tcell.KeyCtrlZ {
+			b.redoAnswers = append(b.redoAnswers, b.preview.removedAnswers(m))
+		}
 		b.showRevision(action, m)
+		if last := len(b.redoAnswers) - 1; key == tcell.KeyCtrlY && last >= 0 {
+			b.preview.restoreAnswers(b.redoAnswers[last])
+			b.redoAnswers[last] = nil
+			b.redoAnswers = b.redoAnswers[:last]
+		}
 	case tcell.KeyCtrlS:
 		w.keepBuilder("")
 	default:
