@@ -4,6 +4,8 @@
 
 With an assistant selected, type `/mod build` or try `Build a Mod for release notes with a title and a Ready toggle`. Review the full request before each send. Press Enter to send or Esc to edit. Esc during generation cancels the request and keeps the last valid draft.
 
+The request lists the host’s supported field kinds and limits. Inspect the same contract with `ferro-tui mod form-capabilities`. Generated forms may describe fields and choices. The host supplies the render action and rejects provider-supplied defaults. Compatible defaults from a saved form remain local. A response over 16 KiB needs a smaller design.
+
 Use Tab to move between the conversation and the interactive preview. Narrow terminals show one at a time. Try the fields, then switch back and ask `Add a notes field and include it below the title`. Each valid response replaces the preview. Type `Undo` or `Redo`, or use Ctrl+Z and Ctrl+Y, to navigate revisions locally.
 
 Follow-up requests include the current form definition and your new instruction. Preview values, field defaults, earlier messages and save locations stay local. Anything you type into an instruction is shared when you send it. The preview renders Markdown locally and cannot launch a command.

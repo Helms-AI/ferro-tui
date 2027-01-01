@@ -16,12 +16,8 @@ import (
 )
 
 const designTemplate = 3
-const designPrompt = `Design a declarative form for Ferro TUI. Only use the description below. Do not access files, tools, programs, or the network. Return one JSON object without fences or commentary. Use exactly these properties:
-{"title":"Summary","fields":[{"id":"name","label":"Name","kind":"text"}],"template":"## Hello {name}","button":"Show result"}
-Use 1 to 12 fields. IDs begin with a lowercase letter and use lowercase letters, digits and underscores. Each kind is text, toggle or select. For select add an options array of nonempty strings. Reference field IDs in a Markdown template using {id}. The host only renders the result. Never specify actions, paths, permissions or programs.
 
-Description
-`
+var designPrompt = formDesignInstructions(mod.FormCapabilities())
 
 type designStage uint8
 
@@ -43,11 +39,21 @@ type designReply struct {
 	proposal mod.Manifest
 	err      error
 }
+
+// Only the form description crosses the provider boundary. A saved
+// field's default belongs to the local registration.
+type designField struct {
+	ID      string   `json:"id"`
+	Label   string   `json:"label"`
+	Kind    string   `json:"kind"`
+	Options []string `json:"options,omitempty"`
+}
+
 type formDesign struct {
-	Title    string      `json:"title"`
-	Fields   []mod.Field `json:"fields"`
-	Template string      `json:"template"`
-	Button   string      `json:"button"`
+	Title    string        `json:"title"`
+	Fields   []designField `json:"fields"`
+	Template string        `json:"template"`
+	Button   string        `json:"button"`
 }
 
 func (d *modDesign) stop() {
@@ -74,7 +80,7 @@ func uniqueDesign(d *json.Decoder, depth int) bool {
 		for d.More() {
 			k, err := d.Token()
 			key, ok := k.(string)
-			if err != nil || !ok || key != strings.ToLower(key) || keys[key] || !uniqueDesign(d, depth+1) {
+			if err != nil || !ok || len(key) != utf8.RuneCountInString(key) || key != strings.ToLower(key) || keys[key] || !uniqueDesign(d, depth+1) {
 				return false
 			}
 			keys[key] = true
@@ -103,7 +109,11 @@ func decodeModDesign(source string) (mod.Manifest, error) {
 	if dec.Decode(&f) != nil || dec.Decode(new(json.RawMessage)) != io.EOF || strings.TrimSpace(f.Title) == "" || len(f.Fields) == 0 {
 		return mod.Manifest{}, invalid
 	}
-	m := mod.Manifest{SchemaVersion: 1, ID: "preview", Name: "Preview", Menu: "Mods", Title: f.Title, Fields: f.Fields, Template: f.Template, Commands: []mod.Command{{ID: "show", Label: f.Button, Action: "render"}}}
+	contract := mod.FormCapabilities()
+	m := mod.Manifest{SchemaVersion: contract.SchemaVersion, ID: "preview", Name: "Preview", Menu: "Mods", Title: f.Title, Template: f.Template, Commands: []mod.Command{{ID: "show", Label: f.Button, Action: contract.RenderAction}}}
+	for _, field := range f.Fields {
+		m.Fields = append(m.Fields, mod.Field{ID: field.ID, Label: field.Label, Kind: field.Kind, Options: field.Options})
+	}
 	if err := mod.Validate(m); err != nil {
 		return mod.Manifest{}, err
 	}
@@ -139,13 +149,19 @@ func generateDesign(ctx context.Context, req agent.Request, stream agentStream) 
 	defer os.RemoveAll(dir)
 	req.Dir = dir
 	var out strings.Builder
+	oversized := false
 	err = stream(ctx, req, func(chunk string) {
-		if out.Len() <= 16<<10 {
-			out.WriteString(chunk)
+		if oversized || len(chunk) > (16<<10)-out.Len() {
+			oversized = true
+			return
 		}
+		out.WriteString(chunk)
 	})
 	if err != nil || ctx.Err() != nil {
 		return mod.Manifest{}, errors.New("No design · Check agent and retry")
+	}
+	if oversized {
+		return mod.Manifest{}, errors.New("Form exceeds 16 KiB · Try a smaller design")
 	}
 	return decodeModDesign(out.String())
 }
