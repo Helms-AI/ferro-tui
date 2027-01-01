@@ -325,6 +325,17 @@ var savedSectionIntent = regexp.MustCompile(`(?i)^(?:please )?add saved dashboar
 
 func (w *workspace) localDraftEdit(text string) (bool, error) {
 	b := &w.mods.builder
+	if name, matched, err := requestedDraftName(text); matched {
+		if err != nil {
+			return true, err
+		}
+		// A new title also supplies the initial catalog name for new Mods.
+		// Existing registrations keep their name and ID on save.
+		if b.original == nil && !w.availableModName(name) {
+			return true, errors.New(w.notice)
+		}
+		return true, b.history.Rename(name)
+	}
 	if b.preview.entry.SchemaVersion != 1 {
 		return w.localDashboardEdit(text)
 	}
