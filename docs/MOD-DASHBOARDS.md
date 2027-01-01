@@ -107,6 +107,10 @@ List and table cells are single-line strings up to 160 bytes each.
 
 ### Metrics
 
+Ask “Build a Mod health dashboard” for a local preview. To add one count to a saved dashboard, try “Edit dashboard Pulse: Add paused Mods”. Ask “Which Mods are paused?” to find a specific registration.
+
+- `mods.ready`, `mods.paused` and `mods.disabled` count registrations from the last successful scan. A broken manifest or one or more failed provider bindings count as one paused Mod. Intentionally disabled Mods count only as disabled. A failed scan marks prior counts stale.
+- `agents.running` summarizes active and stopping Chat and side agent requests.
 - `workspace.files` shows the last local Ferro file count, capped at 2,000+.
 - `git.branch` displays the branch observed at the selected repository root. Detached checkouts show **Detached HEAD** without a commit hash. Unrecognized layouts show **Unavailable**.
 - `git.operation` shows a local operation such as **Rebase** or **Cherry-pick**. **No operation** means no supported marker was found. There may still be uncommitted changes. **Unavailable** means Ferro could not determine the operation. Press Ctrl+L to refresh. Only the binding name goes into dashboard design requests.

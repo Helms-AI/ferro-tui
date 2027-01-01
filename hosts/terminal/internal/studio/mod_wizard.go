@@ -54,6 +54,10 @@ func (w *workspace) modChat(text string) bool {
 		w.previewStarterForm(title)
 		return true
 	}
+	if modHealthRequest.MatchString(text) {
+		w.previewNamedDashboard("Mod health")
+		return true
+	}
 	if agentMonitorRequest.MatchString(text) {
 		w.previewNamedDashboard("Agent monitor")
 		return true

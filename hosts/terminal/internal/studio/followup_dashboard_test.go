@@ -28,6 +28,7 @@ func TestDashboardFollowupEditStaysLocal(t *testing.T) {
 				"Restore dashboard Private Pulse", "  Please inspect dashboard Secret.  ", "Preview previous dashboard Quality", "Copy dashboard Pulse as New",
 				"Fix Mod Greeting", "Fix manifest for Mod Greeting", "Recover Mod Greeting", "Recover Mod Greeting then run tests",
 				"Which Mods are paused?", "Show broken Mods", "Show paused Mods", "Which Mods need attention?",
+				"Show Mod health", "Build a Mod health dashboard",
 			} {
 				w.draft.set(request)
 				keyboard(w, tcell.KeyEnter)
