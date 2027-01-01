@@ -6,6 +6,8 @@ Open **F2** and try `Compare @basket.ferro and @shipping.ferro` with filenames f
 
 Type `Ask Codex and Claude Code: Compare the failure modes.` or `Ask agents: Suggest a regression test.` to select all idle agents. Review the recipients and edit the question. Existing context starts unchecked. Review any explicit file references before confirming. Press **Enter** for a preview, then **y** to send the question without conversation history. Cancel to keep the draft.
 
+To compare a saved workflow, open it, fill the form and render the brief. In **F2**, try `Ask agents using workflow Release gate: What is missing?` or name specific recipients. The rendered result starts checked in place of your usual attachment. Uncheck it to ask without context. File mentions inside the result remain plain text. If the form or its output changes, render it again before asking.
+
 ## Compose and follow up
 
 - **Enter** sends. **Ctrl+N** or **Alt+Enter** adds a line. The composer expands while leaving room for the conversation.
