@@ -10,6 +10,7 @@ import (
 const starterTabPrefix = `(?i)^(?:please +)?(?:create|build) +(?:me +)?a +dashboard +(?:named|called) +`
 
 var starterTabStart = regexp.MustCompile(starterTabPrefix + `(?s:.*)\bwith +tabs\b`)
+var savedTabSources = regexp.MustCompile(`(?i)^from +saved +dashboards +`)
 var starterTabTarget = regexp.MustCompile(starterTabPrefix + sectionTitlePattern + ` +with +tabs +(.+)$`)
 
 func (w *workspace) createStarterTabs(text string) bool {
@@ -24,7 +25,8 @@ func (w *workspace) createStarterTabs(text string) bool {
 		return true
 	}
 	title, valid := sectionTitle(match[1])
-	templates, ok := dashboardTitleList(match[2], true, 4)
+	source := savedTabSources.FindString(match[2])
+	templates, ok := dashboardTitleList(match[2][len(source):], true, 4)
 	if !valid || !ok {
 		w.notice = hint
 		return true
@@ -32,7 +34,11 @@ func (w *workspace) createStarterTabs(text string) bool {
 	if !w.canPreviewTemplate() || !w.availableModName(title) {
 		return true
 	}
-	history, err := mod.StarterTabs(mod.StarterTabsRequest{Title: title, Templates: templates})
+	compose := mod.StarterTabs
+	if source != "" {
+		compose = w.savedDashboardTabs
+	}
+	history, err := compose(mod.StarterTabsRequest{Title: title, Templates: templates})
 	if err != nil {
 		w.notice = err.Error()
 		return true
@@ -48,4 +54,21 @@ func (w *workspace) createStarterTabs(text string) bool {
 	w.openTemplatePreview(next)
 	w.draft.set("")
 	return true
+}
+
+// Copy verified views only. The new dashboard is an independent snapshot,
+// without registrations, key bindings or provider settings from the sources.
+func (w *workspace) savedDashboardTabs(req mod.StarterTabsRequest) (mod.Draft, error) {
+	previews := make([]mod.Manifest, len(req.Templates))
+	for i, name := range req.Templates {
+		e, err := w.verifiedDashboardSource(name)
+		if err != nil {
+			return mod.Draft{}, err
+		}
+		previews[i], err = mod.Dashboard(e.Title, e.View)
+		if err != nil {
+			return mod.Draft{}, err
+		}
+	}
+	return mod.ComposeDashboardTabs(mod.DashboardTabsRequest{Title: req.Title, Templates: previews})
 }
