@@ -64,6 +64,7 @@ type modBuilder struct {
 	history       mod.Draft
 	undoAnswers   []map[string]redoAnswer
 	redoAnswers   []map[string]redoAnswer
+	redoTabs      []int
 	preview       draftPreview
 	stage         builderStage
 	instruction   editor
@@ -228,9 +229,25 @@ func (w *workspace) receiveBuilder(reply designReply) {
 	w.notice = ""
 }
 
+func (b *modBuilder) clearRedo() {
+	b.redoAnswers = nil
+	b.redoTabs = nil
+}
+
+// Record only an index for the exact history entry that will be restored.
+// Existing tabs already follow their labels across insertions and reorders.
+func (b *modBuilder) rememberRedo(previous mod.Manifest) {
+	b.redoAnswers = append(b.redoAnswers, b.preview.removedAnswers(previous))
+	selected := -1
+	if i, ok := b.preview.dashboard.tabs["/0"]; ok && i >= len(rootTabs(previous)) && i < len(rootTabs(b.preview.entry.Manifest)) {
+		selected = i
+	}
+	b.redoTabs = append(b.redoTabs, selected)
+}
+
 func (b *modBuilder) recordRevision(next mod.Manifest) {
 	b.comparison = noComparison
-	b.redoAnswers = nil
+	b.clearRedo()
 	b.rememberUndo(next)
 	b.showRevision(b.instruction.text(), next)
 	b.instruction.set("")
@@ -366,7 +383,7 @@ func (w *workspace) builderKey(k *tcell.EventKey) {
 		}
 		m, _ := b.history.Current()
 		if key == tcell.KeyCtrlZ {
-			b.redoAnswers = append(b.redoAnswers, b.preview.removedAnswers(m))
+			b.rememberRedo(m)
 		}
 		if key == tcell.KeyCtrlY {
 			b.rememberUndo(m)
@@ -382,6 +399,13 @@ func (w *workspace) builderKey(k *tcell.EventKey) {
 		stack := &b.undoAnswers
 		if key == tcell.KeyCtrlY {
 			stack = &b.redoAnswers
+			if last := len(b.redoTabs) - 1; last >= 0 {
+				index := b.redoTabs[last]
+				b.redoTabs = b.redoTabs[:last]
+				if index >= 0 && index < len(rootTabs(m)) {
+					b.preview.selectRootTab(index)
+				}
+			}
 		}
 		if last := len(*stack) - 1; last >= 0 {
 			b.preview.restoreAnswers((*stack)[last])

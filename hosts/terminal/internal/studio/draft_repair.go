@@ -97,7 +97,7 @@ func (w *workspace) applyDraftRepair(d *draftRepair, r linkRepair, ref libraryRe
 	if w.repairingSaveReview() && b.original == nil {
 		// Save review did not submit the instruction currently being typed.
 		b.comparison = noComparison
-		b.redoAnswers = nil
+		b.clearRedo()
 		b.showRevision("Repair broken links", after)
 	} else {
 		b.recordRevision(after)
