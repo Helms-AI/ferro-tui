@@ -33,6 +33,8 @@ Press **Tab** to edit the draft and type `Add task Review API`. Use **Ctrl+S** t
 
 Open a dashboard draft, then type `Add task Review API`. Follow with `Start task Review API`, `Complete task Review API` or `Reopen task Review API`. Quote titles that include conjunctions, for example `Add task "Review API and CI"`. A dashboard can have one **Tasks** table with up to 32 distinct task names. Ferro creates the table on the first tab if needed.
 
+Long task names wrap within their column. Very narrow tables stack the fields in each row. Scroll to read additional rows.
+
 These are local status edits. Starting a task does not start a command or delegate work. Use Ctrl+Z and Ctrl+Y to review changes, then Ctrl+S to save. Task names and statuses become part of the manifest and its exports. Keep sensitive information out of task names.
 
 ## Add a metric without an agent
