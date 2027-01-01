@@ -100,6 +100,9 @@ func (w *workspace) openQuestionEditor(selected map[string]bool, source *questio
 }
 
 func (w *workspace) currentQuestionSource(f comparisonForm) bool {
+	if f.draftReview != nil {
+		return w.currentDraftReview(f.draftReview)
+	}
 	if f.linkedReview != nil && !w.currentWorkflowLink(*f.linkedReview) {
 		w.notice = "Dashboard changed · Review the link again"
 		return false

@@ -199,6 +199,15 @@ func (w *workspace) key(k *tcell.EventKey) {
 		}
 		return
 	}
+	if w.menu == "Ask agents" && w.parallel.form.draftReview != nil {
+		if key == tcell.KeyEscape || key == tcell.KeyCtrlC {
+			w.parallel.form = comparisonForm{}
+			w.menuAt(builderMenu)
+		} else {
+			w.questionKey(k)
+		}
+		return
+	}
 	if e := w.activeComposer(); e != nil && e.draftKey(k) {
 		return
 	}

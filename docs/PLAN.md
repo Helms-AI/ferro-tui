@@ -47,6 +47,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | Extend a saved board from a reply table | Reply picker and verified board revision | Add one named searchable table, undo the insertion and review the exact change before saving. |
 | Readable dashboard tabs | Terminal cell widths and shortcuts | Redistribute space between titles before collapsing to one active name with arrow navigation. |
 | Faster repeated template previews | Immutable embedded catalog | Decode once per process and test isolated edits under concurrent access. Local template files continue to reload. |
+| Review an unsaved workflow | Independent draft, current answers and comparison approval | Inspect a one-off brief, compare approved replies and return to editing without registration or changing the layout. |
 | Pick a workflow for selected tasks | Task marks, saved workflow search and verified snapshots | Search handoff designs without losing the task filter. Return with Esc or inspect a local preview. |
 | Choose a handoff design in Chat | Verified saved workflow and board scope | Substitute a local render-only workflow without copying its defaults, registration or live answers. |
 | Review a task handoff | Bundled schema 1 workflow and scoped task snapshot | Ask agents for missing checks or stop conditions after inspecting a rendered handoff. Keep registration and sharing separate. |
