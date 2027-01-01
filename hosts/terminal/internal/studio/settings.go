@@ -40,6 +40,7 @@ var modes = []string{"Review", "Read only", "Auto edit"}
 var efforts = []string{"Default", "Low", "Medium", "High"}
 
 type preferences struct {
+	ProviderModels                    bool                   `json:"provider_models,omitempty"`
 	ChatStyle                         string                 `json:"chat_style,omitempty"`
 	CompactSettings                   bool                   `json:"compact_settings,omitempty"`
 	CompactDiagnostics                bool                   `json:"compact_diagnostics,omitempty"`

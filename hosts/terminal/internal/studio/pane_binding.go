@@ -46,6 +46,10 @@ func (w *workspace) binding(n *node) paneBinding {
 	}
 	return w.prefs.Panes[n.Pane]
 }
+func (w *workspace) canAskAgents() bool {
+	return !w.binding(w.active()).active() && !w.prefs.Panes["agent"].active()
+}
+
 func (b paneBinding) active() bool { return b.Disabled || b.Dashboard != "" }
 func (b paneBinding) description() string {
 	if b.Disabled {
@@ -116,7 +120,11 @@ func (w *workspace) drawBound(p painter, r rect, n *node, focus bool) {
 		n.dashboardFor(e).draw(w, p, r, e, focus, false)
 		return
 	}
-	n.local().dashboard = nil
+	// Drop stale hit targets but remember a previously painted dashboard.
+	// A replacement must require selection even after an unavailable frame.
+	if state := n.local().dashboard; state != nil {
+		*state = dashboardPane{reselect: true}
+	}
 	c, _ := contribution(n.Pane)
 	reason := " unavailable"
 	if w.binding(n).Disabled {

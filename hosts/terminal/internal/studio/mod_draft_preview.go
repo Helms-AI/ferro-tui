@@ -17,7 +17,7 @@ type draftPreview struct {
 
 func (v *draftPreview) update(m mod.Manifest) {
 	if m.SchemaVersion == 2 && mod.Validate(m) == nil {
-		*v = draftPreview{entry: mod.Entry{Manifest: m}}
+		*v = draftPreview{entry: mod.Entry{Manifest: m}, dashboard: v.revisedDashboard(m)}
 		return
 	}
 	if mod.Validate(m) != nil || slices.ContainsFunc(m.Commands, func(c mod.Command) bool { return c.Action != "render" }) {
@@ -35,7 +35,9 @@ func (v *draftPreview) update(m mod.Manifest) {
 
 func (v *draftPreview) key(k *tcell.EventKey) {
 	if v.entry.SchemaVersion == 2 {
-		v.dashboard.key(k)
+		if len(v.dashboard.cells) != 0 {
+			v.dashboard.key(k)
+		}
 		return
 	}
 	if v.form == nil {

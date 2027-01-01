@@ -17,7 +17,7 @@ var keepIntent = regexp.MustCompile(`(?i)^(?:save|keep)(?: (?:this|it|this mod))
 
 var buildIntent = regexp.MustCompile(`(?i)^(?:/mod build|(?:please )?(?:build|design) (?:a |a new |an |new )?(?:mod|plugin))(?:[ .:]|$)`)
 
-var dashboardEntryIntent = regexp.MustCompile(`(?i)^(?:please )?(?:build|design) (?:me )?(?:a |a new |new )?(?:(?:project )?dashboard|project[ -]+pulse (?:panel|dashboard))\b`)
+var dashboardEntryIntent = regexp.MustCompile(`(?i)^(?:please )?(?:build|design) (?:me )?(?:a |a new |new )?(?:(?:project )?dashboard|project[ -]+pulse (?:panel|dashboard|beside chat))\b`)
 var builderDestination = regexp.MustCompile(`(?i)[.!?] +put it under ([^.,!?\n]{1,64}?)(?:[.!?]|$)$`)
 
 type builderStage uint8
@@ -38,7 +38,7 @@ type modBuilder struct {
 	preview     draftPreview
 	stage       builderStage
 	instruction editor
-	turns       []string
+	turns       []designTurn
 	focus       bool
 	request     agent.Request
 	cancel      context.CancelFunc
@@ -146,8 +146,8 @@ func (w *workspace) receiveBuilder(reply designReply) {
 		w.notice = err.Error()
 		return
 	}
+	b.turns = append(b.turns, designTurn{b.instruction.text(), designSummary(b.preview.entry.Manifest, reply.proposal)})
 	b.preview.update(reply.proposal)
-	b.turns = append(b.turns, b.instruction.text())
 	if len(b.turns) > 20 {
 		b.turns = b.turns[1:]
 	}

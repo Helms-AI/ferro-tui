@@ -49,10 +49,12 @@ func (w *workspace) drawBuilder(p painter) {
 				rows = append(rows, line{hint, p.Muted, false})
 			} else {
 				for _, s := range b.turns {
-					for _, part := range wrap("You  "+s, left-5) {
+					for _, part := range wrap("You  "+s.request, left-5) {
 						rows = append(rows, line{part, p.Text, false})
 					}
-					rows = append(rows, line{"Preview updated", p.Good, false})
+					for _, part := range wrap(s.result, left-5) {
+						rows = append(rows, line{part, p.Good, false})
+					}
 				}
 			}
 			p.lines(rect{0, 2, left, p.h - 6}, rows, 0, true)

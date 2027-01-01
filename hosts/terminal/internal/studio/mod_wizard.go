@@ -35,7 +35,7 @@ func (w *workspace) modChat(text string) bool {
 		w.reviseNamed(strings.TrimSpace(text[len("/mod edit"):]))
 		return true
 	}
-	if w.startBuilder(text) {
+	if w.savedEdit(text) || w.startBuilder(text) {
 		return true
 	}
 	if hit := createIntent.FindString(text); hit != "" {
