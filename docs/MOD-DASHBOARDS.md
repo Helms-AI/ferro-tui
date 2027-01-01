@@ -347,3 +347,5 @@ The branch is read at startup and on refresh. Press Ctrl+L in the workspace afte
 ### Find and update a task
 
 Type **Show tasks on Project board** in Chat. Substitute your saved dashboard name. Filter by title or status, press Enter and choose a change. Back to tasks keeps the filter. Review the preview and use Ctrl+S to review saving. If the board changed, reopen the list. No provider is needed.
+
+When a supported agent is available and Comparison is enabled, select **Ask agents** from the task actions. Enter your own question, choose recipients and press Enter to review. The optional task context contains its title and status. A title containing an @ sign stays plain text. Only your question can request file attachments. Changing the saved board invalidates a pending request that includes the task.

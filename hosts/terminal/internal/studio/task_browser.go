@@ -89,6 +89,14 @@ func (w *workspace) chooseTask(s taskSelection) {
 	if s.row.Status != "To do" {
 		add("Reopen task", mod.TaskReopen)
 	}
+	if _, err := w.questionTargets(nil); err == nil && w.canAskAgents() {
+		index := len(rows)
+		rows = append(rows, option{"Ask agents", "Review", func() {
+			if current(index) {
+				w.askAboutSelection(s)
+			}
+		}})
+	}
 	rows = append(rows, option{"Back to tasks", "", func() {
 		if !current(len(rows) - 1) {
 			return
