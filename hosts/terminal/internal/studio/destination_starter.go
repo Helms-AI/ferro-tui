@@ -14,7 +14,7 @@ func (w *workspace) startDestinationDashboard(text string) bool {
 		return false
 	}
 	instruction := "Add a link to " + request[len(prefix):]
-	edit, err := w.resolveStatusLink(instruction)
+	edit, err := w.resolveLocalLink(instruction)
 	if err != nil {
 		w.notice = err.Error()
 		return true
@@ -22,7 +22,10 @@ func (w *workspace) startDestinationDashboard(text string) bool {
 	value, _, matched, err := requestedDestinationEdit(edit)
 	if !matched || err != nil {
 		if edit != instruction {
-			w.notice = "Try “Build a dashboard with a link to my Status form”"
+			w.notice = "Build the shortcut first, then choose a tab while editing"
+			if statusLinkStart.MatchString(instruction) {
+				w.notice = "Try “Build a dashboard with a link to my Status form”"
+			}
 			return true
 		}
 		return false

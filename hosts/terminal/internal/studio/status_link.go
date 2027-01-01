@@ -8,13 +8,13 @@ import (
 
 var statusLinkStart = regexp.MustCompile(`(?i)^(?:please )?(add|remove) (?:(?:a|the) )?link to (?:my|the|the current) status (?:pane )?form\b`)
 
-// Resolve a role once, before the ordinary destination and tab parsers.
-// Only the stable workflow ID enters the draft, never live Status values.
-func (w *workspace) resolveStatusLink(instruction string) (string, error) {
+// Resolve a role or saved name once, before the ordinary destination and tab parsers.
+// Only a stable ID enters the draft, never live form values.
+func (w *workspace) resolveLocalLink(instruction string) (string, error) {
 	text := strings.TrimSuffix(strings.TrimSpace(instruction), ".")
 	match := statusLinkStart.FindStringSubmatch(text)
 	if match == nil {
-		return instruction, nil
+		return w.resolveSavedLink(instruction)
 	}
 	tail := text[len(match[0]):]
 	suffix := tabComponentTarget.FindStringIndex(tail)
