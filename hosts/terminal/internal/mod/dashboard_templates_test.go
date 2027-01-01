@@ -9,8 +9,8 @@ import (
 
 func TestDashboardTemplates(t *testing.T) {
 	templates, err := DashboardTemplates()
-	if err != nil || len(templates) != 9 {
-		t.Fatalf("wanted nine ready dashboards, got %d and %v", len(templates), err)
+	if err != nil || len(templates) != 10 {
+		t.Fatalf("wanted ten ready dashboards, got %d and %v", len(templates), err)
 	}
 	expected := []struct {
 		title             string
@@ -25,6 +25,7 @@ func TestDashboardTemplates(t *testing.T) {
 		{"Test monitor", []string{"run.test"}, []string{"test"}},
 		{"Project board", []string{"git.branch", "agents.activity", "run.test", "run.check", "run.build"}, []string{"test"}},
 		{"Project explorer", []string{"workspace.files", "git.branch", "git.operation"}, []string{"render"}},
+		{"Workspace launcher", nil, []string{"render"}},
 	}
 	monitor := []Component{
 		{Kind: "metric", Binding: "agents.running"},
@@ -81,6 +82,31 @@ func TestDashboardTemplates(t *testing.T) {
 		if !slices.Equal(bindings, want.bindings) || !slices.Equal(actions, want.actions) {
 			t.Errorf("%s has bindings %v and actions %v", template.Title, bindings, actions)
 		}
+	}
+}
+
+func TestWorkspaceLauncherTemplate(t *testing.T) {
+	templates, err := DashboardTemplates()
+	if err != nil || len(templates) < 10 || templates[9].Title != "Workspace launcher" {
+		t.Fatal("missing Workspace launcher", err)
+	}
+	launcher := templates[9]
+	want := []Component{
+		{Kind: "navigate", Value: "layouts.saved"},
+		{Kind: "navigate", Value: "themes.preview"},
+		{Kind: "navigate", Value: "dashboards.saved"},
+		{Kind: "navigate", Value: "workflows.saved"},
+		{Kind: "navigate", Value: "project.files"},
+		{Kind: "navigate", Value: "agents.status"},
+	}
+	if !reflect.DeepEqual(launcher.View, want) || len(launcher.Commands) != 1 || launcher.Commands[0].Action != "render" {
+		t.Fatal("expected six ordered links and only the render command")
+	}
+	launcher.View[0].Value = "modified"
+	launcher.Commands[0].Action = "exec"
+	next, err := DashboardTemplates()
+	if err != nil || len(next) < 10 || !reflect.DeepEqual(next[9].View, want) || len(next[9].Commands) != 1 || next[9].Commands[0].Action != "render" {
+		t.Fatal("editing one launcher changed a later preview", err)
 	}
 }
 

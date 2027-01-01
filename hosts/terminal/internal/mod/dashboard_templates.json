@@ -150,6 +150,17 @@
         {"kind": "metric", "binding": "git.operation"},
         {"kind": "navigate", "value": "runs.menu"}
       ]
+    },
+    {
+      "title": "Workspace launcher",
+      "view": [
+        {"kind": "navigate", "value": "layouts.saved"},
+        {"kind": "navigate", "value": "themes.preview"},
+        {"kind": "navigate", "value": "dashboards.saved"},
+        {"kind": "navigate", "value": "workflows.saved"},
+        {"kind": "navigate", "value": "project.files"},
+        {"kind": "navigate", "value": "agents.status"}
+      ]
     }
   ]
 }

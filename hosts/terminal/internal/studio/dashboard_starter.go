@@ -1,5 +1,9 @@
 package studio
 
+import "regexp"
+
+var workspaceLauncherRequest = regexp.MustCompile(`(?i)^ *(?:please +)?(?:build|create|make) +(?:me +)?(?:a|my) +workspace +(?:launcher|dashboard)(?: +beside +chat)?[.!?]? *$`)
+
 // Local submission and the follow-up editor use the same starter routes.
 var dashboardStarters = [...]struct {
 	title   string
@@ -11,6 +15,7 @@ var dashboardStarters = [...]struct {
 	{"Test monitor", isTestMonitorRequest},
 	{"Project board", isProjectBoardRequest},
 	{"Project explorer", isProjectExplorerRequest},
+	{"Workspace launcher", workspaceLauncherRequest.MatchString},
 }
 
 func requestedDashboardStarter(text string) string {
