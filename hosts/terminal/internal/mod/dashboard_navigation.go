@@ -20,24 +20,33 @@ const (
 	DestinationProjectTasks    DestinationID = "tasks.local"
 	DestinationSearchTables    DestinationID = "tables.local"
 	DestinationProjectFiles    DestinationID = "project.files"
+	DestinationOpenTasks       DestinationID = "tasks.open"
+	DestinationActiveTasks     DestinationID = "tasks.active"
+	DestinationPendingTasks    DestinationID = "tasks.pending"
+	DestinationCompletedTasks  DestinationID = "tasks.completed"
 )
 
 type dashboardDestination struct {
 	ID    DestinationID
 	Label string
+	scope TaskScope
 }
 
 var dashboardDestinations = [...]dashboardDestination{
-	{DestinationPausedMods, "Paused Mods"},
-	{DestinationSavedDashboards, "Saved dashboards"},
-	{DestinationAgents, "Agents"},
-	{DestinationSavedWorkflows, "Saved workflows"},
-	{DestinationRuns, "Runs"},
-	{DestinationAgentStatus, "Agent activity"},
-	{DestinationAskAgents, "Ask agents"},
-	{DestinationProjectTasks, "Project tasks"},
-	{DestinationSearchTables, "Search tables"},
-	{DestinationProjectFiles, "Project files"},
+	{ID: DestinationPausedMods, Label: "Paused Mods"},
+	{ID: DestinationSavedDashboards, Label: "Saved dashboards"},
+	{ID: DestinationAgents, Label: "Agents"},
+	{ID: DestinationSavedWorkflows, Label: "Saved workflows"},
+	{ID: DestinationRuns, Label: "Runs"},
+	{ID: DestinationAgentStatus, Label: "Agent activity"},
+	{ID: DestinationAskAgents, Label: "Ask agents"},
+	{ID: DestinationProjectTasks, Label: "Project tasks"},
+	{ID: DestinationSearchTables, Label: "Search tables"},
+	{ID: DestinationProjectFiles, Label: "Project files"},
+	{ID: DestinationOpenTasks, Label: string(TasksOpen), scope: TasksOpen},
+	{ID: DestinationActiveTasks, Label: string(TasksActive), scope: TasksActive},
+	{ID: DestinationPendingTasks, Label: string(TasksPending), scope: TasksPending},
+	{ID: DestinationCompletedTasks, Label: string(TasksCompleted), scope: TasksCompleted},
 }
 
 // DestinationLabel looks up the host label of a supported navigation link.
@@ -104,4 +113,37 @@ func DashboardDestinations(manifests ...Manifest) []string {
 	}
 	slices.Sort(links)
 	return append(destinations, slices.Compact(links)...)
+}
+
+// TaskDestination resolves links to the current dashboard's task list.
+// An empty scope with a true result selects all tasks.
+func TaskDestination(id DestinationID) (TaskScope, bool) {
+	for _, dest := range dashboardDestinations {
+		if dest.ID == id {
+			return dest.scope, dest.scope != "" || id == DestinationProjectTasks
+		}
+	}
+	return "", false
+}
+
+// Group related IDs in diagnostics to keep all destinations within 192 bytes.
+func destinationHints() []string {
+	var prefixes []string
+	groups := make(map[string][]string)
+	for _, dest := range dashboardDestinations {
+		prefix, name, _ := strings.Cut(string(dest.ID), ".")
+		if _, ok := groups[prefix]; !ok {
+			prefixes = append(prefixes, prefix)
+		}
+		groups[prefix] = append(groups[prefix], name)
+	}
+	for i, prefix := range prefixes {
+		names := groups[prefix]
+		label := names[0]
+		if len(names) > 1 {
+			label = "{" + strings.Join(names, ",") + "}"
+		}
+		prefixes[i] = prefix + "." + label
+	}
+	return prefixes
 }
