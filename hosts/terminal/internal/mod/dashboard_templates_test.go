@@ -9,8 +9,8 @@ import (
 
 func TestDashboardTemplates(t *testing.T) {
 	templates, err := DashboardTemplates()
-	if err != nil || len(templates) != 7 {
-		t.Fatalf("wanted seven ready dashboards, got %d and %v", len(templates), err)
+	if err != nil || len(templates) != 8 {
+		t.Fatalf("wanted eight ready dashboards, got %d and %v", len(templates), err)
 	}
 	expected := []struct {
 		title             string
@@ -23,6 +23,7 @@ func TestDashboardTemplates(t *testing.T) {
 		{"Agent monitor", []string{"agents.running", "agents.activity"}, []string{"render"}},
 		{"Mod health", []string{"mods.ready", "mods.paused", "mods.disabled"}, []string{"render"}},
 		{"Test monitor", []string{"run.test"}, []string{"test"}},
+		{"Project board", []string{"git.branch", "agents.activity", "run.test", "run.check", "run.build"}, []string{"test"}},
 	}
 	monitor := []Component{
 		{Kind: "metric", Binding: "agents.running"},
@@ -79,6 +80,47 @@ func TestDashboardTemplates(t *testing.T) {
 		if !slices.Equal(bindings, want.bindings) || !slices.Equal(actions, want.actions) {
 			t.Errorf("%s has bindings %v and actions %v", template.Title, bindings, actions)
 		}
+	}
+}
+
+func TestProjectBoardTemplate(t *testing.T) {
+	templates, err := DashboardTemplates()
+	if err != nil || len(templates) < 8 {
+		t.Fatal("missing Project board", err)
+	}
+	board := templates[7]
+	want := []Component{{Kind: "tabs", Children: []Component{
+		{Kind: "group", Label: "Work", Shortcut: "w", Children: []Component{
+			{Kind: "metric", Binding: "git.branch"},
+			{Kind: "navigate", Value: "workflows.saved"},
+		}},
+		{Kind: "group", Label: "Agents", Shortcut: "a", Children: []Component{
+			{Kind: "metric", Binding: "agents.activity"},
+			{Kind: "navigate", Value: "agents.status"},
+			{Kind: "navigate", Value: "agents.ask"},
+		}},
+		{Kind: "group", Label: "Checks", Shortcut: "c", Children: []Component{
+			{Kind: "metric", Binding: "run.test"},
+			{Kind: "metric", Binding: "run.check"},
+			{Kind: "metric", Binding: "run.build"},
+			{Kind: "navigate", Value: "runs.menu"},
+			{Kind: "button", Action: "test"},
+		}},
+	}}}
+	if !reflect.DeepEqual(board.View, want) {
+		t.Fatal("unexpected Project board tabs or content")
+	}
+	var d Draft
+	if err := d.Push(board); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.EditDashboardTask(TaskAdd, "Review changes"); err != nil {
+		t.Fatal(err)
+	}
+	work := &want[0].Children[0]
+	work.Children = append(work.Children, Component{Kind: "table", Label: "Tasks", Columns: []string{"Task", "Status"}, Rows: [][]string{{"Review changes", "To do"}}})
+	if got, _ := d.Current(); !reflect.DeepEqual(got.View, want) || !reflect.DeepEqual(got.Commands, board.Commands) {
+		t.Fatal("first task must only append a table in Work")
 	}
 }
 
