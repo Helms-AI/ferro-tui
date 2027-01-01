@@ -36,24 +36,28 @@ func (w *workspace) buildChecklistBoard(text string) bool {
 		w.notice = "Finish a Chat exchange with a checklist first"
 		return true
 	}
-	tasks, err := checklistTasks(w.history[n-1].body)
+	if w.previewChecklist(title, w.history[n-1].body, existing) {
+		w.draft.set("")
+	}
+	return true
+}
+
+func (w *workspace) previewChecklist(title, body string, existing bool) bool {
+	tasks, err := checklistTasks(body)
 	if err != nil {
 		w.notice = err.Error()
-		return true
+		return false
 	}
 	if existing {
 		w.previewChecklistAppend(title, tasks)
-		return true
+		return false
 	}
 	m, err := mod.ProjectBoardWithTasks(title, tasks)
 	if err != nil {
 		w.notice = err.Error()
-		return true
+		return false
 	}
-	if w.previewDashboardTemplate(m) {
-		w.draft.set("")
-	}
-	return true
+	return w.previewDashboardTemplate(m)
 }
 
 func (w *workspace) previewChecklistAppend(name string, tasks []mod.TaskSnapshot) {
