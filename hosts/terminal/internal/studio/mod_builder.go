@@ -53,6 +53,7 @@ type modBuilder struct {
 	stage       builderStage
 	instruction editor
 	turns       []designTurn
+	tail        builderTail
 	focus       bool
 	request     agent.Request
 	cancel      context.CancelFunc
