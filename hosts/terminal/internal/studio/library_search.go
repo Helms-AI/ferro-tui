@@ -14,6 +14,7 @@ type librarySearch struct {
 	keys    []string
 	query   string
 	matches []option
+	indices []int
 }
 
 // Callers treat these options as read-only, including the row chosen by mouse.
@@ -50,6 +51,7 @@ func (w *workspace) libraryResults() []option {
 		return search.matches
 	}
 	search.query = query
+	search.indices = search.indices[:0]
 	if query == "" {
 		search.matches = search.rows
 		return search.rows
@@ -65,6 +67,9 @@ func (w *workspace) libraryResults() []option {
 	for i, key := range search.keys {
 		if strings.Contains(key, needle) {
 			matches = append(matches, search.rows[i])
+			if w.markingLibrary() {
+				search.indices = append(search.indices, i)
+			}
 		}
 	}
 	search.matches = matches

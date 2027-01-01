@@ -29,11 +29,35 @@ func (w *workspace) dashboardStarterFrom(ref libraryRef, title string) (mod.Mani
 	if ref.path == "" {
 		for _, m := range w.mods.templates {
 			if m.Title == ref.name {
+				if title == "" {
+					title = m.Title
+				}
 				return mod.Dashboard(title, m.View)
 			}
 		}
 	} else if e, err := w.verifiedDashboardSource(ref.id); err == nil && ref.matches(e) {
+		if title == "" {
+			title = e.Title
+		}
 		return mod.Dashboard(title, e.View)
 	}
 	return mod.Manifest{}, errors.New("Dashboard changed · reopen the picker")
+}
+
+func (w *workspace) previewMarkedTabs(title string, marks []libraryRef) {
+	previews := make([]mod.Manifest, len(marks))
+	for i, ref := range marks {
+		m, err := w.dashboardStarterFrom(ref, "")
+		if err != nil {
+			w.notice = err.Error()
+			return
+		}
+		previews[i] = m
+	}
+	history, err := mod.ComposeDashboardTabs(mod.DashboardTabsRequest{Title: title, Templates: previews})
+	if err != nil {
+		w.notice = err.Error()
+		return
+	}
+	w.openComposedTabs(history, "Combine marked dashboards as tabs")
 }

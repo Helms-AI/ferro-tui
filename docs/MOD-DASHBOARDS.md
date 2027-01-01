@@ -47,6 +47,8 @@ Press **Esc** to return to the same row and search, then **Enter** to preview. T
 
 Ask **Create a dashboard called My desk from a template**. Type part of a title or ID to search the built-in designs and your eligible saved dashboards together. Each saved row shows its ID. Press **Enter** to preview a copy under the new name, then **Ctrl+S** to review. Press **Esc** in the picker to keep your original request.
 
+Press **Tab** to mark a design. Clear the search with **Ctrl+U** and mark another. Press **Enter** to combine two to four compatible designs as tabs in mark order. Try the built-in Git dashboard and a saved dashboard called Desk. A single mark previews just that design, even after filtering. Press **Tab** again on a marked row to remove it. Dependency repair still uses a single template.
+
 The copy keeps the view, including any links, and derives its commands from the buttons. The original keeps its registration, menu placement, shortcut and permissions. If the selected source or your message changes while the picker is open, reopen it to use the new version.
 
 ## Build a workspace launcher

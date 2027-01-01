@@ -43,6 +43,11 @@ func (w *workspace) createStarterTabs(text string) bool {
 		w.notice = err.Error()
 		return true
 	}
+	w.openComposedTabs(history, raw)
+	return true
+}
+
+func (w *workspace) openComposedTabs(history mod.Draft, raw string) {
 	// Move a separate cursor to the base for the builder's change summary.
 	previous := history
 	previous.Undo()
@@ -53,7 +58,6 @@ func (w *workspace) createStarterTabs(text string) bool {
 	next.showPackTabs()
 	w.openTemplatePreview(next)
 	w.draft.set("")
-	return true
 }
 
 // Copy verified views only. The new dashboard is an independent snapshot,

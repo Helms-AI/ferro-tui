@@ -318,7 +318,7 @@ func (w *workspace) drawMenu(p painter) {
 			}
 			p.line(r, 1, hint, p.Muted, p.Canvas, false)
 		}
-		if w.choosingLauncher() && len(w.mods.launcher.marked) > 0 {
+		if w.markingLibrary() && len(w.mods.launcher.marked) > 0 {
 			p.line(r, 1, fmt.Sprintf("%d marked · In mark order", len(w.mods.launcher.marked)), p.Muted, p.Canvas, false)
 		}
 		p.entry(rect{r.x, r.y + 2, r.w, 1}, label, w.query, "", true)
@@ -580,6 +580,9 @@ func (w *workspace) footer(width int) string {
 		}
 		if w.menu == projectBoardsMenu {
 			return "Enter Open tasks  Esc Back"
+		}
+		if w.menu == dashboardStarterMenu && w.markingLibrary() {
+			return "Tab Mark tabs  Enter Preview  Esc Back"
 		}
 		if w.menu == dashboardStarterMenu || w.menu == starterMenu || w.menu == boardChoiceMenu || w.menu == replacementMenu {
 			return "Enter Preview  Esc Back"

@@ -14,7 +14,12 @@ func (w *workspace) choosingLauncher() bool {
 	return w.menu == packSelectionMenu || w.menu == launcherMenu || w.menu == dashboardLauncherMenu
 }
 
+func (w *workspace) markingLibrary() bool {
+	return w.choosingLauncher() || w.menu == dashboardStarterMenu && w.mods.launcher.tabs
+}
+
 type modLauncher struct {
+	tabs    bool
 	request string
 	marked  []libraryRef
 }
@@ -37,29 +42,32 @@ func (w *workspace) toggleLauncher() {
 	if w.choice < 0 || w.choice >= len(rows) {
 		return
 	}
-	id := rows[w.choice].detail
-	l := &w.mods.launcher
-	for i, ref := range w.mods.library {
-		if ref.id != id {
-			continue
-		}
-		label := ref.name
-		if j := slices.Index(l.marked, ref); j >= 0 {
-			l.marked = slices.Delete(l.marked, j, j+1)
-		} else {
-			if len(l.marked) >= mod.DashboardCapabilities().MaxComponents {
-				w.notice = "Selection full · unmark an item first"
-				return
-			}
-			l.marked = append(l.marked, ref)
-			label = "✓ " + label
-		}
-		// Keep the search keys independent of selection marks.
-		search := &w.mods.librarySearch
-		search.rows[i].label = label
-		rows[w.choice].label = label
-		return
+	search := &w.mods.librarySearch
+	i := w.choice
+	if search.query != "" {
+		i = search.indices[i]
 	}
+	ref := w.mods.library[i]
+	l := &w.mods.launcher
+	limit := mod.DashboardCapabilities().MaxComponents
+	if l.tabs {
+		limit = 4
+	}
+	label := ref.name
+	if j := slices.Index(l.marked, ref); j >= 0 {
+		l.marked = slices.Delete(l.marked, j, j+1)
+	} else {
+		if len(l.marked) >= limit {
+			w.notice = "Selection full · unmark an item first"
+			return
+		}
+		l.marked = append(l.marked, ref)
+		label = "✓ " + label
+	}
+	// Keep the search keys independent of selection marks.
+	search.rows[i].label = label
+	rows[w.choice].label = label
+	w.notice = ""
 }
 
 func (w *workspace) previewLauncher(ref libraryRef) {
