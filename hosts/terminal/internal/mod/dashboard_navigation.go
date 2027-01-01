@@ -21,6 +21,7 @@ const (
 	DestinationSearchTables    DestinationID = "tables.local"
 	DestinationProjectFiles    DestinationID = "project.files"
 	DestinationThemes          DestinationID = "themes.preview"
+	DestinationSavedLayouts    DestinationID = "layouts.saved"
 	DestinationOpenTasks       DestinationID = "tasks.open"
 	DestinationActiveTasks     DestinationID = "tasks.active"
 	DestinationPendingTasks    DestinationID = "tasks.pending"
@@ -45,6 +46,7 @@ var dashboardDestinations = [...]dashboardDestination{
 	{ID: DestinationSearchTables, Label: "Search tables"},
 	{ID: DestinationProjectFiles, Label: "Project files"},
 	{ID: DestinationThemes, Label: "Preview theme"},
+	{ID: DestinationSavedLayouts, Label: "Saved layouts"},
 	{ID: DestinationOpenTasks, Label: string(TasksOpen), scope: TasksOpen},
 	{ID: DestinationActiveTasks, Label: string(TasksActive), scope: TasksActive},
 	{ID: DestinationPendingTasks, Label: string(TasksPending), scope: TasksPending},

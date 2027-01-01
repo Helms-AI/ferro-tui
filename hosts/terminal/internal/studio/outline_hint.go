@@ -75,6 +75,7 @@ var outlineDestinations = map[mod.DestinationID]string{
 	mod.DestinationSearchTables:    "Search this dashboard’s tables",
 	mod.DestinationProjectFiles:    "Browse files in this project",
 	mod.DestinationThemes:          "Compare host colors before applying",
+	mod.DestinationSavedLayouts:    "Preview or switch workspace layouts",
 }
 
 var outlineMetrics = map[mod.MetricID]string{

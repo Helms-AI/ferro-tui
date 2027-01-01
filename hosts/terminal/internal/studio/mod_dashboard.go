@@ -80,6 +80,8 @@ func (w *workspace) dashboardAction(e *mod.Entry, action string) {
 			return
 		}
 		switch destination {
+		case mod.DestinationSavedLayouts:
+			w.menuAt(savedLayoutsMenu)
 		case mod.DestinationThemes:
 			w.previewTheme("", "")
 		case mod.DestinationProjectFiles:
