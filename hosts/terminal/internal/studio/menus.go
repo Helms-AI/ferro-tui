@@ -123,6 +123,8 @@ func (w *workspace) options() []option {
 		rows = w.dashboardOptions()
 	case dashboardTemplatesMenu:
 		return w.templateOptions()
+	case savedLayoutsMenu:
+		rows = w.layoutChoices()
 	case formGuide:
 		rows = slices.Clone(w.mods.formChoices)
 	case dashboardGuide:
@@ -292,7 +294,7 @@ func (w *workspace) options() []option {
 	return rows
 }
 func (w *workspace) filterMenu() bool {
-	return w.menu == templatePackMenu || (w.menu == dashboardLibrary && len(w.mods.library) > 0) || w.menu == formGuide || w.menu == dashboardGuide || w.menu == "Commands" || w.menu == "Open file" || w.menu == "Open beside" || w.menu == promptMenu
+	return w.menu == templatePackMenu || (w.menu == dashboardLibrary && len(w.mods.library) > 0) || w.menu == savedLayoutsMenu || w.menu == formGuide || w.menu == dashboardGuide || w.menu == "Commands" || w.menu == "Open file" || w.menu == "Open beside" || w.menu == promptMenu
 }
 func (w *workspace) agentName() string {
 	if name := w.provider().Name; name != "" {
@@ -457,6 +459,9 @@ func (w *workspace) submit() {
 		return
 	}
 	text := strings.TrimSpace(w.draft.text())
+	if w.openLayoutRequest(text) {
+		return
+	}
 	if name, matched := parseLayoutSave(text); matched {
 		if name == "" {
 			w.notice = "Try “Save this workspace as Engineering”"
@@ -493,8 +498,6 @@ func (w *workspace) submit() {
 	original := w.draft
 	w.draft.set("")
 	switch name {
-	case "load":
-		w.open(arg)
 	case "new":
 		w.newChat()
 	case "help":
