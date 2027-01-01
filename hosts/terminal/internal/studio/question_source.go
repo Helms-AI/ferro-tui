@@ -3,9 +3,13 @@ package studio
 import (
 	"errors"
 	"strings"
+
+	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/agent"
 )
 
 type questionSnapshot struct {
+	component                           int
+	provider                            agent.Provider
 	id, path, digest, label, body, task string
 	openTasks                           bool
 }

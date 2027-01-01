@@ -61,7 +61,7 @@ func (w *workspace) openQuestionEditor(selected map[string]bool, source *questio
 		f := &w.parallel.form
 		f.selected = selected
 		f.include = f.source != nil
-		if w.active().Pane == "chat" {
+		if w.active().Pane == "chat" && (source == nil || source.component == 0) {
 			f.original = w.draft.text()
 		}
 		f.roster = slices.Clone(w.agents)
@@ -72,6 +72,9 @@ func (w *workspace) openQuestionEditor(selected map[string]bool, source *questio
 func (w *workspace) currentQuestionSource(f comparisonForm) bool {
 	if f.source == nil || !f.include {
 		return true
+	}
+	if f.source.component != 0 {
+		return w.currentComponent(*f.source)
 	}
 	current, err := w.captureQuestionSource(f.source.id, f.source.task, f.source.openTasks)
 	if err != nil || current != *f.source {

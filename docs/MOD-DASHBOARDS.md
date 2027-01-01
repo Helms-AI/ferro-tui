@@ -253,7 +253,9 @@ Press ↑ or ↓ to select a component. Home and End jump to the first or last i
 
 When **/ Remove…** appears, press **/** to stage a removal in the dashboard editor. The preview opens to the selected item’s tab, including nested tabs. Edit the request or press Enter to preview it. Ctrl+Z undoes the preview, and Ctrl+S opens a save review. The shortcut appears for a unique button, metric, shared metric source or link with a sibling.
 
-The outline is local and read-only. Opening it never runs actions or sends the dashboard to an agent. It leaves out table data, text values, and current readings. If the Mod reloads while you read, reopen the outline to inspect the new version.
+Browsing the outline stays local. It omits table data, text values and readings. If the dashboard changes, reopen its outline.
+
+When **a Ask** appears, press **a** to prepare a question about the selected component. Ferro includes a public description of its purpose and any button approval requirement. Custom labels, linked Mod IDs, observations and dashboard content stay local. Edit the question and recipients, then press Enter to review before sending.
 
 ## Add a metric by its display name
 
