@@ -89,7 +89,7 @@ func TestCheckManifestDashboard(t *testing.T) {
 	m.View[0].Children[0].Children[0].Binding = "private\x1b[2J"
 	write()
 	issue := checkManifestFailure(t, path)
-	if !strings.Contains(issue, "view[0].children[0].children[0].binding") || !strings.Contains(issue, "run.test") {
+	if !strings.Contains(issue, "view[0][0][0].binding") || !strings.Contains(issue, "run.test") {
 		t.Fatal("missing host guidance", issue)
 	}
 }

@@ -77,6 +77,7 @@
       "title": "Agent monitor",
       "view": [
         {"kind": "metric", "binding": "agents.running"},
+        {"kind": "metric", "binding": "agents.activity"},
         {"kind": "text", "value": "Chat and side agents in this workspace."}
       ]
     },

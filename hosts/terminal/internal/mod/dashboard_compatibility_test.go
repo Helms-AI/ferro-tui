@@ -29,7 +29,7 @@ func TestDashboardCompatibility(t *testing.T) {
 			view := []mod.Component{ready, {Kind: "tabs", Children: []mod.Component{group}}}
 			expected := "view[1].children[0].children[2]." + tt.field + " · unknown dashboard " + tt.reason + " · choose " + strings.Join(tt.choices, ", ")
 			if tt.field == "binding" {
-				expected = "view[1].children[0].children[2].binding unknown metric " + strings.Join(tt.choices, ",")
+				expected = "view[1][0][2].binding unknown metric " + strings.Join(tt.choices, " ")
 			}
 			m, previewErr := mod.Dashboard("Private", view)
 			if m.View != nil || m.Commands != nil {
@@ -89,7 +89,7 @@ func TestDashboardCompatibilityDeepMetricChoices(t *testing.T) {
 	_, err := mod.Dashboard("Preview", []mod.Component{bad})
 	prefix := "view[0]" + strings.Repeat("[10]", c.MaxDepth-1) + ".binding"
 	var problem *mod.DashboardCompatibilityError
-	if !errors.As(err, &problem) || len(problem.Error()) > 192 || problem.Error() != prefix+" unknown metric "+strings.Join(c.Bindings, ",") {
+	if !errors.As(err, &problem) || len(problem.Error()) > 192 || problem.Error() != prefix+" choose "+strings.Join(c.Bindings, " ") {
 		t.Fatalf("expected bounded guidance with complete path and metrics: %v", err)
 	}
 }
@@ -97,9 +97,9 @@ func TestDashboardCompatibilityDeepMetricChoices(t *testing.T) {
 func TestDashboardCompatibilityShallowMetricChoices(t *testing.T) {
 	bad := mod.Component{Kind: "metric", Binding: "private"}
 	_, err := mod.Dashboard("Preview", []mod.Component{{Kind: "group", Children: []mod.Component{bad}}})
-	want := "view[0].children[0].binding · unknown metric · " + strings.Join(mod.DashboardCapabilities().Bindings, ", ")
+	want := "view[0].children[0].binding unknown metric " + strings.Join(mod.DashboardCapabilities().Bindings, " ")
 	var problem *mod.DashboardCompatibilityError
 	if !errors.As(err, &problem) || len(problem.Error()) > 192 || problem.Error() != want {
-		t.Fatalf("expected full child path and spaced choices: %v", err)
+		t.Fatalf("expected full child path and complete choices: %v", err)
 	}
 }
