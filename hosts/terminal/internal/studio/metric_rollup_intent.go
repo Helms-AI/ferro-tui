@@ -27,14 +27,14 @@ func parseMetricRollup(text string) (names []string, matched bool, err error) {
 	}
 	plural := prefix[1] != ""
 	limit := mod.DashboardCapabilities().MaxMetricReferences
-	names, ok := dashboardTitleList(raw[len(prefix[0]):], plural, limit)
+	names, ok := templateTitleList(raw[len(prefix[0]):], plural, limit)
 	if !ok {
 		return nil, true, errMetricRollup
 	}
 	return names, true, nil
 }
 
-func dashboardTitleList(rest string, plural bool, limit int) (names []string, ok bool) {
+func templateTitleList(rest string, plural bool, limit int) (names []string, ok bool) {
 	afterAnd := false
 	for {
 		part := rollupItem.FindStringSubmatch(rest)

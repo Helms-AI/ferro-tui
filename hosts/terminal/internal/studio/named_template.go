@@ -9,7 +9,8 @@ import (
 
 const namedTemplatePrefix = `(?i)^(?:please +)?(?:create|build) +(?:me +)?a +(dashboard|workflow|form) +(?:named|called) +`
 
-var namedTemplateStart = regexp.MustCompile(namedTemplatePrefix + `(?s:.*?) +using +template\b`)
+var namedTemplateStart = regexp.MustCompile(namedTemplatePrefix + `(?s:.*?) +using +templates?\b`)
+var workflowCompositionTarget = regexp.MustCompile(namedTemplatePrefix + sectionTitlePattern + ` +using +templates +(.+)$`)
 var namedTemplateTarget = regexp.MustCompile(namedTemplatePrefix + sectionTitlePattern + ` +using +template +` + sectionTitlePattern + `\.?$`)
 
 func starterSchema(dashboard bool) int {
@@ -23,6 +24,17 @@ func (w *workspace) namedTemplate(text string) bool {
 	text = strings.TrimSpace(text)
 	if !namedTemplateStart.MatchString(text) {
 		return false
+	}
+	if match := workflowCompositionTarget.FindStringSubmatch(strings.TrimSuffix(text, ".")); match != nil && clean(text) == text && !strings.EqualFold(match[1], "dashboard") {
+		title, valid := sectionTitle(match[2])
+		if !valid {
+			w.notice = "Choose a workflow name"
+			return true
+		}
+		if w.canPreviewTemplate() && w.availableModName(title) {
+			w.composeWorkflowStarters(title, match[3], text)
+		}
+		return true
 	}
 	match := namedTemplateTarget.FindStringSubmatch(text)
 	const hint = "Try “Create a workflow called Brief using template mission-planning”"

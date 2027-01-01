@@ -64,5 +64,5 @@ func (w *workspace) previewMarkedTabs(title string, marks []libraryRef) {
 		}
 		return
 	}
-	w.openComposedTabs(history, "Combine marked dashboards as tabs")
+	w.openComposedPreview(history, "Combine marked dashboards as tabs")
 }
