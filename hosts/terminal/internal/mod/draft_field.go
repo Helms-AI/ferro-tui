@@ -41,27 +41,35 @@ func (d *Draft) AddChoiceField(name string, options []string) error {
 	return d.addField(Field{Label: name, Kind: fieldSelect, Options: options})
 }
 
-// Keep existing field IDs intact so values survive a revision.
 func (d *Draft) addField(field Field) error {
+	m, placeholder, err := d.formWithField(field)
+	if err != nil {
+		return err
+	}
+	m.Template += "\n\n**" + field.Label + "**   " + placeholder
+	return d.Push(m)
+}
+
+// Keep existing field IDs intact so values survive a revision.
+func (d *Draft) formWithField(field Field) (Manifest, string, error) {
 	name := field.Label
 	m, ok := d.Current()
 	if !ok || m.SchemaVersion != formVersion {
-		return errors.New("Open a form preview first")
+		return Manifest{}, "", errors.New("Open a form preview first")
 	}
 	if !label(name) || !draftFieldLabel.MatchString(name) {
-		return errors.New("Start with a letter · use letters, digits, spaces, hyphens or underscores")
+		return Manifest{}, "", errors.New("Start with a letter · use letters, digits, spaces, hyphens or underscores")
 	}
 	id := fieldSeparators.ReplaceAllString(strings.ToLower(name), "_")
 	if !validID.MatchString(id) {
-		return errors.New("Shorten the label · field IDs allow 48 characters")
+		return Manifest{}, "", errors.New("Shorten the label · field IDs allow 48 characters")
 	}
 	for _, f := range m.Fields {
 		if f.ID == id || strings.EqualFold(strings.TrimSpace(f.Label), name) {
-			return errors.New("Field label or ID already in use")
+			return Manifest{}, "", errors.New("Field label or ID already in use")
 		}
 	}
 	field.ID = id
 	m.Fields = append(m.Fields, field)
-	m.Template += "\n\n**" + name + "**   {" + id + "}"
-	return d.Push(m)
+	return m, "{" + id + "}", nil
 }

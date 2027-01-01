@@ -73,6 +73,8 @@ The preview adds **Target** and **Notes** fields. Check the prompt for private d
 
 In the builder, press Tab from the preview to **Ask** and type **Name this workflow Release gate**. You can also say **Rename this form to Release gate** or **Rename this dashboard to Quality metrics**. The local title edit supports undo and redo. For new Mods the title becomes the suggested registration name. Editing an existing Mod changes its title only, keeping its registered name and ID. Ctrl+S still opens review.
 
+To reuse a prompt with different inputs, try **Replace "feature/orders" with a field called Branch**. Quote the exact text as it appears once in the template. The preview substitutes a new, empty text field in place. Type an example value to test the result. Undo restores the original text. Check the entire save review for other private details.
+
 To return later, ask **Open workflow Reusable workflow** or **Open my saved form Release gate**. If names overlap, use the exact Mod ID. Ferro checks the source, then opens or focuses the pane without running it. Existing answers remain in place.
 
 ## Prepare a pull request review
