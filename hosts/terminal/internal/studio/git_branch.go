@@ -16,38 +16,42 @@ const branchUnavailable = "Unavailable"
 
 var gitObjectID = regexp.MustCompile(`^(?:[a-fA-F0-9]{40}|[a-fA-F0-9]{64})$`)
 
-// localBranch reads metadata only at the selected root. It never searches
-// ancestor projects, resolves a ref, or runs a repository command.
 func localBranch(root string) string {
+	return localGitState(root).branch
+}
+
+// Read HEAD and operation markers from the same verified checkout. Never
+// search parent projects, resolve a ref or invoke a repository command.
+func localGitState(root string) gitState {
+	unknown := gitState{branch: branchUnavailable, operation: branchUnavailable}
 	if root == "" {
-		return branchUnavailable
+		return unknown
 	}
 	root, err := filepath.Abs(root)
 	if err != nil {
-		return branchUnavailable
+		return unknown
 	}
 	project, err := unix.Open(root, gitDirectoryFlags, 0)
 	if err != nil {
-		return branchUnavailable
+		return unknown
 	}
 	defer unix.Close(project)
 	admin, err := unix.Openat(project, ".git", gitDirectoryFlags, 0)
 	if err != nil {
 		admin = linkedGitDirectory(root, gitLine(project, ".git"))
 		if admin < 0 {
-			return branchUnavailable
+			return unknown
 		}
 	}
 	defer unix.Close(admin)
 	head := gitLine(admin, "HEAD")
-	if gitObjectID.MatchString(head) {
-		return "Detached HEAD"
-	}
 	name, ok := strings.CutPrefix(head, "ref: refs/heads/")
-	if !ok || !validBranchName(name) {
-		return branchUnavailable
+	if gitObjectID.MatchString(head) {
+		name = "Detached HEAD"
+	} else if !ok || !validBranchName(name) {
+		return unknown
 	}
-	return name
+	return gitState{branch: name, operation: gitOperation(admin)}
 }
 
 func validBranchName(name string) bool {

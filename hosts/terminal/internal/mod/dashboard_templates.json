@@ -59,6 +59,7 @@
     "title": "Git dashboard",
     "view": [
       {"kind": "metric", "binding": "git.branch"},
+      {"kind": "metric", "binding": "git.operation"},
       {
         "kind": "group",
         "value": "horizontal",

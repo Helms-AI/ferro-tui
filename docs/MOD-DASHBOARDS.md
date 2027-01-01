@@ -17,7 +17,7 @@ Ask **Show me dashboard templates** or enter `/mod templates`. If a Mod already 
 | Project Pulse | Latest build and test results plus a test button |
 | Tool Readiness | Available tools and the project’s Ferro file count |
 | Quality Checks | Check, test and build results with corresponding buttons |
-| Git dashboard | Current branch and last check and test results |
+| Git dashboard | Current branch, Git operation and last check and test results |
 
 Press **Tab** and type **Keep it under Quality**. Press **Enter** to review the destination and manifest, then confirm to register the Mod. You can also press **Ctrl+S** to review a save directly. This works offline. With an agent, try **Group the results into tabs** before saving and review the design request. Changes to saved copies leave the bundled originals intact.
 
@@ -107,6 +107,7 @@ List and table cells are single-line strings up to 160 bytes each.
 
 - `workspace.files` shows the last local Ferro file count, capped at 2,000+.
 - `git.branch` displays the branch observed at the selected repository root. Detached checkouts show **Detached HEAD** without a commit hash. Unrecognized layouts show **Unavailable**.
+- `git.operation` shows a local operation such as **Rebase** or **Cherry-pick**. **No operation** means no supported marker was found. There may still be uncommitted changes. **Unavailable** means Ferro could not determine the operation. Press Ctrl+L to refresh. Only the binding name goes into dashboard design requests.
 - `tools.ready` counts distinct available programs among the built-in tools.
 - `run.check`, `run.test` and `run.build` show the last recorded outcome for each action.
 
@@ -252,6 +253,6 @@ These requests stay local. Esc leaves the original message available for editing
 
 ## Build a Git dashboard beside Chat
 
-Ask “Build me a Git dashboard beside Chat”. The local preview shows the branch and last check and test outcomes. Press Ctrl+S to review, then confirm to open the saved dashboard alongside Chat. This works offline.
+Ask “Build me a Git dashboard beside Chat”. The local preview shows the branch, current Git operation and last check and test outcomes. Press Ctrl+S to review, then confirm to open the saved dashboard alongside Chat. This works offline.
 
 The branch is read at startup and on refresh. Press Ctrl+L in the workspace after switching branches. Open the repository or linked worktree root directly. Ferro reads bounded Git metadata without running Git or searching parent directories. The template and design request contain the binding ID, with the observed branch name kept local.
