@@ -14,6 +14,9 @@ import (
 
 const builderMenu = "Build Mod"
 
+var stackMetrics = regexp.MustCompile(`(?i)^(?:please )?stack (?:the )?metrics(?: vertically)?\.?$`)
+var alignMetrics = regexp.MustCompile(`(?i)^(?:please )?(?:put|arrange) (?:the )?metrics side by side\.?$`)
+
 var sectionIntent = regexp.MustCompile(`(?i)^(?:please )?add ([\pL\pN][\pL\pN _-]{0,79}) as a section\.?$`)
 var compoundSection = regexp.MustCompile(`(?i)\b(and|then|or|after|before|with|also)\b`)
 
@@ -291,7 +294,14 @@ func (b *modBuilder) localDashboardEdit(text string) (bool, error) {
 	if b.preview.entry.SchemaVersion != mod.DashboardCapabilities().SchemaVersion {
 		return false, nil
 	}
-	if match := sectionIntent.FindStringSubmatch(strings.TrimSpace(text)); match != nil && !compoundSection.MatchString(match[1]) {
+	text = strings.TrimSpace(text)
+	switch {
+	case stackMetrics.MatchString(text):
+		return true, b.history.ArrangeDashboardMetrics(false)
+	case alignMetrics.MatchString(text):
+		return true, b.history.ArrangeDashboardMetrics(true)
+	}
+	if match := sectionIntent.FindStringSubmatch(text); match != nil && !compoundSection.MatchString(match[1]) {
 		return true, b.history.AddDashboardSection(match[1])
 	}
 	if binding, ok := requestedDashboardMetric(text); ok {
