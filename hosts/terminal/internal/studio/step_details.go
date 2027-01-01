@@ -1,0 +1,71 @@
+package studio
+
+import (
+	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
+)
+
+const stepDetailMenu = "Workflow step details"
+
+type workflowStepInspection struct {
+	ref     libraryRef
+	fields  []string
+	problem string
+}
+
+func (w *workspace) inspectWorkflowStep() {
+	rows := w.libraryResults()
+	i := w.choice
+	if i < 0 || i >= len(rows) {
+		return
+	}
+	search := &w.mods.librarySearch
+	if search.query != "" {
+		i = search.indices[i]
+	}
+	ref := w.mods.library[i]
+	source, err := w.starterFrom(ref, "")
+	if err != nil {
+		w.notice = err.Error()
+		return
+	}
+	current, ok := w.mods.builder.history.Current()
+	if !ok {
+		return
+	}
+	var trial mod.Draft
+	if err := trial.Push(current); err != nil {
+		w.notice = err.Error()
+		return
+	}
+	info := &workflowStepInspection{ref: ref, fields: formReviewDetails(source)[len(source.Commands):]}
+	if err := trial.AppendWorkflowStep(source); err != nil {
+		info.problem = err.Error()
+	}
+	// Keep the frozen picker, including its selection and validation callback.
+	w.mods.stepDetail = info
+	w.menu, w.scroll, w.notice = stepDetailMenu, 0, ""
+}
+
+func (w *workspace) drawWorkflowStep(p painter, r rect) {
+	info := w.mods.stepDetail
+	if info == nil {
+		return
+	}
+	p.line(r, 0, stepDetailMenu, p.Text, p.Canvas, true)
+	var rows []line
+	add := func(text, color string, bold bool) {
+		for _, part := range wrap(text, r.w-4) {
+			rows = append(rows, line{part, color, bold})
+		}
+	}
+	add(info.ref.name, p.Text, true)
+	if info.problem != "" {
+		add("Cannot add · "+info.problem, p.Warning, false)
+	} else {
+		add("Ready · Adds fields and instructions", p.Muted, false)
+	}
+	for _, f := range info.fields {
+		add(f, p.Text, false)
+	}
+	w.scroll = p.lines(rect{r.x, r.y + 1, r.w, r.h - 1}, rows, w.scroll, false)
+}

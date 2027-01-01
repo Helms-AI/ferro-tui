@@ -53,6 +53,7 @@ func (w *workspace) menuAt(name string) {
 	w.mods.workflow = nil
 	w.mods.pack = nil
 	w.mods.templateDetail = nil
+	w.mods.stepDetail = nil
 	w.layoutMap = layoutMapSelection{}
 	w.mods.plans = nil
 	w.mods.contextActions = nil
