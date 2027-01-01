@@ -41,7 +41,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | --- | --- | --- |
 | [Dashboard discovery](MOD-DASHBOARDS.md) | Versioned dashboard contract | Search examples offline and edit one in Chat before provider review |
 | Contextual revisions | Saved Mod identity and visible pane bindings | Resolve a single target or request clarification without sharing project data |
-| Compatibility guidance | Capability discovery and manifest validation | Explain unsupported features and keep the last working version available |
+| [Compatibility guidance](MOD-DASHBOARDS.md#fix-an-unsupported-component) | Capability discovery and manifest validation | Explain unsupported features and keep the last working version available |
 
 ## Next milestones
 
