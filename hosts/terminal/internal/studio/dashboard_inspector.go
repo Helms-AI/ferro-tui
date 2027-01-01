@@ -3,16 +3,20 @@ package studio
 import (
 	"strings"
 
+	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/agent"
 	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
 )
 
 const dashboardInspector = "Dashboard outline"
 
 type dashboardInspection struct {
-	back, digest string
-	parts        []mod.DashboardItem
-	selected     int
-	page         int
+	back     string
+	source   libraryRef
+	provider agent.Provider
+	removals []string
+	parts    []mod.DashboardItem
+	selected int
+	page     int
 }
 
 func (w *workspace) inspectDashboard(e mod.Entry) {
@@ -22,14 +26,17 @@ func (w *workspace) inspectDashboard(e mod.Entry) {
 		return
 	}
 	w.mods.path = e.Path
-	w.mods.inspection = dashboardInspection{back: w.menu, digest: e.Digest, parts: parts}
+	w.mods.inspection = dashboardInspection{
+		back: w.menu, source: libraryRef{e.Name, e.ID, e.Path, e.Digest}, provider: w.provider(),
+		parts: parts, removals: outlineRemovals(parts),
+	}
 	w.menuAt(dashboardInspector)
 }
 
 func (w *workspace) drawDashboardInspector(p painter, r rect) {
 	e := w.selectedMod()
 	info := w.mods.inspection
-	if e == nil || e.Digest != info.digest || !canRevise(*e) || !e.Supports(w.provider().ID) {
+	if !info.source.matches(e) || info.provider != w.provider() || !canRevise(*e) || !e.Supports(w.provider().ID) {
 		p.line(r, 0, "Dashboard changed · reopen", p.Warning, p.Canvas, true)
 		return
 	}

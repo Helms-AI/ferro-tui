@@ -331,7 +331,9 @@ func (w *workspace) modActivityKey(k *tcell.EventKey) {
 			w.dismissMenuTo(w.mods.inspection.back)
 			return
 		case tcell.KeyRune:
-			return
+			if k.Rune() == '/' {
+				w.stageOutlineRemoval()
+			}
 		}
 		return
 	}
