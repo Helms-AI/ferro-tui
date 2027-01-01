@@ -24,15 +24,21 @@ func (d *dashboardSpec) compatibility(depth int, field, issue string, choices []
 		path.WriteByte(']')
 	}
 	prefix := path.String() + "." + field
+	const limit = 192
 	message := prefix + " · " + issue
 	if len(choices) != 0 {
 		// Keep every choice and the exact path, even for deeply nested metrics.
 		options := strings.Join(choices, ", ")
-		if len(message)+len(" · choose ")+len(options) > 192 {
+		if len(message)+len(" · choose ")+len(options) > limit {
 			short := strings.Replace(issue, "unknown dashboard ", "unknown ", 1)
 			message = prefix + " · " + short + " · " + options
-			if len(message) > 192 {
-				message = prefix + " " + short + " " + strings.Join(choices, ",")
+			if len(message) > limit {
+				suffix := " " + short + " " + strings.Join(choices, ",")
+				if len(prefix)+len(suffix) > limit {
+					// Children are the only nested arrays of components.
+					prefix = strings.ReplaceAll(prefix, ".children", "")
+				}
+				message = prefix + suffix
 			}
 		} else {
 			message += " · choose " + options

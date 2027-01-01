@@ -76,5 +76,14 @@
       {"kind": "metric", "binding": "agents.running"},
       {"kind": "text", "value": "Chat and side agents in this workspace."}
     ]
+  },
+  {
+    "title": "Mod health",
+    "view": [
+      {"kind": "metric", "binding": "mods.ready"},
+      {"kind": "metric", "binding": "mods.paused"},
+      {"kind": "metric", "binding": "mods.disabled"},
+      {"kind": "text", "tone": "muted", "value": "Ask “Which Mods are paused?” in Chat."}
+    ]
   }
 ]

@@ -16,6 +16,9 @@ func TestMetricCatalog(t *testing.T) {
 		{"git.branch", "Branch", "Git branch"},
 		{"agents.running", "Agent requests", "Running agents"},
 		{"git.operation", "Operation", "Git operation"},
+		{"mods.ready", "Ready Mods", "Ready Mods"},
+		{"mods.paused", "Paused Mods", "Paused Mods"},
+		{"mods.disabled", "Disabled Mods", "Disabled Mods"},
 	}
 	bindings := mod.DashboardCapabilities().Bindings
 	if len(bindings) != len(wanted) {

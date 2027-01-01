@@ -9,8 +9,8 @@ import (
 
 func TestDashboardTemplates(t *testing.T) {
 	templates, err := DashboardTemplates()
-	if err != nil || len(templates) != 5 {
-		t.Fatalf("wanted five ready dashboards, got %d and %v", len(templates), err)
+	if err != nil || len(templates) != 6 {
+		t.Fatalf("wanted six ready dashboards, got %d and %v", len(templates), err)
 	}
 	expected := []struct {
 		title             string
@@ -21,6 +21,7 @@ func TestDashboardTemplates(t *testing.T) {
 		{"Quality Checks", []string{"run.check", "run.test", "run.build"}, []string{"check", "test", "build"}},
 		{"Git dashboard", []string{"git.branch", "git.operation", "run.check", "run.test"}, []string{"render"}},
 		{"Agent monitor", []string{"agents.running"}, []string{"render"}},
+		{"Mod health", []string{"mods.ready", "mods.paused", "mods.disabled"}, []string{"render"}},
 	}
 	monitor := []Component{
 		{Kind: "metric", Binding: "agents.running"},
@@ -28,6 +29,15 @@ func TestDashboardTemplates(t *testing.T) {
 	}
 	if !reflect.DeepEqual(templates[4].View, monitor) {
 		t.Fatal("expected only the live request metric and workspace scope")
+	}
+	health := []Component{
+		{Kind: "metric", Binding: "mods.ready"},
+		{Kind: "metric", Binding: "mods.paused"},
+		{Kind: "metric", Binding: "mods.disabled"},
+		{Kind: "text", Tone: "muted", Value: "Ask “Which Mods are paused?” in Chat."},
+	}
+	if !reflect.DeepEqual(templates[5].View, health) {
+		t.Fatal("expected three Mod counters and a quiet Chat hint")
 	}
 	var draft Draft
 	for i, template := range templates {
