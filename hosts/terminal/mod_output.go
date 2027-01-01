@@ -15,11 +15,12 @@ func writeModCapabilities(out io.Writer, jsonMode bool) error {
 		return json.NewEncoder(out).Encode(c)
 	}
 	_, err := fmt.Fprintf(out, `Dashboard schema %d
-Components  %s
-Bindings    %s
-Actions     %s
-Limits      Up to %d components · maximum depth %d
-`, c.SchemaVersion, strings.Join(c.Components, ", "), strings.Join(c.Bindings, ", "), strings.Join(c.Actions, ", "), c.MaxComponents, c.MaxDepth)
+Components    %s
+Bindings      %s
+Actions       %s
+Destinations  %s
+Limits        Up to %d components · maximum depth %d
+`, c.SchemaVersion, strings.Join(c.Components, ", "), strings.Join(c.Bindings, ", "), strings.Join(c.Actions, ", "), strings.Join(c.Destinations, ", "), c.MaxComponents, c.MaxDepth)
 	return err
 }
 
@@ -67,5 +68,18 @@ func writeModCheck(out io.Writer, check mod.ManifestCheck, jsonMode bool) error 
 		return err
 	}
 	_, err := fmt.Fprintf(out, "Static check passed · Mod schema %d\nFields    %d\nCommands  %d\n", check.SchemaVersion, check.FieldCount, check.CommandCount)
+	return err
+}
+
+func writePackCapabilities(out io.Writer, jsonMode bool) error {
+	c := mod.DashboardPackCapabilities()
+	if jsonMode {
+		return json.NewEncoder(out).Encode(c)
+	}
+	legacy := "No"
+	if c.LegacyArrayImport {
+		legacy = "Yes"
+	}
+	_, err := fmt.Fprintf(out, "Template pack v%d\nDashboard schema %d\nMaximum size  %d bytes\nAccept arrays  %s\nDefault export  %s\n", c.PackVersion, c.DashboardSchema, c.MaxBytes, legacy, c.DefaultExport)
 	return err
 }

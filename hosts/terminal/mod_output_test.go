@@ -20,7 +20,7 @@ func TestModOutputCapabilities(t *testing.T) {
 	}
 	for _, part := range []string{
 		fmt.Sprintf("Dashboard schema %d", c.SchemaVersion),
-		strings.Join(c.Components, ", "), strings.Join(c.Bindings, ", "), strings.Join(c.Actions, ", "),
+		strings.Join(c.Components, ", "), strings.Join(c.Bindings, ", "), strings.Join(c.Actions, ", "), strings.Join(c.Destinations, ", "),
 		fmt.Sprintf("%d components", c.MaxComponents), fmt.Sprintf("depth %d", c.MaxDepth),
 	} {
 		if !strings.Contains(out.String(), part) {

@@ -58,3 +58,23 @@ func TestModDirectoryStillLaunches(t *testing.T) {
 		t.Fatal("directory name reserved", err)
 	}
 }
+
+func TestPackCapabilitiesMentionedInUsage(t *testing.T) {
+	app, out := testCLI(t)
+	if err := app.run([]string{"--help"}); err != nil || !strings.Contains(out.String(), "mod pack-capabilities [--json]") {
+		t.Error("missing pack help", err)
+	}
+	if err := app.modCommand(nil); err == nil || !strings.Contains(err.Error(), "mod pack-capabilities") {
+		t.Fatal("missing pack command in usage")
+	}
+}
+
+func TestModDiscoveryDescriptions(t *testing.T) {
+	for command, description := range map[string]string{"pane-capabilities": "List panes and supported Mod schemas", "pack-capabilities": "List dashboard pack formats and limits"} {
+		_, rest, ok := strings.Cut(help, "mod "+command+" [--json]\n")
+		line, _, _ := strings.Cut(rest, "\n")
+		if !ok || strings.TrimSpace(line) != description {
+			t.Errorf("wrong description for %s: %s", command, line)
+		}
+	}
+}

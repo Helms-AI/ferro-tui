@@ -35,6 +35,8 @@ const help = `Ferro TUI
                               List render-only form fields and limits
   ferro-tui mod pane-capabilities [--json]
                               List panes and supported Mod schemas
+  ferro-tui mod pack-capabilities [--json]
+                              List dashboard pack formats and limits
   ferro-tui mod check FILE [--json]
                               Validate a local manifest without installing it
   ferro-tui addon list        List private tools
