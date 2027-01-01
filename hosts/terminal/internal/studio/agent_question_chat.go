@@ -8,6 +8,7 @@ import (
 )
 
 type comparisonQuestion struct {
+	workflowReview          bool
 	names                   []string
 	source, title, question string
 	scope                   mod.TaskScope
@@ -15,6 +16,9 @@ type comparisonQuestion struct {
 
 // Both Chat and the follow-up editor must keep the same requests local.
 func parseComparisonQuestion(text string) (q comparisonQuestion, matched bool, err error) {
+	if q, matched, err := parseWorkflowReview(text); matched {
+		return q, true, err
+	}
 	if q, matched, err := parseMission(text); matched {
 		return q, true, err
 	}
@@ -61,6 +65,13 @@ func (w *workspace) stageAgentQuestion(text string) bool {
 		if err != nil {
 			w.notice = err.Error()
 			return true
+		}
+		if intent.workflowReview {
+			if source.reviewQuestion == "" {
+				w.notice = "Set a review question in the workflow editor first"
+				return true
+			}
+			intent.question = source.reviewQuestion
 		}
 		snapshot = &source
 	}
