@@ -58,6 +58,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Portable template files](MOD-DASHBOARDS.md#open-a-local-template-file) | Bounded local reads and schema 2 validation | Preview a reusable library without installation |
 | Interactive local fields | Form contract, draft history and preview controls | Add a toggle or choice and keep selections through redo |
 | Form design requests | Shared validator contract and restricted field descriptions | Show supported limits before sending and keep defaults under local control |
+| Unnamed layout edits | Layout checkpoints and shortcut navigation | Confirm before discarding edits, including after restore, and clear the warning on successful save |
 | Chat docking | Local instruction recognition and existing keyboard move preview | Choose a destination, confirm or cancel without sending the request |
 | Saved layout navigation | Local layout names, picker and switch review | Search by name and confirm before dropping an unnamed layout or unfinished Status answers |
 | Workspace layout saves | Local request recognition and transactional preferences | Review a named layout from Chat, preserving the draft on failure or cancellation |

@@ -360,6 +360,7 @@ func (w *workspace) saveNamedLayout(name, request string) {
 			return
 		}
 		w.name, w.prefs = name, next
+		w.layoutEdited = false
 		if request != "" && w.draft.text() == request {
 			w.draft.set("")
 		}

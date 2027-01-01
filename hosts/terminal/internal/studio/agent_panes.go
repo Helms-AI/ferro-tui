@@ -182,6 +182,7 @@ func (w *workspace) compareProviders(providers []agent.Provider) {
 		}
 		layout = node{Split: axis, Ratio: ratio, A: &node{Pane: "agent", Agent: providers[i].ID}, B: &rest}
 	}
+	w.layoutEdited = false
 	w.layout, w.focus, w.name, w.zoom = layout, 0, "", false
 	w.notice = "Read only · Each agent has a separate conversation"
 }

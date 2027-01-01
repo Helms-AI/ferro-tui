@@ -29,6 +29,8 @@ Ask “Save this workspace as Engineering Review” in Chat. Edit the suggested 
 
 This saves the current pane arrangement in local settings. Chats, attachments and temporary form answers stay out of the layout. Ask “Show my layouts” or type `/load` to search. Press Enter to open the selected layout or Esc to return to the draft. To open one directly, ask “Open saved layout Engineering Review” or type `/load Engineering Review`. Use `/layout` with a description to request a new design from your provider.
 
+After you apply a generated layout or edit an unnamed view, F2–F4 and the command palette ask before discarding the arrangement. Press Esc to keep it, then use Ctrl+P → Save layout as. You can leave an untouched temporary view directly.
+
 ## Try it in a trusted project
 
 1. Open **F3 Project**. Move through the Ferro files with the arrow keys. Press **Enter** to focus the source or **Ctrl+G** to attach the file preview to a message.
