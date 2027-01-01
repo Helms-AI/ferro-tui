@@ -43,6 +43,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Contextual revisions](MOD-DASHBOARDS.md#edit-the-dashboard-in-front-of-you) | Saved Mod identity and visible pane bindings | Edit a focused dashboard by verified identity and preserve its pane after approval |
 | [Local dashboard templates](MOD-DASHBOARDS.md#start-with-a-local-template) | Dashboard contract and draft history | Preview, review and register a fresh declarative template offline |
 | Extend a saved board from a reply table | Reply picker and verified board revision | Add one named searchable table, undo the insertion and review the exact change before saving. |
+| Workflow sharing review | Template export and design review | Clearly identify saved task titles and statuses as part of the template before export or a provider edit. |
 | Valid form edit suggestions | Per-revision draft checks | Suggest fields that fit the current template and avoid duplicate names and IDs. |
 | Task handoff workflows | Typed task snapshot and render-only form | Turn a saved board status into a local brief with owner, next step and risks. |
 | Counts beside task links | Per-revision task summary | Show the matching count when the link fits. Omit it if the table is missing or invalid. |

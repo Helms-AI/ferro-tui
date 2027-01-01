@@ -65,6 +65,9 @@ func (w *workspace) drawBuilder(p painter) {
 		}
 		// Review the full text, including any retained form definition.
 		source := b.request.Prompt
+		if b.preview.entry.SchemaVersion == mod.FormCapabilities().SchemaVersion {
+			source = embeddedTaskDisclosure + "\nFull request\n" + source
+		}
 		review := rect{0, 0, p.w, p.h - 1}
 		if count := len(b.reviewRefs); count > 0 {
 			label, body := b.referenceReview(p.w - 4)
