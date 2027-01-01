@@ -9,12 +9,14 @@ import (
 var repairDraftRequest = regexp.MustCompile(`(?i)^(?:please +)?(?:fix|repair) +(?:the +)?broken +links?[.!]?$`)
 
 type draftRepairView struct {
-	data     *draftRepair
-	rows     []option
-	query    editor
-	matches  []libraryRef
-	broken   int
-	selected int
+	fromReview   bool
+	reviewScroll int
+	data         *draftRepair
+	rows         []option
+	query        editor
+	matches      []libraryRef
+	broken       int
+	selected     int
 }
 
 func (w *workspace) reviewDraftLinks() {
@@ -106,7 +108,7 @@ func (w *workspace) draftRepairKey(v *draftRepairView, k *tcell.EventKey) {
 		if len(v.data.candidates) > 0 {
 			v.showLinks()
 		} else {
-			w.mods.builder.repairs = nil
+			w.finishDraftRepair(v, false)
 		}
 	case tcell.KeyEnter:
 		if len(v.data.candidates) == 0 {
@@ -129,7 +131,7 @@ func (w *workspace) draftRepairKey(v *draftRepairView, k *tcell.EventKey) {
 			w.notice = err.Error()
 			return
 		}
-		w.mods.builder.repairs = nil
+		w.finishDraftRepair(v, true)
 	default:
 		if len(v.data.candidates) > 0 {
 			before := v.query.text()
@@ -154,5 +156,19 @@ func (w *workspace) draftRepairMouse(v *draftRepairView, width, height, x, y int
 	if i < len(v.rows) {
 		v.selected = i
 		w.draftRepairKey(v, tcell.NewEventKey(tcell.KeyEnter, 0, 0))
+	}
+}
+
+func (w *workspace) finishDraftRepair(v *draftRepairView, changed bool) {
+	w.mods.builder.repairs = nil
+	if !v.fromReview {
+		return
+	}
+	w.menuAt(wizardMenu)
+	if changed {
+		after, _ := w.mods.builder.history.Current()
+		w.mods.wizard.design.proposal.View = after.View
+	} else {
+		w.scroll = v.reviewScroll
 	}
 }

@@ -29,6 +29,8 @@ func (w *workspace) draftRepairSource() (*mod.Entry, libraryRef, error) {
 		if !source.matches(current) || !current.Current() {
 			return nil, libraryRef{}, errors.New(revisionChanged)
 		}
+	} else if w.repairingSaveReview() {
+		source.id = w.mods.wizard.manifest().ID
 	}
 	m.ID = source.id
 	return &mod.Entry{Manifest: m}, source, nil
@@ -92,6 +94,19 @@ func (w *workspace) applyDraftRepair(d *draftRepair, r linkRepair, ref libraryRe
 		return err
 	}
 	after, _ := b.history.Current()
-	b.recordRevision(after)
+	if w.repairingSaveReview() && b.original == nil {
+		// Save review did not submit the instruction currently being typed.
+		b.comparison = noComparison
+		b.redoAnswers = nil
+		b.showRevision("Repair broken links", after)
+	} else {
+		b.recordRevision(after)
+	}
 	return nil
+}
+
+func (w *workspace) repairingSaveReview() bool {
+	z := &w.mods.wizard
+	v := w.mods.builder.repairs
+	return z.fromBuilder && z.step == 5 && (w.menu == wizardMenu || w.menu == builderMenu && v != nil && v.fromReview)
 }
