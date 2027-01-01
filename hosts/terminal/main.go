@@ -37,6 +37,8 @@ const help = `Ferro TUI
                               List panes and supported Mod schemas
   ferro-tui mod pack-capabilities [--json]
                               List dashboard pack formats and limits
+  ferro-tui mod check-pack FILE [--json]
+                              Validate a local template pack without importing it
   ferro-tui mod check FILE [--json]
                               Validate a local manifest without installing it
   ferro-tui addon list        List private tools
@@ -57,7 +59,7 @@ type cli struct {
 func main() {
 	app := cli{out: os.Stdout, open: studio.Run, install: bundle.Install}
 	if err := app.run(os.Args[1:]); err != nil {
-		if !errors.Is(err, errInvalidManifest) {
+		if !errors.Is(err, errInvalidManifest) && !errors.Is(err, errInvalidPack) {
 			fmt.Fprintln(os.Stderr, "ferro-tui:", display(err.Error()))
 		}
 		os.Exit(1)
