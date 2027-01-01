@@ -1,6 +1,7 @@
 package mod
 
 import (
+	"iter"
 	"slices"
 	"strings"
 )
@@ -73,6 +74,17 @@ func localTarget(id DestinationID, prefix string) (string, bool) {
 	return target, true
 }
 
+// NavigationLinks yields every navigation target in view order, including
+// repeated links and host menus, until the caller stops iterating.
+func (m Manifest) NavigationLinks() iter.Seq[DestinationID] {
+	view := m.View
+	return func(yield func(DestinationID) bool) {
+		hasDashboardComponent(view, func(node Component) bool {
+			return node.Kind == dashboardNavigate && !yield(DestinationID(node.Value))
+		})
+	}
+}
+
 // DashboardDestinations lists host menus first, then the distinct workflow and
 // dashboard references in the supplied views. No installed Mods are enumerated.
 func DashboardDestinations(manifests ...Manifest) []string {
@@ -82,17 +94,13 @@ func DashboardDestinations(manifests ...Manifest) []string {
 	}
 	var links []string
 	for _, m := range manifests {
-		hasDashboardComponent(m.View, func(node Component) bool {
-			if node.Kind == dashboardNavigate {
-				id := DestinationID(node.Value)
-				_, workflow := WorkflowTarget(id)
-				_, dashboard := DashboardTarget(id)
-				if workflow || dashboard {
-					links = append(links, node.Value)
-				}
+		for id := range m.NavigationLinks() {
+			_, workflow := WorkflowTarget(id)
+			_, dashboard := DashboardTarget(id)
+			if workflow || dashboard {
+				links = append(links, string(id))
 			}
-			return false
-		})
+		}
 	}
 	slices.Sort(links)
 	return append(destinations, slices.Compact(links)...)

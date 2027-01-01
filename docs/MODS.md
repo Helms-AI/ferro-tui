@@ -175,3 +175,7 @@ From `hosts/terminal`, run `go test -run '^$' -bench '^BenchmarkWorkflowPickerFr
 ### Measuring saved library search
 
 From `hosts/terminal`, run `go test -run '^$' -bench '^BenchmarkLibrarySearch$' -benchmem -benchtime=100x ./internal/studio`. Each case starts with 1,000 synthetic dashboard or workflow references. The benchmark measures option lookup and footer matching after opening the picker. It excludes painting and filesystem access. The picker retains search keys for the open snapshot and one result list. Choosing an item still rechecks the source.
+
+### Measuring dashboard link scans
+
+Run `go test -run '^$' -bench '^BenchmarkDashboardLinkScan$' -benchtime=100x ./internal/studio` in `hosts/terminal`. The test uses 1,000 local dashboards, each with four links to other dashboards and one host menu link. Every tenth dashboard has an additional missing reference. Checks stop at the first unresolved reference per dashboard. Each scan resolves a given destination once and discards those results before the next request.
