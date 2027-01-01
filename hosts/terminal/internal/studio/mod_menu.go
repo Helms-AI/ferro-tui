@@ -235,6 +235,9 @@ func (w *workspace) modActions() []option {
 			})
 		}
 	}
+	if target, ok := dependencyTarget(*e); ok {
+		add("Find uses", "Dashboards", func() { w.showDashboardUsage(target) })
+	}
 	toggle := "Disable"
 	if e.Disabled {
 		toggle = "Enable"
@@ -249,7 +252,11 @@ func (w *workspace) modActions() []option {
 		w.menuAt(modSetup)
 	})
 	add("Unregister", "Keep files", func() {
-		w.ask("Unregister "+e.Path+"? Files will stay on disk.", func() { w.modChanged(w.modCatalog().Unregister(e.Path)) })
+		question := "Unregister " + e.Path + "? Files will stay on disk."
+		if affected := w.dashboardImpact(*e); affected != "" {
+			question += "\n" + affected
+		}
+		w.ask(question, func() { w.modChanged(w.modCatalog().Unregister(e.Path)) })
 	})
 	return rows
 }

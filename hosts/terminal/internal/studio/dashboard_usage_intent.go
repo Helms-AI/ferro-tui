@@ -35,7 +35,11 @@ func (w *workspace) browseDashboardUsage(text string) bool {
 		w.notice = "Use an exact ID or a saved name"
 		return true
 	}
+	w.showDashboardUsage(dest)
+	return true
+}
+
+func (w *workspace) showDashboardUsage(dest mod.DestinationID) {
 	w.menuAt(dashboardUsageMenu)
 	w.mods.library = w.dashboardsUsing(dest)
-	return true
 }

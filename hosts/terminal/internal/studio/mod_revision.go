@@ -12,7 +12,11 @@ import (
 const revisionChanged = "Mod changed · reopen it before editing"
 
 func canRevise(e mod.Entry) bool {
-	if e.CLI || e.Disabled || e.Problem != "" || e.Digest == "" {
+	return !e.Disabled && hasEditableDesign(e)
+}
+
+func hasEditableDesign(e mod.Entry) bool {
+	if e.CLI || e.Problem != "" || e.Digest == "" {
 		return false
 	}
 	return e.SchemaVersion == 2 || e.SchemaVersion == 1 && len(e.Fields) > 0 && len(e.Commands) == 1 && e.Commands[0].Action == "render"

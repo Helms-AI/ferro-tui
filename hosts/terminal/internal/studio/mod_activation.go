@@ -36,6 +36,9 @@ func (w *workspace) stageModActivation(text string) bool {
 	if enable {
 		action, impact = "Enable", "Chat access stays off. No commands will run."
 	}
+	if affected := w.dashboardImpact(snapshot); affected != "" {
+		impact += "\n" + affected
+	}
 	question := fmt.Sprintf("%s %q across projects?\n%s\n%s", action, snapshot.Name, impact, snapshot.Path)
 	w.ask(question, func() {
 		if !w.canPreviewTemplate() {
