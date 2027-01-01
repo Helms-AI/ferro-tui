@@ -29,3 +29,9 @@ A new CLI with a [recognized companion manifest](MODS-FORMAT.md) triggers a proc
 Choose **F9 → Manage** followed by the Mod name to move its menu item, edit, disable, restore a previous valid revision in this session or unregister. Use the editor for precise placement. Package-managed CLI companions are read only. Unregistering leaves files in place. A malformed revision keeps the last valid pane visible when possible and pauses its actions until repair.
 
 See the [manifest reference](MODS-FORMAT.md) for a working example, supported actions and executable approval rules.
+
+## Use a form in the Status pane
+
+Create a **Greeting** or **Formatted report** Mod, then open **F5 → Pane bindings → Status**. Choose the form by name. Type into its fields and press Enter for a local preview. Use the arrow keys to move between fields or change a selection. To restore the normal workspace summary, choose **Built-in**.
+
+The binding is saved locally. Each pane keeps its own temporary input and result. Only enabled forms with a single render action are eligible. A form that runs a command cannot replace Status. If the form changes while you work, check the fields and select again before previewing.

@@ -410,6 +410,9 @@ func (w *workspace) footer(width int) string {
 		return dashboardEditFooter(width-2, w.active().Pane == "mod", w.provider().ID == "")
 	}
 	if w.binding(w.active()).active() {
+		if w.boundForm(w.active()) != nil {
+			return "↑↓ Field  ←→ Change  Enter Preview"
+		}
 		if w.boundDashboard(w.active()) == nil {
 			return "F5 Pane bindings"
 		}
@@ -799,7 +802,13 @@ func (w *workspace) mouse(s tcell.Screen, e *tcell.EventMouse) {
 			w.scroll = 0
 		}
 		if w.binding(t.pane).active() {
-			if e := w.boundDashboard(t.pane); e != nil {
+			if e := w.boundForm(t.pane); e != nil {
+				if click {
+					w.clickStatusForm(t, e, y-t.y-2)
+				} else {
+					w.statusFormKey(t.pane, e, tcell.NewEventKey(direction, 0, 0))
+				}
+			} else if e := w.boundDashboard(t.pane); e != nil {
 				if click {
 					w.dashboardAction(e, t.pane.dashboardFor(e).click(x-t.x, y-t.y-2))
 				} else {

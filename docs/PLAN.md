@@ -56,6 +56,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Template requests in Chat](MOD-DASHBOARDS.md#start-a-template-transfer-from-chat) | File picker, reviewed export and local request classification | Stage paths without opening or writing files on Chat submission |
 | [Template export](MOD-DASHBOARDS.md#export-a-reusable-template) | Verified saved dashboard and portable template validation | Create a reusable local file after review without overwriting another file |
 | [Portable template files](MOD-DASHBOARDS.md#open-a-local-template-file) | Bounded local reads and schema 2 validation | Preview a reusable library without installation |
+| [Status forms](MODS.md#use-a-form-in-the-status-pane) | Pane bindings and local form rendering | Replace Status with a render-only form while keeping input separate per pane |
 | [Saved dashboard picker](MOD-DASHBOARDS.md#find-saved-dashboards) | Catalog snapshots and Manage Mod | Find available dashboards by name or ID without retargeting a stale selection |
 | [Dashboard copies](MOD-DASHBOARDS.md#copy-a-saved-dashboard) | Verified catalog identity and template preview | Start an independent draft from an installed dashboard without copying permissions |
 | [Metric arrangement](MOD-DASHBOARDS.md#arrange-the-metrics) | Dashboard groups and local revision history | Switch between stacked and horizontal metrics without losing the requested layout on resize |

@@ -33,6 +33,11 @@ func (w *workspace) drawTile(p painter, t tile) {
 	if bound {
 		if e := w.boundDashboard(t.pane); e != nil {
 			h = e.Title
+		} else if e := w.boundForm(t.pane); e != nil {
+			h = e.Title
+			if h == "" {
+				h = e.Name
+			}
 		}
 	} else {
 		switch kind {

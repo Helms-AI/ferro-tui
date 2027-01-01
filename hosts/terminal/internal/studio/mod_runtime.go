@@ -24,6 +24,7 @@ type modEvent struct {
 	err       error
 }
 type modWorkspace struct {
+	statusChoices                     []option
 	pack                              []mod.Manifest
 	library                           []dashboardRef
 	inspection                        dashboardInspection
@@ -135,6 +136,29 @@ func (w *workspace) beginModScan(openID string, manual bool) {
 		}
 	}()
 }
+
+// A hidden Status pane may miss every frame between removal and a later
+// reinstall. Reconcile each accepted catalog before input can resume.
+func (w *workspace) reconcileStatusForms() {
+	for _, n := range w.layout.leaves() {
+		if n.state == nil || n.state.statusForm == nil {
+			continue
+		}
+		view := n.state.statusForm
+		e := w.boundForm(n)
+		if e == nil || e.ID != view.id || e.Path != view.path || w.provider().ID != view.provider {
+			n.state.statusForm = nil
+			continue
+		}
+		if view.digest != e.Digest {
+			// Keep only compatible fields. Even a return to the old digest
+			// must wait for a fresh paint and explicit preview selection.
+			view.form = reconcileModInputs(*e, view.form)
+			view.digest = ""
+		}
+	}
+}
+
 func (w *workspace) receiveMods(event modEvent) {
 	m := &w.mods
 	if !event.done {
@@ -174,6 +198,7 @@ func (w *workspace) receiveMods(event modEvent) {
 			})
 	})
 	if !changed && !manual && slices.Equal(event.roots, m.roots) {
+		w.reconcileStatusForms()
 		return
 	}
 	restoreChoice := w.keepModChoice()
@@ -211,6 +236,7 @@ func (w *workspace) receiveMods(event modEvent) {
 	}
 	m.entries = event.entries
 	m.index = modIndex{}
+	w.reconcileStatusForms()
 	for id, f := range m.forms {
 		if entry := w.modNamed(id); entry == nil || entry.Path != f.path || entry.Disabled {
 			delete(m.forms, id)

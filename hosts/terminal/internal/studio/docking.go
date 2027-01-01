@@ -24,7 +24,7 @@ func (d dockIntent) plan(w *workspace) dockPlan {
 		leaves[d.from] != d.source || w.menu != "" || w.confirm != nil || w.zoom {
 		return dockPlan{blocked: "Target unavailable"}
 	}
-	root := w.layout.clone()
+	root := w.layout.dockingTree()
 	parts := root.leaves()
 	dest, focus := d.to, d.to
 	switch d.side {

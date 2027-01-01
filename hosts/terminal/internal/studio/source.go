@@ -12,6 +12,7 @@ import (
 
 // State follows the leaf through moves and stays out of saved settings.
 type paneState struct {
+	statusForm                                     *statusFormView
 	dashboard                                      *dashboardPane
 	citations                                      []citationHit
 	finder                                         *transcriptFinder

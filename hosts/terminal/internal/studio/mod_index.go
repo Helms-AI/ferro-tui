@@ -9,11 +9,12 @@ import (
 // Each accepted scan replaces the catalog. Store positions so lookups always
 // return the current entry, including its current provider bindings.
 type modIndex struct {
-	first  *mod.Entry
-	count  int
-	byID   map[string][]int
-	byPath map[string]int
-	groups []string
+	first          *mod.Entry
+	count          int
+	byID           map[string][]int
+	byPath         map[string]int
+	duplicatePaths map[string]bool
+	groups         []string
 }
 
 func (m *modWorkspace) catalogIndex() *modIndex {
@@ -34,6 +35,11 @@ func (m *modWorkspace) catalogIndex() *modIndex {
 		}
 		if _, ok := index.byPath[e.Path]; !ok {
 			index.byPath[e.Path] = i
+		} else {
+			if index.duplicatePaths == nil {
+				index.duplicatePaths = make(map[string]bool)
+			}
+			index.duplicatePaths[e.Path] = true
 		}
 		if !e.Disabled && e.Problem == "" && !seen[e.Menu] && !slices.Contains(menuNames, e.Menu) {
 			index.groups = append(index.groups, e.Menu)

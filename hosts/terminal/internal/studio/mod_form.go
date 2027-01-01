@@ -104,15 +104,20 @@ func (w *workspace) openMod(id string) {
 			return
 		}
 	}
-	old := w.layout.clone()
-	w.active().addMod(id)
+	var saved node
+	if w.name != "" {
+		saved = w.layout.clone()
+	}
+	n := w.active()
+	backup := *n
+	n.addMod(id)
 	if err := w.layout.validate(0); err != nil {
-		w.layout = old
+		*n = backup
 		w.notice = "Close a pane first"
 		return
 	}
 	if w.name != "" {
-		w.prefs.Layouts[w.name] = old
+		w.prefs.Layouts[w.name] = saved
 		w.name = ""
 	}
 	w.focus++
