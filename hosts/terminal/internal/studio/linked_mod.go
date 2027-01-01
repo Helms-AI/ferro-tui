@@ -2,6 +2,12 @@ package studio
 
 import "github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
 
+// Keep only the static contract versions. Read availability from the live catalog.
+var (
+	dashboardSchema = mod.DashboardCapabilities().SchemaVersion
+	formSchema      = mod.FormCapabilities().SchemaVersion
+)
+
 type linkedMod struct {
 	id        string
 	dashboard bool
@@ -85,12 +91,12 @@ func (w *workspace) resolveLink(link linkedMod) (*mod.Entry, string) {
 		return nil, "Provider unavailable"
 	}
 	if link.dashboard {
-		if w.bindingEntry(id, e.Path, mod.DashboardCapabilities().SchemaVersion) != e {
+		if w.bindingEntry(id, e.Path, dashboardSchema) != e {
 			return nil, "Not a dashboard"
 		}
 		return e, "Ready"
 	}
-	if w.bindingEntry(id, e.Path, mod.FormCapabilities().SchemaVersion) != e {
+	if w.bindingEntry(id, e.Path, formSchema) != e {
 		return nil, "Not a render-only form"
 	}
 	return e, "Ready"

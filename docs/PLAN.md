@@ -43,6 +43,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Contextual revisions](MOD-DASHBOARDS.md#edit-the-dashboard-in-front-of-you) | Saved Mod identity and visible pane bindings | Edit a focused dashboard by verified identity and preserve its pane after approval |
 | [Local dashboard templates](MOD-DASHBOARDS.md#start-with-a-local-template) | Dashboard contract and draft history | Preview, review and register a fresh declarative template offline |
 | Extend a saved board from a reply table | Reply picker and verified board revision | Add one named searchable table, undo the insertion and review the exact change before saving. |
+| Bound link resolution work | Ordered navigation iterator and per-request results | Avoid full contract copies, preserve fresh status on each scan and measure 1,000 linked dashboards. |
 | Find dashboards with broken links | Catalog snapshots and Mod status | Search affected dashboards across the local library and open the repair flow without consulting a provider. |
 | Choose replacement links from diagnosis | Live link status and local catalog search | Exclude self and duplicate destinations, reject changed selections and preview a single undoable repair. |
 | Repair a dashboard link | Local editor and validated destination replacement | Replace an exact ID in one draft step, preserve its position and undo without writing the file. |
