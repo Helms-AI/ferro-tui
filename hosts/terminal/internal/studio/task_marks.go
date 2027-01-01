@@ -32,18 +32,47 @@ func (w *workspace) markTask() {
 	s := &w.mods.taskTarget
 	s.marks = s.marks.Toggle(w.taskIndex(rows[w.choice].label))
 	w.notice = ""
+	if s.priorSearch != nil {
+		if s.marks == 0 {
+			w.toggleMarkedReview()
+			return
+		}
+		w.choice = max(0, min(w.choice, len(w.options())-1))
+	}
+}
+
+type taskSearch struct {
+	filter string
+	choice int
+}
+
+func (w *workspace) toggleMarkedReview() {
+	s := &w.mods.taskTarget
+	w.notice = ""
+	if prior := s.priorSearch; prior != nil {
+		s.priorSearch = nil
+		w.query.set(prior.filter)
+		w.choice = max(0, min(prior.choice, len(w.options())-1))
+		return
+	}
+	if s.marks == 0 {
+		w.notice = "Mark a task with Ctrl+T first"
+		return
+	}
+	s.priorSearch = &taskSearch{filter: w.query.text(), choice: w.choice}
+	w.query.set("")
+	w.choice = 0
 }
 
 func (w *workspace) taskListHint(cols int) string {
 	s := w.mods.taskTarget
 	hint := "^T Mark"
-	if s.marks != 0 {
-		hint = fmt.Sprintf("%d marked · ^T Toggle", s.marks.Count())
-		if width(hint)+width(string(s.scope))+3 > cols {
-			hint = fmt.Sprintf("%d marked · ^T", s.marks.Count())
-		}
+	if s.priorSearch != nil {
+		hint = fmt.Sprintf("%d marked · ^T Remove · ^G Back", s.marks.Count())
+	} else if s.marks != 0 {
+		hint = fmt.Sprintf("%d marked · ^T Toggle · ^G View", s.marks.Count())
 	}
-	if s.scope != "" {
+	if s.scope != "" && width(hint)+width(string(s.scope))+3 <= cols {
 		return string(s.scope) + " · " + hint
 	}
 	return hint
