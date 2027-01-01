@@ -32,7 +32,9 @@ See the [manifest reference](MODS-FORMAT.md) for a working example, supported ac
 
 ## Use a form in the Status pane
 
-Create a **Greeting** or **Formatted report** Mod, then open **F5 → Pane bindings → Status**. Choose the form by name. Type into its fields and press Enter for a local preview. Use the arrow keys to move between fields or change a selection. To restore the normal workspace summary, choose **Built-in**.
+Ask “Build me a status report form” or “Create a greeting form” to try a working form offline. Type into the preview and press Ctrl+S to review the save. Esc returns to your draft. Saving registers the form locally without saving your sample answers or changing your Status binding.
+
+After saving, ask “Use form Status report in Status” or open **F5 → Pane bindings → Status**. Choose the form by name. Type into its fields and press Enter for a local preview. Use the arrow keys to move between fields or change a selection. To restore the normal workspace summary, choose **Built-in**.
 
 In Chat, ask “Show Status pane choices”, “Use form Team greeting in Status” or “Restore built-in Status”. Use a form's ID if names overlap. Check the highlighted row and press Enter to apply it across layouts, or Esc to cancel. Changing bindings clears temporary form input.
 

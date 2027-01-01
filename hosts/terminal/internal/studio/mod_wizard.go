@@ -34,6 +34,10 @@ func (w *workspace) modChat(text string) bool {
 	if w.stageStatusRequest(text) || w.stageTemplateRequest(text) {
 		return true
 	}
+	if title, matched := starterFormRequest(text); matched {
+		w.previewStarterForm(title)
+		return true
+	}
 	if gitDashboardRequest.MatchString(text) {
 		w.previewGitDashboard()
 		return true
