@@ -33,6 +33,7 @@ func (w *workspace) menuAt(name string) {
 	}
 	w.mods.templates = nil
 	w.mods.library = nil
+	w.mods.librarySearch = librarySearch{}
 	w.mods.bindingRows = nil
 	w.mods.formChoices = nil
 	w.mods.workflow = nil
@@ -122,10 +123,8 @@ func (w *workspace) options() []option {
 		rows = w.packOptions()
 	case pausedModsMenu:
 		rows = w.pausedOptions()
-	case workflowLibrary:
-		rows = w.workflowOptions()
-	case dashboardLibrary:
-		rows = w.dashboardOptions()
+	case workflowLibrary, dashboardLibrary:
+		return w.libraryResults()
 	case dashboardTemplatesMenu:
 		return w.templateOptions()
 	case savedLayoutsMenu:
