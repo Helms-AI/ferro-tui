@@ -1,0 +1,33 @@
+#0b0d12
+ <span style="color:#f1f5f9;font-weight:600;">› Ferro</span>  <span style="color:#a1adbf;">F2 Chat</span>  <span style="color:#a1adbf;">F3 Project</span>  <span style="color:#f1f5f9;font-weight:600;">F4 Tools</span>
+                                       <span style="color:#a1adbf;">3 / 3</span>
+<span style="background:#101319;">  </span><span style="color:#a1adbf;background:#101319;font-weight:600;">Workspace</span><span style="background:#101319;">                                   </span>
+
+  <span style="color:#f1f5f9;font-weight:600;">shop</span>
+  <span style="color:#a1adbf;">2 Ferro files</span>
+
+  <span style="color:#f1f5f9;font-weight:600;">Assistant</span>
+  <span style="color:#a1adbf;">Offline</span>
+
+  <span style="color:#f1f5f9;font-weight:600;">Tools  9 / 9</span>
+
+
+<span style="color:#3e4860;">──────────────────────</span><span style="color:#a1adbf;">┄┄┄</span><span style="color:#3e4860;">─────────────────────</span>
+<span style="color:#dc2626;background:#101319;font-weight:600;">▌</span><span style="background:#101319;"> </span><span style="color:#f1f5f9;background:#101319;font-weight:600;">Check project</span><span style="background:#101319;">                               </span>
+
+<span style="color:#f1f5f9;">  Checks passed.                              </span>
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <span style="color:#a1adbf;">Check project · Completed · 4ms · 00:55:29</span>
+<span style="background:#101319;"> </span><span style="color:#a1adbf;background:#101319;">↑ ↓ Scroll   Ctrl+G Attach   Tab Next</span><span style="background:#101319;">        </span>

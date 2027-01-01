@@ -1,0 +1,33 @@
+#0b0d12
+ <span style="color:#f1f5f9;font-weight:600;">› Ferro</span>  <span style="color:#f1f5f9;font-weight:600;">F2 Chat</span>  <span style="color:#a1adbf;">F3 Project</span>  <span style="color:#a1adbf;">F4 Tools</span>
+                                       <span style="color:#a1adbf;">1 / 2</span>
+<span style="color:#dc2626;background:#101319;font-weight:600;">▌</span><span style="background:#101319;"> </span><span style="color:#f1f5f9;background:#101319;font-weight:600;">Conversation</span><span style="background:#101319;">                                </span>
+
+
+
+
+
+
+
+
+
+  <span style="color:#f1f5f9;font-weight:600;">What are you working on?</span>
+  <span style="color:#a1adbf;">F5   Connect an agent in Settings</span>
+
+<span style="color:#f1f5f9;">  /check    Find compiler errors              </span>
+<span style="color:#f1f5f9;">  /source   Attach the selected file          </span>
+<span style="color:#f1f5f9;">  /layout   Arrange your workspace            </span>
+
+
+
+
+
+
+
+
+
+
+
+<span style="background:#131720;">  </span><span style="color:#f1f5f9;background:#131720;font-weight:600;">Message</span><span style="background:#131720;"> </span><span style="color:#a1adbf;background:#131720;">Offline · Try /check</span><span style="background:#131720;">                </span>
+
+<span style="background:#101319;"> </span><span style="color:#a1adbf;background:#101319;">F5 Agent    Tab Next pane    Ctrl+P Actions</span><span style="background:#101319;">  </span>

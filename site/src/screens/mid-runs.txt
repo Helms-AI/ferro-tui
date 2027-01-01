@@ -1,0 +1,24 @@
+#0b0d12
+ <span style="color:#f1f5f9;font-weight:600;">› Ferro</span>    <span style="color:#a1adbf;">F2 Chat</span>   <span style="color:#a1adbf;">F3 Project</span>   <span style="color:#a1adbf;">F4 Tools</span>   <span style="color:#a1adbf;">F5 Settings</span>                        <span style="color:#a1adbf;">Offline</span>
+
+
+             <span style="color:#f1f5f9;font-weight:600;">Recent runs</span>
+             <span style="color:#a1adbf;">This session · newest first</span>
+
+
+           <span style="color:#dc2626;background:#131720;font-weight:600;">▌</span><span style="background:#131720;"> </span><span style="color:#f1f5f9;background:#131720;font-weight:600;">Check project</span><span style="background:#131720;">                         </span><span style="color:#a1adbf;background:#131720;">00:55:29   Completed · 4ms</span><span style="background:#131720;">  </span>
+<span style="color:#f1f5f9;">             Check project                          </span><span style="color:#a1adbf;">00:55:26   Stale · Failed</span>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<span style="background:#101319;"> </span><span style="color:#a1adbf;background:#101319;">↑ ↓ Select  Enter Open  r Rerun  Esc</span><span style="background:#101319;">                                                     </span>
