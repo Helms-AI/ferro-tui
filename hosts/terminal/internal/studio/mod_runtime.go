@@ -331,7 +331,10 @@ func (w *workspace) modActivityKey(k *tcell.EventKey) {
 			w.dismissMenuTo(w.mods.inspection.back)
 			return
 		case tcell.KeyRune:
-			if k.Rune() == '/' {
+			switch k.Rune() {
+			case 'a':
+				w.askOutline()
+			case '/':
 				w.stageOutlineRemoval()
 			}
 		}
