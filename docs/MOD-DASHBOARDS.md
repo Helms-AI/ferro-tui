@@ -6,6 +6,8 @@ While a dashboard preview has focus, type to continue your instruction at the cu
 
 Ask **What can dashboard Mods do?** in Chat or enter `/mod capabilities`. The guide works offline. Filter by label or ID. Press **Tab** for an editable local preview of the highlighted item, or **Enter** to put a request in Chat. For example, filter by **tabs** and press Tab to try the Git and Checks views. Preview buttons and links are inactive. If you already have a Mod named Capabilities, the slash command still opens it. Use the question to open the guide.
 
+Try **Build a dashboard showing Git branch, last test and running agents**. Name two or more distinct metrics by guide label or binding ID, separated by commas or “and”. The local preview keeps your order. Try **Add the file count** and press **Ctrl+Z** to undo that edit. Changes stay in the draft until you review saving.
+
 Search for **Last test** or `run.test`. Press **Enter** to put an example in the composer. Edit it to say **Build a dashboard showing the last test result and a button to run tests.** Press **Enter** again to review the design request with your chosen agent. Browsing and drafting send nothing. **Esc** closes the guide.
 
 The host supplies the same schema, component types, live metrics and reviewable actions to the guide, design prompt and validator. A metric shows the most recent observation. A button requests an operation and still follows the normal review policy.

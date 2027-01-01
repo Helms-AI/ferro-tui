@@ -43,6 +43,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Contextual revisions](MOD-DASHBOARDS.md#edit-the-dashboard-in-front-of-you) | Saved Mod identity and visible pane bindings | Edit a focused dashboard by verified identity and preserve its pane after approval |
 | [Local dashboard templates](MOD-DASHBOARDS.md#start-with-a-local-template) | Dashboard contract and draft history | Preview, review and register a fresh declarative template offline |
 | Extend a saved board from a reply table | Reply picker and verified board revision | Add one named searchable table, undo the insertion and review the exact change before saving. |
+| Compose a metric dashboard | Public metric catalog and validated schema 2 previews | Name two or more readings in Chat. Preview in request order and keep individual edits reversible.
 | Return to board search | Fresh catalog and task comparison history | Escape from a task list to the same board search. Restore selection by revision and exclude disabled boards.
 | Find project boards in Chat | Verified task discovery and saved dashboard search | Find available boards by name or ID and open only those with a requested status. |
 | Map imported task statuses | Exact cell matching and local draft history | Replace one custom status with a standard status, inspect the count and review the diff before saving. |
