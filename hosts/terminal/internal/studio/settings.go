@@ -40,18 +40,19 @@ var modes = []string{"Review", "Read only", "Auto edit"}
 var efforts = []string{"Default", "Low", "Medium", "High"}
 
 type preferences struct {
-	ProviderModels                    bool                   `json:"provider_models,omitempty"`
-	ChatStyle                         string                 `json:"chat_style,omitempty"`
-	CompactSettings                   bool                   `json:"compact_settings,omitempty"`
-	CompactDiagnostics                bool                   `json:"compact_diagnostics,omitempty"`
-	Panes                             map[string]paneBinding `json:"pane_bindings,omitempty"`
-	ModDirectory                      string                 `json:"mod_directory,omitempty"`
-	Start, Agent, Theme, Mode, Effort string
-	Models                            map[string]string
-	Efforts                           map[string]string `json:"Efforts,omitempty"`
-	Layouts                           map[string]node
-	priorMode                         string
-	resetAuto                         bool
+	ProviderModels             bool                   `json:"provider_models,omitempty"`
+	ChatStyle                  string                 `json:"chat_style,omitempty"`
+	CompactSettings            bool                   `json:"compact_settings,omitempty"`
+	CompactDiagnostics         bool                   `json:"compact_diagnostics,omitempty"`
+	Panes                      map[string]paneBinding `json:"pane_bindings,omitempty"`
+	ModDirectory               string                 `json:"mod_directory,omitempty"`
+	Start, Agent, Mode, Effort string
+	Theme                      string `json:"Theme,omitempty"`
+	Models                     map[string]string
+	Efforts                    map[string]string `json:"Efforts,omitempty"`
+	Layouts                    map[string]node
+	priorMode                  string
+	resetAuto                  bool
 }
 
 func effortChoices(id string) []string {
@@ -107,17 +108,24 @@ func (p preferences) MarshalJSON() ([]byte, error) {
 }
 
 func defaults() preferences {
-	p := preferences{Start: "Chat", Theme: "ferro", Mode: "Review", Effort: "Default", Models: map[string]string{}, Layouts: map[string]node{}}
+	p := preferences{Start: "Chat", Mode: "Review", Effort: "Default", Models: map[string]string{}, Layouts: map[string]node{}}
 	for _, name := range spec.Views {
 		p.Layouts[name] = preset(name)
 	}
 	return p
 }
-func (p preferences) palette() palette {
+func catalogPalette(id string) (palette, bool) {
 	for _, v := range spec.Themes {
-		if v.ID == p.Theme {
-			return v
+		if v.ID == id {
+			return v, true
 		}
+	}
+	return palette{}, false
+}
+
+func (p preferences) palette() palette {
+	if v, ok := catalogPalette(p.Theme); ok {
+		return v
 	}
 	return spec.Themes[0]
 }
@@ -134,7 +142,7 @@ func loadSettings(dir string) (preferences, error) {
 		return defaults(), err
 	}
 	p := defaults()
-	if json.Unmarshal(b, &p) != nil || p.Layouts == nil || p.Models == nil || !slices.Contains(modes, p.Mode) || !slices.Contains(efforts, p.Effort) || p.palette().ID != p.Theme {
+	if json.Unmarshal(b, &p) != nil || p.Layouts == nil || p.Models == nil || !slices.Contains(modes, p.Mode) || !slices.Contains(efforts, p.Effort) {
 		return defaults(), errors.New("invalid settings.json")
 	}
 	if _, ok := p.Layouts[p.Start]; !ok {

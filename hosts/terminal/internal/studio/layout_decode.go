@@ -16,7 +16,7 @@ func decodeLayoutDocument(raw []byte) (layoutDocument, error) {
 	}
 	// The envelope, seven levels of panes, the items array and a panel row.
 	const levels = 1 + 7 + 2
-	if !utf8.Valid(raw) || !layoutJSONValue(json.NewDecoder(bytes.NewReader(raw)), levels) {
+	if !utf8.Valid(raw) || !strictJSONValue(json.NewDecoder(bytes.NewReader(raw)), levels) {
 		return layoutDocument{}, invalid
 	}
 	d := json.NewDecoder(bytes.NewReader(raw))
@@ -40,7 +40,7 @@ func decodeLayoutDocument(raw []byte) (layoutDocument, error) {
 
 // encoding/json otherwise silently folds case, merges duplicate keys and
 // accepts null for strings. Check all levels before building the pane tree.
-func layoutJSONValue(d *json.Decoder, remaining int) bool {
+func strictJSONValue(d *json.Decoder, remaining int) bool {
 	t, err := d.Token()
 	if err != nil || t == nil {
 		return false
@@ -65,7 +65,7 @@ func layoutJSONValue(d *json.Decoder, remaining int) bool {
 			}
 			seen[key] = true
 		}
-		if !layoutJSONValue(d, remaining-1) {
+		if !strictJSONValue(d, remaining-1) {
 			return false
 		}
 	}
