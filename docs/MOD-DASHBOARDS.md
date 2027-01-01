@@ -387,3 +387,5 @@ Review the board before saving. The Work tab opens your task list. The Agents an
 ### Discover actions for a reply
 
 With an empty Chat draft, press **Ctrl+P** after a reply finishes. Search for **Make reply table searchable** or **Create board from checklist**. Ferro offers each action only when the latest reply contains suitable data. Enter opens a local preview or table picker. Saving still requires review.
+
+To extend an existing saved board, say **Add this checklist to Project board** after a checklist reply. The preview retains your existing tasks and their statuses. Duplicate names or more than 32 tasks in total stop the entire edit. Ctrl+Z undoes the addition as one change. Ctrl+S opens the normal revision review.
