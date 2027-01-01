@@ -357,6 +357,8 @@ Choose **F9 → Open template file**, enter a project-relative path, an absolute
 
 Try “Open dashboard templates from docs/examples/team-dashboards.json” from this checkout. Confirm the staged path and choose **Release Watch** or **Mod operations**. The [example pack](examples/team-dashboards.json) uses format version 1 with dashboard schema 2.
 
+In **File templates**, press **Tab** to inspect a design. If the full pack can be combined, press **Ctrl+T** to preview it with this design first. Search only changes which starting design you see. Conflicting templates outside the search still count. Esc returns to your search.
+
 For a multi-template file, open the design you want first. Type **Add all pack templates as tabs** in the preview. Ferro keeps your current design and appends the other templates in file order. The preview selects the last tab. Conflicts leave the draft unchanged. Ctrl+Z removes the whole addition.
 
 In a draft from a multi-template file, type **Add pack template** to search the original pack by title. Press **Enter** to add a section, **Tab** to add a tab or **Esc** to return to your instruction. Duplicate links leave the picker open for correction. Use **Ctrl+Z** and **Ctrl+Y** to undo and redo. Redo returns to the new tab if it was active when you undid the insertion.

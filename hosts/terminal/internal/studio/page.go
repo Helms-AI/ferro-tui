@@ -501,6 +501,12 @@ func (w *workspace) footer(width int) string {
 		}
 		return keys + "  Esc Back"
 	}
+	if w.menu == templateDetailMenu && w.mods.templateDetail != nil && w.mods.templateDetail.combined != nil {
+		if width < 50 {
+			return "Ctrl+T Preview tabs  ↑↓ Scroll  Esc"
+		}
+		return "Ctrl+T Preview tabs   ↑↓ Scroll   Esc Back"
+	}
 	if w.menu == templateDetailMenu || w.menu == layoutCheckMenu || w.menu == agentStatusMenu || w.menu == modProblem {
 		return "↑↓ Scroll   Esc Back"
 	}
