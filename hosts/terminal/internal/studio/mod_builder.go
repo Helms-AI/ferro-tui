@@ -248,7 +248,7 @@ func (w *workspace) builderKey(k *tcell.EventKey) {
 	b := &w.mods.builder
 	key := k.Key()
 	if b.repairs != nil {
-		w.draftRepairKey(b.repairs, key)
+		w.draftRepairKey(b.repairs, k)
 		return
 	}
 	dashboard := b.focus && b.preview.entry.SchemaVersion == 2
