@@ -452,6 +452,9 @@ func (w *workspace) clear() {
 	w.draft.set("")
 	w.show("chat")
 }
+
+const agentStatusMenu = "Agent activity"
+
 func (w *workspace) submit() {
 	if w.chat.editing != nil {
 		w.submitFollowupEdit()
@@ -462,6 +465,11 @@ func (w *workspace) submit() {
 		return
 	}
 	text := strings.TrimSpace(w.draft.text())
+	if agentStatusQuestion(text) {
+		w.menuAt(agentStatusMenu)
+		w.draft.set("")
+		return
+	}
 	if isChatMoveUndo(text) {
 		w.undoChatMove()
 		return

@@ -47,7 +47,7 @@ func (w *workspace) localDashboardRequest(text string) bool {
 		return true
 	}
 	named := strings.TrimSuffix(text, ".")
-	return pausedModsRequest(text) || paneGuideRequest.MatchString(text) ||
+	return agentStatusQuestion(text) || pausedModsRequest(text) || paneGuideRequest.MatchString(text) ||
 		modHealthRequest.MatchString(text) || agentMonitorRequest.MatchString(text) || gitDashboardRequest.MatchString(text) ||
 		dashboardRestoreStart.MatchString(named) ||
 		dashboardInspectStart.MatchString(named) ||

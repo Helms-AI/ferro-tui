@@ -55,6 +55,8 @@ See the [manifest reference](MODS-FORMAT.md) for a working example, supported ac
 
 ## Monitor active requests
 
+Ask **What are my agents doing?** or **Which agents are running?** in Chat for an instant view of active requests. It works offline and during a reply. Each row shows the conversation type, provider, current phase and elapsed time. Press Esc to return. The status question stays local and uses no additional model request.
+
 Ask “Build a Mod that monitors my running agents”. The offline preview starts idle. Save it beside Chat, then start a conversation or comparison. The `agents.running` metric counts active and stopping requests in this workspace. Two simultaneous requests to the same provider count separately. External CLIs, queued prompts and build jobs are excluded. Prompts, outputs and provider names stay out of the metric.
 
 The **Agent activity** row shows how many requests are reading, searching, using tools, responding or stopping. Requests without a more specific phase appear as working. To update a saved monitor, open it for editing and say **Add agent activity**.
