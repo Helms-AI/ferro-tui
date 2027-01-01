@@ -106,6 +106,8 @@ func (w *workspace) options() []option {
 		rows = w.promptOptions()
 	case queueMenu:
 		return w.queueOptions()
+	case dashboardGuide:
+		rows = w.dashboardExamples()
 	case "Mods":
 		add("Create Mod", "Chat", func() { w.createMod("") })
 	case "Runs":
@@ -269,7 +271,7 @@ func (w *workspace) options() []option {
 	return rows
 }
 func (w *workspace) filterMenu() bool {
-	return w.menu == "Commands" || w.menu == "Open file" || w.menu == "Open beside" || w.menu == promptMenu
+	return w.menu == dashboardGuide || w.menu == "Commands" || w.menu == "Open file" || w.menu == "Open beside" || w.menu == promptMenu
 }
 func (w *workspace) agentName() string {
 	if name := w.provider().Name; name != "" {
