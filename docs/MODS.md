@@ -9,6 +9,10 @@ In **F2 Chat**, type `Create a mod called Project Checks. Put it in a new Qualit
 5. Place the item at the end, before or after a label. Enter the exact label for a relative position. If the label is missing, Ferro appends the item.
 6. Check the proposed file and actions. Press **Enter** to create and register, **Esc** to go back or **Ctrl+C** to leave. Ferro refuses to replace a pre-existing manifest.
 
+## Check a Mod in Chat
+
+Ask **Diagnose Mod Release gate** or **Is Mod Release gate working?** to see the latest scan for the selected provider. The status distinguishes a disabled registration, a broken Mod, a missing route and a binding that needs repair. Chat access is a separate permission. This check runs no commands and sends no request. Press Enter to manage the matching registration.
+
 ## Enable or disable a Mod
 
 Ask **Disable Mod Release gate** or **Enable Mod release-gate**. Check the selected registration and path before approving. This affects all projects using the same Mod catalog. Disabling leaves the files on disk and removes Chat access. Enabling makes the Mod available again without giving a provider access. Use F9 → Manage → Enable in Chat for that separate review.

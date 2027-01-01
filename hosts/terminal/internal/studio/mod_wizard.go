@@ -31,7 +31,7 @@ type modWizard struct {
 }
 
 func (w *workspace) modChat(text string) bool {
-	if w.stageModActivation(text) {
+	if w.diagnoseMod(text) || w.stageModActivation(text) {
 		return true
 	}
 	if name, matched, err := parseWorkflowOpen(text); matched {
