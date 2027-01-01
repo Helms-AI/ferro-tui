@@ -15,7 +15,7 @@ Ask “Use dashboard Pulse in Tools” with the installed Mod name or ID. Ferro 
 
 Open **F5 → Pane bindings**, choose a pane and select an installed dashboard. This changes its presentation across layouts. Choose **Built-in** to restore the original view. Only Status also accepts render-only forms.
 
-The list stays in place while Mods reload. If your selection changes on disk, becomes ambiguous or no longer matches the provider, Ferro leaves settings alone. Close the picker and reopen it to review the current choices.
+The list stays in place while Mods reload. If your selection changes on disk, becomes ambiguous or no longer matches the provider, Ferro leaves settings alone. A row marked **Changed · Reopen** stays unavailable until you reopen the picker. You can still select Built-in or another dashboard.
 
 ## Use the pane
 

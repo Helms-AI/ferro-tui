@@ -271,6 +271,10 @@ func (w *workspace) drawMenu(p painter) {
 	}
 	r.y += 4
 	r.h -= 4
+	if w.mods.bindingRows != nil {
+		p.listWithPriority(r, rows, w.choice, true, rejectedBinding)
+		return
+	}
 	p.list(r, rows, w.choice, true)
 	if w.menu == "Welcome" && len(rows)+3 < r.h {
 		p.line(r, len(rows)+1, "Your agent can read this project.", p.Muted, p.Canvas, false)

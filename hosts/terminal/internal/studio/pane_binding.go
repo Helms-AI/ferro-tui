@@ -7,6 +7,8 @@ import (
 	"github.com/gdamore/tcell/v2"
 )
 
+const rejectedBinding = "Changed · Reopen"
+
 // Saved layouts retain the original pane. Settings select a presentation,
 // never a new source of permissions or an executable.
 type paneBinding struct {
@@ -166,10 +168,12 @@ func (w *workspace) paneChoices(kind string, target paneBinding) ([]option, int)
 			selected = len(rows)
 		}
 		row := len(rows)
+		rejected := false
 		rows = append(rows, option{label, detail, func() {
 			current := w.bindingEntry(id, path, version)
-			if current == nil || current.Digest != digest || w.provider() != provider || !current.Current() {
-				rows[row].detail = "Changed · Reopen"
+			if rejected || current == nil || current.Digest != digest || w.provider() != provider || !current.Current() {
+				rejected = true
+				rows[row].detail = rejectedBinding
 				w.notice = "Mod changed · reopen " + c.label + " bindings"
 				return
 			}
