@@ -177,6 +177,7 @@ func (w *workspace) modActions() []option {
 				}
 				w.inspectDashboard(*current)
 			})
+			add("Export template", "JSON file", func() { w.exportDashboard(*e) })
 			add("Copy dashboard", "New draft", func() {
 				source := *e
 				w.field("Name for new dashboard", func(name string) {
