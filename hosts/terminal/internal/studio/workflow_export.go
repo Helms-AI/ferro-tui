@@ -2,6 +2,8 @@ package studio
 
 import "github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
 
+const embeddedTaskDisclosure = "Any task titles and statuses in the template are included."
+
 const workflowExportField = "Export workflow template"
 
 func (w *workspace) stageWorkflowExport(text string) bool {
@@ -23,7 +25,7 @@ func (w *workspace) stageWorkflowExport(text string) bool {
 	}
 	w.reviewTemplateExport(*e, templateExport{
 		field: workflowExportField, kind: "workflow template", changed: "Workflow changed · reopen to export",
-		disclosure: "Includes instructions, labels and choices.\nExcludes answers, defaults and permissions.",
+		disclosure: "Includes template text, instructions, labels and choices.\n" + embeddedTaskDisclosure + "\nExcludes answers, defaults and permissions.",
 		success:    "Workflow template exported",
 		verify:     w.verifiedWorkflowSource, write: mod.Entry.ExportWorkflowTemplate,
 	})
