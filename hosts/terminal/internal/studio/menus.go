@@ -57,6 +57,12 @@ func (w *workspace) pick(id string) {
 
 func (w *workspace) selectProvider(id string) {
 	if w.prefs.Agent != id {
+		w.checkSavedForms(true)
+		for _, n := range w.layout.leaves() {
+			if n.state != nil {
+				n.state.statusForm = nil
+			}
+		}
 		w.draft.set("")
 		w.inspector.remember(w.mainReport())
 		w.details = agent.Details{}

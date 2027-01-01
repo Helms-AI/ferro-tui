@@ -56,4 +56,6 @@ After saving, ask “Use form Status report in Status” or open **F5 → Pane b
 
 In Chat, ask “Show Status pane choices”, “Use form Team greeting in Status” or “Restore built-in Status”. Use a form's ID if names overlap. Check the highlighted row and press Enter to apply it across layouts, or Esc to cancel. Changing bindings clears temporary form input.
 
+When you return from an agent comparison with Ctrl+X or undo a generated layout, unchanged Status forms recover their temporary answers and selection. Preview results and edit history stay behind. Changing providers, replacing the form or interrupting its registration clears the saved answers.
+
 The binding is saved locally. Each pane keeps its own temporary input and result. Only enabled forms with a single render action are eligible. A form that runs a command cannot replace Status. If the form changes while you work, check the fields and select again before previewing.

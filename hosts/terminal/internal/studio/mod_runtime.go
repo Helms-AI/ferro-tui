@@ -142,6 +142,7 @@ func (w *workspace) beginModScan(openID string, manual bool) {
 // A hidden Status pane may miss every frame between removal and a later
 // reinstall. Reconcile each accepted catalog before input can resume.
 func (w *workspace) reconcileStatusForms() {
+	w.checkSavedForms(false)
 	for _, n := range w.layout.leaves() {
 		if n.state == nil || n.state.statusForm == nil {
 			continue

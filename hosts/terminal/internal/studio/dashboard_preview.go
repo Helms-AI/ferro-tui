@@ -5,10 +5,12 @@ import (
 	"encoding/json"
 	"fmt"
 
+	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
 	"github.com/gdamore/tcell/v2"
 )
 
 type layoutCheckpoint struct {
+	forms  map[int]*statusFormView
 	root   node
 	name   string
 	focus  int
@@ -19,7 +21,32 @@ type layoutCheckpoint struct {
 func (w *workspace) saveLayout() *layoutCheckpoint {
 	prior := &layoutCheckpoint{root: w.layout.clone(), name: w.name, focus: w.focus, zoom: w.zoom}
 	prior.preset, _ = json.Marshal(w.prefs.Layouts[w.name])
+	for i, n := range w.layout.leaves() {
+		if n.state == nil || n.state.statusForm == nil {
+			continue
+		}
+		e := w.boundForm(n)
+		if w.paintedStatusForm(n, e) == nil {
+			continue
+		}
+		if prior.forms == nil {
+			prior.forms = make(map[int]*statusFormView)
+		}
+		prior.forms[i] = copyStatusAnswers(n.state.statusForm, e)
+	}
 	return prior
+}
+
+// Keep private answers outside the layout tree. Each side of a checkpoint
+// gets fresh editors without undo history, preview output or provenance.
+func copyStatusAnswers(view *statusFormView, e *mod.Entry) *statusFormView {
+	next := *view
+	next.form = reconcileModInputs(*e, nil)
+	for id, buf := range next.form.fields {
+		buf.set(view.form.fields[id].text())
+	}
+	next.form.chosen, next.form.reselect = view.form.chosen, view.form.reselect
+	return &next
 }
 
 func (w *workspace) installDashboard(n node) {
@@ -44,7 +71,20 @@ func (w *workspace) undoDashboard() {
 }
 
 func (w *workspace) restoreLayout(saved *layoutCheckpoint) {
-	w.layout, w.name, w.focus, w.zoom = saved.root, saved.name, saved.focus, saved.zoom
+	w.layout, w.name, w.focus, w.zoom = saved.root.clone(), saved.name, saved.focus, saved.zoom
+	for i, n := range w.layout.leaves() {
+		view := saved.forms[i]
+		if view == nil {
+			continue
+		}
+		e := w.boundForm(n)
+		if e == nil || view.id != e.ID || view.path != e.Path || view.digest != e.Digest ||
+			view.provider != w.provider().ID || !e.Current() {
+			continue
+		}
+		n.local().statusForm = copyStatusAnswers(view, e)
+		n.local().scroll = 0
+	}
 	// The user might have saved over this preset since accepting the
 	// dashboard. Keep the recovered layout unnamed in that case.
 	current, _ := json.Marshal(w.prefs.Layouts[w.name])
