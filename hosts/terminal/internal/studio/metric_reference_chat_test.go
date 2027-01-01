@@ -8,7 +8,8 @@ import (
 	"github.com/gdamore/tcell/v2"
 )
 
-func TestEditSharedMetrics(t *testing.T) {
+func stagedSharedMetrics(t *testing.T) (*workspace, mod.Entry) {
+	t.Helper()
 	w, e := offlineRevisionFixture(t, "chat")
 	m, err := mod.Dashboard("private child data", []mod.Component{{Kind: "metric", Binding: string(lastBuild), Label: "private child data"}})
 	if err != nil {
@@ -33,6 +34,12 @@ func TestEditSharedMetrics(t *testing.T) {
 	if len(view) != 2 || view[1].Kind != "metrics" || view[1].Value != "dashboard:ci-pulse" || !strings.Contains(b.turns[0].result, "ci-pulse") {
 		t.Fatal(view, b.turns)
 	}
+	return w, e
+}
+
+func TestEditSharedMetrics(t *testing.T) {
+	w, e := stagedSharedMetrics(t)
+	b := &w.mods.builder
 	keyboard(w, tcell.KeyCtrlS)
 	if w.confirm == nil || !strings.Contains(w.question, "ci-pulse") || strings.Contains(w.question, "private child data") {
 		t.Fatal(w.question)
@@ -58,5 +65,17 @@ func TestEditSharedMetricsLocalGuard(t *testing.T) {
 		if w.mods.builder.history.Revision() != 1 || w.confirm != nil || w.busy != "" || w.mods.builder.instruction.text() == "" || !e.Current() {
 			t.Fatal(name, w.notice)
 		}
+	}
+}
+
+func TestRevisionReviewSharedMetrics(t *testing.T) {
+	w, e := stagedSharedMetrics(t)
+	keyboard(w, tcell.KeyCtrlS)
+	if w.confirm == nil || !strings.Contains(w.question, "ci-pulse → Last build") || !strings.Contains(w.question, "dashboard:ci-pulse") || strings.Contains(w.question, "private child data") {
+		t.Fatal(w.question)
+	}
+	keyboard(w, tcell.KeyEscape)
+	if !e.Current() || w.mods.builder.history.Revision() != 2 {
+		t.Fatal("lost pending revision")
 	}
 }

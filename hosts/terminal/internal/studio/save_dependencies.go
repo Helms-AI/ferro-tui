@@ -1,8 +1,13 @@
 package studio
 
-import "github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
+import (
+	"strings"
+
+	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
+)
 
 type dependencyReview struct {
+	projections []string
 	warnings    []string
 	unavailable map[linkedMod]bool
 }
@@ -14,7 +19,13 @@ func (w *workspace) reviewDependencies(m mod.Manifest) dependencyReview {
 	if m.SchemaVersion != dashboardSchema {
 		return review
 	}
-	w.visitBrokenLinks(m, func(_ mod.DestinationID, link linkedMod, status string) {
+	w.visitDependencies(m, func(_ mod.DestinationID, link linkedMod, target *mod.Entry, status string) {
+		if target != nil {
+			if link.metrics {
+				review.projections = append(review.projections, projectionSummary(target))
+			}
+			return
+		}
 		if review.unavailable == nil {
 			review.unavailable = make(map[linkedMod]bool)
 		}
@@ -24,16 +35,33 @@ func (w *workspace) reviewDependencies(m mod.Manifest) dependencyReview {
 	return review
 }
 
+func projectionSummary(target *mod.Entry) string {
+	var names []string
+	for _, metric := range target.ProjectedMetrics() {
+		if descriptor, ok := mod.LookupMetric(mod.MetricID(metric.Binding)); ok {
+			names = append(names, descriptor.Discovery)
+		}
+	}
+	return target.ID + " → " + strings.Join(names, ", ")
+}
+
 func (w *workspace) visitBrokenLinks(m mod.Manifest, visit func(mod.DestinationID, linkedMod, string)) {
+	w.visitDependencies(m, func(from mod.DestinationID, link linkedMod, target *mod.Entry, status string) {
+		if target == nil {
+			visit(from, link, status)
+		}
+	})
+}
+
+func (w *workspace) visitDependencies(m mod.Manifest, visit func(mod.DestinationID, linkedMod, *mod.Entry, string)) {
 	seen := make(map[linkedMod]bool)
 	check := func(from mod.DestinationID, link linkedMod) {
 		if seen[link] {
 			return
 		}
 		seen[link] = true
-		if target, status := w.repairTarget(m.ID, link); target == nil {
-			visit(from, link, status)
-		}
+		target, status := w.repairTarget(m.ID, link)
+		visit(from, link, target, status)
 	}
 	for dest := range m.NavigationLinks() {
 		if link, ok := linkedDestination(dest); ok {

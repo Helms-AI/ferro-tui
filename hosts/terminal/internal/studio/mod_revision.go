@@ -184,8 +184,9 @@ func (w *workspace) reviewRevision(m mod.Manifest, menu string) {
 	}
 	source := string(after) + "\n"
 	review := fmt.Sprintf("Update %q in %q?\n%s\nChat access will be off. Restore the previous version in F9.\n\n%s", e.Name, e.Menu, e.Path, revisionDiff(string(before), string(after)))
-	if dependencies := w.reviewDependencies(m); len(dependencies.warnings) > 0 {
-		review = strings.Join(dependencies.warnings, "\n") + "\n\n" + review
+	dependencies := w.reviewDependencies(m)
+	if details := append(dependencies.warnings, dependencies.projections...); len(details) > 0 {
+		review = strings.Join(details, "\n") + "\n\n" + review
 	}
 	if mayClearAnswers(e.Manifest, m) {
 		review = "Removed or changed fields may clear temporary answers.\n" + review
