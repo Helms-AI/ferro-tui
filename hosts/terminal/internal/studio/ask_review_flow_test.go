@@ -1,0 +1,81 @@
+package studio
+
+import (
+	"context"
+
+	"strings"
+	"sync/atomic"
+	"testing"
+
+	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/agent"
+	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
+	"github.com/gdamore/tcell/v2"
+)
+
+func TestAskReviewFlow(t *testing.T) {
+	m, err := mod.PromptWorkflow("Review release readiness")
+	if err != nil || m.SchemaVersion != 1 {
+		t.Fatal("expected schema 1 prompt workflow", err)
+	}
+	m.ID, m.Name = "daily", "Daily"
+	const question = "Which blockers could prevent release and how can we verify them?"
+	m.ReviewQuestion = question
+	w, saved := withMod(t, m, nil)
+	t.Cleanup(w.mods.stop)
+	t.Cleanup(w.parallel.stop)
+	entries, err := w.modCatalog().Scan(t.Context(), []string{"codex", "claude"}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	w.receiveMods(modEvent{done: true, entries: entries, providers: []agent.Provider{{ID: "codex", Name: "Codex"}, {ID: "claude", Name: "Claude Code"}}})
+	w.prefs.Agent = "codex"
+	var calls atomic.Int32
+	w.parallel.stream = func(context.Context, agent.Request, func(string)) error { calls.Add(1); return nil }
+	typeText(w, "@release.ferro")
+	keyboard(w, tcell.KeyEnter)
+	brief := w.mods.forms[saved.ID].result
+
+	if !strings.Contains(brief, "@release.ferro") {
+		t.Fatal("expected rendered workflow", w.notice)
+	}
+	keyboard(w, tcell.KeyF2)
+	origin := w.active()
+	const request = "Review workflow Daily with Codex and Claude Code"
+	w.draft.set(request)
+	w.attachment = "private notes"
+	w.history = []turn{{who: "You", body: "private history"}}
+	check := func() {
+		t.Helper()
+		if calls.Load() != 0 || w.parallel.busy() || w.busy != "" || w.active() != origin || w.mods.forms[saved.ID].result != brief || w.draft.text() != request || w.attachment != "private notes" || len(w.history) != 1 || w.history[0].body != "private history" || !saved.Current() {
+			t.Fatal("unexpected dispatch or changed Chat or workflow", w.notice)
+		}
+	}
+	if !w.localDashboardRequest(request) {
+		t.Fatal("workflow review could escape local routing")
+	}
+	keyboard(w, tcell.KeyEnter)
+	check()
+	f := w.parallel.form
+	if w.menu != "Ask agents" || w.confirm != nil || w.query.text() != question || !f.include || f.context.body != brief || !f.selected["codex"] || !f.selected["claude"] {
+		t.Fatal("expected editable question and separate exact brief", w.menu, w.notice)
+	}
+	const edit = " Include rollback checks."
+	typeText(w, edit)
+	if w.query.text() != question+edit {
+		t.Fatal("workflow question is not editable")
+	}
+	keyboard(w, tcell.KeyEnter)
+	check()
+	if w.confirm == nil || w.approval != sendApproval || !strings.Contains(w.question, question+edit) || !strings.Contains(w.question, "@release.ferro") || strings.Contains(w.question, "private") {
+		t.Fatal("expected separate send approval with only edited question and rendered context", w.notice)
+	}
+	keyboard(w, tcell.KeyEscape)
+	if w.menu != "Ask agents" || w.confirm != nil || w.query.text() != question+edit || w.parallel.form.context.body != brief {
+		t.Fatal("cancel lost edited question or brief")
+	}
+	keyboard(w, tcell.KeyEscape)
+	check()
+	if w.menu != "" || w.confirm != nil {
+		t.Fatal("cancel should return to Chat")
+	}
+}

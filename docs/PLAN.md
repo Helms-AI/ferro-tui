@@ -45,6 +45,8 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | Extend a saved board from a reply table | Reply picker and verified board revision | Add one named searchable table, undo the insertion and review the exact change before saving. |
 | Readable dashboard tabs | Terminal cell widths and shortcuts | Redistribute space between titles before collapsing to one active name with arrow navigation. |
 | Faster repeated template previews | Immutable embedded catalog | Decode once per process and test isolated edits under concurrent access. Local template files continue to reload. |
+| Start a saved review in Chat | Verified workflow question and named agent selection | Stage the saved question with a current rendered brief and all requested recipients or keep the correction local. |
+| Edit review questions in Ask | Mod-defined agent reviews and draft history | Add, replace and remove static questions offline. Retain them across provider revisions without including them in design prompts. |
 | Mod-defined agent reviews | Render-only form manifest and verified comparison snapshots | Stage a static question separately from the exact rendered brief. Require explicit host approval before dispatch. |
 | Prevent ambiguous field edits | Shared workflow field checks | Reject canonical equivalents and labels differing by a zero-width space without rewriting stored labels or loosening exact reuse. |
 | Inspect and accept shared steps | Workflow step details and matching fields | Distinguish reused answers from new fields and recheck the source on Ctrl+R. |
