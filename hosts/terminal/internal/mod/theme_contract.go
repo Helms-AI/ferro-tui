@@ -45,3 +45,17 @@ var builtInThemes = sync.OnceValue(func() []ThemeDescriptor {
 func ThemeCapabilities() ThemeContract {
 	return ThemeContract{Version: 1, Themes: slices.Clone(builtInThemes())}
 }
+
+// ThemeTarget resolves an exact built-in ID. A dashboard cannot supply
+// theme tokens, paths, or instructions to persist a choice.
+func ThemeTarget(dest DestinationID) (ThemeDescriptor, bool) {
+	id, ok := localTarget(dest, "theme:")
+	if ok {
+		for _, theme := range builtInThemes() {
+			if theme.ID == ThemeID(id) {
+				return theme, true
+			}
+		}
+	}
+	return ThemeDescriptor{}, false
+}

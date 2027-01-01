@@ -137,7 +137,7 @@ The `view` array holds 1–64 components across the entire tree, up to six level
 | `metric` | One read-only `binding` from the list below. |
 | `list` | `rows` contains 1–32 single-cell arrays, such as `[["Plan"],["Ship"]]`. |
 | `table` | `columns` contains 1–8 nonempty names up to 80 bytes each. Supply 1–32 `rows` of matching width. |
-| `navigate` | Set `value` to `mods.paused`, `dashboards.saved`, `agents.menu`, `workflows.saved`, `runs.menu`, `agents.status`, `agents.ask`, `tasks.local`, `tasks.open`, `tasks.active`, `tasks.pending`, `tasks.completed`, `tables.local`, `project.files`, `themes.preview`, `dashboard:<id>` or `workflow:<id>`. Ferro supplies the label. |
+| `navigate` | Set `value` to `mods.paused`, `dashboards.saved`, `agents.menu`, `workflows.saved`, `runs.menu`, `agents.status`, `agents.ask`, `tasks.local`, `tasks.open`, `tasks.active`, `tasks.pending`, `tasks.completed`, `tables.local`, `project.files`, `themes.preview`, `theme:<id>`, `dashboard:<id>` or `workflow:<id>`. Ferro supplies the label. |
 | `button` | One `action` from the command table below. |
 
 List and table cells are single-line strings up to 160 bytes each.
@@ -435,6 +435,8 @@ To extend an existing saved board, say **Add this checklist to Project board** a
 Use **Add this table to Project board as Services** to add one reply table to an existing dashboard. For multiple tables, select one by its headings. The table and any new search link are a single undoable edit. On a tabbed board the table goes in the first tab. If the destination changes while you choose, reopen the request.
 
 ### Open a file beside a dashboard
+
+Ask **Build a dashboard with a link to theme Cobalt** to suggest a specific palette. In the editor try **Add a link to theme High Contrast**. The generated `navigate` value is `theme:high-contrast`. Only IDs from the host theme catalog are valid. The link opens the picker at that palette. Enter applies it and Esc cancels.
 
 Use `ferro-tui mod theme-capabilities --json` to read the version 1 catalog of built-in theme IDs and names in picker order. The catalog comes from the compiled workspace manifest and excludes your current preference. For example, type **Preview theme high-contrast** in Chat to try one ID.
 

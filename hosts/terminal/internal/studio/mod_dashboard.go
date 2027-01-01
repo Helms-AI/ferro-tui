@@ -68,6 +68,10 @@ func (w *workspace) dashboardAction(e *mod.Entry, action string) {
 			w.notice = "Mod changed · Reopen the dashboard"
 			return
 		}
+		if theme, ok := mod.ThemeTarget(destination); ok {
+			w.previewTheme(string(theme.ID), "")
+			return
+		}
 		if link, ok := linkedDestination(destination); ok {
 			w.openLinkedMod(e, link)
 			return

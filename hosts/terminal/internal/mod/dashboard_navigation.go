@@ -58,6 +58,9 @@ func DestinationLabel(id DestinationID) (string, bool) {
 			return dest.Label, true
 		}
 	}
+	if theme, ok := ThemeTarget(id); ok {
+		return "Preview " + theme.Name, true
+	}
 	if target, ok := WorkflowTarget(id); ok {
 		return "Workflow · " + target, true
 	}
@@ -96,7 +99,7 @@ func (m Manifest) NavigationLinks() iter.Seq[DestinationID] {
 	}
 }
 
-// DashboardDestinations lists host menus first, then the distinct workflow and
+// DashboardDestinations lists host menus first, then the distinct theme, workflow and
 // dashboard references in the supplied views. No installed Mods are enumerated.
 func DashboardDestinations(manifests ...Manifest) []string {
 	destinations := make([]string, len(dashboardDestinations))
@@ -108,7 +111,8 @@ func DashboardDestinations(manifests ...Manifest) []string {
 		for id := range m.NavigationLinks() {
 			_, workflow := WorkflowTarget(id)
 			_, dashboard := DashboardTarget(id)
-			if workflow || dashboard {
+			_, theme := ThemeTarget(id)
+			if workflow || dashboard || theme {
 				links = append(links, string(id))
 			}
 		}
