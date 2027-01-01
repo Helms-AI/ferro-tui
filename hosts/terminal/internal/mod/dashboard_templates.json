@@ -111,7 +111,8 @@
               "shortcut": "w",
               "children": [
                 {"kind": "metric", "binding": "git.branch"},
-                {"kind": "navigate", "value": "workflows.saved"}
+                {"kind": "navigate", "value": "workflows.saved"},
+                {"kind": "navigate", "value": "tasks.local"}
               ]
             },
             {

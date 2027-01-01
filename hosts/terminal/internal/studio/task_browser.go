@@ -6,9 +6,10 @@ const taskListMenu = "Project tasks"
 const taskActionsMenu = "Task actions"
 
 type taskSelection struct {
-	board libraryRef
-	row   mod.TaskSnapshot
-	draft string
+	board    libraryRef
+	row      mod.TaskSnapshot
+	draft    string
+	fromChat bool
 }
 
 func (w *workspace) browseTasks(text string) bool {
@@ -28,20 +29,37 @@ func (w *workspace) browseTasks(text string) bool {
 		w.notice = err.Error()
 		return true
 	}
+	w.openTaskList(e, true)
+	return true
+}
+
+func (w *workspace) openLinkedTasks(origin *mod.Entry) {
+	if !w.canPreviewTemplate() {
+		return
+	}
+	e, err := w.verifiedDashboardSource(origin.ID)
+	if err != nil || e != origin {
+		w.notice = "Reopen the saved dashboard"
+		return
+	}
+	w.openTaskList(e, false)
+}
+
+func (w *workspace) openTaskList(e *mod.Entry, fromChat bool) {
 	tasks, err := e.Manifest.DashboardTasks()
 	if err != nil {
 		w.notice = err.Error()
-		return true
+		return
 	}
 	if len(tasks) == 0 {
 		w.notice = "Add a task first"
-		return true
+		return
 	}
 	ref := libraryRef{e.Name, e.ID, e.Path, e.Digest}
 	w.menuAt(taskListMenu)
 	rows := make([]option, len(tasks))
 	for i, row := range tasks {
-		selection := taskSelection{ref, row, w.draft.text()}
+		selection := taskSelection{board: ref, row: row, draft: w.draft.text(), fromChat: fromChat}
 		rows[i] = option{row.Title, row.Status, func() {
 			if w.menu == taskListMenu && i < len(w.mods.formChoices) && &w.mods.formChoices[i] == &rows[i] {
 				w.chooseTask(selection)
@@ -49,7 +67,6 @@ func (w *workspace) browseTasks(text string) bool {
 		}}
 	}
 	w.mods.formChoices = rows
-	return true
 }
 
 func (w *workspace) chooseTask(s taskSelection) {
@@ -74,7 +91,7 @@ func (w *workspace) chooseTask(s taskSelection) {
 			if w.reviseMod(*e) {
 				b := &w.mods.builder
 				b.instruction.set(label + " " + s.row.Title)
-				if w.previewTaskChange(edit, s.row.Title) {
+				if w.previewTaskChange(edit, s.row.Title) && s.fromChat {
 					w.draft.set("")
 				}
 			}
@@ -89,7 +106,7 @@ func (w *workspace) chooseTask(s taskSelection) {
 	if s.row.Status != "To do" {
 		add("Reopen task", mod.TaskReopen)
 	}
-	if _, err := w.questionTargets(nil); err == nil && w.canAskAgents() {
+	if _, err := w.questionTargets(nil); err == nil && w.canAskAgents() && w.taskOriginCurrent(s) {
 		index := len(rows)
 		rows = append(rows, option{"Ask agents", "Review", func() {
 			if current(index) {
