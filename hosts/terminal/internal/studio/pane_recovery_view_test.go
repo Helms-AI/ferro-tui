@@ -31,12 +31,7 @@ func TestPanePickerNarrowRecovery(t *testing.T) {
 	w.menuAt("Pane bindings")
 	manageOption(t, w, "Status")
 	screen := composerScreen(t, 40, 14)
-	for _, row := range w.options() {
-		if row.label == m.Title {
-			break
-		}
-		keyboard(w, tcell.KeyDown)
-	}
+	highlightOption(t, w, m.Title)
 	if w.options()[w.choice].label != m.Title {
 		t.Fatal("dashboard not selected")
 	}

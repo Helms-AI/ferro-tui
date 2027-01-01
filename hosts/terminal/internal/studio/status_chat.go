@@ -30,7 +30,12 @@ func (w *workspace) stageStatusRequest(text string) bool {
 		return true
 	}
 	if name == "" {
-		w.openStatusChoices("", "")
+		if showPaneChoices.MatchString(text) {
+			slot, _ := contribution("status")
+			w.chooseCurrentBinding(slot)
+		} else {
+			w.openStatusChoices("", "")
+		}
 		return true
 	}
 	const missing = "Choose a local form · F9 to browse"

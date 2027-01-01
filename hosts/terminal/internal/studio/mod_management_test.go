@@ -12,12 +12,23 @@ import (
 
 func manageOption(t *testing.T, w *workspace, label string) {
 	t.Helper()
+	highlightOption(t, w, label)
+	keyboard(w, tcell.KeyEnter)
+}
+
+func highlightOption(t *testing.T, w *workspace, label string) {
+	t.Helper()
 	for i, row := range w.options() {
 		if row.label == label {
 			for j := w.choice; j < i; j++ {
 				keyboard(w, tcell.KeyDown)
 			}
-			keyboard(w, tcell.KeyEnter)
+			for j := w.choice; j > i; j-- {
+				keyboard(w, tcell.KeyUp)
+			}
+			if w.choice != i {
+				t.Fatalf("failed to select %s in %s", label, w.menu)
+			}
 			return
 		}
 	}

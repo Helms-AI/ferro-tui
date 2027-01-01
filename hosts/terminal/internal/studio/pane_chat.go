@@ -21,6 +21,10 @@ func (w *workspace) stagePaneRequest(text string) bool {
 		w.notice = err.Error()
 		return true
 	}
+	if name == "" && showPaneChoices.MatchString(text) {
+		w.chooseCurrentBinding(pane)
+		return true
+	}
 	target := paneBinding{}
 	if name != "" {
 		e, err := w.verifiedDashboardSource(name)
