@@ -17,6 +17,7 @@ func TestConversationalBuilderEntry(t *testing.T) {
 	w := p.workspace
 	w.agents = []agent.Provider{{ID: "codex", Name: "Codex"}}
 	w.prefs.Agent = "codex"
+	p.screen.SetSize(40, 14)
 	for _, text := range []string{"/mod build A checklist", "Build a Mod for release notes"} {
 		if !w.modChat(text) {
 			t.Fatalf("%q was sent to normal Chat", text)
@@ -24,6 +25,9 @@ func TestConversationalBuilderEntry(t *testing.T) {
 		p.paint(p.screen)
 		if !strings.Contains(screenText(p.screen), "Send to Codex?") {
 			t.Fatal("missing separate design review", screenText(p.screen))
+		}
+		if !strings.Contains(screenText(p.screen), "No chat history or preview values") {
+			t.Fatal("sharing notice clipped", screenText(p.screen))
 		}
 		keyboard(w, tcell.KeyEscape)
 		keyboard(w, tcell.KeyEscape)
