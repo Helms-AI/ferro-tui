@@ -35,7 +35,7 @@ The provider may supply a title, one to twelve validated fields, a Markdown temp
 
 ## Build a dashboard
 
-For navigation, give the assistant an exact reference such as `workflow:release-gate` or `dashboard:pulse`. It receives the supported reference formats without a list of installed Mods. A follow-up includes any references in the current design. Check the IDs before approving the request.
+For navigation, give the assistant an exact reference such as `workflow:release-gate` or `dashboard:pulse`. It receives the supported reference formats without a list of installed Mods. A follow-up includes any references in the current design. Review shows how many distinct Mod IDs the design contains, including references from inactive tabs. Check the full request before sending.
 
 In Chat, try `Build me a project dashboard with build status, the latest test result and a button to run tests. Put it under Development.` In an open builder, start with `A project dashboard`. Review the prompt and press Enter to send it. A final sentence such as `Put it under Development.` sets a local menu preference. You can change that preference when saving.
 
