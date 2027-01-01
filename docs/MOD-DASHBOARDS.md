@@ -213,3 +213,25 @@ When “Edit my saved dashboard Pulse” cannot find Pulse, the request stays in
 Ask “Show my dashboards” or open **F9 → Saved dashboards**. Search for part of a registered name or Mod ID, then press Enter to manage it. Selecting a result never runs a button. The list includes enabled dashboards available to the current agent. If a dashboard changes while the list is open, reopen the list to select its current version.
 
 If the list is empty, try “Show me dashboard templates” in Chat to start a new draft.
+
+## Open a local template file
+
+Choose **F9 → Open template file**, enter a project-relative path, an absolute path or a path under `~/`, then press Enter. Search by title and press Enter to preview. Files are read once. Nothing is registered, run or sent to a provider. Press Ctrl+S to review saving a draft as a Mod.
+
+A pack is a JSON array of dashboards with distinct titles. Use a regular file up to 16 KiB. Each item contains only a title and a view. Ferro validates the whole pack before offering any previews. A file such as `team views.json` can contain the following.
+
+```json
+[
+  {
+    "title": "Release Watch",
+    "view": [
+      {"kind": "metric", "binding": "run.check"},
+      {"kind": "button", "action": "test"}
+    ]
+  },
+  {
+    "title": "My Tools",
+    "view": [{"kind": "metric", "binding": "tools.ready"}]
+  }
+]
+```

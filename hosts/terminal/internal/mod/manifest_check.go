@@ -1,9 +1,6 @@
 package mod
 
-import (
-	"errors"
-	"path/filepath"
-)
+import "errors"
 
 // ManifestCheck contains only public structural counts and host diagnostics.
 type ManifestCheck struct {
@@ -18,14 +15,7 @@ type ManifestCheck struct {
 // CheckManifest validates one file without registering it or resolving programs.
 func CheckManifest(path string) (ManifestCheck, error) {
 	const unreadable = "Expected a readable manifest file up to 16 KiB"
-	if path == "" || !safe(path, 4096) || path[len(path)-1] == filepath.Separator {
-		return invalidManifest(unreadable)
-	}
-	dir, err := folder(filepath.Dir(path))
-	if err != nil {
-		return invalidManifest(unreadable)
-	}
-	raw, err := read(filepath.Join(dir, filepath.Base(path)), sourceLimit)
+	raw, err := readSourceFile(path)
 	if err != nil {
 		return invalidManifest(unreadable)
 	}
