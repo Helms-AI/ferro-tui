@@ -127,29 +127,23 @@ func (m Manifest) OpenDashboardTasks() ([]TaskSnapshot, error) {
 
 // ScopedDashboardTasks validates the entire table before filtering in saved order.
 func (m Manifest) ScopedDashboardTasks(scope TaskScope) ([]TaskSnapshot, error) {
-	var status, empty string
+	var empty string
 	switch scope {
 	case TasksOpen:
 		empty = "No open tasks · Add or reopen a task first"
 	case TasksActive:
-		status, empty = taskInProgress, "No active tasks · Start a task first"
+		empty = "No active tasks · Start a task first"
 	case TasksPending:
-		status, empty = taskToDo, "No pending tasks · Add or reopen a task first"
+		empty = "No pending tasks · Add or reopen a task first"
 	case TasksCompleted:
-		status, empty = taskDone, "No completed tasks · Complete a task first"
+		empty = "No completed tasks · Complete a task first"
 	default:
 		return nil, errors.New("Choose open, active, pending or completed tasks")
 	}
-	tasks, err := m.DashboardTasks()
+	tasks, err := m.QueryTasks(TaskQuery{Scope: scope})
 	if err != nil {
 		return nil, err
 	}
-	tasks = slices.DeleteFunc(tasks, func(task TaskSnapshot) bool {
-		if scope == TasksOpen {
-			return task.Status != taskToDo && task.Status != taskInProgress
-		}
-		return task.Status != status
-	})
 	if len(tasks) == 0 {
 		return nil, errors.New(empty)
 	}

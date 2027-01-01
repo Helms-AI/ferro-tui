@@ -562,13 +562,20 @@ func (w *workspace) footer(width int) string {
 		return "Tab Next  Shift+Tab Prev  Esc Back"
 	}
 	if w.menu == taskListMenu {
-		if w.canAskAboutTasks(w.mods.taskTarget) && len(w.options()) > 0 {
-			if _, err := w.questionTargets(nil); err == nil {
-				if width < 62 {
-					return "Tab New task  ^K Ask  Enter Pick  Esc"
+		if len(w.options()) > 0 {
+			if _, err := w.questionTargets(nil); err == nil && w.canAskAboutTasks(w.mods.taskTarget) {
+				if width >= 76 {
+					return "Tab New task  ^K Ask about results  ^R Handoff  Enter Actions  Esc Back"
 				}
-				return "Tab New task  ^K Ask about results  Enter Actions  Esc Back"
+				if width >= 57 {
+					return "Tab New task  ^K Ask  ^R Handoff  Enter Actions  Esc"
+				}
+				return "Tab New task  ^K Ask  ^R Handoff  Esc"
 			}
+			if width >= 54 {
+				return "Tab New task  ^R Handoff  Enter Actions  Esc Back"
+			}
+			return "Tab New task  ^R Handoff  Enter Pick"
 		}
 		if width < 52 {
 			return "Tab New task  Enter Actions  Esc Back"
