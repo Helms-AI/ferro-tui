@@ -395,6 +395,10 @@ func (w *workspace) page(key tcell.Key) {
 	}
 }
 func (w *workspace) menuKey(k *tcell.EventKey) {
+	if w.menu == launcherMenu && k.Key() == tcell.KeyTab {
+		w.toggleLauncher()
+		return
+	}
 	if w.menu == citationView {
 		w.citedKey(k.Key())
 		return

@@ -31,6 +31,10 @@ type modWizard struct {
 }
 
 func (w *workspace) modChat(text string) bool {
+	if workflowLauncherRequest(text) {
+		w.chooseLauncher()
+		return true
+	}
 	if w.diagnoseMod(text) || w.stageModActivation(text) {
 		return true
 	}
