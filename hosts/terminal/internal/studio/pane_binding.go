@@ -73,11 +73,7 @@ func (w *workspace) bindingOptions() []option {
 	var rows []option
 	for _, c := range builtins {
 		rows = append(rows, option{c.label, w.prefs.Panes[c.id].description(), func() {
-			if c.id == "status" {
-				w.openStatusChoices("", "")
-				return
-			}
-			w.menuAt("Bind " + c.label)
+			w.openPaneChoices(c, paneBinding{})
 		}})
 	}
 	return rows
@@ -86,19 +82,24 @@ func (w *workspace) bindingOptions() []option {
 // Stage the same picker for Settings and Chat. Resolve the highlight before
 // changing menus, and freeze the choices until the user confirms or leaves.
 func (w *workspace) openStatusChoices(id, path string) bool {
-	rows, selected := w.paneChoices("status", paneBinding{Form: id, Path: path})
+	c, ok := contribution("status")
+	return ok && w.openPaneChoices(c, paneBinding{Form: id, Path: path})
+}
+
+func (w *workspace) openPaneChoices(c paneContribution, target paneBinding) bool {
+	rows, selected := w.paneChoices(c.id, target)
 	if selected < 0 {
 		return false
 	}
-	w.menuAt("Bind Status")
-	w.mods.statusChoices = rows
+	w.menuAt("Bind " + c.label)
+	w.mods.bindingRows = rows
 	w.choice = selected
 	return true
 }
 
 func (w *workspace) choicesForPane(kind string) []option {
-	if kind == "status" && w.mods.statusChoices != nil {
-		return w.mods.statusChoices
+	if c, ok := contribution(kind); ok && w.menu == "Bind "+c.label && w.mods.bindingRows != nil {
+		return w.mods.bindingRows
 	}
 	rows, _ := w.paneChoices(kind, paneBinding{})
 	return rows
@@ -143,37 +144,42 @@ func (w *workspace) paneChoices(kind string, target paneBinding) ([]option, int)
 	}
 	rows := []option{{"Built-in", "Restore original pane", set(paneBinding{})}, {"Disabled", "Keep layout", set(paneBinding{Disabled: true})}}
 	provider := w.provider()
+	c, ok := contribution(kind)
+	if !ok {
+		return rows, selected
+	}
 	for _, e := range w.mods.entries {
-		if kind == "status" {
-			id, path, digest, version := e.ID, e.Path, e.Digest, e.SchemaVersion
-			if w.statusEntry(id, path, version) == nil {
-				continue
-			}
-			label, detail := e.Title, "Mod · "+id
-			b := paneBinding{Dashboard: id, Path: path}
-			if version == 1 {
-				label, detail = e.Name, "Form · "+id
-				b = paneBinding{Form: id, Path: path}
-				if b == target {
-					selected = len(rows)
-				}
-			}
-			rows = append(rows, option{label, detail, func() {
-				current := w.statusEntry(id, path, version)
-				if current == nil || current.Digest != digest || w.provider() != provider || !current.Current() {
-					w.notice = "Mod changed · reopen Status bindings"
-					return
-				}
-				set(b)()
-			}})
-		} else if e.SchemaVersion == 2 && e.Supports(provider.ID) {
-			rows = append(rows, option{e.Title, "Mod · " + e.ID, set(paneBinding{Dashboard: e.ID, Path: e.Path})})
+		id, path, digest, version := e.ID, e.Path, e.Digest, e.SchemaVersion
+		if version != 2 && kind != "status" {
+			continue
 		}
+		if w.bindingEntry(id, path, version) == nil {
+			continue
+		}
+		label, detail := e.Title, "Mod · "+id
+		b := paneBinding{Dashboard: id, Path: path}
+		if version == 1 {
+			label, detail = e.Name, "Form · "+id
+			b = paneBinding{Form: id, Path: path}
+		}
+		if b == target {
+			selected = len(rows)
+		}
+		row := len(rows)
+		rows = append(rows, option{label, detail, func() {
+			current := w.bindingEntry(id, path, version)
+			if current == nil || current.Digest != digest || w.provider() != provider || !current.Current() {
+				rows[row].detail = "Changed · Reopen"
+				w.notice = "Mod changed · reopen " + c.label + " bindings"
+				return
+			}
+			set(b)()
+		}})
 	}
 	return rows, selected
 }
 
-func (w *workspace) statusEntry(id, path string, version int) *mod.Entry {
+func (w *workspace) bindingEntry(id, path string, version int) *mod.Entry {
 	index := w.mods.catalogIndex()
 	indices := index.byID[id]
 	if len(indices) != 1 || path == "" || index.duplicatePaths[path] {
@@ -191,7 +197,7 @@ func (w *workspace) boundForm(n *node) *mod.Entry {
 	if n.Pane != "status" || b.Disabled || b.Dashboard != "" || b.Form == "" {
 		return nil
 	}
-	return w.statusEntry(b.Form, b.Path, 1)
+	return w.bindingEntry(b.Form, b.Path, 1)
 }
 
 func (w *workspace) boundDashboard(n *node) *mod.Entry {

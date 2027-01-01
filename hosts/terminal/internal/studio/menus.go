@@ -33,7 +33,7 @@ func (w *workspace) menuAt(name string) {
 	}
 	w.mods.templates = nil
 	w.mods.library = nil
-	w.mods.statusChoices = nil
+	w.mods.bindingRows = nil
 	w.mods.formChoices = nil
 	w.mods.pack = nil
 	w.menu = name

@@ -25,7 +25,7 @@ type modEvent struct {
 }
 type modWorkspace struct {
 	formTarget                        stagedForm
-	statusChoices                     []option
+	bindingRows                       []option
 	formChoices                       []option
 	pack                              []mod.Manifest
 	library                           []dashboardRef

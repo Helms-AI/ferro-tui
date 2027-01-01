@@ -44,7 +44,7 @@ func TestLocalStarterFormFromChat(t *testing.T) {
 			keyboard(w, tcell.KeyEnter)
 			finishRevisionScan(t, w)
 			saved := w.modNamed(tc.id)
-			if saved == nil || saved.ChatEnabled || w.statusEntry(saved.ID, saved.Path, 1) == nil || w.prefs.Panes["status"].active() || len(w.runs.latest) != 0 {
+			if saved == nil || saved.ChatEnabled || w.bindingEntry(saved.ID, saved.Path, 1) == nil || w.prefs.Panes["status"].active() || len(w.runs.latest) != 0 {
 				t.Fatal("expected private eligible form", w.notice)
 			}
 		})
