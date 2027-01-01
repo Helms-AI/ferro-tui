@@ -168,14 +168,9 @@ func (w *workspace) show(pane string) {
 			return
 		}
 	}
-	switch pane {
-	case "chat":
-		w.open("Chat")
-	case "files", "source":
-		w.open("Project")
-	case "tools", "output":
-		w.open("Tools")
-	default:
+	if home := homeView(pane); home != "" {
+		w.open(home)
+	} else {
 		w.layout = node{Pane: pane}
 		w.focus = 0
 		w.name = ""
