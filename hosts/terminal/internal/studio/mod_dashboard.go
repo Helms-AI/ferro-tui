@@ -42,8 +42,7 @@ func (w *workspace) editableDashboard(n *node) *mod.Entry {
 	if n.Pane != "mod" {
 		e = w.boundDashboard(n)
 	}
-	provider := w.provider().ID
-	if e == nil || provider == "" || !canRevise(*e) || !e.Supports(provider) {
+	if e == nil || !canRevise(*e) || !e.Supports(w.provider().ID) {
 		return nil
 	}
 	painted := n.state.dashboard

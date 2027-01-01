@@ -38,6 +38,8 @@ Only a complete, valid reply enters draft history. **Ctrl+Z** and **Ctrl+Y** und
 
 Focus an installed dashboard and press **/** when the footer shows **Edit with Chat**. This also works when a dashboard replaces a built-in pane. Type **Make this more compact** or **Add the last test result beside the build status**. Press **Enter** to inspect what would be shared. Your main Chat draft stays separate.
 
+Offline, press **/** when the footer shows **Edit locally** or choose **F9 → Manage → Edit locally**. You can also enter `/mod edit Project Pulse` in Chat. Say **Add the file count** to update a saved Project Pulse dashboard. Local edits, undo and redo work without a provider. More complex instructions remain editable until you connect an agent.
+
 Compare the preview with the current dashboard and press **Ctrl+S** to review the change. Confirming an edit to a replacement dashboard updates that pane in place. If its registration or binding changes before confirmation, reopen the dashboard before editing. Use **F9 → Manage → Restore previous version** to roll back a saved edit when available.
 
 ## Try a manifest
