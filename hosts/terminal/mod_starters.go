@@ -43,3 +43,32 @@ func writeDashboardStarters(out io.Writer, jsonMode bool) error {
 	_, err = io.WriteString(out, summary.String())
 	return err
 }
+
+func writeStarterGuide(out io.Writer, jsonMode bool) error {
+	guide, err := mod.StarterGuide()
+	if err != nil {
+		return err
+	}
+	if jsonMode {
+		return json.NewEncoder(out).Encode(guide)
+	}
+	var summary strings.Builder
+	fmt.Fprintf(&summary, "Starter templates v%d\n", guide.Version)
+	for _, s := range guide.Starters {
+		fmt.Fprintf(&summary, "\n%s · %s (%s) · Schema %d\n  %s\n", s.Kind, s.Title, s.ID, s.SchemaVersion, s.Prompt)
+	}
+	_, err = io.WriteString(out, summary.String())
+	return err
+}
+
+func writeStarterPreview(out io.Writer, id string, jsonMode bool) error {
+	m, err := mod.InspectStarter(id)
+	if err != nil {
+		return err
+	}
+	encoder := json.NewEncoder(out)
+	if !jsonMode {
+		encoder.SetIndent("", "  ")
+	}
+	return encoder.Encode(m)
+}
