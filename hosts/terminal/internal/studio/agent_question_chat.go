@@ -32,13 +32,22 @@ func (w *workspace) stageAgentQuestion(text string) bool {
 		w.notice = err.Error()
 		return true
 	}
+	var snapshot *questionSnapshot
 	if sourceName != "" {
 		source, err := w.questionSource(sourceName, title)
 		if err != nil {
 			w.notice = err.Error()
 			return true
 		}
-		w.parallel.form = comparisonForm{context: contextItem{source.label, source.body}, source: &source}
+		snapshot = &source
+	}
+	w.openQuestionEditor(selected, snapshot, q)
+	return true
+}
+
+func (w *workspace) openQuestionEditor(selected map[string]bool, source *questionSnapshot, q string) {
+	if source != nil {
+		w.parallel.form = comparisonForm{context: contextItem{source.label, source.body}, source: source}
 		w.menuAt("Ask agents")
 	} else {
 		w.askAgents()
@@ -51,7 +60,6 @@ func (w *workspace) stageAgentQuestion(text string) bool {
 		f.roster = slices.Clone(w.agents)
 		w.query.set(q)
 	}
-	return true
 }
 
 func (w *workspace) currentQuestionSource(f comparisonForm) bool {
