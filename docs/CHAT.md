@@ -2,6 +2,10 @@
 
 Open **F2** and try `Compare @basket.ferro and @shipping.ferro` with filenames from your own project. Type **@** to browse and **Tab** to insert. Review the recipient, files and full prompt before sending. See the [context limits and file rules](WORKSPACE.md#chat-commands).
 
+## Share a saved layout
+
+Try `Show my layouts`, then `Export layout Chat to team.json`. Edit the destination and press **Enter** to inspect the path and the full version 1 document. Confirm to create a new file. Existing files are never replaced. The document includes the saved arrangement, pane IDs, static panel notes and any public check, test or build controls. Read notes before sharing. It omits live pane state, conversation text, local bindings and permissions.
+
 ## Compare answers
 
 Type `Ask Codex and Claude Code: Compare the failure modes.` or `Ask agents: Suggest a regression test.` to select all idle agents. Review the recipients and edit the question. Existing context starts unchecked. Review any explicit file references before confirming. Press **Enter** for a preview, then **y** to send the question without conversation history. Cancel to keep the draft.

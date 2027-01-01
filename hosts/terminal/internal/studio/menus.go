@@ -493,7 +493,7 @@ func (w *workspace) submit() {
 		}
 		return
 	}
-	if w.openLayoutRequest(text) {
+	if w.stageLayoutExport(text) || w.openLayoutRequest(text) {
 		return
 	}
 	if name, matched := parseLayoutSave(text); matched {
