@@ -63,6 +63,12 @@ The **Agent activity** row shows how many requests are reading, searching, using
 
 Select **Open Agents** on a saved monitor to see the same choices as F8. Busy side agents show their current phase. Select one to focus its pane. Opening the menu sends no request.
 
+## Reuse an instruction from Chat
+
+Ask **Turn this conversation into a reusable workflow**. Pick one of your completed prompts. Only that instruction becomes part of the form. Replies, attachments and other turns stay out. Press Esc in the picker to cancel.
+
+The preview adds **Target** and **Notes** fields. Check the prompt for private details before saving. Ctrl+S opens the save review. Asking a provider to revise the draft includes its template text and requires a separate send review. Prompts with existing field placeholders or content above the form limits cannot be reused directly.
+
 ## Prepare a pull request review
 
 Ask **Build a Mod that helps me review pull requests** or **Create a PR review form called Release gate**. You can also select **Pull request review** under `/mod forms`. Press Ctrl+S to review the design before saving it.
