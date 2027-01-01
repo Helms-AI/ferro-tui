@@ -43,6 +43,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Contextual revisions](MOD-DASHBOARDS.md#edit-the-dashboard-in-front-of-you) | Saved Mod identity and visible pane bindings | Edit a focused dashboard by verified identity and preserve its pane after approval |
 | [Local dashboard templates](MOD-DASHBOARDS.md#start-with-a-local-template) | Dashboard contract and draft history | Preview, review and register a fresh declarative template offline |
 | Extend a saved board from a reply table | Reply picker and verified board revision | Add one named searchable table, undo the insertion and review the exact change before saving. |
+| Ask agents about one task status | Typed task projections and reviewed comparison | Limit the question to active, pending or completed tasks while retaining source rechecks and recipient approval. |
 | Return to the dependency list | Registration snapshots and filtered diagnosis | Restore the query and selected dashboard when possible, rechecking availability after catalog changes. |
 | Bound dependency lookup allocations | Short-circuit membership and request-scoped traversal | Stream impact counts without retaining every dependent and snapshot only matching picker rows. |
 | Review dependency impact | Local dashboard usage search | Check direct users before unregistering or changing Mod availability from Chat and open Find uses from Manage. |

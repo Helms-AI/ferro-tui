@@ -170,6 +170,7 @@ func (w *workspace) previewQuestion() {
 	}
 	if f.include {
 		q.context = f.context
+		q.source = f.source
 		q.diagnostic = f.diagnostic
 		if f.excerpt {
 			src := f.diagnostic.excerpt

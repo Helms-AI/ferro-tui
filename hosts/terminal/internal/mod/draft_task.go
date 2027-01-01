@@ -110,19 +110,50 @@ func (m Manifest) DashboardTasks() ([]TaskSnapshot, error) {
 	return tasks, nil
 }
 
+// TaskScope selects a named subset of saved dashboard tasks.
+type TaskScope string
+
+const (
+	TasksOpen      TaskScope = "Open tasks"
+	TasksActive    TaskScope = "Active tasks"
+	TasksPending   TaskScope = "Pending tasks"
+	TasksCompleted TaskScope = "Completed tasks"
+)
+
 // OpenDashboardTasks returns the remaining tasks in saved row order.
 func (m Manifest) OpenDashboardTasks() ([]TaskSnapshot, error) {
+	return m.ScopedDashboardTasks(TasksOpen)
+}
+
+// ScopedDashboardTasks validates the entire table before filtering in saved order.
+func (m Manifest) ScopedDashboardTasks(scope TaskScope) ([]TaskSnapshot, error) {
+	var status, empty string
+	switch scope {
+	case TasksOpen:
+		empty = "No open tasks · Add or reopen a task first"
+	case TasksActive:
+		status, empty = taskInProgress, "No active tasks · Start a task first"
+	case TasksPending:
+		status, empty = taskToDo, "No pending tasks · Add or reopen a task first"
+	case TasksCompleted:
+		status, empty = taskDone, "No completed tasks · Complete a task first"
+	default:
+		return nil, errors.New("Choose open, active, pending or completed tasks")
+	}
 	tasks, err := m.DashboardTasks()
 	if err != nil {
 		return nil, err
 	}
-	open := slices.DeleteFunc(tasks, func(task TaskSnapshot) bool {
-		return task.Status != taskToDo && task.Status != taskInProgress
+	tasks = slices.DeleteFunc(tasks, func(task TaskSnapshot) bool {
+		if scope == TasksOpen {
+			return task.Status != taskToDo && task.Status != taskInProgress
+		}
+		return task.Status != status
 	})
-	if len(open) == 0 {
-		return nil, errors.New("No open tasks · Add or reopen a task first")
+	if len(tasks) == 0 {
+		return nil, errors.New(empty)
 	}
-	return open, nil
+	return tasks, nil
 }
 
 // DashboardTask reads one unambiguous task without creating a table.

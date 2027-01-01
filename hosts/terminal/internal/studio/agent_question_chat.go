@@ -1,15 +1,19 @@
 package studio
 
-import "slices"
+import (
+	"slices"
+	"strings"
+
+	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
+)
 
 // Named comparisons only stage a question. The existing recipient editor
 // and host review own file resolution, approval and dispatch.
 func (w *workspace) stageAgentQuestion(text string) bool {
 	names, sourceName, title, q, matched, err := parseTaskQuestion(text)
-	openTasks := false
+	var scope mod.TaskScope
 	if !matched {
-		names, sourceName, q, matched, err = parseOpenTaskQuestion(text)
-		openTasks = matched
+		names, sourceName, q, scope, matched, err = parseScopedTaskQuestion(text)
 	}
 	if !matched {
 		names, sourceName, q, matched, err = parseWorkflowQuestion(text)
@@ -39,7 +43,7 @@ func (w *workspace) stageAgentQuestion(text string) bool {
 	}
 	var snapshot *questionSnapshot
 	if sourceName != "" {
-		source, err := w.captureQuestionSource(sourceName, title, openTasks)
+		source, err := w.captureQuestionSource(sourceName, title, scope)
 		if err != nil {
 			w.notice = err.Error()
 			return true
@@ -76,11 +80,11 @@ func (w *workspace) currentQuestionSource(f comparisonForm) bool {
 	if f.source.component != 0 {
 		return w.currentComponent(*f.source)
 	}
-	current, err := w.captureQuestionSource(f.source.id, f.source.task, f.source.openTasks)
+	current, err := w.captureQuestionSource(f.source.id, f.source.task, f.source.scope)
 	if err != nil || current != *f.source {
 		w.notice = "Workflow changed · Review the result and ask again"
-		if f.source.openTasks {
-			w.notice = "Dashboard changed · Review open tasks and ask again"
+		if f.source.scope != "" {
+			w.notice = "Dashboard changed · Review " + strings.ToLower(string(f.source.scope)) + " and ask again"
 		} else if f.source.task != "" {
 			w.notice = "Dashboard changed · Review the task and ask again"
 		}
