@@ -9,8 +9,8 @@ import (
 
 func TestDashboardTemplates(t *testing.T) {
 	templates, err := DashboardTemplates()
-	if err != nil || len(templates) != 4 {
-		t.Fatalf("wanted four ready dashboards, got %d and %v", len(templates), err)
+	if err != nil || len(templates) != 5 {
+		t.Fatalf("wanted five ready dashboards, got %d and %v", len(templates), err)
 	}
 	expected := []struct {
 		title             string
@@ -20,6 +20,14 @@ func TestDashboardTemplates(t *testing.T) {
 		{"Tool Readiness", []string{"tools.ready", "workspace.files"}, []string{"render"}},
 		{"Quality Checks", []string{"run.check", "run.test", "run.build"}, []string{"check", "test", "build"}},
 		{"Git dashboard", []string{"git.branch", "run.check", "run.test"}, []string{"render"}},
+		{"Agent monitor", []string{"agents.running"}, []string{"render"}},
+	}
+	monitor := []Component{
+		{Kind: "metric", Binding: "agents.running"},
+		{Kind: "text", Value: "Chat and side agents in this workspace."},
+	}
+	if !reflect.DeepEqual(templates[4].View, monitor) {
+		t.Fatal("expected only the live request metric and workspace scope")
 	}
 	var draft Draft
 	for i, template := range templates {

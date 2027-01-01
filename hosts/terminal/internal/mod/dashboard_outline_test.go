@@ -60,7 +60,7 @@ func TestDashboardOutlineCapabilities(t *testing.T) {
 	if err != nil || len(got) != len(view) {
 		t.Fatal("missing capabilities", err)
 	}
-	for i, want := range []string{"Ferro files", "Tools", "Last check", "Last test", "Last build", "Git branch", "Text"} {
+	for i, want := range []string{"Ferro files", "Tools", "Last check", "Last test", "Last build", "Git branch", "Running agents", "Text"} {
 		if got[i].Label != want || strings.Contains(got[i].Detail, "private") {
 			t.Fatalf("unexpected row %d %v", i, got[i])
 		}

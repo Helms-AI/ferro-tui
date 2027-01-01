@@ -25,7 +25,13 @@ func (d *dashboardSpec) compatibility(depth int, field, issue string, choices []
 	}
 	message := path.String() + "." + field + " · " + issue
 	if len(choices) != 0 {
-		message += " · choose " + strings.Join(choices, ", ")
+		// Keep every choice and the exact path, even for deeply nested metrics.
+		options := strings.Join(choices, ", ")
+		if len(message)+len(" · choose ")+len(options) > 192 {
+			message = strings.Replace(message, "unknown dashboard ", "unknown ", 1) + " · " + options
+		} else {
+			message += " · choose " + options
+		}
 	}
 	return &DashboardCompatibilityError{message: message}
 }
