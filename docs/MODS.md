@@ -201,3 +201,5 @@ Search **F9** for `Alt+3` to find a conflict. If two enabled Mods request the sa
 Ask **Show Mod contributions** in Chat to explore built-in destinations and shortcuts. Choose a row to draft a local lookup. **Show Mods in Tools** lists enabled entries assigned to Tools. Substitute an exact custom menu label, such as **Show Mods in Design & QA**. Enter opens management for the selected registration.
 
 For offline tooling, `ferro-tui mod contributions --json` reports version 1 menu and shortcut capabilities. It describes the host without reading any local registrations or paths. The wizard and shortcut guide use the same menu names and digits.
+
+Use **Move dashboard Desk to the Tools menu** or **Move workflow Daily to the Engineering menu** to change a registration. A custom menu appears after the first active contribution. Review the destination and path before approving. This clears the previous relative position and Chat permission, preserves the launch shortcut and leaves the current pane focused. Verify with **Show Mods in Tools** or **Show Mods in Engineering**.
