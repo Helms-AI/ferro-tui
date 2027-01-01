@@ -44,6 +44,7 @@ type modBuilder struct {
 	progress    chan mod.Manifest
 	partial     *draftPreview
 	history     mod.Draft
+	redoAnswers []map[string]string
 	preview     draftPreview
 	stage       builderStage
 	instruction editor
@@ -170,6 +171,7 @@ func (w *workspace) receiveBuilder(reply designReply) {
 }
 
 func (b *modBuilder) recordRevision(next mod.Manifest) {
+	b.redoAnswers = nil
 	b.showRevision(b.instruction.text(), next)
 	b.instruction.set("")
 }
@@ -272,7 +274,15 @@ func (w *workspace) builderKey(k *tcell.EventKey) {
 			action = "Redo"
 		}
 		m, _ := b.history.Current()
+		if key == tcell.KeyCtrlZ {
+			b.redoAnswers = append(b.redoAnswers, b.preview.removedAnswers(m))
+		}
 		b.showRevision(action, m)
+		if last := len(b.redoAnswers) - 1; key == tcell.KeyCtrlY && last >= 0 {
+			b.preview.restoreAnswers(b.redoAnswers[last])
+			b.redoAnswers[last] = nil
+			b.redoAnswers = b.redoAnswers[:last]
+		}
 	case tcell.KeyCtrlS:
 		w.keepBuilder("")
 	default:
@@ -292,6 +302,18 @@ func (w *workspace) builderKey(k *tcell.EventKey) {
 
 var savedSectionStart = regexp.MustCompile(`(?i)^(?:please )?add saved dashboard\b`)
 var savedSectionIntent = regexp.MustCompile(`(?i)^(?:please )?add saved dashboard ([\pL\pN][\pL\pN _-]{0,79}) as a section\.?$`)
+
+func (w *workspace) localDraftEdit(text string) (bool, error) {
+	b := &w.mods.builder
+	if b.preview.entry.SchemaVersion != 1 {
+		return w.localDashboardEdit(text)
+	}
+	label, matched, err := requestedTextField(text)
+	if !matched || err != nil {
+		return matched, err
+	}
+	return true, b.history.AddTextField(label)
+}
 
 func (w *workspace) localDashboardEdit(text string) (bool, error) {
 	b := &w.mods.builder
@@ -347,7 +369,7 @@ func (w *workspace) localBuilderAction() bool {
 		return false
 	}
 	instruction := b.instruction.text()
-	if matched, err := w.localDashboardEdit(instruction); matched {
+	if matched, err := w.localDraftEdit(instruction); matched {
 		if err != nil {
 			w.notice = err.Error()
 			return true
