@@ -46,12 +46,12 @@ func (d *Draft) addField(field Field) error {
 	if err != nil {
 		return err
 	}
-	m.Template += fieldLine(field.Label, placeholder)
+	m.Template += "\n\n" + fieldLine(field.Label, placeholder)
 	return d.Push(m)
 }
 
 func fieldLine(name, placeholder string) string {
-	return "\n\n**" + name + "**   " + placeholder
+	return "**" + name + "**   " + placeholder
 }
 
 func (d *Draft) formWithField(field Field) (Manifest, string, error) {

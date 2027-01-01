@@ -415,6 +415,19 @@ func (w *workspace) localDraftEdit(text string) (bool, error) {
 	if b.preview.entry.SchemaVersion != 1 {
 		return w.localDashboardEdit(text)
 	}
+	if label, next, matched, err := requestedComponentRename(text, fieldRenameStart, errFieldRename); matched {
+		if err != nil {
+			return true, err
+		}
+		if label == "" {
+			f := b.preview.form
+			if f == nil || f.chosen < 0 || f.chosen >= len(b.preview.entry.Fields) {
+				return true, errors.New("Select a form field in the preview first")
+			}
+			label = b.preview.entry.Fields[f.chosen].Label
+		}
+		return true, b.history.RenameField(label, next)
+	}
 	if literal, label, matched, err := requestedWorkflowField(text); matched {
 		if err != nil {
 			return true, err
