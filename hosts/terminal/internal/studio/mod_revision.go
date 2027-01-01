@@ -67,6 +67,10 @@ func (w *workspace) startRevision(e mod.Entry, previous *mod.Manifest) bool {
 		w.notice = "Choose an agent to edit with Chat"
 		return false
 	}
+	return w.openRevision(e, previous)
+}
+
+func (w *workspace) openRevision(e mod.Entry, previous *mod.Manifest) bool {
 	if !e.Current() {
 		w.notice = revisionChanged
 		return false
@@ -111,18 +115,29 @@ func retainFormSettings(m *mod.Manifest, original mod.Manifest) {
 }
 
 // A bound revision belongs to one leaf, even if several panes display the same Mod.
-// Named edits launched elsewhere keep the ordinary open-on-save behavior.
+// A Chat edit can target Status without moving focus or opening a second form.
 func (w *workspace) boundRevisionOrigin(e *mod.Entry) *paneState {
 	leaves := w.layout.leaves()
 	if w.focus < 0 || w.focus >= len(leaves) {
 		return nil
 	}
-	n := leaves[w.focus]
-	current := w.boundDashboard(n)
-	if current == nil || current.ID != e.ID || current.Path != e.Path || current.Digest != e.Digest {
-		return nil
+	matches := func(current *mod.Entry) bool {
+		return current != nil && current.ID == e.ID && current.Path == e.Path && current.Digest == e.Digest
 	}
-	return n.local()
+	n := leaves[w.focus]
+	if e.SchemaVersion == 1 {
+		if matches(w.boundForm(n)) {
+			return n.local()
+		}
+		for _, leaf := range leaves {
+			if leaf.Pane == "status" && matches(w.boundForm(leaf)) {
+				return leaf.local()
+			}
+		}
+	} else if matches(w.boundDashboard(n)) {
+		return n.local()
+	}
+	return nil
 }
 
 func (w *workspace) revisionCurrent(origin *paneState, e *mod.Entry) bool {

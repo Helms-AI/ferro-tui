@@ -9,11 +9,12 @@ import (
 
 // Only an explicit request to edit a saved Mod opens an editing session.
 // Never forward an ambiguous request or select an arbitrary registration.
-var savedIntent = regexp.MustCompile(`(?is)^(?:please\s+)?(change|edit|revise)\s+my\s+saved\s+(panel|dashboard|mod)((?:\s|:).*)?$`)
+var savedIntent = regexp.MustCompile(`(?is)^(?:please\s+)?(change|edit|revise)\s+my\s+saved\s+(panel|dashboard|mod|form)((?:\s|:).*)?$`)
 
 type savedEditIntent struct {
 	name  string
 	panel bool
+	form  bool
 }
 
 func (w *workspace) savedEditRequest(text string) bool {
@@ -26,7 +27,14 @@ func (w *workspace) matchSavedEdit(text string) (savedEditIntent, bool) {
 	if match == nil {
 		return savedEditIntent{}, false
 	}
-	intent := savedEditIntent{name: strings.TrimSpace(match[3]), panel: !strings.EqualFold(match[2], "mod")}
+	intent := savedEditIntent{name: strings.TrimSpace(match[3])}
+	switch strings.ToLower(match[2]) {
+	case "form":
+		intent.form = true
+		return intent, true
+	case "panel", "dashboard":
+		intent.panel = true
+	}
 	if intent.name == "" || (!strings.EqualFold(match[1], "change") && !strings.EqualFold(match[2], "panel")) {
 		return intent, true
 	}
@@ -45,6 +53,10 @@ func (w *workspace) savedEdit(text string) bool {
 	intent, ok := w.matchSavedEdit(text)
 	if !ok {
 		return false
+	}
+	if intent.form {
+		w.editSavedForm(intent.name)
+		return true
 	}
 	panel, name := intent.panel, intent.name
 	if name != "" {
