@@ -24,7 +24,7 @@ func (d *Draft) Push(m Manifest) error {
 	if m.ID != "preview" || m.Name != "Preview" || m.Menu != "Mods" || m.Before != "" || m.After != "" {
 		return errors.New("draft identity and menu placement are reserved")
 	}
-	if m.SchemaVersion == 1 && (len(m.Fields) == 0 || len(m.Commands) != 1 || m.Commands[0].Action != "render") {
+	if m.SchemaVersion == formVersion && !renderOnlyForm(m) {
 		return errors.New("drafts require a form with one render command")
 	}
 	// Match Catalog.Create, including its trailing newline.

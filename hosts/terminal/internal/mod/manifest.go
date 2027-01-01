@@ -14,7 +14,17 @@ import (
 	"unicode/utf8"
 )
 
-const sourceLimit = 16 << 10
+const (
+	sourceLimit          = 16 << 10
+	formVersion          = 1
+	formMaxFields        = 12
+	formMaxOptions       = 64
+	formMaxTemplateBytes = 8 << 10
+	fieldText            = "text"
+	fieldToggle          = "toggle"
+	fieldSelect          = "select"
+	formRender           = "render"
+)
 
 var (
 	validID     = regexp.MustCompile(`^[a-z][a-z0-9_-]{0,47}$`)
@@ -68,21 +78,21 @@ func (f Field) Initial() string {
 	if f.Default != "" {
 		return f.Default
 	}
-	if f.Kind == "select" && len(f.Options) > 0 {
+	if f.Kind == fieldSelect && len(f.Options) > 0 {
 		return f.Options[0]
 	}
-	if f.Kind == "toggle" {
+	if f.Kind == fieldToggle {
 		return "false"
 	}
 	return ""
 }
 func (f Field) allows(value string) bool {
 	switch f.Kind {
-	case "text":
+	case fieldText:
 		return safe(value, 2048)
-	case "toggle":
+	case fieldToggle:
 		return value == "true" || value == "false"
-	case "select":
+	case fieldSelect:
 		return slices.Contains(f.Options, value)
 	}
 	return false
@@ -92,10 +102,10 @@ func (f Field) valid() bool {
 	if !validID.MatchString(f.ID) || !label(f.Label) || !f.allows(f.Initial()) {
 		return false
 	}
-	if f.Kind != "select" {
+	if f.Kind != fieldSelect {
 		return len(f.Options) == 0
 	}
-	if len(f.Options) == 0 || len(f.Options) > 64 {
+	if len(f.Options) == 0 || len(f.Options) > formMaxOptions {
 		return false
 	}
 	for i, v := range f.Options {
@@ -123,7 +133,7 @@ func (cmd Command) validate(m Manifest) error {
 		return errors.New("only exec accepts program, args or sha256")
 	}
 	switch cmd.Action {
-	case "render":
+	case formRender:
 		if strings.TrimSpace(m.Template) == "" {
 			return errors.New("render requires a template")
 		}
@@ -147,9 +157,13 @@ func (cmd Command) validate(m Manifest) error {
 	return nil
 }
 
+func renderOnlyForm(m Manifest) bool {
+	return m.SchemaVersion == formVersion && len(m.Fields) != 0 && len(m.Commands) == 1 && m.Commands[0].Action == formRender
+}
+
 // Validate checks a form or dashboard manifest without touching the filesystem.
 func Validate(m Manifest) error {
-	if m.SchemaVersion != 1 && m.SchemaVersion != dashboardVersion {
+	if m.SchemaVersion != formVersion && m.SchemaVersion != dashboardVersion {
 		return errors.New("expected schema_version 1 or 2")
 	}
 	if !validID.MatchString(m.ID) {
@@ -164,8 +178,8 @@ func Validate(m Manifest) error {
 	if m.View != nil {
 		return errors.New("view requires schema_version 2")
 	}
-	if len(m.Fields) > 12 || len(m.Commands) == 0 || len(m.Commands) > 12 || !body(m.Template, 8192) {
-		return errors.New("use at most 12 fields, 1–12 commands and an 8 KiB template")
+	if len(m.Fields) > formMaxFields || len(m.Commands) == 0 || len(m.Commands) > 12 || !body(m.Template, formMaxTemplateBytes) {
+		return fmt.Errorf("use at most %d fields, 1–12 commands and an %d KiB template", formMaxFields, formMaxTemplateBytes/1024)
 	}
 	for i, f := range m.Fields {
 		if !f.valid() || slices.ContainsFunc(m.Fields[:i], func(prev Field) bool { return prev.ID == f.ID }) {
