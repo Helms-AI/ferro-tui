@@ -34,6 +34,7 @@ func (e Entry) PreviousForm() (Manifest, error) {
 func formDesignPreview(source, current Manifest) Manifest {
 	m := copyPreview(source)
 	m.ID, m.Name, m.Menu = "preview", "Preview", "Mods"
+	m.OpenKey = ""
 	m.Before, m.After = "", ""
 	m.Submit, m.Commands[0].ID = current.Submit, current.Commands[0].ID
 	for i := range m.Fields {

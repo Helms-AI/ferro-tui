@@ -6,12 +6,18 @@ import (
 	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/runner"
 )
 
+// OpenKey requests one digit in the host Mods menu. It can only open a pane.
+type OpenKey string
+
+func (k OpenKey) Valid() bool { return len(k) == 1 && k[0] >= '1' && k[0] <= '9' }
+
 // Manifest is the versioned, provider-independent contract in mod.json.
 type Manifest struct {
 	SchemaVersion int         `json:"schema_version"`
 	ID            string      `json:"id"`
 	Name          string      `json:"name"`
 	Menu          string      `json:"menu"`
+	OpenKey       OpenKey     `json:"open_key,omitempty"`
 	Before        string      `json:"before,omitempty"`
 	After         string      `json:"after,omitempty"`
 	Title         string      `json:"title,omitempty"`

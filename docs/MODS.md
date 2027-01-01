@@ -185,3 +185,9 @@ From `hosts/terminal`, run `go test -run '^$' -bench '^BenchmarkLibrarySearch$' 
 ### Measuring dashboard link scans
 
 Run `go test -run '^$' -bench '^BenchmarkDashboardLinkScan$' -benchtime=100x ./internal/studio` in `hosts/terminal`. The test uses 1,000 local dashboards, each with four links to other dashboards and one host menu link. Every tenth dashboard has an additional missing reference. Checks stop at the first unresolved reference per dashboard. Each scan resolves a given destination once and discards those results before the next request.
+
+## Open a Mod with a shortcut
+
+Add `"open_key": "3"` at the top level of a dashboard or a render-only form with fields. Choose one digit from 1 through 9. After the next scan, press **F9** and then **Alt+3** to open the pane without running its commands. Plain digits search the menu. The shortcut is local to the Mods menu. It does not grant Chat access or change action approvals.
+
+Search **F9** for `Alt+3` to find a conflict. If two enabled Mods request the same digit, change or remove one assignment before using it. An unavailable or changed registration needs a fresh scan or a compatible agent. Older hosts that do not recognize `open_key` require removing the property.

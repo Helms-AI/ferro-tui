@@ -182,6 +182,9 @@ func Validate(m Manifest) error {
 	if m.SchemaVersion != formVersion && m.SchemaVersion != dashboardVersion {
 		return errors.New("expected schema_version 1 or 2")
 	}
+	if m.OpenKey != "" && (!m.OpenKey.Valid() || m.SchemaVersion == formVersion && !renderOnlyForm(m)) {
+		return errors.New("open_key requires one digit 1–9 on a dashboard or render-only workflow")
+	}
 	if !validID.MatchString(m.ID) {
 		return errors.New("ID must start with a lowercase letter and use up to 48 letters, digits, - or _")
 	}

@@ -167,6 +167,7 @@ func (w *workspace) reviewRevision(m mod.Manifest, menu string) {
 		w.notice = "Use F9 to move this Mod after saving"
 		return
 	}
+	m.OpenKey = e.OpenKey
 	m.ID, m.Name, m.Menu, m.Before, m.After = e.ID, e.Name, e.Menu, e.Before, e.After
 	if err := mod.Validate(m); err != nil {
 		w.notice = err.Error()
@@ -242,6 +243,7 @@ func revisionDiff(before, after string) string {
 func revisionManifest(e mod.Entry) mod.Manifest {
 	preview := e.Manifest
 	preview.ID, preview.Name, preview.Menu = "preview", "Preview", "Mods"
+	preview.OpenKey = ""
 	preview.Before, preview.After = "", ""
 	return preview
 }
