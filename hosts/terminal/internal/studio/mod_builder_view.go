@@ -105,6 +105,9 @@ func (w *workspace) drawBuilder(p painter) {
 			content := rect{x, 2, right, p.h - 4}
 			if v.entry.SchemaVersion == 2 {
 				v.dashboard.draw(w, p, content, &v.entry, b.focus, true)
+				if v.dashboard.collapsed && right >= 28 {
+					p.line(rect{x, 1, right, 1}, 0, "Stacked to fit this pane", p.Muted, p.Canvas, false)
+				}
 			} else {
 				v.draw(p, content, b.focus)
 			}
