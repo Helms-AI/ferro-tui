@@ -22,6 +22,8 @@ func TestRequestedDestinationEdit(t *testing.T) {
 		{"Remove the link to Project tasks", "tasks.local", true},
 		{"Add a link to Search tables", "tables.local", false},
 		{"Remove the link to Search tables", "tables.local", true},
+		{"Add a link to Project files", "project.files", false},
+		{"Remove the link to Project files", "project.files", true},
 		{"Remove the link to Paused Mods", mod.DestinationPausedMods, true},
 		{" Please remove link to SAVED DASHBOARDS. ", mod.DestinationSavedDashboards, true},
 	} {

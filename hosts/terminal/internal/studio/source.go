@@ -114,15 +114,17 @@ func (w *workspace) openFile(file string, beside bool) {
 	}
 	n := w.active()
 	if beside {
-		old := n.clone()
+		old := *n
 		n.divide("row", "source")
 		if w.layout.validate(0) != nil {
 			*n = old
 			w.notice = "Layout limit reached"
 			return
 		}
-		s := n.A.local()
-		s.pinned, _ = w.sourceFor(s)
+		if old.Pane == "source" && !w.binding(n.A).active() {
+			s := n.A.local()
+			s.pinned, _ = w.sourceFor(s)
+		}
 		n = n.B
 		w.focus++
 		w.zoom = false

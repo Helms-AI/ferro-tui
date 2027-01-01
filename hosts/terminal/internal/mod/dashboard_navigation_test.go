@@ -19,6 +19,7 @@ func TestDashboardNavigation(t *testing.T) {
 		{Kind: "navigate", Value: "agents.ask"},
 		{Kind: "navigate", Value: "tasks.local"},
 		{Kind: "navigate", Value: "tables.local"},
+		{Kind: "navigate", Value: "project.files"},
 	}}}
 	m, err := mod.Dashboard("Library", view)
 	if err != nil {
@@ -39,6 +40,7 @@ func TestDashboardNavigation(t *testing.T) {
 		{Depth: 1, Label: "Ask agents", Detail: "Navigation"},
 		{Depth: 1, Label: "Project tasks", Detail: "Navigation"},
 		{Depth: 1, Label: "Search tables", Detail: "Navigation"},
+		{Depth: 1, Label: "Project files", Detail: "Navigation"},
 	}
 	if err != nil || !reflect.DeepEqual(outline, want) {
 		t.Fatalf("outline %v: %v", outline, err)
@@ -50,10 +52,10 @@ func TestDashboardNavigation(t *testing.T) {
 }
 
 func TestDashboardNavigationClosedVocabulary(t *testing.T) {
-	for _, value := range []string{"", "MODS.PAUSED", "agents.running", "agents.menu ", "workflows.saved ", "WORKFLOWS.SAVED", "runs.menu ", "RUNS.MENU", "TABLES.LOCAL", "tables.local ", "tables.local/private", "TASKS.LOCAL", "tasks.local ", "tasks.local/private", "AGENTS.ASK", "agents.ask ", "AGENTS.STATUS", "agents.status ", "mods.paused ", "/private/file", "https://private", "build", "mods.paused\x1b"} {
+	for _, value := range []string{"", "MODS.PAUSED", "agents.running", "agents.menu ", "workflows.saved ", "WORKFLOWS.SAVED", "runs.menu ", "RUNS.MENU", "PROJECT.FILES", "project.files ", "project.files/private", "TABLES.LOCAL", "tables.local ", "tables.local/private", "TASKS.LOCAL", "tasks.local ", "tasks.local/private", "AGENTS.ASK", "agents.ask ", "AGENTS.STATUS", "agents.status ", "mods.paused ", "/private/file", "https://private", "build", "mods.paused\x1b"} {
 		_, err := mod.Dashboard("Library", []mod.Component{{Kind: "navigate", Value: value}})
 		var problem *mod.DashboardCompatibilityError
-		if !errors.As(err, &problem) || problem.Error() != "view[0].value · unknown dashboard destination · choose mods.paused, dashboards.saved, agents.menu, workflows.saved, runs.menu, agents.status, agents.ask, tasks.local, tables.local" {
+		if !errors.As(err, &problem) || problem.Error() != "view[0].value · unknown destination · mods.paused, dashboards.saved, agents.menu, workflows.saved, runs.menu, agents.status, agents.ask, tasks.local, tables.local, project.files" {
 			t.Fatalf("unexpected diagnostic: %v", err)
 		}
 	}
@@ -76,6 +78,7 @@ func TestDestinationLabels(t *testing.T) {
 		mod.DestinationAskAgents:       "Ask agents",
 		mod.DestinationProjectTasks:    "Project tasks",
 		mod.DestinationSearchTables:    "Search tables",
+		mod.DestinationProjectFiles:    "Project files",
 		"unknown":                      "",
 	} {
 		if label, ok := mod.DestinationLabel(id); label != want || ok != (want != "") {

@@ -121,7 +121,7 @@ The `view` array holds 1–64 components across the entire tree, up to six level
 | `metric` | One read-only `binding` from the list below. |
 | `list` | `rows` contains 1–32 single-cell arrays, such as `[["Plan"],["Ship"]]`. |
 | `table` | `columns` contains 1–8 nonempty names up to 80 bytes each. Supply 1–32 `rows` of matching width. |
-| `navigate` | Set `value` to `mods.paused`, `dashboards.saved`, `agents.menu`, `workflows.saved`, `runs.menu`, `agents.status`, `agents.ask`, `tasks.local`, `tables.local` or `workflow:<id>`. Ferro supplies the label. |
+| `navigate` | Set `value` to `mods.paused`, `dashboards.saved`, `agents.menu`, `workflows.saved`, `runs.menu`, `agents.status`, `agents.ask`, `tasks.local`, `tables.local`, `project.files` or `workflow:<id>`. Ferro supplies the label. |
 | `button` | One `action` from the command table below. |
 
 List and table cells are single-line strings up to 160 bytes each.
@@ -391,3 +391,7 @@ With an empty Chat draft, press **Ctrl+P** after a reply finishes. Search for **
 To extend an existing saved board, say **Add this checklist to Project board** after a checklist reply. The preview retains your existing tasks and their statuses. Duplicate names or more than 32 tasks in total stop the entire edit. Ctrl+Z undoes the addition as one change. Ctrl+S opens the normal revision review.
 
 Use **Add this table to Project board as Services** to add one reply table to an existing dashboard. For multiple tables, select one by its headings. The table and any new search link are a single undoable edit. On a tabbed board the table goes in the first tab. If the destination changes while you choose, reopen the request.
+
+### Open a file beside a dashboard
+
+Try **Add a link to Project files** in the editor. Save and activate the link, filter by path, then press Enter to open the selected local `.ferro` file in a pinned Source pane. Esc returns without changing the layout. The schema 2 link `project.files` uses the existing project index. A Mod cannot supply a path, read the file contents or send them to an agent through this link. Restore the built-in Source pane first if you have disabled or replaced it.

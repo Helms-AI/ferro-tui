@@ -349,7 +349,7 @@ func (w *workspace) drawMenu(p painter) {
 			rows[i].label = taskRowLabel(rows[i].label, r.w-width(rows[i].detail)-6)
 		}
 	}
-	if w.menu == taskListMenu {
+	if w.menu == taskListMenu || w.menu == projectFilesMenu {
 		for i := range rows {
 			rows[i].label = taskRowLabel(rows[i].label, r.w-width(rows[i].detail)-6)
 		}
@@ -514,6 +514,9 @@ func (w *workspace) footer(width int) string {
 	}
 	if w.menu == replyTablesMenu || w.menu == designHistoryMenu || w.menu == dashboardTemplatesMenu || w.menu == templatePackMenu {
 		return "↑↓ Select  Enter Preview  Esc Back"
+	}
+	if w.menu == projectFilesMenu {
+		return "Enter Open beside  Esc Back"
 	}
 	if w.menu == layoutMapMenu {
 		return "Tab Next  Shift+Tab Prev  Esc Back"
