@@ -1,6 +1,6 @@
 # Dashboard Mods
 
-While a dashboard preview has focus, type to continue your instruction at the current cursor. Visible tab shortcuts still switch tabs. If the first letter matches a shortcut, press **Tab** before typing. Pasting puts text in the instruction and never activates a shortcut or submits the request.
+While a dashboard preview has focus, type to continue your instruction at the current cursor. Visible tab shortcuts still switch tabs. If the first letter matches a shortcut, press **Tab** before typing. Pasting puts text in the instruction and never activates a shortcut or submits the request. If a paste exceeds the 16,384-character input limit, Ferro keeps the portion that fits and shows a warning. Review the end of the text before continuing.
 
 ## Explore what Ferro can build
 
