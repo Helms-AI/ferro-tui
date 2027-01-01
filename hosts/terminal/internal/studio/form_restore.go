@@ -18,21 +18,35 @@ func (w *workspace) stageFormRestore(text string) bool {
 	if !w.canPreviewTemplate() {
 		return true
 	}
-	e, err := w.uniqueModSource(name, "Choose a saved form · F9 to browse")
+	e, err := w.verifiedWorkflowSource(name)
 	if err != nil {
 		w.notice = err.Error()
 		return true
+	}
+	if w.previewPreviousWorkflow(*e) {
+		w.draft.set("")
+	}
+	return true
+}
+
+// F9 can hold an older selection. Keep the original snapshot for the
+// predecessor check even when the current file returns to the same digest.
+func (w *workspace) previewPreviousWorkflow(e mod.Entry) bool {
+	if !w.canPreviewTemplate() {
+		return false
+	}
+	current := w.bindingEntry(e.ID, e.Path, mod.FormCapabilities().SchemaVersion)
+	if current == nil || current.Digest != e.Digest {
+		w.notice = revisionChanged
+		return false
 	}
 	prior, err := e.PreviousForm()
 	if err != nil {
 		w.notice = err.Error()
-		return true
+		return false
 	}
 	retainFormSettings(&prior, e.Manifest)
-	if w.openRevision(*e, &prior) {
-		w.draft.set("")
-	}
-	return true
+	return w.openRevision(e, &prior)
 }
 
 // Live panes reconcile answers by field identity and compatible type.

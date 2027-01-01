@@ -89,6 +89,7 @@ func (w *workspace) openRevision(e mod.Entry, previous *mod.Manifest) bool {
 			w.notice = err.Error()
 			return false
 		}
+		b.comparison = previousDesign
 		b.showRevision("Previous design", *previous)
 	}
 	w.mods.builder.stop()
