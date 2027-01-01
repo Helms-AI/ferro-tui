@@ -162,7 +162,7 @@ To reopen a local form offline, ask “Edit my saved form Status report”. Add 
 
 To compare a form with its previous design from this session, ask “Preview previous form Status report” or “Restore form Status report”. Both open a draft. Ctrl+Z shows the current design and Ctrl+Y returns to the earlier one. Ctrl+S opens the diff. Review removed fields before confirming, since their temporary answers will be cleared. Compatible defaults come from the current form.
 
-After saving, ask “Use form Status report in Status” or open **F5 → Pane bindings → Status**. Choose the form by name. Type into its fields and press Enter for a local preview. Use the arrow keys to move between fields or change a selection. To restore the normal workspace summary, choose **Built-in**.
+After saving, ask “Use form Status report in Status” or open **F5 → Pane bindings → Status**. Choose the form by name. Type into its fields and press Enter for a local preview. Use the arrow keys to move between fields or change a selection. To restore the normal workspace summary, choose **Built-in**. In Pane bindings, press Tab to focus an installed replacement that is already in your layout. Enter changes the binding.
 
 In Chat, ask “Show Status pane choices”, “Use form Team greeting in Status” or “Restore built-in Status”. Use a form's ID if names overlap. Check the highlighted row and press Enter to apply it across layouts, or Esc to cancel. Changing bindings clears temporary form input.
 
