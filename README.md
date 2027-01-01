@@ -23,7 +23,7 @@ The TUI uses the agent CLIs you already have. The first launch offers Codex firs
 
 Ask “Save this workspace as Engineering Review” in Chat. Edit the suggested name and press Enter. Replacing an existing layout requires confirmation. Press Esc to keep the request in Chat. Names accept up to 40 characters, including single spaces between words.
 
-This saves the current pane arrangement in local settings. Chats, attachments and temporary form answers stay out of the layout. Type `/load Engineering Review` to reopen it.
+This saves the current pane arrangement in local settings. Chats, attachments and temporary form answers stay out of the layout. Ask “Show my layouts” or type `/load` to search. Press Enter to open the selected layout or Esc to return to the draft. To open one directly, ask “Open saved layout Engineering Review” or type `/load Engineering Review`. Use `/layout` with a description to request a new design from your provider.
 
 ## Try it in a trusted project
 
