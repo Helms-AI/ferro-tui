@@ -58,12 +58,12 @@ func DestinationLabel(id DestinationID) (string, bool) {
 
 // WorkflowTarget parses a local workflow ID without looking it up or granting access.
 func WorkflowTarget(id DestinationID) (string, bool) {
-	return localTarget(id, "workflow:")
+	return localTarget(id, workflowPrefix)
 }
 
 // DashboardTarget parses a local dashboard ID without looking it up or granting access.
 func DashboardTarget(id DestinationID) (string, bool) {
-	return localTarget(id, "dashboard:")
+	return localTarget(id, dashboardPrefix)
 }
 
 func localTarget(id DestinationID, prefix string) (string, bool) {

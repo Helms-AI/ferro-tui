@@ -4,6 +4,8 @@ import "slices"
 
 const (
 	dashboardVersion         = 2
+	workflowPrefix           = "workflow:"
+	dashboardPrefix          = "dashboard:"
 	dashboardDepth           = 6
 	dashboardSize            = 64
 	dashboardReferenceLimit  = 4
@@ -26,17 +28,27 @@ const (
 
 var dashboardKinds = []string{dashboardGroup, dashboardTabs, dashboardText, dashboardMetric, dashboardList, dashboardTable, dashboardButton, dashboardNavigate, dashboardMetricsRef}
 
+// DashboardReference describes a local target accepted by a dashboard component.
+type DashboardReference struct {
+	Component    string `json:"component"`
+	Prefix       string `json:"prefix"`
+	TargetSchema int    `json:"target_schema"`
+	RenderOnly   bool   `json:"render_only"`
+	MaxHops      int    `json:"max_hops,omitempty"`
+}
+
 // DashboardContract describes the host vocabulary for declarative dashboards.
 type DashboardContract struct {
-	SchemaVersion       int      `json:"schema_version"`
-	Components          []string `json:"components"`
-	Bindings            []string `json:"bindings"`
-	Actions             []string `json:"actions"`
-	Destinations        []string `json:"destinations"`
-	MaxDepth            int      `json:"max_depth"`
-	MaxComponents       int      `json:"max_components"`
-	MaxMetricReferences int      `json:"max_metric_references"`
-	MaxProjectedMetrics int      `json:"max_projected_metrics"`
+	SchemaVersion       int                  `json:"schema_version"`
+	Components          []string             `json:"components"`
+	Bindings            []string             `json:"bindings"`
+	Actions             []string             `json:"actions"`
+	Destinations        []string             `json:"destinations"`
+	References          []DashboardReference `json:"references"`
+	MaxDepth            int                  `json:"max_depth"`
+	MaxComponents       int                  `json:"max_components"`
+	MaxMetricReferences int                  `json:"max_metric_references"`
+	MaxProjectedMetrics int                  `json:"max_projected_metrics"`
 }
 
 // DashboardCapabilities returns an independent snapshot without inspecting user data.
@@ -50,7 +62,12 @@ func DashboardCapabilities() DashboardContract {
 		MaxMetricReferences: dashboardReferenceLimit, MaxProjectedMetrics: dashboardProjectionLimit,
 		Components:   slices.Clone(dashboardKinds),
 		Destinations: DashboardDestinations(),
-		Bindings:     bindings,
-		Actions:      []string{dashboardCheck, dashboardTest, dashboardBuild},
+		References: []DashboardReference{
+			{Component: dashboardNavigate, Prefix: workflowPrefix, TargetSchema: formVersion, RenderOnly: true},
+			{Component: dashboardNavigate, Prefix: dashboardPrefix, TargetSchema: dashboardVersion},
+			{Component: dashboardMetricsRef, Prefix: dashboardPrefix, TargetSchema: dashboardVersion, MaxHops: 1},
+		},
+		Bindings: bindings,
+		Actions:  []string{dashboardCheck, dashboardTest, dashboardBuild},
 	}
 }

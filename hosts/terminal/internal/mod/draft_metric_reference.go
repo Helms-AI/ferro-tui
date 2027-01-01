@@ -13,7 +13,7 @@ func (d *Draft) metricReferencePreview(id string) (*Manifest, componentPosition,
 	if !ok || m.SchemaVersion != dashboardVersion {
 		return nil, componentPosition{}, errors.New("Open a dashboard preview first")
 	}
-	value := "dashboard:" + id
+	value := dashboardPrefix + id
 	pos, multiple := m.findComponent(func(c *Component) bool {
 		return c.Kind == dashboardMetricsRef && c.Value == value
 	})
@@ -32,7 +32,7 @@ func (d *Draft) AddMetricReference(id string) error {
 	if pos.siblings != nil {
 		return errors.New("Metrics from this dashboard already included")
 	}
-	m.appendDashboardContent(Component{Kind: dashboardMetricsRef, Value: "dashboard:" + id})
+	m.appendDashboardContent(Component{Kind: dashboardMetricsRef, Value: dashboardPrefix + id})
 	return d.Push(*m)
 }
 
@@ -70,6 +70,6 @@ func (d *Draft) ReplaceMetricReference(from, to string) error {
 			return errors.New("Metrics from this dashboard already included")
 		}
 	}
-	(*pos.siblings)[pos.index].Value = "dashboard:" + to
+	(*pos.siblings)[pos.index].Value = dashboardPrefix + to
 	return d.Push(*m)
 }
