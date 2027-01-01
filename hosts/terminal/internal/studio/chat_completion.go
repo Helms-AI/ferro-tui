@@ -66,6 +66,13 @@ func (w *workspace) commandChoices(query string) []option {
 		}
 		add(row)
 	}
+	if strings.HasPrefix(modGuideCommand, query) && w.modGuideRequest(modGuideCommand) {
+		add(option{label: modGuideCommand, detail: "Browse Mod commands"})
+	}
+	const workflowsCommand = "/mod workflows"
+	if strings.HasPrefix(workflowsCommand, query) && w.workflowLibraryRequest(workflowsCommand) {
+		add(option{label: workflowsCommand, detail: "Browse saved workflows"})
+	}
 	if strings.HasPrefix(dashboardTemplatesCommand, query) && w.modByName("templates") == nil {
 		add(option{label: dashboardTemplatesCommand, detail: "Preview dashboard templates"})
 	}

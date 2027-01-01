@@ -110,15 +110,7 @@ func (w *workspace) modChat(text string) bool {
 		w.dashboardCopyIntent(text) || w.browseTemplates(text) {
 		return true
 	}
-	if formQuestion(text) || text == formGuideCommand && w.modByName("forms") == nil {
-		w.draft.set("")
-		w.menuAt(formGuide)
-		w.mods.formChoices = w.formExamples()
-		return true
-	}
-	if dashboardQuestion(text) || text == dashboardCommand && w.modByName("capabilities") == nil {
-		w.draft.set("")
-		w.menuAt(dashboardGuide)
+	if w.openGuide(text) {
 		return true
 	}
 	if (text == "/mod edit" || strings.HasPrefix(text, "/mod edit ")) && w.modByName(strings.TrimSpace(text[5:])) == nil {

@@ -467,7 +467,7 @@ func (w *workspace) footer(width int) string {
 	if w.menu == savedLayoutsMenu {
 		return "↑↓ Select  Enter Open  Esc Back"
 	}
-	if w.menu == formGuide || w.menu == dashboardGuide {
+	if w.menu == modGuideMenu || w.menu == formGuide || w.menu == dashboardGuide {
 		return "↑↓ Select  Enter Draft  Esc Back"
 	}
 	if w.menu == "Runs" {
