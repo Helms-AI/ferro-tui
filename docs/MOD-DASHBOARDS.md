@@ -132,6 +132,8 @@ The Mod health template includes `{"kind":"navigate","value":"mods.paused"}`. Sa
 
 ### Commands
 
+Ask “Edit dashboard Pulse: Add a Build project button”. You can also ask for **Check project** or **Run tests**. In the draft, try “Remove the Test button”. Ferro identifies each button by its action and refuses ambiguous removals. The preview cannot run the command. Use **Ctrl+S** to review the changes. Saving does not approve a future run.
+
 The builder generates `commands` automatically. When editing by hand, include each distinct button action once, in first appearance order through the tree, including inactive tabs. Use these exact values even if a button has its own label.
 
 | Button action | Command ID and action | Command label |

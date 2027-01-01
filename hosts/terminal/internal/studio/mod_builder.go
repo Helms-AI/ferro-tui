@@ -395,6 +395,15 @@ func (w *workspace) localDashboardEdit(text string) (bool, error) {
 	if match := sectionIntent.FindStringSubmatch(text); match != nil && !compoundSection.MatchString(match[1]) {
 		return true, b.history.AddDashboardSection(match[1])
 	}
+	if id, remove, matched, err := requestedButtonEdit(text); matched {
+		if err != nil {
+			return true, err
+		}
+		if remove {
+			return true, b.history.RemoveDashboardButton(id)
+		}
+		return true, b.history.AddDashboardButton(id)
+	}
 	if binding, ok := requestedDashboardMetric(text); ok {
 		return true, b.history.AddDashboardMetric(binding)
 	}

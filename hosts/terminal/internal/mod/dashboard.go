@@ -210,16 +210,25 @@ func (n Component) validateRows() error {
 	return nil
 }
 
-func (d *dashboardSpec) button(action string, depth int) error {
-	var name string
-	switch action {
+// DashboardActionID identifies a built-in action supported by a dashboard button.
+type DashboardActionID string
+
+func DashboardActionLabel(id DashboardActionID) (string, bool) {
+	switch id {
 	case dashboardCheck:
-		name = "Check project"
+		return "Check project", true
 	case dashboardTest:
-		name = "Run tests"
+		return "Run tests", true
 	case dashboardBuild:
-		name = "Build project"
+		return "Build project", true
 	default:
+		return "", false
+	}
+}
+
+func (d *dashboardSpec) button(action string, depth int) error {
+	name, ok := DashboardActionLabel(DashboardActionID(action))
+	if !ok {
 		return d.compatibility(depth, "action", "unknown dashboard action", DashboardCapabilities().Actions)
 	}
 	if !slices.ContainsFunc(d.commands, func(c Command) bool { return c.ID == action }) {
