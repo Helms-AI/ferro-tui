@@ -41,6 +41,8 @@ const (
 )
 
 type modBuilder struct {
+	sections    mod.DashboardSections
+	fromPack    bool
 	original    *mod.Entry
 	boundOrigin *paneState
 	issue       *mod.DashboardCompatibilityError
@@ -351,6 +353,12 @@ func (w *workspace) localDashboardEdit(text string) (bool, error) {
 		return false, nil
 	}
 	text = strings.TrimSpace(text)
+	if title, matched, err := requestedPackSection(text); matched {
+		if err != nil {
+			return true, err
+		}
+		return true, b.history.AddPackSection(b.sections, title)
+	}
 	if id, remove, matched, err := requestedDestinationEdit(text); matched {
 		if err != nil {
 			return true, err
