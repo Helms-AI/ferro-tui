@@ -16,6 +16,18 @@ var fieldMoveEnd = regexp.MustCompile(`(?i) +(?:to +(?:the +)?)?(first|last|up|d
 var errFieldMove = errors.New("Try “Move field Owner first” or “Move this field up”")
 
 func (b *modBuilder) editFormField(text string) (bool, error) {
+	if name, options, matched, err := requestedChoiceEdit(text); matched {
+		if err != nil {
+			return true, err
+		}
+		if strings.EqualFold(name, "this field") {
+			name, err = b.selectedFieldLabel()
+			if err != nil {
+				return true, err
+			}
+		}
+		return true, b.history.ChangeChoices(name, options)
+	}
 	raw := strings.TrimSpace(text)
 	if selectedRemovalStart.MatchString(raw) {
 		if !currentFieldRemoval.MatchString(raw) {

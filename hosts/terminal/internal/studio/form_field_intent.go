@@ -60,7 +60,10 @@ func requestedChoiceField(text string) (label string, options []string, matched 
 	if len(parts) != 2 || !fieldLabelPhrase.MatchString(parts[0]) || fieldClause.MatchString(args) {
 		return "", nil, true, hint
 	}
-	options = strings.Split(parts[1], ",")
+	return parseChoiceList(parts[0], parts[1], hint)
+}
+func parseChoiceList(name, list string, hint error) (string, []string, bool, error) {
+	options := strings.Split(list, ",")
 	if len(options) < 2 {
 		return "", nil, true, hint
 	}
@@ -70,5 +73,21 @@ func requestedChoiceField(text string) (label string, options []string, matched 
 			return "", nil, true, hint
 		}
 	}
-	return parts[0], options, true, nil
+	return name, options, true, nil
+}
+
+var choiceEditStart = regexp.MustCompile(`(?i)^(?:please\s+)?change\s+choices\b`)
+var choiceEditPhrase = regexp.MustCompile(`(?i)^(?:please +)?change +choices +for +(.+?) +to +(.+)$`)
+
+func requestedChoiceEdit(text string) (string, []string, bool, error) {
+	text = strings.TrimSuffix(strings.TrimSpace(text), ".")
+	if !choiceEditStart.MatchString(text) {
+		return "", nil, false, nil
+	}
+	hint := errors.New("Try “Change choices for Status to Queued, Active, Ready”")
+	m := choiceEditPhrase.FindStringSubmatch(text)
+	if m == nil || clean(text) != text || !fieldLabelPhrase.MatchString(m[1]) || fieldClause.MatchString(m[1]) || templateTo.MatchString(m[2]) {
+		return "", nil, true, hint
+	}
+	return parseChoiceList(m[1], m[2], hint)
 }
