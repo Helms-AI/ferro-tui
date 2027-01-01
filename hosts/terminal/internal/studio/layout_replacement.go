@@ -9,17 +9,12 @@ func (w *workspace) replaceLayoutMod(layout node, from, to string) (node, int, e
 	if from == to || !modRef.MatchString(from) || !modRef.MatchString(to) {
 		return node{}, 0, errors.New("Choose two different Mod IDs")
 	}
-	// Copy only portable fields. A normal layout clone retains private pane state.
-	// Use the shortest valid name here. The caller checks the actual copy name.
-	raw, err := encodeLayoutDocument("A", layout)
+	doc, err := portableLayoutCopy(layout)
 	if err != nil {
 		return node{}, 0, err
 	}
-	var doc layoutDocument
-	if json.Unmarshal(raw, &doc) != nil {
-		return node{}, 0, errors.New("Cannot copy this layout")
-	}
 	count := 0
+
 	for _, n := range doc.Layout.leaves() {
 		if n.Pane == "mod" && n.Mod == from {
 			n.Mod = to
@@ -40,4 +35,18 @@ func (w *workspace) replaceLayoutMod(layout node, from, to string) (node, int, e
 		return node{}, 0, err
 	}
 	return doc.Layout, count, nil
+}
+
+func portableLayoutCopy(layout node) (layoutDocument, error) {
+	// Copy only portable fields. A normal layout clone retains private pane state.
+	// Use the shortest valid name here. The caller checks the actual copy name.
+	raw, err := encodeLayoutDocument("A", layout)
+	if err != nil {
+		return layoutDocument{}, err
+	}
+	var doc layoutDocument
+	if json.Unmarshal(raw, &doc) != nil {
+		return layoutDocument{}, errors.New("Cannot copy this layout")
+	}
+	return doc, nil
 }
