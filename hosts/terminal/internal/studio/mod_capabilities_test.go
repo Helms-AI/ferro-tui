@@ -69,3 +69,65 @@ func TestDashboardGuideKeyboard(t *testing.T) {
 		t.Fatal("guide initiated work on dismiss")
 	}
 }
+
+func TestDashboardGuideLinks(t *testing.T) {
+	for _, tc := range []struct{ label, id, request string }{
+		{"Link · Paused Mods", "mods.paused", "Build a dashboard with a link to Paused Mods."},
+		{"Link · Saved dashboards", "dashboards.saved", "Build a dashboard with a link to Saved dashboards."},
+	} {
+		t.Run(tc.id, func(t *testing.T) {
+			p := newPointerTest(t, "Chat")
+			w := p.workspace
+			w.agents = nil
+			w.attachment = "private notes"
+			w.draft.set("/mod capabilities")
+			w.submit()
+			typeText(w, "link")
+			found := false
+			for _, row := range w.options() {
+				if row.label == tc.label && row.detail == tc.id {
+					found = true
+					break
+				}
+				keyboard(w, tcell.KeyDown)
+			}
+			if !found {
+				t.Fatal("missing link example", tc.label, tc.id)
+			}
+			for _, cols := range []int{40, 90} {
+				p.screen.SetSize(cols, 14)
+				p.paint(p.screen)
+				shown := screenText(p.screen)
+				if !strings.Contains(shown, tc.label) || cols == 90 && !strings.Contains(shown, tc.id) {
+					t.Fatalf("link not discoverable at %d columns: %s", cols, shown)
+				}
+			}
+			keyboard(w, tcell.KeyEnter)
+			if w.menu != "" || w.draft.text() != tc.request || w.attachment != "private notes" || w.busy != "" || len(w.history) != 0 || w.mods.builder.history.Revision() != 0 {
+				t.Fatal("selection must only stage the link request", w.draft.text())
+			}
+		})
+	}
+}
+
+func TestDashboardGuideLinkAndMetricStayDistinct(t *testing.T) {
+	w := fixture(t)
+	w.draft.set("/mod capabilities")
+	w.submit()
+	typeText(w, "mods.paused")
+	rows := w.options()
+	if len(rows) != 2 || rows[0].label != "Paused Mods" || rows[1].label != "Link · Paused Mods" {
+		t.Fatal("expected distinct metric and link choices")
+	}
+	keyboard(w, tcell.KeyEnter)
+	if w.draft.text() != "Build a dashboard showing the mods.paused metric." {
+		t.Fatal(w.draft.text())
+	}
+	w.draft.set("/mod capabilities")
+	w.submit()
+	typeText(w, "navigate")
+	keyboard(w, tcell.KeyEnter)
+	if w.draft.text() != "Build a dashboard using the navigate component." {
+		t.Fatal("lost generic example", w.draft.text())
+	}
+}

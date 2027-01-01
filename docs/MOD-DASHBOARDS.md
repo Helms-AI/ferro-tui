@@ -122,6 +122,8 @@ Bindings expose no paths, logs, prompts or private tools. Viewing a metric never
 
 ### Local navigation
 
+In **/mod capabilities**, search for **Link**. Enter stages an example such as “Build a dashboard with a link to Paused Mods.” Press Enter again to open an offline preview. You can add more components before saving. When adding a saved or bundled section, Ferro checks that its links do not repeat a destination already on the dashboard or inside the new section.
+
 Ask “Edit dashboard Pulse: Add a link to Paused Mods” or “Edit dashboard Pulse: Add a link to Saved dashboards”. In the preview, try “Remove the link to Paused Mods”. Each change supports undo and redo. Ferro keeps one link per destination when adding and leaves ambiguous links or the only child of a group in place. Press Ctrl+S to review before saving.
 
 The Mod health template includes `{"kind":"navigate","value":"mods.paused"}`. Save it, then press Enter on **Paused Mods** or click the row to inspect registrations. Use `dashboards.saved` to open **Saved dashboards**. The preview is inert. Navigation opens a local picker and adds no executable commands. Paths, URLs and custom labels are invalid.
