@@ -10,7 +10,7 @@ import (
 
 const starterMenu = "Workflow templates"
 
-var starterChoicePhrase = regexp.MustCompile(`(?is)^(?:please +)?(?:create|build) +(?:me +)?a +(?:workflow|form) +(?:called|named) +(.*?) +from +(?:a +)?template\b(.*)$`)
+var starterChoicePhrase = regexp.MustCompile(`(?is)^(?:please +)?(?:create|build) +(?:me +)?a +(workflow|form|dashboard) +(?:called|named) +(.*?) +from +(?:a +)?template\b(.*)$`)
 
 func (w *workspace) chooseStarter(text string) bool {
 	raw := strings.TrimSpace(text)
@@ -18,20 +18,32 @@ func (w *workspace) chooseStarter(text string) bool {
 	if match == nil {
 		return false
 	}
-	title := strings.TrimSpace(match[1])
-	if clean(raw) != raw || strings.ContainsAny(raw, "\n\r|&:") || dashboardCopyContinuation.MatchString(title) || match[2] != "" && match[2] != "." {
+	dashboard := strings.EqualFold(match[1], "dashboard")
+	title := strings.TrimSpace(match[2])
+	if clean(raw) != raw || strings.ContainsAny(raw, "\n\r|&:") || dashboardCopyContinuation.MatchString(title) || match[3] != "" && match[3] != "." {
 		w.notice = "Try “Create a workflow called Weekly from a template”"
+		if dashboard {
+			w.notice = "Try “Create a dashboard called Desk from a template”"
+		}
 		return true
 	}
 	if !w.canPreviewTemplate() || !w.availableModName(title) {
 		return true
 	}
 	request := w.draft.text()
-	w.menuAt(starterMenu)
-	for _, s := range mod.WorkflowStarters().Starters {
-		w.mods.library = append(w.mods.library, libraryRef{name: s.Title, id: s.ID})
+	load, preview := w.starterFrom, w.previewFormTemplate
+	if dashboard {
+		if !w.openDashboardStarters() {
+			return true
+		}
+		load, preview = w.dashboardStarterFrom, w.previewDashboardTemplate
+	} else {
+		w.menuAt(starterMenu)
+		for _, s := range mod.WorkflowStarters().Starters {
+			w.mods.library = append(w.mods.library, libraryRef{name: s.Title, id: s.ID})
+		}
+		w.mods.library = append(w.mods.library, w.workflowSnapshot()...)
 	}
-	w.mods.library = append(w.mods.library, w.workflowSnapshot()...)
 	w.mods.libraryChoice = func(ref libraryRef) {
 		if w.draft.text() != request {
 			w.notice = "Draft changed · reopen the picker"
@@ -40,13 +52,15 @@ func (w *workspace) chooseStarter(text string) bool {
 		if !w.canPreviewTemplate() || !w.availableModName(title) {
 			return
 		}
-		m, err := w.starterFrom(ref, title)
+		m, err := load(ref, title)
 		if err != nil {
 			w.notice = err.Error()
 			return
 		}
-		if !w.previewFormTemplate(m) {
-			w.notice = "Cannot preview this workflow"
+		if !preview(m) {
+			if !dashboard {
+				w.notice = "Cannot preview this workflow"
+			}
 			return
 		}
 		w.draft.set("")
@@ -55,7 +69,7 @@ func (w *workspace) chooseStarter(text string) bool {
 }
 
 func (w *workspace) starterOptions() []option {
-	rows := w.libraryOptions(starterMenu, w.mods.libraryChoice)
+	rows := w.libraryOptions(w.menu, w.mods.libraryChoice)
 	for i, ref := range w.mods.library {
 		if ref.path == "" {
 			rows[i].detail = "Built-in"

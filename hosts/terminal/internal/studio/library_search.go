@@ -26,7 +26,7 @@ func (w *workspace) libraryResults() []option {
 	if search.first != &refs[0] || len(search.rows) != len(refs) || search.menu != w.menu {
 		*search = librarySearch{first: &refs[0], menu: w.menu}
 		switch w.menu {
-		case starterMenu:
+		case dashboardStarterMenu, starterMenu:
 			search.rows = w.starterOptions()
 		case projectBoardsMenu, boardChoiceMenu:
 			search.rows = w.libraryOptions(w.menu, w.mods.libraryChoice)

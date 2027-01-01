@@ -33,6 +33,12 @@ Ask **Show me dashboard templates** or enter `/mod templates`. If a Mod already 
 
 Press **Tab** and type **Keep it under Quality**. Press **Enter** to review the destination and manifest, then confirm to register the Mod. You can also press **Ctrl+S** to review a save directly. This works offline. With an agent, try **Group the results into tabs** before saving and review the design request. Changes to saved copies leave the bundled originals intact.
 
+## Start a named dashboard
+
+Ask **Create a dashboard called My desk from a template**. Type part of a title or ID to search the built-in designs and your eligible saved dashboards together. Each saved row shows its ID. Press **Enter** to preview a copy under the new name, then **Ctrl+S** to review. Press **Esc** in the picker to keep your original request.
+
+The copy keeps the view, including any links, and derives its commands from the buttons. The original keeps its registration, menu placement, shortcut and permissions. If the selected source or your message changes while the picker is open, reopen it to use the new version.
+
 ## Build a workspace launcher
 
 Ask **Build a workspace launcher** or choose **Workspace launcher** from **Show Mod commands**. The draft has links to Saved layouts, Preview theme, Saved dashboards, Saved workflows, Project files and Agent activity. Previewing it opens none of them.
