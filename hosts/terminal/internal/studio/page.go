@@ -245,6 +245,8 @@ func (w *workspace) drawMenu(p painter) {
 		switch w.menu {
 		case queueMenu:
 			detail = w.queueStatus()
+		case workflowMenu:
+			detail = "Local preview · Save keeps text"
 		case dashboardTemplatesMenu:
 			detail = "Local preview · Save to install"
 		case "Mods":
@@ -420,7 +422,7 @@ func (w *workspace) footer(width int) string {
 	if w.menu == templateFileField {
 		return "Enter Open    Esc Cancel"
 	}
-	if w.menu == dashboardTemplatesMenu || w.menu == templatePackMenu {
+	if w.menu == workflowMenu || w.menu == dashboardTemplatesMenu || w.menu == templatePackMenu {
 		return "↑↓ Select  Enter Preview  Esc Back"
 	}
 	if w.menu == savedLayoutsMenu {

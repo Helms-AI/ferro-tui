@@ -31,6 +31,9 @@ func (w *workspace) drawBuilder(p painter) {
 		if b.preview.entry.SchemaVersion == 2 {
 			p.line(area, 1, "Includes text, lists and table data", p.Muted, p.Canvas, false)
 			p.line(area, 2, "No live readings or chat history", p.Muted, p.Canvas, false)
+		} else if b.preview.entry.SchemaVersion == 1 {
+			p.line(area, 1, "Includes form and template text", p.Muted, p.Canvas, false)
+			p.line(area, 2, "No preview answers", p.Muted, p.Canvas, false)
 		} else {
 			p.line(area, 1, "No chat history or preview values", p.Muted, p.Canvas, false)
 		}

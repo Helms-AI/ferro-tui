@@ -47,6 +47,10 @@ func (w *workspace) modChat(text string) bool {
 	if w.staleFormExample(text) || w.stageStatusRequest(text) || w.stagePaneRequest(text) || w.stageTemplateRequest(text) {
 		return true
 	}
+	if workflowRequest(text) {
+		w.chooseWorkflowSource()
+		return true
+	}
 	if w.namedStarter(text) {
 		return true
 	}

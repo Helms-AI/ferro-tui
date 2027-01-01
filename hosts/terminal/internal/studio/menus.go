@@ -127,7 +127,7 @@ func (w *workspace) options() []option {
 		return w.templateOptions()
 	case savedLayoutsMenu:
 		rows = w.layoutChoices()
-	case formGuide:
+	case formGuide, workflowMenu:
 		rows = slices.Clone(w.mods.formChoices)
 	case dashboardGuide:
 		rows = w.dashboardExamples()
