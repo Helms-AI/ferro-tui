@@ -2,6 +2,7 @@ package studio
 
 import (
 	"fmt"
+	"strconv"
 	"strings"
 	"time"
 
@@ -34,6 +35,19 @@ type observation struct {
 // prompts or private tools are available through a binding.
 func (w *workspace) observe(b panelBinding) observation {
 	switch b {
+	case panelBinding(mod.MetricModsReady), panelBinding(mod.MetricModsPaused), panelBinding(mod.MetricModsDisabled):
+		if !w.mods.scanned {
+			return observation{}
+		}
+		index := w.mods.catalogIndex()
+		count := index.readyCount
+		switch b {
+		case panelBinding(mod.MetricModsPaused):
+			count = index.pausedCount
+		case panelBinding(mod.MetricModsDisabled):
+			count = index.disabledCount
+		}
+		return observation{value: strconv.Itoa(count), at: time.Now(), stale: w.mods.issue != ""}
 	case panelBinding(mod.MetricAgents):
 		return observation{value: w.requestCounts().label(), at: time.Now()}
 	case panelBinding(mod.MetricOperation):
