@@ -10,11 +10,13 @@ const dashboardInspector = "Dashboard outline"
 
 type dashboardInspection struct {
 	back, digest string
-	parts        []mod.DashboardPart
+	parts        []mod.DashboardItem
+	selected     int
+	page         int
 }
 
 func (w *workspace) inspectDashboard(e mod.Entry) {
-	parts, err := mod.DashboardOutline(e.Manifest)
+	parts, err := mod.DashboardItems(e.Manifest)
 	if err != nil {
 		w.notice = err.Error()
 		return
@@ -44,12 +46,28 @@ func (w *workspace) drawDashboardInspector(p painter, r rect) {
 		add(0, "Enabled in Chat", p.Muted, false)
 	}
 	rows = append(rows, line{})
-	for _, part := range info.parts {
+	start, end := 0, 0
+	for i, part := range info.parts {
 		title := part.Label
 		if part.Detail != "" {
 			title += " · " + part.Detail
 		}
-		add(part.Depth, title, p.Text, false)
+		if i != info.selected {
+			add(part.Depth, title, p.Text, false)
+			continue
+		}
+		start = len(rows)
+		add(part.Depth, "▌ "+title, p.Focus, true)
+		if hint := w.outlineHint(e.ID, part); hint != "" {
+			add(part.Depth+1, hint, p.Muted, false)
+		}
+		end = len(rows)
 	}
-	w.scroll = p.lines(rect{r.x, r.y + 1, r.w, r.h - 1}, rows, w.scroll, false)
+	height := max(1, r.h-1)
+	w.mods.inspection.page = max(1, height-3)
+	if info.selected == 0 && end <= height {
+		w.scroll = 0
+	}
+	w.scroll = min(start, max(w.scroll, end-height))
+	w.scroll = p.lines(rect{r.x, r.y + 1, r.w, height}, rows, w.scroll, false)
 }

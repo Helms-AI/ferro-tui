@@ -83,9 +83,56 @@ func TestDashboardOutlineInvalid(t *testing.T) {
 				t.Fatal(err)
 			}
 			tc.edit(&m)
+			if got, err := mod.DashboardItems(m); err == nil || got != nil || strings.Contains(err.Error(), "private") {
+				t.Fatalf("invalid items %v %v", got, err)
+			}
 			if got, err := mod.DashboardOutline(m); err == nil || got != nil || strings.Contains(err.Error(), "private") {
 				t.Fatalf("invalid outline %v %v", got, err)
 			}
 		})
+	}
+}
+
+func TestDashboardItems(t *testing.T) {
+	view := []mod.Component{{Kind: "tabs", Children: []mod.Component{
+		{Kind: "group", Label: "Notes", Children: []mod.Component{{Kind: "text", Value: "dashboard:private"}}},
+		{Kind: "group", Label: "Details", Children: []mod.Component{
+			{Kind: "group", Label: "Actions", Children: []mod.Component{
+				{Kind: "metric", Binding: "run.test", Label: "private"},
+				{Kind: "button", Action: "test", Label: "private"},
+				{Kind: "navigate", Value: "workflow:review"},
+				{Kind: "metrics", Value: "dashboard:pulse"},
+				{Kind: "table", Columns: []string{"private"}, Rows: [][]string{{"private"}}},
+			}},
+		}},
+	}}}
+	m, err := mod.Dashboard("Private title", view)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []mod.DashboardItem{
+		{Kind: "tabs", DashboardPart: mod.DashboardPart{Label: "Tabs"}},
+		{Kind: "group", DashboardPart: mod.DashboardPart{Depth: 1, Label: "Group", Detail: "Notes"}},
+		{Kind: "text", DashboardPart: mod.DashboardPart{Depth: 2, Label: "Text"}},
+		{Kind: "group", DashboardPart: mod.DashboardPart{Depth: 1, Label: "Group", Detail: "Details"}},
+		{Kind: "group", DashboardPart: mod.DashboardPart{Depth: 2, Label: "Group", Detail: "Actions"}},
+		{Kind: "metric", Binding: "run.test", DashboardPart: mod.DashboardPart{Depth: 3, Label: "Last test", Detail: "Live metric"}},
+		{Kind: "button", Action: "test", DashboardPart: mod.DashboardPart{Depth: 3, Label: "Run tests", Detail: "Action button"}},
+		{Kind: "navigate", Destination: "workflow:review", DashboardPart: mod.DashboardPart{Depth: 3, Label: "Workflow · review", Detail: "Navigation"}},
+		{Kind: "metrics", Destination: "dashboard:pulse", DashboardPart: mod.DashboardPart{Depth: 3, Label: "Dashboard · pulse", Detail: "Live metrics"}},
+		{Kind: "table", DashboardPart: mod.DashboardPart{Depth: 3, Label: "Table"}},
+	}
+	got, err := mod.DashboardItems(m)
+	if err != nil || !reflect.DeepEqual(got, want) {
+		t.Fatalf("unexpected typed outline %v %v", got, err)
+	}
+	parts, err := mod.DashboardOutline(m)
+	if err != nil || len(parts) != len(got) {
+		t.Fatal("outline mismatch", err)
+	}
+	for i, item := range got {
+		if parts[i] != item.DashboardPart {
+			t.Fatalf("different outline at %d", i)
+		}
 	}
 }

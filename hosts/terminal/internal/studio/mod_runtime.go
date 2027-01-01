@@ -309,7 +309,21 @@ func (w *workspace) showNewPlugin(p mod.Progress) bool {
 }
 func (w *workspace) modActivityKey(k *tcell.EventKey) {
 	if w.menu == dashboardInspector {
+		info := &w.mods.inspection
+		last := max(0, len(info.parts)-1)
 		switch k.Key() {
+		case tcell.KeyHome:
+			info.selected = 0
+		case tcell.KeyEnd:
+			info.selected = last
+		case tcell.KeyDown:
+			info.selected = min(last, info.selected+1)
+		case tcell.KeyUp:
+			info.selected = max(0, info.selected-1)
+		case tcell.KeyPgDn:
+			info.selected = min(last, info.selected+max(1, info.page))
+		case tcell.KeyPgUp:
+			info.selected = max(0, info.selected-max(1, info.page))
 		case tcell.KeyCtrlC:
 			w.menuAt(w.mods.inspection.back)
 			return
@@ -319,6 +333,7 @@ func (w *workspace) modActivityKey(k *tcell.EventKey) {
 		case tcell.KeyRune:
 			return
 		}
+		return
 	}
 	if w.menu == modProblem {
 		switch k.Key() {
