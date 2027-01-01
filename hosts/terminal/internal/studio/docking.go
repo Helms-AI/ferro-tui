@@ -10,6 +10,7 @@ type dockIntent struct {
 	side            string
 	keyboard, moved bool
 	blocked         string
+	request         string
 }
 
 type dockPlan struct {
@@ -74,7 +75,14 @@ func (w *workspace) applyDock(d *dockIntent) {
 		w.notice = plan.blocked
 		return
 	}
+	if d.request != "" && w.draft.text() != d.request {
+		w.notice = "Draft changed · Review the move again"
+		return
+	}
 	w.layout, w.focus = plan.root, plan.focus
+	if d.request != "" {
+		w.draft.set("")
+	}
 	w.notice = ""
 	w.remember()
 }
