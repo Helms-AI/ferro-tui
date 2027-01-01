@@ -8,7 +8,7 @@ import (
 )
 
 var metricComposition = regexp.MustCompile(`(?i)^(?:please )?(?:build|create) (?:me )?a dashboard (?:showing|with) (.+?)[.!]?$`)
-var metricSeparator = regexp.MustCompile(`(?i) *, *(?:and +)?| +and +`)
+var compositionSeparator = regexp.MustCompile(`(?i) *, *(?:and +)?| +and +`)
 
 // Only claim a complete list of public metrics. Single examples and
 // instructions involving custom data keep their normal design review.
@@ -21,7 +21,7 @@ func compositionMetrics(text string) []mod.MetricID {
 		return nil
 	}
 	bindings := mod.DashboardCapabilities().Bindings
-	parts := metricSeparator.Split(match[1], len(bindings)+1)
+	parts := compositionSeparator.Split(match[1], len(bindings)+1)
 	if len(parts) < 2 || len(parts) > len(bindings) {
 		return nil
 	}

@@ -46,17 +46,25 @@ func (d *Draft) addField(field Field) error {
 	if err != nil {
 		return err
 	}
-	m.Template += "\n\n**" + field.Label + "**   " + placeholder
+	m.Template += fieldLine(field.Label, placeholder)
 	return d.Push(m)
 }
 
-// Keep existing field IDs intact so values survive a revision.
+func fieldLine(name, placeholder string) string {
+	return "\n\n**" + name + "**   " + placeholder
+}
+
 func (d *Draft) formWithField(field Field) (Manifest, string, error) {
-	name := field.Label
 	m, ok := d.Current()
 	if !ok || m.SchemaVersion != formVersion {
 		return Manifest{}, "", errors.New("Open a form preview first")
 	}
+	return m.withDraftField(field)
+}
+
+// Keep existing field IDs intact so values survive a revision.
+func (m Manifest) withDraftField(field Field) (Manifest, string, error) {
+	name := field.Label
 	if !label(name) || !draftFieldLabel.MatchString(name) {
 		return Manifest{}, "", errors.New("Start with a letter · use letters, digits, spaces, hyphens or underscores")
 	}

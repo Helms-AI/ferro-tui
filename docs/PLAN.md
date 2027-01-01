@@ -43,6 +43,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Contextual revisions](MOD-DASHBOARDS.md#edit-the-dashboard-in-front-of-you) | Saved Mod identity and visible pane bindings | Edit a focused dashboard by verified identity and preserve its pane after approval |
 | [Local dashboard templates](MOD-DASHBOARDS.md#start-with-a-local-template) | Dashboard contract and draft history | Preview, review and register a fresh declarative template offline |
 | Extend a saved board from a reply table | Reply picker and verified board revision | Add one named searchable table, undo the insertion and review the exact change before saving. |
+| Named workflow from Chat | Validated text fields and render-only previews | Create an ordered local form in one request, refine it and review saving without a provider.
 | Mod contracts in Chat | Host contract snapshot and local guide | Search all six contract families and stage the matching local guide or library without sending data.
 | Discover host contracts | Dashboard, form, pane, task and template snapshots | Inspect compatible schemas and metric names in one offline request, without reading installed Mods.
 | Select multiple guide metrics | Ordered metric composition | Mark readings across searches and preview them together or draft a request.
