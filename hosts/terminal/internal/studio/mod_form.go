@@ -289,8 +289,15 @@ func (w *workspace) drawModForm(p painter, r rect, n *node, focus bool) {
 		}
 	} else if strings.TrimSpace(f.result) != "" {
 		n.local().scroll = p.markdown(body, f.result, n.local().scroll)
-	} else {
-		p.line(body, 0, w.agentName()+" · Enter to run", p.Muted, p.Canvas, false)
+	} else if !f.reselect {
+		hint := "Enter to run"
+		if f.primary.Action == "render" {
+			hint = "Local preview"
+			if len(e.Fields) > 1 && body.w >= 34 {
+				hint += " · ↑↓ Switch fields"
+			}
+		}
+		p.line(body, 0, hint, p.Muted, p.Canvas, false)
 	}
 }
 
