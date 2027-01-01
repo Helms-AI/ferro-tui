@@ -14,6 +14,10 @@ const (
 	TaskStart    TaskEdit = "start"
 	TaskComplete TaskEdit = "complete"
 	TaskReopen   TaskEdit = "reopen"
+
+	taskToDo       = "To do"
+	taskInProgress = "In progress"
+	taskDone       = "Done"
 )
 
 // EditDashboardTask records one task change without altering dashboard actions.
@@ -22,24 +26,14 @@ func (d *Draft) EditDashboardTask(edit TaskEdit, title string) error {
 	if !ok || m.SchemaVersion != dashboardVersion {
 		return errors.New("Open a dashboard preview first")
 	}
-	if !label(title) {
-		return errors.New("Use a task name of 1–80 bytes")
-	}
-	title = strings.TrimSpace(title)
-	taskKey := dashboardTitleKey(title)
-	const (
-		todo       = "To do"
-		inProgress = "In progress"
-		done       = "Done"
-	)
 	var state string
 	switch edit {
 	case TaskAdd, TaskReopen:
-		state = todo
+		state = taskToDo
 	case TaskStart:
-		state = inProgress
+		state = taskInProgress
 	case TaskComplete:
-		state = done
+		state = taskDone
 	default:
 		return errors.New("Choose add, start, complete or reopen")
 	}
@@ -47,28 +41,15 @@ func (d *Draft) EditDashboardTask(edit TaskEdit, title string) error {
 	if err != nil {
 		return err
 	}
-	seen := make(map[string]bool)
-	var target []string
-	for _, row := range table.Rows {
-		key := dashboardTitleKey(row[0])
-		if !label(row[0]) || seen[key] {
-			return errors.New("Use distinct, nonempty task names")
-		}
-		seen[key] = true
-		switch row[1] {
-		case todo, inProgress, done:
-		default:
-			return errors.New("Use To do, In progress or Done in the Status column")
-		}
-		if key == taskKey {
-			target = row
-		}
+	target, err := table.taskRow(title)
+	if err != nil {
+		return err
 	}
 	switch {
 	case edit == TaskAdd && target != nil:
 		return errors.New("Task already on dashboard")
 	case edit == TaskAdd:
-		table.Rows = append(table.Rows, []string{title, state})
+		table.Rows = append(table.Rows, []string{strings.TrimSpace(title), state})
 	case target == nil:
 		return errors.New("Choose an existing task")
 	case target[1] == state:
@@ -101,4 +82,53 @@ func (m *Manifest) dashboardTasks(create bool) (*Component, error) {
 	}
 	*view = append(*view, Component{Kind: dashboardTable, Label: "Tasks", Columns: columns})
 	return &(*view)[len(*view)-1], nil
+}
+
+// TaskSnapshot contains only the selected task's saved title and status.
+type TaskSnapshot struct{ Title, Status string }
+
+// DashboardTask reads one unambiguous task without creating a table.
+func (m Manifest) DashboardTask(title string) (TaskSnapshot, error) {
+	if m.SchemaVersion != dashboardVersion || Validate(m) != nil {
+		return TaskSnapshot{}, errors.New("Choose a valid dashboard")
+	}
+	table, err := m.dashboardTasks(false)
+	if err != nil {
+		return TaskSnapshot{}, err
+	}
+	row, err := table.taskRow(title)
+	if err != nil {
+		return TaskSnapshot{}, err
+	}
+	if row == nil {
+		return TaskSnapshot{}, errors.New("Choose an existing task")
+	}
+	return TaskSnapshot{Title: row[0], Status: row[1]}, nil
+}
+
+// Validate all rows, even after a match, to catch ambiguous task names.
+func (table *Component) taskRow(title string) ([]string, error) {
+	if !label(title) {
+		return nil, errors.New("Use a task name of 1–80 bytes")
+	}
+	taskKey := dashboardTitleKey(title)
+	seen := make(map[string]bool)
+	var target []string
+	for _, row := range table.Rows {
+		key := dashboardTitleKey(row[0])
+		if !label(row[0]) || seen[key] {
+			return nil, errors.New("Use distinct, nonempty task names")
+		}
+		seen[key] = true
+		switch row[1] {
+		case taskToDo, taskInProgress, taskDone:
+		default:
+			return nil, errors.New("Use To do, In progress or Done in the Status column")
+		}
+		if key == taskKey {
+			target = row
+		}
+	}
+
+	return target, nil
 }

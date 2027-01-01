@@ -22,6 +22,8 @@ Type `Ask Codex and Claude Code: Compare the failure modes.` or `Ask agents: Sug
 
 To compare a saved workflow, open it, fill the form and render the brief. In **F2**, try `Ask agents using workflow Release gate: What is missing?` or name specific recipients. The rendered result starts checked in place of your usual attachment. Uncheck it to ask without context. File mentions inside the result remain plain text. If the form or its output changes, render it again before asking.
 
+For a saved task, try `Ask agents about task Review API on Project board: What should we test?`. Name specific recipients if you prefer. The attachment contains only that task’s title and status. Uncheck **Project task** to omit it. Review the exact prompt before sending. An edited dashboard requires a fresh review. No task status changes when you ask a question.
+
 ## Compose and follow up
 
 - **Enter** sends. **Ctrl+N** or **Alt+Enter** adds a line. The composer expands while leaving room for the conversation.

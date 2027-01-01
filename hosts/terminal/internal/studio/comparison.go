@@ -10,7 +10,7 @@ import (
 
 type contextItem struct{ label, body string }
 type comparisonForm struct {
-	workflow   *workflowQuestionSnapshot
+	source     *questionSnapshot
 	original   string
 	roster     []agent.Provider
 	local      localContext
@@ -155,7 +155,7 @@ func (w *workspace) questionKey(k *tcell.EventKey) {
 }
 func (w *workspace) previewQuestion() {
 	f := w.parallel.form
-	if !w.currentQuestionWorkflow(f) {
+	if !w.currentQuestionSource(f) {
 		return
 	}
 	if f.roster != nil && !slices.Equal(f.roster, w.agents) {
@@ -203,7 +203,7 @@ func (w *workspace) previewQuestion() {
 	}
 	q.files = files
 	w.reviewRequest(strings.Join(names, ", "), q.prompt(nil), files, selectedStamps, func() {
-		if !w.currentQuestionWorkflow(f) || f.include && !w.currentLocal(f.local) {
+		if !w.currentQuestionSource(f) || f.include && !w.currentLocal(f.local) {
 			return
 		}
 		if f.roster != nil {
