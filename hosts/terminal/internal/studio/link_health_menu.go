@@ -17,5 +17,6 @@ func (w *workspace) diagnoseBrokenLink(ref libraryRef) {
 	w.mods.diagnosis = ref
 	back := w.captureDiagnosisReturn()
 	w.menuAt(diagnosisMenu)
+	w.inspectTaskTable(e)
 	w.mods.diagnosisBack = back
 }

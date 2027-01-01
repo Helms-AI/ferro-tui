@@ -452,6 +452,9 @@ func (w *workspace) localDashboardEdit(text string) (bool, error) {
 		return false, nil
 	}
 	text = strings.TrimSpace(text)
+	if taskRepairRequest.MatchString(text) {
+		return true, b.history.RepairTaskTable()
+	}
 	if name, remove, matched, err := parseMetricReference(text); matched {
 		if err != nil {
 			return true, err
