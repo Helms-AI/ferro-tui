@@ -35,7 +35,7 @@ func (w *workspace) dashboardImpact(e mod.Entry) string {
 	}
 	var ids []string
 	more := 0
-	for _, ref := range w.dashboardsUsing(target) {
+	for ref := range w.dashboardUsers(target) {
 		if ref.id == e.ID {
 			continue
 		}

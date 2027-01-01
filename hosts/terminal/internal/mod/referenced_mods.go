@@ -24,3 +24,32 @@ func (m Manifest) ReferencedMods() []DestinationID {
 	})
 	return refs
 }
+
+// ReferencesMod stops at the first direct reference, including inactive tabs.
+// Shared metrics accept dashboard IDs only.
+func (m Manifest) ReferencesMod(target DestinationID) bool {
+	return NewReferenceQuery(target).Matches(m)
+}
+
+// ReferenceQuery validates a typed destination once for a whole catalog scan.
+type ReferenceQuery struct {
+	target    DestinationID
+	dashboard bool
+}
+
+func NewReferenceQuery(target DestinationID) ReferenceQuery {
+	_, dashboard := DashboardTarget(target)
+	if !dashboard {
+		if _, workflow := WorkflowTarget(target); !workflow {
+			return ReferenceQuery{}
+		}
+	}
+	return ReferenceQuery{target: target, dashboard: dashboard}
+}
+
+// Matches never resolves a target or reads a source file.
+func (q ReferenceQuery) Matches(m Manifest) bool {
+	return q.target != "" && hasDashboardComponent(m.View, func(node Component) bool {
+		return DestinationID(node.Value) == q.target && (node.Kind == dashboardNavigate || q.dashboard && node.Kind == dashboardMetricsRef)
+	})
+}
