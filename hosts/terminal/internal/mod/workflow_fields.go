@@ -2,7 +2,6 @@ package mod
 
 import (
 	"errors"
-	"strings"
 )
 
 // AddWorkflowFields copies only field definitions from the current registered
@@ -39,7 +38,7 @@ func (d *Draft) appendWorkflowFields(source Entry, labels []string) error {
 			return errors.New("Remove placeholders from field labels first")
 		}
 		for _, prior := range dest.Fields {
-			if field.ID == prior.ID || strings.EqualFold(strings.TrimSpace(field.Label), strings.TrimSpace(prior.Label)) {
+			if field.ID == prior.ID || fieldLabelsCollide(field.Label, prior.Label) {
 				return errors.New("Field label or ID already in use")
 			}
 		}
