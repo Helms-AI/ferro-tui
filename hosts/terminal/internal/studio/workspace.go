@@ -34,6 +34,7 @@ type update struct {
 	err              error
 }
 type editor struct {
+	literal                 bool
 	edits                   draftEdits
 	runes                   []rune
 	pos                     int

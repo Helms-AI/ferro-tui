@@ -107,6 +107,7 @@ func (w *workspace) saveMod(d *modDocument) {
 // original buffer, so untouched whitespace survives a round trip.
 func (d *modDocument) view() editor {
 	view := d.buffer
+	view.literal = true
 	view.runes = []rune(strings.Map(func(r rune) rune {
 		if r != '\n' && (unicode.IsControl(r) || unicode.Is(unicode.Bidi_Control, r)) {
 			return ' '

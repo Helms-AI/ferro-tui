@@ -59,8 +59,9 @@ func (e editor) layout(columns int) draftLayout {
 	}
 	var result draftLayout
 	start, pos, cells := 0, 0, 0
-	endRow := func(next int) {
-		result.rows = append(result.rows, draftRow{start, pos})
+	word, prefixCells := 0, 0
+	endRow := func(end, next int) {
+		result.rows = append(result.rows, draftRow{start, end})
 		if next <= e.pos {
 			result.caret = len(result.rows)
 		}
@@ -70,12 +71,25 @@ func (e editor) layout(columns int) draftLayout {
 	for g.Next() {
 		count := utf8.RuneCountInString(g.Str())
 		if g.Str() == "\n" {
-			endRow(pos + count)
+			endRow(pos, pos+count)
 		} else {
-			if cells > 0 && cells+draftCells(g) > columns {
-				endRow(pos)
+			size := draftCells(g)
+			space := g.Str() == " " || g.Str() == "\t"
+			if cells > 0 && cells+size > columns {
+				// Carry a partial word to the next row without rescanning it.
+				// A token longer than the viewport still splits between graphemes.
+				if !e.literal && !space && word > start && cells-prefixCells+size <= columns {
+					tail := cells - prefixCells
+					endRow(word, word)
+					cells = tail
+				} else {
+					endRow(pos, pos)
+				}
 			}
-			cells += draftCells(g)
+			cells += size
+			if space {
+				word, prefixCells = pos+count, cells
+			}
 		}
 		pos += count
 	}
