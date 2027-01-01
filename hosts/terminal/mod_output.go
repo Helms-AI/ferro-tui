@@ -149,3 +149,21 @@ func writeWorkflowCheck(out io.Writer, check mod.WorkflowTemplateCheck, jsonMode
 	_, err := fmt.Fprintf(out, "Valid workflow template\nFields  %d\n", check.Fields)
 	return err
 }
+
+func writeModContracts(out io.Writer, jsonMode bool) error {
+	c := mod.HostContracts()
+	if jsonMode {
+		return json.NewEncoder(out).Encode(c)
+	}
+	var b strings.Builder
+	fmt.Fprintf(&b, "Mod contracts v%d\n", c.Version)
+	row := func(label, command string) { fmt.Fprintf(&b, "%-34s mod %s\n", label, command) }
+	row(fmt.Sprintf("Dashboard schema %d · %d metrics", c.Dashboard.SchemaVersion, len(c.Metrics)), "capabilities")
+	row(fmt.Sprintf("Form schema %d", c.Form.SchemaVersion), "form-capabilities")
+	row(fmt.Sprintf("Tasks v%d · %d views", c.Tasks.Version, len(c.Tasks.Views)), "task-capabilities")
+	row(fmt.Sprintf("Panes v%d · %d slots", c.Panes.Version, len(c.Panes.Slots)), "pane-capabilities")
+	row(fmt.Sprintf("Dashboard pack v%d", c.DashboardPack.PackVersion), "pack-capabilities")
+	row(fmt.Sprintf("Workflow template v%d", c.WorkflowTemplate.PackVersion), "workflow-capabilities")
+	_, err := io.WriteString(out, b.String())
+	return err
+}

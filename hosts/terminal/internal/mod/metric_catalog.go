@@ -2,8 +2,9 @@ package mod
 
 type MetricID string
 type MetricDescriptor struct {
-	ID               MetricID
-	Title, Discovery string
+	ID        MetricID `json:"id"`
+	Title     string   `json:"title"`
+	Discovery string   `json:"discovery"`
 }
 
 const (

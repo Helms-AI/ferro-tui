@@ -35,6 +35,8 @@ Press **Tab** to edit the draft and type `Add task Review API`. Use **Ctrl+S** t
 
 ## Track tasks on a dashboard
 
+Run `ferro-tui mod contracts` for a version summary and commands to inspect each contract. Use `ferro-tui mod contracts --json` for one offline snapshot. Catalog version 1 groups `dashboard`, `form`, `panes`, `tasks`, `dashboard_pack` and `workflow_template`. Each retains its own schema or version. The ordered `metrics` entries map binding IDs to display titles and discovery labels. These describe host support only. They include no current readings, installed Mod names, project files or permissions.
+
 Run `ferro-tui mod task-capabilities` to inspect the supported Tasks table and matching statuses for each destination. Add `--json` for version 1 of the contract. The output describes the host vocabulary and reads no personal boards. Dashboard design instructions use this mapping so a provider can generate compatible task links.
 
 If an imported table has inconsistent capitalization or spacing, try **Diagnose Mod Desk**. Press **t** to preview a suggested correction or say **Edit dashboard Desk: Repair task table**. Only headings and known statuses change. Task titles remain intact. Unknown statuses require a decision about the row, and ambiguous tables remain unchanged. Press Ctrl+Z to undo the repair or Ctrl+S to review saving.
