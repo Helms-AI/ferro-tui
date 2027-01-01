@@ -24,6 +24,8 @@ type modEvent struct {
 	err       error
 }
 type modWorkspace struct {
+	diagnosisBack                     *diagnosisReturn
+	usageTarget                       mod.DestinationID
 	designPageRows                    int
 	repair                            linkRepair
 	replyActions                      *replyActions

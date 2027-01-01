@@ -51,7 +51,9 @@ func (w *workspace) diagnosisKey(k *tcell.EventKey) {
 			w.chooseBrokenLink()
 		}
 	case tcell.KeyEscape:
-		w.dismissMenuTo("")
+		if !w.restoreDiagnosisReturn(w.mods.diagnosisBack) {
+			w.dismissMenuTo("")
+		}
 	case tcell.KeyCtrlC:
 		w.menuAt("")
 	case tcell.KeyEnter:

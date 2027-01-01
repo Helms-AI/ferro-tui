@@ -41,5 +41,6 @@ func (w *workspace) browseDashboardUsage(text string) bool {
 
 func (w *workspace) showDashboardUsage(dest mod.DestinationID) {
 	w.menuAt(dashboardUsageMenu)
+	w.mods.usageTarget = dest
 	w.mods.library = w.dashboardsUsing(dest)
 }

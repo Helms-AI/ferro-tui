@@ -31,6 +31,8 @@ func (w *workspace) menuAt(name string) {
 	if w.menu == "Runs" {
 		w.runs.held = nil
 	}
+	w.mods.usageTarget = ""
+	w.mods.diagnosisBack = nil
 	w.mods.repair = linkRepair{}
 	w.mods.templates = nil
 	w.mods.launcher = modLauncher{}

@@ -15,5 +15,7 @@ func (w *workspace) diagnoseBrokenLink(ref libraryRef) {
 	}
 	w.mods.path = e.Path
 	w.mods.diagnosis = ref
+	back := w.captureDiagnosisReturn()
 	w.menuAt(diagnosisMenu)
+	w.mods.diagnosisBack = back
 }
