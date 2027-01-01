@@ -417,3 +417,7 @@ To repair one dashboard reference, ask **Edit dashboard Operations: Replace dash
 Ask **Diagnose Mod Operations**. If the dashboard has unresolved links, press **r**. Choose a link, search the compatible saved Mods, and press Enter to preview one replacement. Existing links and the source itself are excluded. If the missing target becomes available again, reopen Mod status. Press Ctrl+Z to undo or Ctrl+S to review saving. A repeated destination needs a unique match before it can be repaired this way.
 
 Ask **Which dashboards have broken links?** or choose **Broken links** in **Show Mod commands**. The local list includes each available dashboard with missing or incompatible references once. Filter by name or ID, press Enter for Mod status, then **r** to choose a repair. Reopen the list after a catalog change.
+
+### Compare plans for unfinished work
+
+Ask **Ask Codex and Claude Code about open tasks on Project board: Which should we tackle first?** The comparison editor includes the titles and statuses of To do and In progress tasks in board order. Completed tasks and other dashboard content stay out of this context. Deselect **Open tasks** to omit the list. Review the recipients and message before sending. If the saved board changes, ask again to review the new list.

@@ -11,9 +11,17 @@ import (
 )
 
 func TestTaskComparisonFromChat(t *testing.T) {
+	testTaskComparison(t, false)
+}
+
+func TestOpenTaskComparisonFromChat(t *testing.T) {
+	testTaskComparison(t, true)
+}
+
+func testTaskComparison(t *testing.T, open bool) {
 	for _, mode := range []string{"send", "stale", "missing", "omit"} {
 		t.Run(mode, func(t *testing.T) {
-			m, err := mod.Dashboard("Project board", []mod.Component{{Kind: "table", Label: "Tasks", Columns: []string{"Task", "Status"}, Rows: [][]string{{"Review API", "In progress"}, {"private task", "Done"}}}, {Kind: "text", Value: "private details"}})
+			m, err := mod.Dashboard("Project board", []mod.Component{{Kind: "table", Label: "Tasks", Columns: []string{"Task", "Status"}, Rows: [][]string{{"Review API", "In progress"}, {"private task", "Done"}, {"Confirm fix", "To do"}}}, {Kind: "text", Value: "private details"}})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -35,6 +43,12 @@ func TestTaskComparisonFromChat(t *testing.T) {
 			draft := "Ask Codex about task Review API on Project board: What should we test?"
 			if mode == "missing" {
 				draft = strings.Replace(draft, "Review API", "Unknown", 1)
+			}
+			if open {
+				draft = "Ask Codex about open tasks on Project board: What should we test?"
+				if mode == "missing" {
+					draft = strings.Replace(draft, "Project board", "Missing", 1)
+				}
 			}
 			w.draft.set(draft)
 			w.submit()
@@ -58,6 +72,9 @@ func TestTaskComparisonFromChat(t *testing.T) {
 			if w.confirm == nil || w.approval != sendApproval || strings.Contains(w.question, "private") || strings.Contains(w.question, "Review API") != (mode != "omit") || strings.Contains(w.question, "In progress") != (mode != "omit") || len(calls) != 0 {
 				t.Fatal(w.question, w.notice)
 			}
+			if strings.Contains(w.question, "Confirm fix") != (open && mode != "omit") {
+				t.Fatal("incorrect task set", w.question)
+			}
 			if mode == "stale" {
 				if err := os.WriteFile(e.Path, []byte(e.Source+" "), 0600); err != nil {
 					t.Fatal(err)
@@ -75,7 +92,7 @@ func TestTaskComparisonFromChat(t *testing.T) {
 				t.Fatal("incorrect delivery", w.notice)
 			}
 			r := <-calls
-			if r.Provider.ID != "codex" || strings.Contains(r.Prompt, "private") || strings.Contains(r.Prompt, "Review API") != (mode != "omit") {
+			if strings.Contains(r.Prompt, "Confirm fix") != (open && mode != "omit") || r.Provider.ID != "codex" || strings.Contains(r.Prompt, "private") || strings.Contains(r.Prompt, "Review API") != (mode != "omit") {
 				t.Fatal("incorrect scope")
 			}
 		})

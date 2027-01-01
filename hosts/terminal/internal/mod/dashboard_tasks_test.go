@@ -65,3 +65,36 @@ func TestDashboardTasksMissingTable(t *testing.T) {
 		}
 	}
 }
+
+func TestOpenDashboardTasks(t *testing.T) {
+	root := orderedTabs()
+	root.Children[1].Children = append(root.Children[1].Children, taskTable(
+		[]string{"Private note", "Done"}, []string{"Review", "To do"}, []string{"Write tests", "In progress"}, []string{"Deploy", "Done"}, []string{"Build", "To do"}))
+	m := tabDraft(t, "Release", root)
+	want := []mod.TaskSnapshot{{Title: "Review", Status: "To do"}, {Title: "Write tests", Status: "In progress"}, {Title: "Build", Status: "To do"}}
+	got, err := m.OpenDashboardTasks()
+	if err != nil || !slices.Equal(got, want) {
+		t.Fatal("expected only open tasks in saved order", err)
+	}
+	got[0].Title = "Changed"
+	if again, err := m.OpenDashboardTasks(); err != nil || !slices.Equal(again, want) {
+		t.Fatal("mutated saved tasks", err)
+	}
+}
+
+func TestOpenDashboardTasksRejects(t *testing.T) {
+	done := taskTable([]string{"Private", "Done"})
+	open := taskTable([]string{"Private", "To do"})
+	for _, m := range []mod.Manifest{
+		tabDraft(t, "Private", done), tabDraft(t, "Private", done, open),
+		tabDraft(t, "Private", taskTable(open.Rows[0], []string{" PRIVATE ", "Done"})),
+		tabDraft(t, "Private", taskTable(open.Rows[0], []string{"Other", "private"})),
+	} {
+		if got, err := m.OpenDashboardTasks(); got != nil || err == nil || errors.Is(err, mod.ErrNoTaskTable) || strings.Contains(strings.ToLower(err.Error()), "private") {
+			t.Fatal("expected safe error and no partial data", err)
+		}
+	}
+	if got, err := tabDraft(t, "Private", orderedTabs()).OpenDashboardTasks(); got != nil || !errors.Is(err, mod.ErrNoTaskTable) {
+		t.Fatal("missing table was not distinguished", err)
+	}
+}
