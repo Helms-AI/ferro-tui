@@ -79,6 +79,12 @@ Ask **Show my saved workflows** or choose **Saved workflows** from F9. Type part
 
 To return later, ask **Open workflow Reusable workflow** or **Open my saved form Release gate**. If names overlap, use the exact Mod ID. Ferro checks the source, then opens or focuses the pane without running it. Existing answers remain in place.
 
+## Export a workflow
+
+Ask **Export workflow Release gate to team.json**. Use the registered ID if the name is ambiguous. Edit the path and press Enter to review the destination, then confirm to create a new file. Existing files are never replaced.
+
+The template includes the title, instructions, field definitions, choice labels and button label. Review those for private details. Form answers, saved defaults, menu placement, identity and permissions stay local. To try the file in a separate draft, ask **Import workflow template from team.json**.
+
 ## Import a workflow
 
 Ask **Import workflow template from team.json** or just **Import workflow template**. Check the path and press Enter to read the file. Relative paths start at the project folder. Esc cancels and keeps the request. Errors leave the path editable.

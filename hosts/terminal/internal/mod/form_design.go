@@ -114,15 +114,19 @@ func EncodeFormDesign(current Manifest) (string, error) {
 	if !renderOnlyForm(current) || Validate(current) != nil {
 		return "", errors.New("Choose a valid render-only draft")
 	}
+	source, err := json.Marshal(portableForm(current))
+	if err != nil || len(source) > sourceLimit {
+		return "", errors.New("Draft exceeds the 16 KiB design limit")
+	}
+	return string(source), nil
+}
+
+func portableForm(current Manifest) formDesign {
 	form := formDesign{Title: current.Title, Template: current.Template, Button: current.Commands[0].Label}
 	for _, field := range current.Fields {
 		form.Fields = append(form.Fields, designField{
 			ID: field.ID, Label: field.Label, Kind: field.Kind, Options: field.Options,
 		})
 	}
-	source, err := json.Marshal(form)
-	if err != nil || len(source) > sourceLimit {
-		return "", errors.New("Draft exceeds the 16 KiB design limit")
-	}
-	return string(source), nil
+	return form
 }

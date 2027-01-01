@@ -42,6 +42,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Dashboard discovery](MOD-DASHBOARDS.md) | Versioned dashboard contract | Search examples offline and edit one in Chat before provider review |
 | [Contextual revisions](MOD-DASHBOARDS.md#edit-the-dashboard-in-front-of-you) | Saved Mod identity and visible pane bindings | Edit a focused dashboard by verified identity and preserve its pane after approval |
 | [Local dashboard templates](MOD-DASHBOARDS.md#start-with-a-local-template) | Dashboard contract and draft history | Preview, review and register a fresh declarative template offline |
+| Share a workflow | Versioned form design and reviewed local export | Recheck source, provider and destination at confirmation. Publish a new importable file without defaults or registration data. |
 | Import a workflow | Versioned form template and local file review | Validate one render-only design and open an independent editable preview. Require a separate save review. |
 | Saved workflow library | Frozen metadata and verified form source | Filter by name or ID, then open only the selected unchanged form. Preserve input without running the form. |
 | Workflow variables | Local form edits and template validation | Convert one unique phrase to an empty text field. Preserve answers and reject edits that overlap placeholders. |

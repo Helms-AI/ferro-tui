@@ -18,6 +18,10 @@ func LoadWorkflowTemplate(path string) (Manifest, error) {
 	if err != nil {
 		return Manifest{}, errors.New("Choose a readable workflow file up to 16 KiB")
 	}
+	return decodeWorkflowTemplate(raw)
+}
+
+func decodeWorkflowTemplate(raw []byte) (Manifest, error) {
 	invalid := errors.New("Expected one valid workflow template")
 	var pack workflowTemplatePack
 	// The envelope adds one level to the form design.
