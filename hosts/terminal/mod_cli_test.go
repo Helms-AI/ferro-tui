@@ -58,3 +58,13 @@ func TestModDirectoryStillLaunches(t *testing.T) {
 		t.Fatal("directory name reserved", err)
 	}
 }
+
+func TestPackCapabilitiesMentionedInUsage(t *testing.T) {
+	app, out := testCLI(t)
+	if err := app.run([]string{"--help"}); err != nil || !strings.Contains(out.String(), "mod pack-capabilities [--json]") {
+		t.Error("missing pack help", err)
+	}
+	if err := app.modCommand(nil); err == nil || !strings.Contains(err.Error(), "mod pack-capabilities") {
+		t.Fatal("missing pack command in usage")
+	}
+}
