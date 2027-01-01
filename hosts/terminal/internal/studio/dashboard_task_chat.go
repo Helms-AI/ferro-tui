@@ -33,16 +33,23 @@ func (w *workspace) previewTaskChange(edit mod.TaskEdit, title string) bool {
 	}
 	next, _ := b.history.Current()
 	b.recordRevision(next)
+	if status := b.revealTask(next, title); status != "" {
+		b.turns[len(b.turns)-1].result = "Task · " + status
+	}
+	return true
+}
+
+func (b *modBuilder) revealTask(next mod.Manifest, title string) string {
 	d := &b.preview.dashboard
 	if d.tabs == nil {
 		d.tabs = make(map[string]int)
 	}
-	if status := d.locateTask(next.View, "", title); status != "" {
-		b.turns[len(b.turns)-1].result = "Task · " + status
+	status := d.locateTask(next.View, "", title)
+	if status != "" {
 		d.selected = ""
 		d.taskTitle = title
 	}
-	return true
+	return status
 }
 
 // Reveal the changed task even if its table is inside a hidden tab.

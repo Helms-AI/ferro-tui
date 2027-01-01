@@ -5,9 +5,6 @@ import "errors"
 // ProjectBoardWithTasks seeds the bundled Work tab without registering the
 // preview, invoking its actions or adding commands from checklist text.
 func ProjectBoardWithTasks(title string, tasks []TaskSnapshot) (Manifest, error) {
-	if len(tasks) == 0 || len(tasks) > 32 {
-		return Manifest{}, errors.New("Choose a checklist with 1–32 tasks")
-	}
 	templates, err := DashboardTemplates()
 	if err != nil {
 		return Manifest{}, err
@@ -17,15 +14,10 @@ func ProjectBoardWithTasks(title string, tasks []TaskSnapshot) (Manifest, error)
 			continue
 		}
 		board.Title = title
-		table, err := board.dashboardTasks(true)
-		if err != nil {
+		if err := board.appendChecklist(tasks); err != nil {
 			return Manifest{}, err
 		}
-		table.Rows = make([][]string, len(tasks))
-		for i, task := range tasks {
-			table.Rows[i] = []string{task.Title, task.Status}
-		}
-		if _, err := board.savedTasks(); err != nil {
+		if err := Validate(board); err != nil {
 			return Manifest{}, err
 		}
 		return board, nil
