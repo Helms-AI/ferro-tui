@@ -405,3 +405,7 @@ When the dashboard replaces **Project**, its file picker first focuses an existi
 Try **Build a dashboard with a link to dashboard project-explorer**. In an existing dashboard editor use **Add a link to dashboard project-explorer** or **Remove the link to dashboard project-explorer**. Use the exact registered ID. Workflow IDs also work with the word **workflow**.
 
 A schema 2 link such as `{"kind":"navigate","value":"dashboard:project-explorer"}` opens the destination only when selected. Returning through a link focuses the already open Mod. Links never run the destination’s actions. Use **Diagnose Mod** followed by the source name to check dependencies. If a target changed, review its current link before opening it. Missing and incompatible destinations stay unavailable.
+
+### Build a dashboard launcher
+
+Ask **Build a dashboard launcher** in Chat. Search by dashboard name or ID and press Tab to mark each destination in the order you want. Clear the filter with Ctrl+U to find the next one. Press Enter to preview the links. With no marks, Enter uses the highlighted dashboard. Ctrl+S opens the save review. If a selected dashboard changes, reopen the picker to review the current versions.
