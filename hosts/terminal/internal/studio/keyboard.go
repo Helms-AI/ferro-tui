@@ -240,6 +240,10 @@ func (w *workspace) key(k *tcell.EventKey) {
 	}
 	if key == tcell.KeyEscape {
 		switch {
+		case w.menu == tableValueMenu && w.mods.tables != nil:
+			w.filterColumns(w.mods.tables)
+		case w.menu == tableColumnMenu && w.mods.tables != nil:
+			w.restoreTableSearch(w.mods.tables, false, nil)
 		case w.menu == layoutMapMenu && w.layoutMap.fromPicker:
 			w.restoreLayoutPicker()
 		case w.menu != "":
@@ -403,6 +407,10 @@ func (w *workspace) page(key tcell.Key) {
 func (w *workspace) menuKey(k *tcell.EventKey) {
 	if w.menu == layoutMapMenu {
 		w.mapKey(k.Key())
+		return
+	}
+	if w.menu == tableSearchMenu && k.Key() == tcell.KeyTab {
+		w.tableFilterKey()
 		return
 	}
 	if w.menu == taskListMenu && k.Key() == tcell.KeyTab {

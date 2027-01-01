@@ -42,6 +42,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Dashboard discovery](MOD-DASHBOARDS.md) | Versioned dashboard contract | Search examples offline and edit one in Chat before provider review |
 | [Contextual revisions](MOD-DASHBOARDS.md#edit-the-dashboard-in-front-of-you) | Saved Mod identity and visible pane bindings | Edit a focused dashboard by verified identity and preserve its pane after approval |
 | [Local dashboard templates](MOD-DASHBOARDS.md#start-with-a-local-template) | Dashboard contract and draft history | Preview, review and register a fresh declarative template offline |
+| Filter by column | Table snapshots and local row search | Combine an exact value with text search and clear it without losing the query. |
 | Search tables link | Schema 2 navigation and local table snapshots | Open all saved tables on the originating dashboard. Keep search and row contents local. |
 | Search dashboard tables | Validated table snapshots and record reader | Match saved rows across tabs, inspect every column and return to the same filter without sending anything. |
 | New task form | Dashboard draft validation | Add the first task from an empty board or press Tab in the task list. Correct duplicate titles before previewing. |

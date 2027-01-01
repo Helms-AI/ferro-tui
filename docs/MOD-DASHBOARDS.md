@@ -357,3 +357,5 @@ New Project boards include **Project tasks** on the Work tab. For an existing bo
 Ask **Search tables on Project board** in Chat. Replace Project board with the name of any saved dashboard. Type part of a table label or cell value, including values from other tabs. The numbers beside each result identify the table and row in saved order. Enter opens all fields with wrapped values. Use the arrows or Page Up and Page Down to read, then Esc to return to the same search. Results stay local and do not modify the dashboard.
 
 In a dashboard editor, try **Add a link to Search tables**. The schema 2 destination `tables.local` opens a read-only search of that saved dashboard. It does not grant access to other Mods or share records with agents.
+
+Press **Tab** in Table search to choose a column and one of its saved values. Values match exactly, including case. The filter applies to that table and combines with your search text. Press Tab again and choose **Clear filter** to search all tables. Esc backs out of a choice without applying it.
