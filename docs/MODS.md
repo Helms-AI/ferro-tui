@@ -87,6 +87,8 @@ Press **Right** to read the highlighted prompt in full before keeping it. Scroll
 
 The preview adds **Target** and **Notes** fields. Check the prompt for private details before saving. Ctrl+S opens the save review. Asking a provider to revise the draft includes its template text and requires a separate send review. Prompts with existing field placeholders or content above the form limits cannot be reused directly.
 
+In a draft preview, a blank text answer appears by label inside the rendered instructions, for example **Review ‹PR or branch›**. Type into the form to see the actual sentence. These cues stay out of saved defaults and real output. Ferro omits them if the expanded preview would exceed 128 KiB.
+
 In the builder, press Tab from the preview to **Ask** and type **Name this workflow Release gate**. You can also say **Rename this form to Release gate** or **Rename this dashboard to Quality metrics**. The local title edit supports undo and redo. For new Mods the title becomes the suggested registration name. Editing an existing Mod changes its title only, keeping its registered name and ID. Ctrl+S still opens review.
 
 To reuse a prompt with different inputs, try **Replace "feature/orders" with a field called Branch**. Quote the exact text as it appears once in the template. The preview substitutes a new, empty text field in place. Type an example value to test the result. Undo restores the original text. Check the entire save review for other private details.
