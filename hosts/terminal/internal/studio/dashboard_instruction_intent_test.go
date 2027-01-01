@@ -38,3 +38,22 @@ func TestDashboardInstructionClassifier(t *testing.T) {
 		t.Fatal("classification changed workspace state")
 	}
 }
+
+func TestDashboardInstructionLiteralNames(t *testing.T) {
+	var w workspace
+	for _, name := range []string{"Quality", "Quality.", "Quality: Add Git operation", "Review: Beta"} {
+		w.mods.entries = append(w.mods.entries, mod.Entry{Manifest: mod.Manifest{ID: modID(name), Name: name, SchemaVersion: 2}})
+	}
+	for _, tc := range []struct{ text, name, change string }{
+		{"Quality.", "Quality.", ""},
+		{"Quality: Add Git operation", "Quality: Add Git operation", ""},
+		{"Quality: Add Git operation.", "Quality: Add Git operation", ""},
+		{"Review: Beta: Add Git operation", "Review: Beta", "Add Git operation"},
+		{"Quality.: Add run.test", "Quality.", "Add run.test"},
+	} {
+		name, change, ok := w.dashboardInstruction("Edit dashboard " + tc.text)
+		if !ok || name != tc.name || change != tc.change {
+			t.Errorf("%q routed to %q with %q", tc.text, name, change)
+		}
+	}
+}
