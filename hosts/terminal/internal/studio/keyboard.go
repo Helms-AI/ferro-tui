@@ -125,6 +125,8 @@ func (w *workspace) key(k *tcell.EventKey) {
 		}
 		if !e.insert(r) {
 			w.notice = "Paste truncated · 16,384 limit"
+		} else if d := w.mods.edit; d != nil && e == &d.buffer {
+			d.issue = nil
 		}
 		return
 	}
