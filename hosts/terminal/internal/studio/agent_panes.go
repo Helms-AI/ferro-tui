@@ -14,6 +14,7 @@ import (
 // Each provider has one side conversation for this workspace session. Only
 // the primary Chat can create actionable proposals.
 type agentThread struct {
+	batch         *comparisonBatch
 	completion    completionState
 	fileStamps    map[string]sourceStamp
 	contextBudget historyBudget
@@ -307,6 +308,7 @@ type comparisonSnapshot struct {
 }
 
 type sideRequest struct {
+	batch *comparisonBatch
 	// Local provenance for interrupted comparisons. Never serialize it into prompts.
 	source *questionSnapshot
 	comparisonSnapshot
@@ -366,6 +368,8 @@ func (w *workspace) launchSide(provider agent.Provider, request sideRequest) {
 	req := agent.Request{Provider: provider, Dir: w.dir, Prompt: request.prompt(s.history[s.start:]), Model: w.prefs.Models[id]}
 	req.Effort = w.prefs.requestEffort(id)
 	s.requested = w.requestSettings(id)
+	s.batch = request.batch
+	request.batch = nil // A later retry is a separate send.
 	s.request = request
 	s.stopped = false
 	ctx, cancel := context.WithCancel(context.Background())

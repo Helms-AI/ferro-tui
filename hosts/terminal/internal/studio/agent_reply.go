@@ -12,7 +12,9 @@ type agentReply struct {
 // Read only the current pair. Never fall back to an earlier comparison or
 // create an agent session while deciding which actions to show.
 func (w *workspace) selectedAgentReply() (agentReply, bool) {
-	pane := w.active()
+	return w.agentPaneReply(w.active())
+}
+func (w *workspace) agentPaneReply(pane *node) (agentReply, bool) {
 	if pane.Pane != "agent" || pane.Agent == "" || w.binding(pane).active() {
 		return agentReply{}, false
 	}
