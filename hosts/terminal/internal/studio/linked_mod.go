@@ -60,13 +60,26 @@ func (w *workspace) openLinkedMod(source *mod.Entry, link linkedMod) {
 		w.notice = link.label() + " unavailable · F9 for details"
 		return
 	}
-	if link.dashboard {
-		for i, pane := range w.layout.leaves() {
+	// Preserve the standalone workflow's own answers when both views
+	// exist. Moving focus must never copy input between the two forms.
+	form := -1
+	for i, pane := range w.layout.leaves() {
+		switch {
+		case link.dashboard:
 			if w.boundDashboard(pane) == e {
 				w.focus = i
 				return
 			}
+		case pane.Pane == "mod" && pane.Mod == e.ID:
+			w.focus, w.zoom = i, false
+			return
+		case form < 0 && w.boundForm(pane) == e:
+			form = i
 		}
+	}
+	if form >= 0 {
+		w.focus, w.zoom = form, false
+		return
 	}
 	w.openMod(link.id)
 }
