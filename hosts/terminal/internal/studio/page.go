@@ -124,6 +124,10 @@ func (w *workspace) menuBox(p painter) rect {
 	return rect{(p.w - width) / 2, y, width, p.h - y - 3}
 }
 func (w *workspace) drawMenu(p painter) {
+	if w.menu == layoutMapMenu {
+		w.paintLayoutMap(p)
+		return
+	}
 	if w.menu == citationView {
 		w.drawCitedSource(p, w.menuBox(p))
 		return
@@ -477,8 +481,11 @@ func (w *workspace) footer(width int) string {
 	if w.menu == designHistoryMenu || w.menu == dashboardTemplatesMenu || w.menu == templatePackMenu {
 		return "↑↓ Select  Enter Preview  Esc Back"
 	}
+	if w.menu == layoutMapMenu {
+		return "Tab Next  Shift+Tab Prev  Esc Back"
+	}
 	if w.menu == savedLayoutsMenu {
-		return "↑↓ Select  Enter Open  Esc Back"
+		return "Tab Preview  Enter Open  Esc Back"
 	}
 	if w.menu == dashboardGuide {
 		return "Tab Preview  Enter Draft  Esc Back"
@@ -743,7 +750,7 @@ func (w *workspace) paint(s tcell.Screen) {
 			msg = fit(msg, width-4) + "\n" + w.notice
 		}
 	}
-	if w.menu == layoutCheckMenu || w.menu == diagnosisMenu || w.menu == agentStatusMenu {
+	if w.menu == layoutMapMenu || w.menu == layoutCheckMenu || w.menu == diagnosisMenu || w.menu == agentStatusMenu {
 		// The view already shows live phases. Keep task names and prior notices out of it.
 		msg = ""
 	}

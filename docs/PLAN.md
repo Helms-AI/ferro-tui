@@ -42,6 +42,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Dashboard discovery](MOD-DASHBOARDS.md) | Versioned dashboard contract | Search examples offline and edit one in Chat before provider review |
 | [Contextual revisions](MOD-DASHBOARDS.md#edit-the-dashboard-in-front-of-you) | Saved Mod identity and visible pane bindings | Edit a focused dashboard by verified identity and preserve its pane after approval |
 | [Local dashboard templates](MOD-DASHBOARDS.md#start-with-a-local-template) | Dashboard contract and draft history | Preview, review and register a fresh declarative template offline |
+| Preview saved arrangements | Live split geometry with inactive pane labels | Cycle collapsed panes and restore the filtered picker without mounting any content. |
 | Replace an unavailable agent | Installed agent roster and portable pane references | Review a separate copy. Refuse ambiguous replacements and recheck the roster before saving. |
 | Repair a layout copy | Verified Mod references and portable layout validation | Replace unavailable references in a new saved copy. Refuse stale destinations or changed layouts. |
 | Check layout dependencies | Local pane bindings and catalogs | Warn during import and inspect a saved arrangement from Chat without switching layouts. |
@@ -157,5 +158,5 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 
 1. **Broader platform coverage.** Add native Linux checks for both architectures and an install matrix for earlier macOS versions. Add each missing tool as its project publishes a compatible CLI.
 2. **Review and recovery.** Extend single-file hunk review and undo to multi-file change sets. Verify that an intervening edit invalidates the entire change set.
-3. **Extensible workspaces.** Show portable layouts as visual previews before activation. Keep private actions outside generated documents.
+3. **Extensible workspaces.** Extend reviewed portable workspace controls with conversational shortcuts. Keep private actions outside generated documents.
 4. **Agent interoperability.** Add native ACP sessions after the transport supports negotiated session IDs, cancellation and explicit permission handling. The current ACP tool runs an offline transport check. Live chat uses the individual CLI adapters.

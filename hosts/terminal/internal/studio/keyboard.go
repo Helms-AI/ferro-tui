@@ -236,6 +236,8 @@ func (w *workspace) key(k *tcell.EventKey) {
 	}
 	if key == tcell.KeyEscape {
 		switch {
+		case w.menu == layoutMapMenu && w.layoutMap.fromPicker:
+			w.restoreLayoutPicker()
 		case w.menu != "":
 			w.dismissMenuTo("")
 		case w.cancel != nil:
@@ -395,6 +397,14 @@ func (w *workspace) page(key tcell.Key) {
 	}
 }
 func (w *workspace) menuKey(k *tcell.EventKey) {
+	if w.menu == layoutMapMenu {
+		w.mapKey(k.Key())
+		return
+	}
+	if w.menu == savedLayoutsMenu && k.Key() == tcell.KeyTab {
+		w.previewLayoutChoice()
+		return
+	}
 	if w.menu == dashboardGuide && k.Key() == tcell.KeyTab {
 		w.previewGuideExample()
 		return
