@@ -11,6 +11,8 @@ In **F2 Chat**, type `Create a mod called Project Checks. Put it in a new Qualit
 
 ## Replace a pane with a dashboard
 
+Ask “Use dashboard Pulse in Tools” with the installed Mod name or ID. Ferro highlights the selection locally. Press Enter to apply it across layouts, or Esc to keep your draft. “Show Tools pane choices” and “Restore built-in Tools” both open the picker with the original pane highlighted. Use the pane label from Settings. If you replace Chat itself, you can always return through Settings.
+
 Open **F5 → Pane bindings**, choose a pane and select an installed dashboard. This changes its presentation across layouts. Choose **Built-in** to restore the original view. Only Status also accepts render-only forms.
 
 The list stays in place while Mods reload. If your selection changes on disk, becomes ambiguous or no longer matches the provider, Ferro leaves settings alone. Close the picker and reopen it to review the current choices.

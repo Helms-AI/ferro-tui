@@ -231,6 +231,9 @@ func (w *workspace) drawMenu(p painter) {
 		}
 	} else {
 		detail := "↑ ↓ Select · Enter Choose"
+		if w.mods.bindingRows != nil {
+			detail = "Enter to apply across layouts"
+		}
 		switch w.menu {
 		case queueMenu:
 			detail = w.queueStatus()

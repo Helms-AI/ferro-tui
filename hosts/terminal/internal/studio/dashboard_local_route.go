@@ -24,6 +24,9 @@ func (w *workspace) localDashboardRequest(text string) bool {
 	if _, matched := starterFormRequest(text); matched || namedStarterPhrase.MatchString(text) {
 		return true
 	}
+	if _, _, matched, _ := parsePaneRequest(text); matched {
+		return true
+	}
 	if _, matched, _ := parseStatusRequest(text); matched {
 		return true
 	}
