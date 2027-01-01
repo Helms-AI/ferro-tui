@@ -343,7 +343,7 @@ func (f *modForm) drawControls(p painter, r rect, e *mod.Entry, focus bool) rect
 		p.text(r.x+r.w-1, r.y+f.chosen-start, 1, "┃", p.Muted, p.Canvas, false)
 	}
 	if f.reselect {
-		p.line(r, count, "↑ ↓ Choose an action", p.Warning, p.Canvas, true)
+		p.line(r, count, "↑↓ Choose an action", p.Warning, p.Canvas, true)
 	} else if len(e.Commands) > 1 && f.chosen < len(e.Fields) {
 		p.line(r, count, "Enter · "+f.primary.Label, p.Muted, p.Canvas, false)
 	}

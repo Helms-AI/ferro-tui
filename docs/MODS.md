@@ -164,7 +164,7 @@ To compare a form with its previous design from this session, ask “Preview pre
 
 After saving, ask “Use form Status report in Status” or open **F5 → Pane bindings → Status**. Choose the form by name. Type into its fields and press Enter for a local preview. Use the arrow keys to move between fields or change a selection. To restore the normal workspace summary, choose **Built-in**. In Pane bindings, press Tab to focus an installed replacement that is already in your layout. Enter changes the binding.
 
-Ask “Edit my Status form” or pick **Edit bound form** in `/mod forms`. The editor opens the registered design even when several forms are installed. It leaves temporary answers in the pane. Try “Add a text field called Owner” and use Ctrl+S to review before saving.
+Ask “Edit my Status form” or pick **Edit bound form** in `/mod forms`. The editor opens the registered design even when several forms are installed. It leaves temporary answers in the pane. Try “Add a text field called Owner” and use Ctrl+S to review before saving. After a form reloads, use ↑↓ to select its action again before previewing.
 
 In Chat, ask “Show Status pane choices”, “Use form Team greeting in Status” or “Restore built-in Status”. Use a form's ID if names overlap. Check the highlighted row and press Enter to apply it across layouts, or Esc to cancel. Changing bindings clears temporary form input.
 
