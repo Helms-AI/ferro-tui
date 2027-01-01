@@ -2,6 +2,7 @@ package studio
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
 	"github.com/gdamore/tcell/v2"
@@ -21,6 +22,27 @@ func (b *modBuilder) columns(width int) (chat, preview int) {
 	}
 	return width / 2, width - width/2 - 1
 }
+
+func (b *modBuilder) referenceReview(cols int) (string, string) {
+	count := len(b.reviewRefs)
+	label := fmt.Sprintf("%d linked Mod IDs", count)
+	if count == 1 {
+		label = "1 linked Mod ID"
+		if detail := label + " · " + string(b.reviewRefs[0]); width(detail) <= cols {
+			return detail, b.request.Prompt
+		}
+	}
+	// This index is local to the review, separate from the sent text.
+	var body strings.Builder
+	for _, id := range b.reviewRefs {
+		body.WriteString(string(id))
+		body.WriteByte('\n')
+	}
+	body.WriteString("Full request\n")
+	body.WriteString(b.request.Prompt)
+	return label, body.String()
+}
+
 func (w *workspace) drawBuilder(p painter) {
 	b := &w.mods.builder
 	area := rect{0, 0, p.w, p.h}
@@ -29,7 +51,7 @@ func (w *workspace) drawBuilder(p painter) {
 	case builderReview:
 		p.line(area, 0, "Send to "+b.request.Provider.Name+"?", p.Text, p.Canvas, true)
 		if b.preview.entry.SchemaVersion == 2 {
-			p.line(area, 1, "Includes text, lists and table data", p.Muted, p.Canvas, false)
+			p.line(area, 1, b.reviewContent, p.Muted, p.Canvas, false)
 			p.line(area, 2, "No live readings or chat history", p.Muted, p.Canvas, false)
 		} else if b.preview.entry.SchemaVersion == 1 {
 			p.line(area, 1, "Includes form and template text", p.Muted, p.Canvas, false)
@@ -38,20 +60,16 @@ func (w *workspace) drawBuilder(p painter) {
 			p.line(area, 1, "No chat history or preview values", p.Muted, p.Canvas, false)
 		}
 		// Review the full text, including any retained form definition.
+		source := b.request.Prompt
 		review := rect{0, 0, p.w, p.h - 1}
 		if count := len(b.reviewRefs); count > 0 {
-			label := fmt.Sprintf("%d linked Mod IDs", count)
-			if count == 1 {
-				label = "1 linked Mod ID"
-				if detail := label + " · " + string(b.reviewRefs[0]); width(detail) <= p.w-4 {
-					label = detail
-				}
-			}
+			label, body := b.referenceReview(p.w - 4)
+			source = body
 			p.line(area, 3, label, p.Text, p.Canvas, false)
 			review.y++
 			review.h--
 		}
-		w.designLines(p, review, b.request.Prompt)
+		w.designLines(p, review, source)
 		foot = "Enter Send  PgDn More  Esc Edit"
 	case builderDiscard:
 		p.line(area, 1, "Discard this draft?", p.Text, p.Canvas, true)

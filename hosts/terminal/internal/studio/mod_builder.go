@@ -68,6 +68,7 @@ type modBuilder struct {
 	turns         []designTurn
 	tail          builderTail
 	focus         bool
+	reviewContent string
 	reviewRefs    []mod.DestinationID
 	request       agent.Request
 	cancel        context.CancelFunc
@@ -111,6 +112,7 @@ func (b *modBuilder) stop() {
 	b.cancel, b.replies = nil, nil
 	b.stage = builderChat
 	b.request = agent.Request{}
+	b.reviewContent = ""
 	b.reviewRefs = nil
 }
 
@@ -165,8 +167,10 @@ func (w *workspace) reviewBuilder() {
 		w.notice = err.Error()
 		return
 	}
+	b.reviewContent = ""
 	b.reviewRefs = nil
 	if current != nil && current.SchemaVersion == dashboardSchema {
+		b.reviewContent = dashboardContentLabel(current.View)
 		b.reviewRefs = current.ReferencedMods()
 	}
 	b.request = agent.Request{Prompt: prompt, Provider: provider, Model: w.prefs.Models[provider.ID], Effort: w.prefs.requestEffort(provider.ID)}
