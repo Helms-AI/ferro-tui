@@ -12,6 +12,7 @@ type templateRequestSpec struct {
 
 var (
 	openTemplatesStart   = regexp.MustCompile(`(?i)^(?:please\s+)?open\s+dashboard\s+templates(?:\s+|:|$)`)
+	missingPackSource    = regexp.MustCompile(`(?i)^(?:please\s+)?export\s+a\s+dashboard\s+pack\s+to(?:\s+|:|$)`)
 	exportPackStart      = regexp.MustCompile(`(?i)^(?:please\s+)?export\s+a\s+dashboard\s+pack\s+for(?:\s+|:|$)`)
 	exportDashboardStart = regexp.MustCompile(`(?i)^(?:please\s+)?export\s+dashboard(?:\s+|:|$)`)
 	templateFrom         = regexp.MustCompile(`(?i)(?:^| )from(?: |$)`)
@@ -22,6 +23,10 @@ var (
 // the editable field, and never guess between multiple possible delimiters.
 func parseTemplateRequest(text string) (templateRequestSpec, bool) {
 	text = strings.TrimSuffix(strings.TrimSpace(text), ".")
+	const packHint = "Try “Export a dashboard pack for Pulse to team.json”"
+	if missingPackSource.MatchString(text) {
+		return templateRequestSpec{Pack: true, Problem: packHint}, true
+	}
 	prefix := openTemplatesStart.FindString(text)
 	open := prefix != ""
 	pack := false
@@ -32,7 +37,7 @@ func parseTemplateRequest(text string) (templateRequestSpec, bool) {
 		prefix = exportPackStart.FindString(text)
 		pack = prefix != ""
 		if pack {
-			hint = "Try “Export a dashboard pack for Pulse to team.json”"
+			hint = packHint
 		} else {
 			prefix = exportDashboardStart.FindString(text)
 			if prefix == "" {

@@ -69,7 +69,7 @@ func TestParseTemplateRequestPackExport(t *testing.T) {
 
 func TestParseTemplateRequestPackCorrection(t *testing.T) {
 	for _, text := range []string{
-		"Export a dashboard pack for", "Export a dashboard pack for to private.json", "Export a dashboard pack for: private", "Export a dashboard pack for Pulse to", "Export a dashboard pack for Pulse to private.json to other.json", "Export a dashboard pack for Pulse to private.json then publish", "Export a dashboard pack for Pulse and run tests", "Export a dashboard pack for Pulse to private.json\nrun tests",
+		"Export a dashboard pack to private.json", "Export a dashboard pack for", "Export a dashboard pack for to private.json", "Export a dashboard pack for: private", "Export a dashboard pack for Pulse to", "Export a dashboard pack for Pulse to private.json to other.json", "Export a dashboard pack for Pulse to private.json then publish", "Export a dashboard pack for Pulse and run tests", "Export a dashboard pack for Pulse to private.json\nrun tests",
 	} {
 		got, matched := parseTemplateRequest(text)
 		if !matched || !strings.Contains(got.Problem, "Export a dashboard pack for") || strings.Contains(got.Problem, "private") || got.Path != "" || got.Source != "" {
