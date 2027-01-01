@@ -23,6 +23,8 @@ The TUI uses the agent CLIs you already have. The first launch offers Codex firs
 
 With another pane visible, type “Move Chat to the right”. The docking preview highlights a target. Press Tab to choose another pane, Enter to place Chat, or Esc to keep the request for editing. You can also ask for left, top or bottom. This uses the same local layout controls as keyboard docking.
 
+Ask “Undo the last Chat move” to restore the previous split and focus. This works once in the same layout. It keeps edits made inside panes after the move. If you resize or reopen the layout, Ferro leaves it alone and keeps your request in the composer.
+
 ## Save a workspace layout
 
 Ask “Save this workspace as Engineering Review” in Chat. Edit the suggested name and press Enter. Replacing an existing layout requires confirmation. Press Esc to keep the request in Chat. Names accept up to 40 characters, including single spaces between words.

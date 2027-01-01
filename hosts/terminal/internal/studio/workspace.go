@@ -83,6 +83,7 @@ type workspace struct {
 	scanned                                                time.Time
 	layoutEdited                                           bool
 	priorLayout                                            *layoutCheckpoint
+	lastChatMove                                           *chatMove
 	edits                                                  sourceEdits
 	parallel                                               agentPanes
 	runs                                                   runBook
