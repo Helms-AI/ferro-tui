@@ -124,6 +124,9 @@ func (w *workspace) drawBuilder(p painter) {
 			}
 			v := &b.preview
 			label := version
+			if label == "" && b.originalDashboard() {
+				label = "Original"
+			}
 			if label == "" {
 				label = fmt.Sprintf("Draft %d", b.history.Revision())
 			}

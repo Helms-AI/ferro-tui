@@ -71,7 +71,7 @@ Only a complete, valid reply enters draft history. **Ctrl+Z** and **Ctrl+Y** und
 
 ## Edit the dashboard in front of you
 
-Editing with **/** keeps the current dashboard tab and any nested selections. Switching tabs in the preview leaves the live pane in place.
+Editing with **/** keeps the current dashboard tab and any nested selections. Switching tabs in the preview leaves the live pane in place. The untouched dashboard is marked **Original**. Esc from the instruction field closes it directly. If you typed a request or made an edit, Ferro still asks before discarding it.
 
 Focus an installed dashboard and press **/** when the footer shows **Edit with Chat**. This also works when a dashboard replaces a built-in pane. Type **Make this more compact** or **Add the last test result beside the build status**. Press **Enter** to inspect what would be shared. Your main Chat draft stays separate.
 
