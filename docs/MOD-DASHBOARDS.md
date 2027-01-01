@@ -425,3 +425,5 @@ Ask **Ask Codex and Claude Code about open tasks on Project board: Which should 
 ### Start a board from an agent comparison
 
 Focus the agent whose latest completed reply contains a Markdown checklist. Press Ctrl+P and choose **Create board from checklist**. The local draft uses only that reply’s task titles and checkbox states. Other replies, Chat drafts and attachments stay separate. Review the board before saving it with Ctrl+S.
+
+If the default save name belongs to a registered Mod, the review suggests a numbered name such as **Project board 2**. Check the new title and location, press Ctrl+E to edit them, or Esc to return to the draft. Explicit save names still require a unique name. Saving a new board never replaces an existing registration.
