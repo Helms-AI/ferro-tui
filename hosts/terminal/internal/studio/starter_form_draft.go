@@ -8,8 +8,12 @@ import (
 
 // Use the wizard's render-only forms without assigning a saved Mod identity.
 func starterFormDraft(title string) (mod.Manifest, error) {
+	return namedFormDraft(title, title)
+}
+
+func namedFormDraft(starter, title string) (mod.Manifest, error) {
 	wizard := modWizard{name: title, menu: "Mods"}
-	switch title {
+	switch starter {
 	case "Greeting":
 		wizard.kind = 0
 	case "Status report":

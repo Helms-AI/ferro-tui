@@ -9,7 +9,7 @@ func (w *workspace) localDashboardRequest(text string) bool {
 	if _, matched, _ := parseFormRestore(text); matched {
 		return true
 	}
-	if _, matched := starterFormRequest(text); matched {
+	if _, matched := starterFormRequest(text); matched || namedStarterPhrase.MatchString(text) {
 		return true
 	}
 	if _, matched, _ := parseStatusRequest(text); matched {
