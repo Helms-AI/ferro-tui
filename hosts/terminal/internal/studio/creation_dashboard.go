@@ -45,7 +45,11 @@ func (review dependencyReview) dashboardReviewDetails(m mod.Manifest) []string {
 	if len(metrics) > 0 {
 		lines = append(lines, "Metrics · "+strings.Join(metrics, ", "))
 	}
-	if counts.totals["metrics"] > 0 {
+	if len(review.projections) > 0 {
+		lines = append(lines, "Shared metrics")
+		lines = append(lines, review.projections...)
+		lines = append(lines, "Direct sources only · readings update after save")
+	} else if counts.totals["metrics"] > 0 {
 		sources := slices.DeleteFunc(slices.Collect(m.MetricReferences()), func(id string) bool {
 			return review.unavailable[linkedMod{id: id, dashboard: true, metrics: true}]
 		})
