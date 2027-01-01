@@ -32,9 +32,7 @@ func (w *workspace) choosePackInsert(instruction string) bool {
 			w.notice = err.Error()
 			return true
 		}
-		next, _ := b.history.Current()
-		b.recordRevision(next)
-		b.preview.selectRootTab(len(rootTabs(next)) - 1)
+		b.showPackTabs()
 		return true
 	}
 	w.menuAt(packInsertMenu)

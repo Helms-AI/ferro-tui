@@ -5,6 +5,8 @@ import "github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
 const templateDetailMenu = "Template details"
 
 type templateInspection struct {
+	combined           *packPreview
+	conflict           string
 	menu, query, title string
 	choice             int
 	catalog            []mod.Manifest
@@ -28,11 +30,20 @@ func (w *workspace) inspectTemplate() {
 			continue
 		}
 		// A preview has no registration ID, even if a saved Mod is called preview.
+		base := m
 		m.ID = ""
 		review := w.reviewDependencies(m)
 		inspection := &templateInspection{
 			menu: w.menu, query: w.query.text(), choice: w.choice, title: title, catalog: catalog,
 			warnings: review.warnings, summary: review.dashboardReviewDetails(m),
+		}
+		if inspection.menu == templatePackMenu && len(catalog) > 1 {
+			combined, err := preparePackPreview(base, catalog)
+			if err != nil {
+				inspection.conflict = err.Error()
+			} else {
+				inspection.combined = combined
+			}
 		}
 		w.menuAt(templateDetailMenu)
 		w.mods.templateDetail = inspection
@@ -65,6 +76,12 @@ func (w *workspace) drawTemplateDetails(p painter, r rect) {
 		}
 	}
 	add(d.title, p.Text, true)
+	if d.conflict != "" {
+		add("Cannot combine tabs · "+d.conflict, p.Warning, false)
+	}
+	if d.combined != nil {
+		add("Combine as tabs · Preview the full pack with this design first", p.Muted, false)
+	}
 	if len(d.warnings) > 0 {
 		add("Check local dependencies", p.Warning, true)
 		for _, warning := range d.warnings {

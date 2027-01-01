@@ -554,6 +554,12 @@ func (w *workspace) menuKey(k *tcell.EventKey) {
 	if w.layoutReview() && w.previewKey(k) {
 		return
 	}
+	if w.menu == templateDetailMenu && k.Key() == tcell.KeyCtrlT {
+		if d := w.mods.templateDetail; d != nil && d.combined != nil {
+			w.previewPackTabs(d.combined)
+		}
+		return
+	}
 	if w.menu == templateDetailMenu || w.menu == layoutCheckMenu || w.menu == agentStatusMenu || w.menu == "Review" || w.menu == "Shortcuts" {
 		switch k.Key() {
 		case tcell.KeyUp:
