@@ -12,7 +12,7 @@ func (w *workspace) chooseChecklistBoard(body string, current func() bool) {
 	}
 	w.menuAt(boardChoiceMenu)
 	w.mods.library = w.dashboardSnapshot()
-	w.mods.boardChoice = func(ref libraryRef) {
+	w.mods.libraryChoice = func(ref libraryRef) {
 		if !current() {
 			w.notice = "Reply changed · Reopen commands"
 			return

@@ -37,7 +37,7 @@ type modWorkspace struct {
 	taskTarget                        taskSelection
 	taskTitle                         string
 	diagnosis                         libraryRef
-	boardChoice                       func(libraryRef)
+	libraryChoice                     func(libraryRef)
 	librarySearch                     librarySearch
 	formTarget                        stagedForm
 	workflow                          *workflowSelection

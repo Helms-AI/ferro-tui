@@ -1,0 +1,80 @@
+package studio
+
+import (
+	"errors"
+	"regexp"
+	"strings"
+
+	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
+)
+
+const starterMenu = "Workflow templates"
+
+var starterChoicePhrase = regexp.MustCompile(`(?is)^(?:please +)?(?:create|build) +(?:me +)?a +(?:workflow|form) +(?:called|named) +(.*?) +from +(?:a +)?template\b(.*)$`)
+
+func (w *workspace) chooseStarter(text string) bool {
+	raw := strings.TrimSpace(text)
+	match := starterChoicePhrase.FindStringSubmatch(raw)
+	if match == nil {
+		return false
+	}
+	title := strings.TrimSpace(match[1])
+	if clean(raw) != raw || strings.ContainsAny(raw, "\n\r|&:") || dashboardCopyContinuation.MatchString(title) || match[2] != "" && match[2] != "." {
+		w.notice = "Try “Create a workflow called Weekly from a template”"
+		return true
+	}
+	if !w.canPreviewTemplate() || !w.availableModName(title) {
+		return true
+	}
+	request := w.draft.text()
+	w.menuAt(starterMenu)
+	for _, s := range mod.WorkflowStarters().Starters {
+		w.mods.library = append(w.mods.library, libraryRef{name: s.Title, id: s.ID})
+	}
+	w.mods.library = append(w.mods.library, w.workflowSnapshot()...)
+	w.mods.libraryChoice = func(ref libraryRef) {
+		if w.draft.text() != request {
+			w.notice = "Draft changed · reopen the picker"
+			return
+		}
+		if !w.canPreviewTemplate() || !w.availableModName(title) {
+			return
+		}
+		m, err := w.starterFrom(ref, title)
+		if err != nil {
+			w.notice = err.Error()
+			return
+		}
+		if !w.previewFormTemplate(m) {
+			w.notice = "Cannot preview this workflow"
+			return
+		}
+		w.draft.set("")
+	}
+	return true
+}
+
+func (w *workspace) starterOptions() []option {
+	rows := w.libraryOptions(starterMenu, w.mods.libraryChoice)
+	for i, ref := range w.mods.library {
+		if ref.path == "" {
+			rows[i].detail = "Built-in"
+		} else {
+			rows[i].detail = "Saved · " + ref.id
+		}
+	}
+	return rows
+}
+
+// Only bundled designs lack a path. Never substitute a bundled design for a
+// missing saved workflow with the same name or ID.
+func (w *workspace) starterFrom(ref libraryRef, title string) (mod.Manifest, error) {
+	if ref.path == "" {
+		return mod.StarterDraft(ref.name, title)
+	}
+	e, err := w.verifiedWorkflowSource(ref.id)
+	if err != nil || !ref.matches(e) {
+		return mod.Manifest{}, errors.New("Workflow changed · reopen the picker")
+	}
+	return e.FormTemplate(title)
+}

@@ -33,7 +33,7 @@ func (w *workspace) showProjectBoards(scope mod.TaskScope) {
 			w.mods.library = append(w.mods.library, ref)
 		}
 	}
-	w.mods.boardChoice = func(ref libraryRef) {
+	w.mods.libraryChoice = func(ref libraryRef) {
 		if w.active().Pane != "chat" || w.binding(w.active()).active() || w.draft.text() != draft {
 			w.notice = "Chat changed · Reopen project boards"
 			return
