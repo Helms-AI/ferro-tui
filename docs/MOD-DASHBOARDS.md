@@ -121,7 +121,7 @@ The `view` array holds 1–64 components across the entire tree, up to six level
 | `metric` | One read-only `binding` from the list below. |
 | `list` | `rows` contains 1–32 single-cell arrays, such as `[["Plan"],["Ship"]]`. |
 | `table` | `columns` contains 1–8 nonempty names up to 80 bytes each. Supply 1–32 `rows` of matching width. |
-| `navigate` | Set `value` to `mods.paused`, `dashboards.saved`, `agents.menu`, `workflows.saved`, `runs.menu`, `agents.status`, `agents.ask`, `tasks.local`, `tables.local`, `project.files` or `workflow:<id>`. Ferro supplies the label. |
+| `navigate` | Set `value` to `mods.paused`, `dashboards.saved`, `agents.menu`, `workflows.saved`, `runs.menu`, `agents.status`, `agents.ask`, `tasks.local`, `tables.local`, `project.files`, `dashboard:<id>` or `workflow:<id>`. Ferro supplies the label. |
 | `button` | One `action` from the command table below. |
 
 List and table cells are single-line strings up to 160 bytes each.
@@ -399,3 +399,9 @@ Try **Add a link to Project files** in the editor. Save and activate the link, f
 Say **Build me a project explorer beside Chat** or choose **Project explorer** in **Show Mod commands**. The local preview combines Project files, the indexed file count, Git branch and operation, and a link to Runs. Customize the draft and press Ctrl+S to review it. Saving the Mod leaves the built-in Project pane available.
 
 When the dashboard replaces **Project**, its file picker first focuses an existing pin for that file, preserving its search position if the contents are unchanged. Otherwise the first unpinned Source pane follows the selection. If neither is available, Ferro opens a new pin beside Project. Other pinned files stay in place.
+
+### Link saved dashboards
+
+Try **Build a dashboard with a link to dashboard project-explorer**. In an existing dashboard editor use **Add a link to dashboard project-explorer** or **Remove the link to dashboard project-explorer**. Use the exact registered ID. Workflow IDs also work with the word **workflow**.
+
+A schema 2 link such as `{"kind":"navigate","value":"dashboard:project-explorer"}` opens the destination only when selected. Returning through a link focuses the already open Mod. Links never run the destination’s actions. Use **Diagnose Mod** followed by the source name to check dependencies. If a target changed, review its current link before opening it. Missing and incompatible destinations stay unavailable.

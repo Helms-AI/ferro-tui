@@ -35,3 +35,19 @@ func TestDestinationStarterGuards(t *testing.T) {
 		t.Fatal("partial match")
 	}
 }
+
+func TestLinkedModStarter(t *testing.T) {
+	for _, kind := range []string{"dashboard", "workflow"} {
+		w, _ := templatePreviewFixture(t)
+		w.layout, w.focus = node{Pane: "chat"}, 0
+		request := "Build a dashboard with a link to " + kind + " project-explorer."
+		w.draft.set(request)
+		w.attachment = "private"
+		w.submit()
+		b := &w.mods.builder
+		m := b.preview.entry
+		if w.menu != builderMenu || len(m.View) != 1 || m.View[0].Value != kind+":project-explorer" || w.busy != "" || b.request.Prompt != "" || !w.localDashboardRequest(request) || w.attachment != "private" {
+			t.Fatal(kind, w.menu, w.notice)
+		}
+	}
+}

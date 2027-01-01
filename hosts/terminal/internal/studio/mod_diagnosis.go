@@ -98,22 +98,22 @@ func (w *workspace) drawDiagnosis(p painter, r rect) {
 	var rows []line
 	details := []line{{e.Name, p.Text, true}, {title, tone, true}, {access, p.Muted, false}, {hint, p.Text, false}}
 	if e.SchemaVersion == 2 && e.Problem == "" {
-		first := true
+		section := ""
 		for _, dest := range mod.DashboardDestinations(e.Manifest) {
-			id, ok := mod.WorkflowTarget(mod.DestinationID(dest))
+			link, ok := linkedDestination(mod.DestinationID(dest))
 			if !ok {
 				continue
 			}
-			if first {
-				details = append(details, line{"Workflow links", p.Text, true})
-				first = false
+			if section != link.label() {
+				section = link.label()
+				details = append(details, line{section + " links", p.Text, true})
 			}
-			target, status := w.resolveWorkflowLink(id)
+			target, status := w.resolveLink(link)
 			color := p.Muted
 			if target == nil {
 				color = p.Warning
 			}
-			details = append(details, line{id + " · " + status, color, false})
+			details = append(details, line{link.id + " · " + status, color, false})
 		}
 	}
 	for _, row := range details {
