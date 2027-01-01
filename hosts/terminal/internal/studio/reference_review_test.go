@@ -25,6 +25,11 @@ func TestDashboardReferenceReview(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			view := []mod.Component{{Kind: "navigate", Value: "mods.paused"}, {Kind: "metric", Binding: "run.build"}}
+			view = append(view,
+				mod.Component{Kind: "text", Value: "Release"},
+				mod.Component{Kind: "list", Rows: [][]string{{"Check"}}},
+				mod.Component{Kind: "table", Columns: []string{"Project"}, Rows: [][]string{{"API"}}},
+			)
 			m, err := mod.Dashboard("Overview", append(view, tc.references...))
 			if err != nil {
 				t.Fatal(err)
