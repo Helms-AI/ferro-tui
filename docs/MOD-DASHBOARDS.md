@@ -383,3 +383,7 @@ When the latest completed Chat reply contains one top-level Markdown table, type
 Ask your assistant for a single Markdown checklist with one line per task. Then type **Turn this checklist into a project board called Checkout**. Ferro uses the last completed Chat reply and opens a local preview. Chat draws checked tasks with a check mark and leaves links and code intact. Checked tasks start as Done and unchecked tasks as To do. Names must be unique, up to 80 bytes each, with at most 32 tasks. Nested lists and multiline items require a simpler checklist.
 
 Review the board before saving. The Work tab opens your task list. The Agents and Checks tabs use the same host controls as a new project board. Creating the board does not send tasks to agents or run tests.
+
+### Discover actions for a reply
+
+With an empty Chat draft, press **Ctrl+P** after a reply finishes. Search for **Make reply table searchable** or **Create board from checklist**. Ferro offers each action only when the latest reply contains suitable data. Enter opens a local preview or table picker. Saving still requires review.
