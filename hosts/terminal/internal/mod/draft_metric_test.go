@@ -131,3 +131,14 @@ func TestDraftMetricFailuresKeepRedo(t *testing.T) {
 		})
 	}
 }
+
+func TestCyclicMetricLookup(t *testing.T) {
+	view := []mod.Component{{Kind: "group"}}
+	view[0].Children = view
+	if mod.HasDashboardMetric(view, "run.test") {
+		t.Fatal("cyclic group matched metric")
+	}
+	if mod.HasDashboardMetric(view, "") {
+		t.Fatal("empty binding matched group")
+	}
+}

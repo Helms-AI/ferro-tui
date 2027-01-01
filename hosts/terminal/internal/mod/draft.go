@@ -96,19 +96,32 @@ func (d *Draft) AddDashboardMetric(binding string) error {
 	if !slices.Contains(dashboardBindings, binding) {
 		return errors.New("Unknown dashboard metric")
 	}
-	if includesMetric(m.View, binding) {
+	if HasDashboardMetric(m.View, binding) {
 		return errors.New("Metric already on dashboard")
 	}
 	m.View = append(m.View, Component{Kind: dashboardMetric, Binding: binding})
 	return d.Push(m)
 }
 
-// Drafts contain only validated trees. Include inactive tabs and nested groups.
-func includesMetric(view []Component, binding string) bool {
-	for _, node := range view {
-		if node.Binding == binding || includesMetric(node.Children, binding) {
-			return true
-		}
+// HasDashboardMetric includes inactive tabs. Bound traversal even for
+// malformed in-memory trees that have not been through validation.
+func HasDashboardMetric(view []Component, binding string) bool {
+	if binding == "" {
+		return false
 	}
-	return false
+	remaining := dashboardSize
+	var visit func([]Component) bool
+	visit = func(nodes []Component) bool {
+		for _, node := range nodes {
+			if remaining == 0 {
+				return false
+			}
+			remaining--
+			if node.Kind == dashboardMetric && node.Binding == binding || visit(node.Children) {
+				return true
+			}
+		}
+		return false
+	}
+	return visit(view)
 }
