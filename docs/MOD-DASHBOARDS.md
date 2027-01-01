@@ -421,3 +421,7 @@ Ask **Which dashboards have broken links?** or choose **Broken links** in **Show
 ### Compare plans for unfinished work
 
 Ask **Ask Codex and Claude Code about open tasks on Project board: Which should we tackle first?** The comparison editor includes the titles and statuses of To do and In progress tasks in board order. Completed tasks and other dashboard content stay out of this context. Deselect **Open tasks** to omit the list. Review the recipients and message before sending. If the saved board changes, ask again to review the new list.
+
+### Start a board from an agent comparison
+
+Focus the agent whose latest completed reply contains a Markdown checklist. Press Ctrl+P and choose **Create board from checklist**. The local draft uses only that reply’s task titles and checkbox states. Other replies, Chat drafts and attachments stay separate. Review the board before saving it with Ctrl+S.
