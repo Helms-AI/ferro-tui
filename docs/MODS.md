@@ -95,6 +95,8 @@ Ask **Show starter templates** in Chat. Search by title, kind or ID. For example
 
 ## Offer a review question
 
+Ask **Show history for workflow Daily** to compare earlier questions in the current session. The preview separates the question from the rendered brief. **Ctrl+Z** shows the current version, **Ctrl+Y** returns to the earlier one and **Ctrl+S** opens the save review.
+
 Try **Build me a pull request review workflow** to look for regression risks and missing tests, or **Create a mission planning workflow** to check dependencies, verification and stop conditions. Both bundled forms include a suggested question. Review it before saving and edit it before sending.
 
 In a workflow preview, focus **Ask** and type **Set the review question to Which blockers remain?** Repeat with new wording to replace it, or use **Remove the review question**. These edits work offline. **Ctrl+Z** undoes an edit and **Ctrl+S** opens save review. The question stays local during provider design revisions. Portable form designs omit it.

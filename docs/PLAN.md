@@ -47,6 +47,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | Extend a saved board from a reply table | Reply picker and verified board revision | Add one named searchable table, undo the insertion and review the exact change before saving. |
 | Readable dashboard tabs | Terminal cell widths and shortcuts | Redistribute space between titles before collapsing to one active name with arrow navigation. |
 | Faster repeated template previews | Immutable embedded catalog | Decode once per process and test isolated edits under concurrent access. Local template files continue to reload. |
+| Compare workflow questions | Session design history and form preview | Keep question-only revisions available locally. Compare the literal question independently of rendered context, and inspect the diff before saving. |
 | Ready-to-review engineering starters | Static questions and workflow command palette | Ship risk prompts with mission and PR starters. Show a palette cue after rendering when comparisons are available. |
 | Inspect saved workflows | Filtered library snapshot and verified render-only design | Review fields and an optional agent question before opening. Preserve search on return and recheck the file on Enter. |
 | Start a saved review in Chat | Verified workflow question and named agent selection | Stage the saved question with a current rendered brief and all requested recipients or keep the correction local. |

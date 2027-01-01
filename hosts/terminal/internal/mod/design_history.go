@@ -19,10 +19,11 @@ type savedDesign struct {
 	content designContent
 }
 
-// Only portable components or form definitions enter the shared history.
+// Session history stores review questions separately from portable form designs.
 type designContent struct {
-	view []Component
-	form *formDesign
+	view           []Component
+	form           *formDesign
+	reviewQuestion string
 }
 
 func captureDesign(m Manifest) designContent {
@@ -30,7 +31,7 @@ func captureDesign(m Manifest) designContent {
 		return designContent{view: m.View}
 	}
 	form := portableForm(m)
-	return designContent{form: &form}
+	return designContent{form: &form, reviewQuestion: m.ReviewQuestion}
 }
 
 // DesignVersion identifies one choice within an exact, session-local history.
@@ -161,6 +162,7 @@ func (e Entry) DesignAt(version DesignVersion) (Manifest, error) {
 	}
 	if d.content.form != nil {
 		preview := formDesignPreview(d.content.form.manifest(), current)
+		preview.ReviewQuestion = d.content.reviewQuestion
 		var draft Draft
 		if err := draft.Push(preview); err != nil {
 			return Manifest{}, errors.New("Previous form cannot fit in a preview")
