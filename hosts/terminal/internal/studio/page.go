@@ -272,6 +272,8 @@ func (w *workspace) drawMenu(p painter) {
 		switch w.menu {
 		case queueMenu:
 			detail = w.queueStatus()
+		case taskActionsMenu:
+			detail = taskRowLabel(w.mods.taskTitle, r.w-4)
 		case designHistoryMenu:
 			detail = "This session · Newest first"
 		case workflowMenu:
@@ -328,6 +330,11 @@ func (w *workspace) drawMenu(p painter) {
 	}
 	if w.menu == workflowMenu && w.mods.workflow != nil {
 		w.mods.workflow.display.fitVisible(rows, r, w.choice)
+	}
+	if w.menu == taskListMenu {
+		for i := range rows {
+			rows[i].label = taskRowLabel(rows[i].label, r.w-width(rows[i].detail)-6)
+		}
 	}
 	p.list(r, rows, w.choice, true)
 	if w.menu == "Welcome" && len(rows)+3 < r.h {
