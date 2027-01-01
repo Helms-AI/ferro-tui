@@ -71,6 +71,8 @@ func (w *workspace) dashboardAction(e *mod.Entry, action string) {
 			w.chooseAgents()
 		case mod.DestinationPausedMods:
 			w.browsePausedMods()
+		case mod.DestinationSavedWorkflows:
+			w.browseSavedWorkflows()
 		case mod.DestinationSavedDashboards:
 			w.browseSavedDashboards()
 		}

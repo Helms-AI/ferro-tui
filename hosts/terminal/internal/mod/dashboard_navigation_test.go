@@ -9,7 +9,12 @@ import (
 )
 
 func TestDashboardNavigation(t *testing.T) {
-	view := []mod.Component{{Kind: "group", Children: []mod.Component{{Kind: "navigate", Value: "mods.paused"}, {Kind: "navigate", Value: "dashboards.saved"}, {Kind: "navigate", Value: "agents.menu"}}}}
+	view := []mod.Component{{Kind: "group", Children: []mod.Component{
+		{Kind: "navigate", Value: "mods.paused"},
+		{Kind: "navigate", Value: "dashboards.saved"},
+		{Kind: "navigate", Value: "agents.menu"},
+		{Kind: "navigate", Value: "workflows.saved"},
+	}}}
 	m, err := mod.Dashboard("Library", view)
 	if err != nil {
 		t.Fatal(err)
@@ -18,7 +23,13 @@ func TestDashboardNavigation(t *testing.T) {
 		t.Fatalf("navigation added commands: %+v", m.Commands)
 	}
 	outline, err := mod.DashboardOutline(m)
-	want := []mod.DashboardPart{{Label: "Group"}, {Depth: 1, Label: "Paused Mods", Detail: "Navigation"}, {Depth: 1, Label: "Saved dashboards", Detail: "Navigation"}, {Depth: 1, Label: "Agents", Detail: "Navigation"}}
+	want := []mod.DashboardPart{
+		{Label: "Group"},
+		{Depth: 1, Label: "Paused Mods", Detail: "Navigation"},
+		{Depth: 1, Label: "Saved dashboards", Detail: "Navigation"},
+		{Depth: 1, Label: "Agents", Detail: "Navigation"},
+		{Depth: 1, Label: "Saved workflows", Detail: "Navigation"},
+	}
 	if err != nil || !reflect.DeepEqual(outline, want) {
 		t.Fatalf("outline %v: %v", outline, err)
 	}
@@ -29,10 +40,10 @@ func TestDashboardNavigation(t *testing.T) {
 }
 
 func TestDashboardNavigationClosedVocabulary(t *testing.T) {
-	for _, value := range []string{"", "MODS.PAUSED", "agents.running", "agents.menu ", "mods.paused ", "/private/file", "https://private", "build", "mods.paused\x1b"} {
+	for _, value := range []string{"", "MODS.PAUSED", "agents.running", "agents.menu ", "workflows.saved ", "WORKFLOWS.SAVED", "mods.paused ", "/private/file", "https://private", "build", "mods.paused\x1b"} {
 		_, err := mod.Dashboard("Library", []mod.Component{{Kind: "navigate", Value: value}})
 		var problem *mod.DashboardCompatibilityError
-		if !errors.As(err, &problem) || problem.Error() != "view[0].value · unknown dashboard destination · choose mods.paused, dashboards.saved, agents.menu" {
+		if !errors.As(err, &problem) || problem.Error() != "view[0].value · unknown dashboard destination · choose mods.paused, dashboards.saved, agents.menu, workflows.saved" {
 			t.Fatalf("unexpected diagnostic: %v", err)
 		}
 	}
@@ -45,7 +56,13 @@ func TestDashboardNavigationClosedVocabulary(t *testing.T) {
 }
 
 func TestDestinationLabels(t *testing.T) {
-	for id, want := range map[mod.DestinationID]string{mod.DestinationPausedMods: "Paused Mods", mod.DestinationSavedDashboards: "Saved dashboards", mod.DestinationAgents: "Agents", "unknown": ""} {
+	for id, want := range map[mod.DestinationID]string{
+		mod.DestinationPausedMods:      "Paused Mods",
+		mod.DestinationSavedDashboards: "Saved dashboards",
+		mod.DestinationAgents:          "Agents",
+		mod.DestinationSavedWorkflows:  "Saved workflows",
+		"unknown":                      "",
+	} {
 		if label, ok := mod.DestinationLabel(id); label != want || ok != (want != "") {
 			t.Fatalf("destination %s: %q %t", id, label, ok)
 		}

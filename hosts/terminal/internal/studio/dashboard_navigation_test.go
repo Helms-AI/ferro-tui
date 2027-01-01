@@ -10,11 +10,14 @@ import (
 )
 
 func TestDashboardLocalNavigation(t *testing.T) {
-	for _, mode := range []string{"paused", "saved", "stale", "preview", "mouse"} {
+	for _, mode := range []string{"paused", "saved", "workflows", "workflow mouse", "workflow busy", "stale", "preview", "mouse"} {
 		t.Run(mode, func(t *testing.T) {
 			dest, title := "mods.paused", pausedModsMenu
 			if mode == "saved" {
 				dest, title = "dashboards.saved", dashboardLibrary
+			}
+			if strings.HasPrefix(mode, "workflow") {
+				dest, title = "workflows.saved", workflowLibrary
 			}
 			m, err := mod.Dashboard("Navigator", []mod.Component{{Kind: "navigate", Value: dest}})
 			if err != nil {
@@ -41,11 +44,20 @@ func TestDashboardLocalNavigation(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			if mode == "mouse" {
+			if mode == "workflow busy" {
+				w.busy = "pending"
+			}
+			if mode == "mouse" || mode == "workflow mouse" {
 				v := w.active().dashboardFor(&e)
 				w.dashboardAction(&e, v.click(2, 0))
 			} else {
 				keyboard(w, tcell.KeyEnter)
+			}
+			if mode == "workflow busy" {
+				if w.menu != "" || w.busy != "pending" || !strings.Contains(w.notice, "pending requests") {
+					t.Fatal("pending turn disturbed", w.menu, w.notice)
+				}
+				return
 			}
 			if w.busy != "" || w.confirm != nil || len(w.runs.latest) != 0 {
 				t.Fatal("navigation dispatched a command")

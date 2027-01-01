@@ -7,17 +7,27 @@ const (
 	DestinationPausedMods      DestinationID = "mods.paused"
 	DestinationSavedDashboards DestinationID = "dashboards.saved"
 	DestinationAgents          DestinationID = "agents.menu"
+	DestinationSavedWorkflows  DestinationID = "workflows.saved"
 )
 
+type dashboardDestination struct {
+	ID    DestinationID
+	Label string
+}
+
+var dashboardDestinations = [...]dashboardDestination{
+	{DestinationPausedMods, "Paused Mods"},
+	{DestinationSavedDashboards, "Saved dashboards"},
+	{DestinationAgents, "Agents"},
+	{DestinationSavedWorkflows, "Saved workflows"},
+}
+
+// DestinationLabel looks up the host label of a supported menu link.
 func DestinationLabel(id DestinationID) (string, bool) {
-	switch id {
-	case DestinationPausedMods:
-		return "Paused Mods", true
-	case DestinationSavedDashboards:
-		return "Saved dashboards", true
-	case DestinationAgents:
-		return "Agents", true
-	default:
-		return "", false
+	for _, dest := range dashboardDestinations {
+		if dest.ID == id {
+			return dest.Label, true
+		}
 	}
+	return "", false
 }

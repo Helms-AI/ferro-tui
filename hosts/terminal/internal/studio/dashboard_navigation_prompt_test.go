@@ -21,6 +21,7 @@ func TestDashboardNavigationPrompt(t *testing.T) {
 			`{"kind":"navigate","value":"mods.paused"}`,
 			`{"kind":"navigate","value":"dashboards.saved"}`,
 			`{"kind":"navigate","value":"agents.menu"}`,
+			`{"kind":"navigate","value":"workflows.saved"}`,
 			"local host navigation only",
 			"No labels, paths, or commands",
 		} {
@@ -38,7 +39,7 @@ func TestDashboardNavigationPromptUsesContract(t *testing.T) {
 	contract := mod.DashboardCapabilities()
 	contract.Destinations = []string{"views.sample"}
 	prompt := dashboardDesignInstructions(contract)
-	if !strings.Contains(prompt, `{"kind":"navigate","value":"views.sample"}`) || strings.Contains(prompt, `"value":"mods.paused"`) || strings.Contains(prompt, `"value":"dashboards.saved"`) {
+	if !strings.Contains(prompt, `{"kind":"navigate","value":"views.sample"}`) || strings.Contains(prompt, `"value":"mods.paused"`) || strings.Contains(prompt, `"value":"dashboards.saved"`) || strings.Contains(prompt, `"value":"workflows.saved"`) {
 		t.Fatal("navigation options must come from the supplied contract, independent of metric bindings")
 	}
 }
