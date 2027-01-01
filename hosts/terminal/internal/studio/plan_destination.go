@@ -17,7 +17,7 @@ func (w *workspace) choosePlanDestination(p *planPicker) {
 	w.menuAt(boardChoiceMenu)
 	w.mods.library = refs
 	w.mods.plans = p
-	w.mods.boardChoice = func(ref libraryRef) {
+	w.mods.libraryChoice = func(ref libraryRef) {
 		if w.menu != boardChoiceMenu || w.mods.plans != p || !w.currentPlans(p) {
 			return
 		}

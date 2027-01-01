@@ -548,7 +548,7 @@ func (w *workspace) footer(width int) string {
 		if w.menu == projectBoardsMenu {
 			return "Enter Open tasks  Esc Back"
 		}
-		if w.menu == boardChoiceMenu || w.menu == replacementMenu {
+		if w.menu == starterMenu || w.menu == boardChoiceMenu || w.menu == replacementMenu {
 			return "Enter Preview  Esc Back"
 		}
 		if w.choosingLauncher() {

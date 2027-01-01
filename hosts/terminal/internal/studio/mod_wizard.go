@@ -88,7 +88,7 @@ func (w *workspace) modChat(text string) bool {
 		w.chooseWorkflowSource()
 		return true
 	}
-	if w.startTextWorkflow(text, "") || w.namedStarter(text) {
+	if w.chooseStarter(text) || w.startTextWorkflow(text, "") || w.namedStarter(text) {
 		return true
 	}
 	if title, matched := starterFormRequest(text); matched {
