@@ -15,6 +15,9 @@ type comparisonQuestion struct {
 
 // Both Chat and the follow-up editor must keep the same requests local.
 func parseComparisonQuestion(text string) (q comparisonQuestion, matched bool, err error) {
+	if q, matched, err := parseMission(text); matched {
+		return q, true, err
+	}
 	q.names, q.source, q.title, q.question, matched, err = parseTaskQuestion(text)
 	if !matched {
 		q.names, q.source, q.question, q.scope, matched, err = parseScopedTaskQuestion(text)
