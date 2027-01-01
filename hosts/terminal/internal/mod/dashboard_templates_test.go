@@ -9,8 +9,8 @@ import (
 
 func TestDashboardTemplates(t *testing.T) {
 	templates, err := DashboardTemplates()
-	if err != nil || len(templates) != 8 {
-		t.Fatalf("wanted eight ready dashboards, got %d and %v", len(templates), err)
+	if err != nil || len(templates) != 9 {
+		t.Fatalf("wanted nine ready dashboards, got %d and %v", len(templates), err)
 	}
 	expected := []struct {
 		title             string
@@ -24,6 +24,7 @@ func TestDashboardTemplates(t *testing.T) {
 		{"Mod health", []string{"mods.ready", "mods.paused", "mods.disabled"}, []string{"render"}},
 		{"Test monitor", []string{"run.test"}, []string{"test"}},
 		{"Project board", []string{"git.branch", "agents.activity", "run.test", "run.check", "run.build"}, []string{"test"}},
+		{"Project explorer", []string{"workspace.files", "git.branch", "git.operation"}, []string{"render"}},
 	}
 	monitor := []Component{
 		{Kind: "metric", Binding: "agents.running"},
@@ -79,6 +80,29 @@ func TestDashboardTemplates(t *testing.T) {
 		}
 		if !slices.Equal(bindings, want.bindings) || !slices.Equal(actions, want.actions) {
 			t.Errorf("%s has bindings %v and actions %v", template.Title, bindings, actions)
+		}
+	}
+}
+
+func TestProjectExplorerTemplate(t *testing.T) {
+	templates, err := DashboardTemplates()
+	if err != nil || len(templates) < 9 || templates[8].Title != "Project explorer" {
+		t.Fatal("missing Project explorer", err)
+	}
+	want := []Component{
+		{Kind: "navigate", Value: "project.files"},
+		{Kind: "metric", Binding: "workspace.files"},
+		{Kind: "metric", Binding: "git.branch"},
+		{Kind: "metric", Binding: "git.operation"},
+		{Kind: "navigate", Value: "runs.menu"},
+	}
+	if !reflect.DeepEqual(templates[8].View, want) {
+		t.Fatal("expected Project files, live workspace and Git metrics, then Runs")
+	}
+	caps := DashboardCapabilities()
+	for _, c := range want {
+		if !slices.Contains(caps.Components, c.Kind) || c.Binding != "" && !slices.Contains(caps.Bindings, c.Binding) || c.Value != "" && !slices.Contains(caps.Destinations, c.Value) {
+			t.Fatalf("unadvertised component %+v", c)
 		}
 	}
 }

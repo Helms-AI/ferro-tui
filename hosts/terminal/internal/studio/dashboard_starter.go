@@ -10,6 +10,7 @@ var dashboardStarters = [...]struct {
 	{"Git dashboard", gitDashboardRequest.MatchString},
 	{"Test monitor", isTestMonitorRequest},
 	{"Project board", isProjectBoardRequest},
+	{"Project explorer", isProjectExplorerRequest},
 }
 
 func requestedDashboardStarter(text string) string {
