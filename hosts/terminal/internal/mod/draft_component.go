@@ -30,3 +30,12 @@ func (m *Manifest) findComponent(matches func(*Component) bool) (componentPositi
 	}
 	return pos, false
 }
+
+// Keep a sole tab strip at the root of a validated dashboard.
+func (m *Manifest) appendDashboardContent(items ...Component) {
+	view := &m.View
+	if len(m.View) == 1 && m.View[0].Kind == dashboardTabs {
+		view = &m.View[0].Children[0].Children
+	}
+	*view = append(*view, items...)
+}

@@ -400,6 +400,12 @@ func (w *workspace) localDashboardEdit(text string) (bool, error) {
 		return false, nil
 	}
 	text = strings.TrimSpace(text)
+	if name, remove, matched, err := parseMetricReference(text); matched {
+		if err != nil {
+			return true, err
+		}
+		return true, w.editMetricReference(name, remove)
+	}
 	if title, matched, err := requestedSectionRemoval(text); matched {
 		if err != nil {
 			return true, err

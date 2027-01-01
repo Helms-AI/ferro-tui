@@ -443,3 +443,7 @@ A saved dashboard can follow another dashboard’s metric choices. For example, 
 The host shows the first three distinct metric bindings in document order, including metrics in inactive tabs. It uses the standard metric names. Child text, labels, tables, buttons, links and nested references stay out of the parent. A dashboard supports up to four such references.
 
 Change the metrics in Pulse and the next successful catalog scan updates every open parent. A draft shows the reference without resolving it. A missing, ambiguous, disabled, incompatible or self-referencing target shows **Unavailable**. A target with no direct metrics shows **No metrics**. Neither condition affects the rest of the dashboard.
+
+To make this connection in Chat, say **Edit dashboard Summary: Add live metrics from dashboard Pulse**. Use the registered name or ID of a dashboard with direct metrics. On tabbed dashboards, the reference goes in the first tab. The local preview shows the source ID. Ctrl+S opens the revision review.
+
+In the editor, **Remove live metrics from dashboard pulse** works by exact ID even if Pulse is gone. If the reference is the only item in its group, add another item first. Undo with Ctrl+Z.
