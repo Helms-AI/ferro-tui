@@ -31,13 +31,13 @@ func BundledDraft(req StarterRequest) (Manifest, error) {
 			}
 		}
 	case dashboardVersion:
-		templates, err := DashboardTemplates()
+		templates, err := embeddedDashboards()
 		if err != nil {
 			return Manifest{}, err
 		}
 		for _, m := range templates {
 			if id, ok := dashboardStarterIDs[m.Title]; ok && (req.Template == id || strings.EqualFold(req.Template, m.Title)) {
-				return m.WithTitle(cmp.Or(req.Title, m.Title))
+				return copyPreview(m).WithTitle(cmp.Or(req.Title, m.Title))
 			}
 		}
 	}

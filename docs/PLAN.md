@@ -43,6 +43,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Contextual revisions](MOD-DASHBOARDS.md#edit-the-dashboard-in-front-of-you) | Saved Mod identity and visible pane bindings | Edit a focused dashboard by verified identity and preserve its pane after approval |
 | [Local dashboard templates](MOD-DASHBOARDS.md#start-with-a-local-template) | Dashboard contract and draft history | Preview, review and register a fresh declarative template offline |
 | Extend a saved board from a reply table | Reply picker and verified board revision | Add one named searchable table, undo the insertion and review the exact change before saving. |
+| Faster repeated template previews | Immutable embedded catalog | Decode once per process and test isolated edits under concurrent access. Local template files continue to reload. |
 | Compose named dashboards in Chat | Starter resolution and pack tab history | Preview two to four compatible designs in order and undo the whole combination. |
 | Name a starter in Chat | Versioned workflow and dashboard starter catalogs | Resolve an exact ID or full title to a named local preview with undo and save review. |
 | Discover dashboard starters offline | Bundled templates and metric projection | Publish stable starter IDs and preview prompts for every design and verify each prompt in Chat. |

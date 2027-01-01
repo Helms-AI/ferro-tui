@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"sync"
 )
 
 //go:embed dashboard_templates.json
@@ -30,9 +31,23 @@ type dashboardTemplatePack struct {
 
 var errTemplatePackVersion = fmt.Errorf("Expected pack_version %d and dashboard_schema %d", templatePackVersion, dashboardVersion)
 
+// Only the embedded source is immutable. Local files still decode on each
+// load. Keep the shared manifests private and copy before exposing any view.
+var embeddedDashboards = sync.OnceValues(func() ([]Manifest, error) {
+	return decodeDashboardTemplates([]byte(dashboardTemplateSource))
+})
+
 // DashboardTemplates returns independent, unregistered previews in menu order.
 func DashboardTemplates() ([]Manifest, error) {
-	return decodeDashboardTemplates([]byte(dashboardTemplateSource))
+	templates, err := embeddedDashboards()
+	if err != nil {
+		return nil, err
+	}
+	out := make([]Manifest, len(templates))
+	for i, m := range templates {
+		out[i] = copyPreview(m)
+	}
+	return out, nil
 }
 
 func decodeDashboardTemplates(raw []byte) ([]Manifest, error) {
