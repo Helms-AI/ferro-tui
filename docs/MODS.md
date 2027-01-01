@@ -141,3 +141,7 @@ The binding is saved locally. Each pane keeps its own temporary input and result
 ### Measuring workflow picker redraws
 
 From `hosts/terminal`, run `go test -run '^$' -bench '^BenchmarkWorkflowPickerFrame' -benchmem -benchtime=100x ./internal/studio`. The benchmark alternates between the first and last of 15 completed prompts of 8 KiB each. It measures menu rendering on a simulated terminal, excluding conversation setup and terminal I/O.
+
+### Measuring saved library search
+
+From `hosts/terminal`, run `go test -run '^$' -bench '^BenchmarkLibrarySearch$' -benchmem -benchtime=100x ./internal/studio`. Each case starts with 1,000 synthetic dashboard or workflow references. The benchmark measures option lookup and footer matching after opening the picker. It excludes painting and filesystem access. The picker retains search keys for the open snapshot and one result list. Choosing an item still rechecks the source.

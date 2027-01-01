@@ -1,0 +1,59 @@
+package studio
+
+import "strings"
+
+// The library is frozen on open. Keep one set of callbacks and search keys
+// for that snapshot, and only the most recent filtered result.
+type librarySearch struct {
+	first   *libraryRef
+	menu    string
+	rows    []option
+	keys    []string
+	query   string
+	matches []option
+}
+
+// Callers treat these options as read-only, including the row chosen by mouse.
+func (w *workspace) libraryResults() []option {
+	refs := w.mods.library
+	if len(refs) == 0 {
+		return nil
+	}
+	search := &w.mods.librarySearch
+	if search.first != &refs[0] || len(search.rows) != len(refs) || search.menu != w.menu {
+		*search = librarySearch{first: &refs[0], menu: w.menu}
+		switch w.menu {
+		case workflowLibrary:
+			search.rows = w.workflowOptions()
+		case dashboardLibrary:
+			search.rows = w.dashboardOptions()
+		default:
+			return nil
+		}
+		search.matches = search.rows
+	}
+	query := w.query.text()
+	if query == search.query {
+		return search.matches
+	}
+	search.query = query
+	if query == "" {
+		search.matches = search.rows
+		return search.rows
+	}
+	if search.keys == nil {
+		search.keys = make([]string, len(search.rows))
+		for i, row := range search.rows {
+			search.keys[i] = strings.ToLower(row.label + " " + row.detail)
+		}
+	}
+	needle := strings.ToLower(query)
+	var matches []option
+	for i, key := range search.keys {
+		if strings.Contains(key, needle) {
+			matches = append(matches, search.rows[i])
+		}
+	}
+	search.matches = matches
+	return matches
+}

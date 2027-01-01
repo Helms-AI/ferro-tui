@@ -1,10 +1,5 @@
 package studio
 
-import (
-	"slices"
-	"strings"
-)
-
 const dashboardLibrary = "Saved dashboards"
 const workflowLibrary = "Saved workflows"
 
@@ -25,8 +20,5 @@ func (w *workspace) libraryMenu() bool {
 }
 
 func (w *workspace) libraryMatch() bool {
-	query := strings.ToLower(w.query.text())
-	return slices.ContainsFunc(w.mods.library, func(ref libraryRef) bool {
-		return query == "" || strings.Contains(strings.ToLower(ref.name+" "+ref.id), query)
-	})
+	return len(w.libraryResults()) > 0
 }
