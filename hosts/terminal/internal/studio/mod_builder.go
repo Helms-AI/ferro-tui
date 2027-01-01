@@ -527,6 +527,14 @@ func (w *workspace) applyDraftEdit(instruction string) bool {
 		b.recordRevision(next)
 		return true
 	}
+	if b.preview.entry.SchemaVersion == dashboardSchema {
+		resolved, err := w.resolveStatusLink(instruction)
+		if err != nil {
+			w.notice = err.Error()
+			return true
+		}
+		instruction = resolved
+	}
 	if w.applyDashboardTask(instruction) || w.applyTabEdit(instruction) {
 		return true
 	}
