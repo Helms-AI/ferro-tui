@@ -16,11 +16,11 @@ func requestedMetricReplacement(text string) (from, to mod.MetricID, matched boo
 		return "", "", false, nil
 	}
 	source, target, _ := strings.Cut(strings.TrimSuffix(args, ".")+" ", " with ")
-	from, matched = replacementMetric(strings.TrimSpace(source))
+	from, matched = metricOperand(strings.TrimSpace(source), true)
 	if !matched {
 		return "", "", false, nil
 	}
-	to, _ = replacementMetric(strings.TrimSpace(target))
+	to, _ = metricOperand(strings.TrimSpace(target), true)
 	if from == "" || to == "" || clean(text) != text {
 		return "", "", true, errors.New("Try “Replace Tests with Tools”")
 	}
@@ -29,12 +29,14 @@ func requestedMetricReplacement(text string) (from, to mod.MetricID, matched boo
 
 // A metric marker or a catalog namespace also identifies an incomplete
 // request. Return an empty ID in that case so the user can correct it.
-func replacementMetric(label string) (mod.MetricID, bool) {
+func metricOperand(label string, allowBareTitle bool) (mod.MetricID, bool) {
 	label = strings.TrimPrefix(label, "the ")
-	name, explicit := strings.CutSuffix(label, " metric")
+	name, hasMarker := strings.CutSuffix(label, " metric")
+	explicit := strings.HasSuffix(strings.TrimRight(label, "?!,;:."), " metric")
 	for _, id := range mod.DashboardCapabilities().Bindings {
 		metric, _ := mod.LookupMetric(mod.MetricID(id))
-		if name == id || strings.EqualFold(name, metric.Title) || strings.EqualFold(name, metric.Discovery) {
+		titleMatches := strings.EqualFold(name, metric.Title) || strings.EqualFold(name, metric.Discovery)
+		if name == id || (hasMarker || allowBareTitle) && titleMatches {
 			return metric.ID, true
 		}
 		namespace, _, ok := strings.Cut(id, ".")
@@ -42,5 +44,5 @@ func replacementMetric(label string) (mod.MetricID, bool) {
 			explicit = true
 		}
 	}
-	return "", explicit || name == "metric" || strings.Contains(name, " metric ")
+	return "", explicit || name == "metric" || strings.Contains(name, " metric ") || (allowBareTitle && strings.HasPrefix(name, "metric "))
 }

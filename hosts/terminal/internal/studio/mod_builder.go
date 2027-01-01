@@ -299,6 +299,12 @@ func (w *workspace) localDashboardEdit(text string) (bool, error) {
 		return false, nil
 	}
 	text = strings.TrimSpace(text)
+	if id, matched, err := requestedMetricRemoval(text); matched {
+		if err != nil {
+			return true, err
+		}
+		return true, b.history.RemoveDashboardMetric(id)
+	}
 	if from, to, matched, err := requestedMetricReplacement(text); matched {
 		if err != nil {
 			return true, err
