@@ -95,6 +95,8 @@ Ask **Show starter templates** in Chat. Search by title, kind or ID. For example
 
 ## Offer a review question
 
+In a workflow preview, focus **Ask** and type **Set the review question to Which blockers remain?** Repeat with new wording to replace it, or use **Remove the review question**. These edits work offline. **Ctrl+Z** undoes an edit and **Ctrl+S** opens save review. The question stays local during provider design revisions. Portable form designs omit it.
+
 A schema 1 form with one render command can include an optional `"review_question": "Which blockers could prevent release and how can we verify them?"` at the top level. Use a single line up to 240 UTF-8 bytes without braces, file mentions or surrounding whitespace. The question is static. It cannot choose a provider, insert fields or run a tool.
 
 Render the saved workflow in its own pane. With agent comparisons available, choose **Ctrl+P → Review workflow question**. Edit the question, select agents and inspect the rendered brief separately. **Enter** opens the send approval. **Esc** cancels. After changing the form, render it again before reviewing. The regular mission action remains available.

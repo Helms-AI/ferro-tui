@@ -157,6 +157,15 @@ func designSummary(before, after mod.Manifest) string {
 			parts = append(parts, "Button changed")
 		}
 	}
+	if before.ReviewQuestion != after.ReviewQuestion {
+		label := "Review question changed"
+		if before.ReviewQuestion == "" {
+			label = "Review question added"
+		} else if after.ReviewQuestion == "" {
+			label = "Review question removed"
+		}
+		parts = append(parts, label)
+	}
 	if before.Title != after.Title {
 		parts = append(parts, "Title changed")
 	}

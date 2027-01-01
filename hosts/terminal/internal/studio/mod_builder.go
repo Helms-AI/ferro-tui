@@ -223,6 +223,10 @@ func (w *workspace) receiveBuilder(reply designReply) {
 			retainFormSettings(&reply.proposal, e.Manifest)
 		}
 	}
+	// The local review question stays outside the provider design contract.
+	if reply.proposal.SchemaVersion == formSchema {
+		reply.proposal.ReviewQuestion = b.preview.entry.ReviewQuestion
+	}
 	if err := b.history.Push(reply.proposal); err != nil {
 		w.notice = err.Error()
 		return
@@ -446,6 +450,9 @@ func (w *workspace) localDraftEdit(text string) (bool, error) {
 			return true, errors.New(w.notice)
 		}
 		return true, b.history.Rename(name)
+	}
+	if matched, err := editWorkflowReview(&b.history, text); matched {
+		return true, err
 	}
 	if matched, err := w.addWorkflowStep(text); matched {
 		return true, err
