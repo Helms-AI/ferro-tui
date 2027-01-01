@@ -346,22 +346,33 @@ func (c *Catalog) current(path, expectedDigest string, editing bool) (Entry, err
 
 // Save updates an editor snapshot only if it still matches on disk.
 func (c *Catalog) Save(path, expectedDigest, source string) error {
-	return c.edit(path, expectedDigest, source, false)
+	return c.edit(path, expectedDigest, source, false, nil)
 }
 
 // Restore replaces the current file with its most recent valid predecessor
 // from this session. Refuse a stale or externally changed editor snapshot.
 func (c *Catalog) Restore(path, expectedDigest string) error {
-	return c.edit(path, expectedDigest, "", true)
+	return c.edit(path, expectedDigest, "", true, nil)
 }
 
-func (c *Catalog) edit(path, expectedDigest, source string, restore bool) error {
+// RestoreReviewed restores only the predecessor offered by this catalog when
+// the user opened the confirmation. A digest can recur after another edit.
+func (c *Catalog) RestoreReviewed(snapshot Entry) error {
+	return c.edit(snapshot.Path, snapshot.Digest, "", true, &snapshot)
+}
+
+func (c *Catalog) edit(path, expectedDigest, source string, restore bool, reviewed *Entry) error {
 	return c.update(func(r *registry) error {
 		e, err := c.current(path, expectedDigest, true)
 		if err != nil {
 			return err
 		}
 		if restore {
+			if reviewed != nil && (reviewed.owner != c || reviewed.CLI || reviewed.Disabled || !reviewed.CanRestore ||
+				reviewed.Path != e.Path || reviewed.ID != e.ID || reviewed.Source != e.Source || reviewed.restore != e.restore ||
+				e.Disabled || slices.Contains(r.Disabled, path)) {
+				return errors.New("Mod changed · review the previous version again")
+			}
 			if !e.CanRestore {
 				return errors.New("no previous version available")
 			}
