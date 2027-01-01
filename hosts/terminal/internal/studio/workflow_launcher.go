@@ -11,7 +11,7 @@ const launcherMenu = "Choose workflows"
 const dashboardLauncherMenu = "Choose dashboards"
 
 func (w *workspace) choosingLauncher() bool {
-	return w.menu == launcherMenu || w.menu == dashboardLauncherMenu
+	return w.menu == packSelectionMenu || w.menu == launcherMenu || w.menu == dashboardLauncherMenu
 }
 
 type modLauncher struct {
@@ -24,7 +24,7 @@ func (w *workspace) chooseLauncher(menu string) {
 		return
 	}
 	w.menuAt(menu)
-	if menu == dashboardLauncherMenu {
+	if menu == packSelectionMenu || menu == dashboardLauncherMenu {
 		w.mods.library = w.dashboardSnapshot()
 	} else {
 		w.mods.library = w.workflowSnapshot()
@@ -48,7 +48,7 @@ func (w *workspace) toggleLauncher() {
 			l.marked = slices.Delete(l.marked, j, j+1)
 		} else {
 			if len(l.marked) >= mod.DashboardCapabilities().MaxComponents {
-				w.notice = "Dashboard full · unmark an item first"
+				w.notice = "Selection full · unmark an item first"
 				return
 			}
 			l.marked = append(l.marked, ref)
@@ -74,6 +74,10 @@ func (w *workspace) previewLauncher(ref libraryRef) {
 	refs := l.marked
 	if len(refs) == 0 {
 		refs = []libraryRef{ref}
+	}
+	if w.menu == packSelectionMenu {
+		w.reviewPackSelection(slices.Clone(refs))
+		return
 	}
 	verify, build, label := w.verifiedWorkflowSource, mod.WorkflowDashboard, "Workflow"
 	if w.menu == dashboardLauncherMenu {

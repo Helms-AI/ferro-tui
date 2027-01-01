@@ -12,6 +12,7 @@ type templateRequestSpec struct {
 
 var (
 	openTemplatesStart   = regexp.MustCompile(`(?i)^(?:please\s+)?open\s+dashboard\s+templates(?:\s+|:|$)`)
+	choosePackSources    = regexp.MustCompile(`(?i)^(?:please +)?export +a +dashboard +pack$`)
 	missingPackSource    = regexp.MustCompile(`(?i)^(?:please\s+)?export\s+a\s+dashboard\s+pack\s+to(?:\s+|:|$)`)
 	exportPackStart      = regexp.MustCompile(`(?i)^(?:please\s+)?export\s+a\s+dashboard\s+pack\s+for(?:\s+|:|$)`)
 	exportDashboardStart = regexp.MustCompile(`(?i)^(?:please\s+)?export\s+dashboard(?:\s+|:|$)`)
@@ -24,6 +25,9 @@ var (
 func parseTemplateRequest(text string) (templateRequestSpec, bool) {
 	text = strings.TrimSuffix(strings.TrimSpace(text), ".")
 	const packHint = "Try “Export a dashboard pack for Pulse to team.json”"
+	if choosePackSources.MatchString(text) {
+		return templateRequestSpec{Pack: true}, true
+	}
 	if missingPackSource.MatchString(text) {
 		return templateRequestSpec{Pack: true, Problem: packHint}, true
 	}

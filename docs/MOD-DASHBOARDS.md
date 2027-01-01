@@ -380,6 +380,10 @@ Use a regular UTF-8 file up to 16 KiB. Each template contains only a distinct ti
 
 ## Export a reusable template
 
+Ask **Export a dashboard pack** to combine saved dashboards. Type to search and use **Tab** to mark or unmark. Press **Enter** to export in mark order, or use just the highlighted dashboard if nothing is marked. Choose 1–64 distinct titles that fit together within 16 KiB. An invalid combination leaves the picker open for correction.
+
+Enter a new JSON path, then review the dashboard names, titles and destination before approving. The file includes static text, task rows and link targets. It excludes live readings, registrations and access permissions. Any change to a source cancels the pending export. Existing files stay intact. To inspect your collection, ask **Open dashboard templates from team.json**.
+
 Ask “Export a dashboard pack for Pulse to team.json” to create a version 1 pack with one dashboard. Review the path and format, then approve once. Check the saved file with `ferro-tui mod check-pack team.json`. The shorter “Export dashboard Pulse to team.json” and the F9 action continue to write a legacy array.
 
 Open **F9 → Saved dashboards**, select a dashboard and choose **Export template**. Enter a new JSON file path, for example `release-views.json`. Press Enter to review and confirm the destination. Existing files stay untouched.

@@ -34,7 +34,7 @@ func (w *workspace) libraryResults() []option {
 			search.rows = w.libraryOptions(w.menu, w.diagnoseBrokenLink)
 		case replacementMenu:
 			search.rows = w.libraryOptions(w.menu, w.previewReplacement)
-		case launcherMenu, dashboardLauncherMenu:
+		case launcherMenu, dashboardLauncherMenu, packSelectionMenu:
 			search.rows = w.libraryOptions(w.menu, w.previewLauncher)
 		case workflowLibrary:
 			search.rows = w.workflowOptions()
