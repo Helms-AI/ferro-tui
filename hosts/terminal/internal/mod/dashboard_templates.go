@@ -1,6 +1,7 @@
 package mod
 
 import (
+	"bytes"
 	_ "embed"
 	"errors"
 	"fmt"
@@ -19,6 +20,16 @@ type dashboardTemplate struct {
 
 type dashboardTemplateSet []dashboardTemplate
 
+const templatePackVersion = 1
+
+type dashboardTemplatePack struct {
+	PackVersion     int                  `json:"pack_version"`
+	DashboardSchema int                  `json:"dashboard_schema"`
+	Templates       dashboardTemplateSet `json:"templates"`
+}
+
+var errTemplatePackVersion = fmt.Errorf("Expected pack_version %d and dashboard_schema %d", templatePackVersion, dashboardVersion)
+
 // DashboardTemplates returns independent, unregistered previews in menu order.
 func DashboardTemplates() ([]Manifest, error) {
 	return decodeDashboardTemplates([]byte(dashboardTemplateSource))
@@ -29,7 +40,16 @@ func decodeDashboardTemplates(raw []byte) ([]Manifest, error) {
 		return nil, errors.New("dashboard templates exceed 16 KiB")
 	}
 	var templates dashboardTemplateSet
-	if err := decode(raw, &templates); err != nil {
+	if bytes.HasPrefix(bytes.TrimSpace(raw), []byte("{")) {
+		var pack dashboardTemplatePack
+		if err := decode(raw, &pack); err != nil {
+			return nil, err
+		}
+		if pack.PackVersion != templatePackVersion || pack.DashboardSchema != dashboardVersion {
+			return nil, errTemplatePackVersion
+		}
+		templates = pack.Templates
+	} else if err := decode(raw, &templates); err != nil {
 		return nil, err
 	}
 	if len(templates) == 0 {

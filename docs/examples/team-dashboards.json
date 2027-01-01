@@ -1,0 +1,20 @@
+{
+  "pack_version": 1,
+  "dashboard_schema": 2,
+  "templates": [
+    {
+      "title": "Release Watch",
+      "view": [
+        {"kind": "metric", "binding": "run.check"},
+        {"kind": "button", "action": "test"}
+      ]
+    },
+    {
+      "title": "Mod operations",
+      "view": [
+        {"kind": "metric", "binding": "mods.paused"},
+        {"kind": "navigate", "value": "mods.paused"}
+      ]
+    }
+  ]
+}
