@@ -195,7 +195,8 @@ func (w *workspace) receiveMods(event modEvent) {
 		w.agents = event.providers
 	}
 	changed := !slices.EqualFunc(m.entries, event.entries, func(a, b mod.Entry) bool {
-		return a.ID == b.ID && a.Menu == b.Menu && a.Path == b.Path && a.Digest == b.Digest && a.Problem == b.Problem && a.Disabled == b.Disabled && a.ChatEnabled == b.ChatEnabled &&
+		return a.CLI == b.CLI && a.SchemaVersion == b.SchemaVersion &&
+			a.ID == b.ID && a.Menu == b.Menu && a.Path == b.Path && a.Digest == b.Digest && a.Problem == b.Problem && a.Disabled == b.Disabled && a.ChatEnabled == b.ChatEnabled &&
 			slices.EqualFunc(a.Bindings, b.Bindings, func(x, y mod.Binding) bool {
 				return x.Provider == y.Provider && x.Digest == y.Digest && x.Problem == y.Problem && x.ObservedDigest == y.ObservedDigest
 			})

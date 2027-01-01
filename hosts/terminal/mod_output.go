@@ -36,6 +36,24 @@ Limits       Up to %d fields · %d options per select · %d bytes per template
 	return err
 }
 
+func writePaneCapabilities(out io.Writer, jsonMode bool) error {
+	c := mod.PaneCapabilities()
+	if jsonMode {
+		return json.NewEncoder(out).Encode(c)
+	}
+	var summary strings.Builder
+	fmt.Fprintf(&summary, "Pane contract v%d\n", c.Version)
+	for _, slot := range c.Slots {
+		fmt.Fprintf(&summary, "%-20s  Dashboard schema %d", slot.Label+" ("+slot.ID+")", slot.DashboardSchema)
+		if slot.FormSchema != 0 {
+			fmt.Fprintf(&summary, " · Form schema %d", slot.FormSchema)
+		}
+		summary.WriteByte('\n')
+	}
+	_, err := io.WriteString(out, summary.String())
+	return err
+}
+
 func writeModCheck(out io.Writer, check mod.ManifestCheck, jsonMode bool) error {
 	if jsonMode {
 		return json.NewEncoder(out).Encode(check)

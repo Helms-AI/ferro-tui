@@ -15,7 +15,7 @@ var (
 
 func paneByLabel(label string) (paneContribution, bool) {
 	for _, candidate := range builtins {
-		if strings.EqualFold(candidate.label, label) {
+		if strings.EqualFold(candidate.Label, label) {
 			return candidate, true
 		}
 	}
@@ -28,7 +28,7 @@ func parsePaneRequest(text string) (pane paneContribution, name string, matched 
 	text = strings.TrimSuffix(strings.TrimSpace(text), ".")
 	if choice := panePickerPhrase.FindStringSubmatch(text); choice != nil {
 		target, ok := paneByLabel(choice[1] + choice[2])
-		if !ok || target.id == "status" {
+		if !ok || target.ID == "status" {
 			return paneContribution{}, "", false, nil
 		}
 		if choice[0] != text || clean(text) != text || strings.ContainsAny(text, ";,:!?") {

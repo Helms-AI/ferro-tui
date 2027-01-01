@@ -11,6 +11,10 @@ In **F2 Chat**, type `Create a mod called Project Checks. Put it in a new Qualit
 
 ## Replace a pane with a dashboard
 
+Run `ferro-tui mod pane-capabilities` to list the available panes offline. Append `--json` for contract version 1. Each entry in `slots` has a stable `id`, the `label` used in Chat and Settings, and a `dashboard_schema`. Only Status advertises `form_schema`. Schema support describes a presentation option. It grants no permissions.
+
+If two registered Mods share an ID or file path, a previously selected dashboard becomes unavailable. Resolve the conflict or choose **Built-in**. A valid update at the original path can reload without selecting the dashboard again.
+
 Ask “Use dashboard Pulse in Tools” with the installed Mod name or ID. Ferro highlights the selection locally. Press Enter to apply it across layouts, or Esc to keep your draft. “Show Tools pane choices” and “Restore built-in Tools” both open the picker with the original pane highlighted. Use the pane label from Settings. If you replace Chat itself, you can always return through Settings.
 
 Open **F5 → Pane bindings**, choose a pane and select an installed dashboard. This changes its presentation across layouts. Choose **Built-in** to restore the original view. Only Status also accepts render-only forms.

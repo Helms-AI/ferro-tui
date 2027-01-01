@@ -8,14 +8,14 @@ import (
 func TestParsePaneRequest(t *testing.T) {
 	for _, target := range builtins {
 		for input, want := range map[string]string{
-			"Use dashboard Pulse in " + target.label:                                         "Pulse",
-			" Please use dashboard QA and Review in " + strings.ToLower(target.label) + ". ": "QA and Review",
-			"Use dashboard team-2 in " + target.label:                                        "team-2",
-			"Show " + target.label + " pane choices":                                         "",
-			"Please restore built-in " + target.label + ".":                                  "",
+			"Use dashboard Pulse in " + target.Label:                                         "Pulse",
+			" Please use dashboard QA and Review in " + strings.ToLower(target.Label) + ". ": "QA and Review",
+			"Use dashboard team-2 in " + target.Label:                                        "team-2",
+			"Show " + target.Label + " pane choices":                                         "",
+			"Please restore built-in " + target.Label + ".":                                  "",
 		} {
 			pane, name, matched, err := parsePaneRequest(input)
-			if target.id == "status" && want == "" {
+			if target.ID == "status" && want == "" {
 				if matched || err != nil {
 					t.Errorf("shadowed Status route for %q", input)
 				}
@@ -24,8 +24,8 @@ func TestParsePaneRequest(t *testing.T) {
 				}
 				continue
 			}
-			if !matched || err != nil || pane.id != target.id || pane.label != target.label || name != want {
-				t.Errorf("%q got %q %q %t %v", input, pane.id, name, matched, err)
+			if !matched || err != nil || pane.ID != target.ID || pane.Label != target.Label || name != want {
+				t.Errorf("%q got %q %q %t %v", input, pane.ID, name, matched, err)
 			}
 		}
 	}
