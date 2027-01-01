@@ -161,3 +161,9 @@ If the design uses an unknown component, metric or button action, Ferro shows it
 In the builder, revise the instruction to say **Use run.test for the last test result**. Review the new request before sending it. The rejected design stays out of the retry, and the last valid preview remains available.
 
 For an installed Mod, open **F9 → Manage → View details** on the paused entry to read its own error. Scroll for the manifest path. Press **Esc** to return to that Mod and choose **Edit Mod** when available. The global Mod activity view still lists all registrations.
+
+## Copy a saved dashboard
+
+Ask “Copy dashboard Pulse as Release Pulse” in Chat or choose **Copy dashboard** in Manage Mod and enter a name. Use the exact Mod ID if several names match. The source must be enabled and available to the selected agent. This also works offline for dashboards available offline.
+
+The builder previews an independent draft. Refine it, then press Ctrl+S to review the new registration. The original stays intact. The copy gets its own menu placement and permissions. Copying a view never runs its actions.

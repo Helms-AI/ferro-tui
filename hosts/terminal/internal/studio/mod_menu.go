@@ -168,6 +168,14 @@ func (w *workspace) modActions() []option {
 		} else if canRevise(*e) && e.SchemaVersion == 2 {
 			add("Edit locally", e.Name, func() { w.reviseMod(*e) })
 		}
+		if canRevise(*e) && e.SchemaVersion == 2 && e.Supports(w.provider().ID) {
+			add("Copy dashboard", "New draft", func() {
+				source := *e
+				w.field("Name for new dashboard", func(name string) {
+					w.copyDashboard(source, name)
+				})
+			})
+		}
 		if e.Problem == "" {
 			add("Move menu entry", e.Menu, func() {
 				w.field("Menu", func(v string) {
