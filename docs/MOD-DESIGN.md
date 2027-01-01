@@ -2,7 +2,7 @@
 
 ## Build and revise in Chat
 
-Try “Create a dashboard showing test and build status” or “Build me a Mod that shows test results in a dashboard”. Both open request review. “Create a Git dashboard beside Chat” starts from a local template and works offline.
+Try “Create a dashboard showing test and build status” or “Build me a Mod that shows test results in a dashboard”. Both open request review. “Create a Git dashboard beside Chat” starts from a local template and works offline. Use PgDn and PgUp to review long requests and manifests. Pages keep one line in common, including after resizing.
 
 With an assistant selected, type `/mod build` or try `Build a Mod for release notes with a title and a Ready toggle`. Review the full request before each send. Press Enter to send or Esc to edit. Esc during generation cancels the request and keeps the last valid draft.
 

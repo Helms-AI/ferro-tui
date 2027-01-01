@@ -302,7 +302,7 @@ func (w *workspace) wizardKey(k *tcell.EventKey) {
 		z.placement = (z.placement + delta + len(placements)) % len(placements)
 		return
 	case z.step == 5 && (key == tcell.KeyPgDn || key == tcell.KeyPgUp):
-		w.page(key)
+		w.pageDesign(key)
 		return
 	case z.step == 5 && key == tcell.KeyTab:
 		z.showJSON = !z.showJSON

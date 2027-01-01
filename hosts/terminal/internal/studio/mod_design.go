@@ -169,7 +169,7 @@ func (w *workspace) designKey(k *tcell.EventKey) {
 		case tcell.KeyEnter:
 			w.sendModDesign()
 		case tcell.KeyPgDn, tcell.KeyPgUp:
-			w.page(key)
+			w.pageDesign(key)
 		case tcell.KeyUp:
 			w.scroll = max(0, w.scroll-1)
 		case tcell.KeyDown:
@@ -197,9 +197,19 @@ func (w *workspace) drawDesign(p painter, r rect) {
 }
 
 func (w *workspace) designLines(p painter, r rect, source string) {
+	// Three header rows precede the body. Repeat its last line on the next page.
+	w.mods.designPageRows = max(1, r.h-4)
 	var rows []line
 	for _, part := range wrap(source, r.w-4) {
 		rows = append(rows, line{part, p.Text, false})
 	}
 	w.scroll = p.lines(rect{r.x, r.y + 3, r.w, r.h - 3}, rows, w.scroll, false)
+}
+
+func (w *workspace) pageDesign(key tcell.Key) {
+	delta := max(1, w.mods.designPageRows)
+	if key == tcell.KeyPgUp {
+		delta = -delta
+	}
+	w.scroll = max(0, w.scroll+delta)
 }
