@@ -516,6 +516,9 @@ func (w *workspace) footer(width int) string {
 		return "↑↓ Select  Enter Preview  Esc Back"
 	}
 	if w.menu == projectFilesMenu {
+		if w.active().Pane == "files" {
+			return "Enter Open file  Esc Back"
+		}
 		return "Enter Open beside  Esc Back"
 	}
 	if w.menu == layoutMapMenu {
