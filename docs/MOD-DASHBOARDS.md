@@ -235,3 +235,9 @@ A pack is a JSON array of dashboards with distinct titles. Use a regular file up
   }
 ]
 ```
+
+## Export a reusable template
+
+Open **F9 → Saved dashboards**, select a dashboard and choose **Export template**. Enter a new JSON file path, for example `release-views.json`. Press Enter to review and confirm the destination. Existing files stay untouched.
+
+The file includes the dashboard title and view, including static text, list entries and table cells. Check those contents before sharing. Live readings, registration details and permissions stay local. Reopen the file from **F9 → Open template file** to start an independent draft.
