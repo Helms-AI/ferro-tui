@@ -21,6 +21,7 @@ func (w *workspace) modGuideItems() []modGuideItem {
 		{pausedModsMenu, "Find problems to fix", "Which Mods are paused?"},
 		{"Pane bindings", "Customize built-in panes", "Which panes can I customize?"},
 		{linkHealthMenu, "Find dashboards to repair", "Which dashboards have broken links?"},
+		{"Workspace launcher", "Customize workspace shortcuts", "Build a workspace launcher"},
 	}
 	for _, prompt := range workflowSources(w.history) {
 		if _, err := mod.PromptWorkflow(prompt); err == nil {

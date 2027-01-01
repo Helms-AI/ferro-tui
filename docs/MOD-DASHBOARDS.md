@@ -24,8 +24,20 @@ Ask **Show me dashboard templates** or enter `/mod templates`. If a Mod already 
 | Tool Readiness | Available tools and the project’s Ferro file count |
 | Quality Checks | Check, test and build results with corresponding buttons |
 | Git dashboard | Current branch, Git operation and last check and test results |
+| Agent monitor | Running requests, activity and the agent picker |
+| Mod health | Ready, paused and disabled counts plus the paused list |
+| Test monitor | Latest test result, Runs and a test button |
+| Project board | Work, Agents and Checks tabs |
+| Project explorer | Project files, Git status and Runs |
+| Workspace launcher | Six editable shortcuts to local tools |
 
 Press **Tab** and type **Keep it under Quality**. Press **Enter** to review the destination and manifest, then confirm to register the Mod. You can also press **Ctrl+S** to review a save directly. This works offline. With an agent, try **Group the results into tabs** before saving and review the design request. Changes to saved copies leave the bundled originals intact.
+
+## Build a workspace launcher
+
+Ask **Build a workspace launcher** or choose **Workspace launcher** from **Show Mod commands**. The draft has links to Saved layouts, Preview theme, Saved dashboards, Saved workflows, Project files and Agent activity. Previewing it opens none of them.
+
+Press **Tab** and type **Remove the link to Agent activity**. Try **Add a link to theme Cobalt** to include a specific palette. Use **Ctrl+Z** and **Ctrl+Y** to compare revisions. Type **Keep as My desk** and review the destinations before saving. Activating a saved link opens its host screen. You still choose whether to apply a palette or switch layouts.
 
 ## Create a project board
 
