@@ -1,6 +1,7 @@
 package studio
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/agent"
@@ -9,6 +10,8 @@ import (
 
 type contextItem struct{ label, body string }
 type comparisonForm struct {
+	original   string
+	roster     []agent.Provider
 	local      localContext
 	selected   map[string]bool
 	context    contextItem
@@ -151,6 +154,10 @@ func (w *workspace) questionKey(k *tcell.EventKey) {
 }
 func (w *workspace) previewQuestion() {
 	f := w.parallel.form
+	if f.original != "" && !slices.Equal(f.roster, w.agents) {
+		w.notice = "Agents changed · reopen the question"
+		return
+	}
 	q := sideRequest{text: w.query.text(), isolated: true}
 	if strings.TrimSpace(q.text) == "" {
 		w.notice = "Enter a question"
@@ -194,6 +201,21 @@ func (w *workspace) previewQuestion() {
 	w.reviewRequest(strings.Join(names, ", "), q.prompt(nil), files, selectedStamps, func() {
 		if f.include && !w.currentLocal(f.local) {
 			return
+		}
+		if f.original != "" {
+			if !slices.Equal(f.roster, w.agents) || !w.canAskAgents() {
+				w.notice = "Agents changed · reopen the question"
+				return
+			}
+			for _, p := range selected {
+				if w.parallel.session(p.ID).cancel != nil {
+					w.notice = "Agent busy · review recipients again"
+					return
+				}
+			}
+			if w.draft.text() == f.original {
+				w.draft.set("")
+			}
 		}
 		w.compareProviders(selected)
 		for _, p := range selected {

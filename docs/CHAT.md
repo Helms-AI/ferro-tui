@@ -2,6 +2,10 @@
 
 Open **F2** and try `Compare @basket.ferro and @shipping.ferro` with filenames from your own project. Type **@** to browse and **Tab** to insert. Review the recipient, files and full prompt before sending. See the [context limits and file rules](WORKSPACE.md#chat-commands).
 
+## Compare answers
+
+Type `Ask Codex and Claude Code: Compare the failure modes.` or `Ask agents: Suggest a regression test.` to select all idle agents. Review the recipients and edit the question. Existing context starts unchecked. Review any explicit file references before confirming. Press **Enter** for a preview, then **y** to send the question without conversation history. Cancel to keep the draft.
+
 ## Compose and follow up
 
 - **Enter** sends. **Ctrl+N** or **Alt+Enter** adds a line. The composer expands while leaving room for the conversation.
