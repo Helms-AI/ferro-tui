@@ -18,6 +18,12 @@ Type `Keep it under Quality` to choose a menu or use Ctrl+S for the Mods menu. R
 
 Type `Create a mod called Release Notes. Put it in a new Quality menu` in Chat. Ferro opens the six-step wizard and fills in **Release Notes** and **Quality**. The three local templates work offline. Opening the wizard sends nothing to a provider.
 
+## Build a workflow offline
+
+Ask **Build a workflow called Release check with fields Branch, Owner and Risks**. Ferro opens a local preview with the fields in that order. Use 1–12 distinct text labels. Spaces, hyphens and underscores map to the same field ID separator. For example, use either **Build ID** or **Build-ID**.
+
+Press Tab to edit and ask **Add a toggle called Reviewed**. Ctrl+Z undoes that edit. Ctrl+S takes you to the save wizard with the name filled in. The saved form renders a brief locally. It cannot run commands or submit a request.
+
 ## Ask for a custom form
 
 1. Confirm the name. At **Template**, choose **Design with** followed by the active assistant’s name. This option appears when Ferro has a provider selected and available.
