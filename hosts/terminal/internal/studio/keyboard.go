@@ -240,6 +240,8 @@ func (w *workspace) key(k *tcell.EventKey) {
 	}
 	if key == tcell.KeyEscape {
 		switch {
+		case w.mods.bindingParent != "" && len(w.mods.bindingRows) > 0:
+			w.returnToPaneBindings(w.mods.bindingParent)
 		case w.menu == tableValueMenu && w.mods.tables != nil:
 			w.filterColumns(w.mods.tables)
 		case w.menu == tableColumnMenu && w.mods.tables != nil:

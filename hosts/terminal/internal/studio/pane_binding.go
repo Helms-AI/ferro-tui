@@ -98,11 +98,27 @@ func (w *workspace) bindingLabel(id string) string {
 	return "Unavailable"
 }
 
+func (w *workspace) returnToPaneBindings(kind string) {
+	w.menuAt("Pane bindings")
+	for i, c := range builtins {
+		if c.ID == kind {
+			w.choice = i
+			return
+		}
+	}
+}
+
+func (w *workspace) chooseCurrentBinding(c paneContribution) {
+	if !w.openPaneChoices(c, w.prefs.Panes[c.ID]) {
+		w.openPaneChoices(c, paneBinding{})
+	}
+}
+
 func (w *workspace) bindingOptions() []option {
 	var rows []option
 	for _, c := range builtins {
 		rows = append(rows, option{c.Label, w.bindingLabel(c.ID), func() {
-			w.openPaneChoices(c, paneBinding{})
+			w.chooseCurrentBinding(c)
 		}})
 	}
 	return rows
@@ -120,7 +136,11 @@ func (w *workspace) openPaneChoices(c paneContribution, target paneBinding) bool
 	if selected < 0 {
 		return false
 	}
+	parent := w.menu == "Pane bindings"
 	w.menuAt("Bind " + c.Label)
+	if parent {
+		w.mods.bindingParent = c.ID
+	}
 	w.mods.bindingRows = rows
 	w.choice = selected
 	return true
@@ -145,6 +165,8 @@ func (w *workspace) paneChoices(kind string, target paneBinding) ([]option, int)
 	selected := -1
 	if target == (paneBinding{}) {
 		selected = 0 // Built-in
+	} else if target.Disabled {
+		selected = 1
 	}
 	set := func(b paneBinding) func() {
 		return func() {
@@ -175,7 +197,7 @@ func (w *workspace) paneChoices(kind string, target paneBinding) ([]option, int)
 					}
 				}
 			}
-			w.menuAt("Pane bindings")
+			w.returnToPaneBindings(kind)
 		}
 	}
 	rows := []option{{"Built-in", "Restore original pane", set(paneBinding{})}, {"Disabled", "Keep layout", set(paneBinding{Disabled: true})}}

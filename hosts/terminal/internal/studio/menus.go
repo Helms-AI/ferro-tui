@@ -37,6 +37,7 @@ func (w *workspace) menuAt(name string) {
 	w.mods.boardChoice = nil
 	w.mods.library = nil
 	w.mods.librarySearch = librarySearch{}
+	w.mods.bindingParent = ""
 	w.mods.bindingRows = nil
 	w.mods.formChoices = nil
 	w.mods.tables = nil

@@ -34,6 +34,7 @@ type modWorkspace struct {
 	librarySearch                     librarySearch
 	formTarget                        stagedForm
 	workflow                          *workflowSelection
+	bindingParent                     string
 	bindingRows                       []option
 	formChoices                       []option
 	pack                              []mod.Manifest
