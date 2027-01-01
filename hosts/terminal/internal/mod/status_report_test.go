@@ -37,7 +37,7 @@ func TestStatusReportTemplate(t *testing.T) {
 
 func TestStatusReportPreview(t *testing.T) {
 	const src = `{"schema_version":1,"id":"report","name":"Report","menu":"Tools","after":"Build","title":"Status report","template":"{subject}","fields":[{"id":"subject","label":"Subject","kind":"text","default":"private"}],"commands":[{"id":"report","label":"Show report","action":"render"}]}`
-	m, err := statusReportPreview(src)
+	m, err := bundledFormPreview("Status report", src)
 	if err != nil || m.ID != "preview" || m.Name != "Preview" || m.Menu != "Mods" || m.After != "" || m.Fields[0].Default != "" {
 		t.Fatal("expected a normalized draft", err)
 	}
@@ -50,7 +50,7 @@ func TestStatusReportPreview(t *testing.T) {
 		strings.Replace(src, "{subject}", "{missing}", 1),
 		src + src,
 	} {
-		got, err := statusReportPreview(bad)
+		got, err := bundledFormPreview("Status report", bad)
 		if err == nil || !reflect.DeepEqual(got, Manifest{}) || strings.Contains(err.Error(), "private") {
 			t.Fatal("unsafe or missing refusal", err)
 		}

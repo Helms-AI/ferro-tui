@@ -63,6 +63,12 @@ The **Agent activity** row shows how many requests are reading, searching, using
 
 Select **Open Agents** on a saved monitor to see the same choices as F8. Busy side agents show their current phase. Select one to focus its pane. Opening the menu sends no request.
 
+## Prepare a pull request review
+
+Ask **Build a Mod that helps me review pull requests** or **Create a PR review form called Release gate**. You can also select **Pull request review** under `/mod forms`. Press Ctrl+S to review the design before saving it.
+
+In the saved form, enter a pull request or branch, choose a review focus and add notes. Press Enter to render the brief locally. The form reads no repository data and posts no comments. Use Ctrl+G to attach the result to Chat or Ctrl+K to review sharing it with selected agents. Include the diff or provide a target the selected agent can access.
+
 ## Find form Mods
 
 Ask “What can form Mods do?” or enter `/mod forms`. Search for a starter, the Status picker or a saved form by name. Enter puts an example in Chat for editing. Submit it to open a local preview or picker. An installed Mod named `forms` keeps its slash command.
