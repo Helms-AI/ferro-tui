@@ -4,7 +4,7 @@ const replyTablesMenu = "Reply tables"
 
 // The list displays headings only. A choice always belongs to the reply
 // and draft that were visible when the local request opened the picker.
-func (w *workspace) chooseReplyTable(title string, sources []string) {
+func (w *workspace) chooseReplyTable(design replyTableDesign, sources []string) {
 	n := len(w.history)
 	question, answer := w.history[n-2], w.history[n-1]
 	draft := w.draft.text()
@@ -20,7 +20,7 @@ func (w *workspace) chooseReplyTable(title string, sources []string) {
 				w.notice = "Chat changed · Choose a table again"
 				return
 			}
-			w.previewTableSource(title, source)
+			w.previewTableSource(design, source)
 		}}
 	}
 	w.mods.formChoices = rows

@@ -5,6 +5,19 @@ import "github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
 // Pasted cells stay local, including malformed requests. Only the host's
 // existing save review can turn the preview into a registered dashboard.
 func (w *workspace) buildSearchableTable(text string) bool {
+	if board, title, matched, err := parseTableAppend(text); matched {
+		if err != nil {
+			w.notice = err.Error()
+			return true
+		}
+		if w.menu != "" || w.active().Pane != "chat" || !w.canPreviewTemplate() {
+			return true
+		}
+		if target, ok := w.replyBoard(board); ok {
+			w.routeReplyTable(replyTableDesign{title: title, target: target})
+		}
+		return true
+	}
 	if title, matched, err := parseReplyTable(text); matched {
 		if err != nil {
 			w.notice = err.Error()
@@ -41,6 +54,15 @@ func (w *workspace) previewSearchableTable(t mod.TableSnapshot) {
 
 // Never silently substitute an older answer when the last one is incomplete.
 func (w *workspace) previewReplyTable(title string) {
+	w.routeReplyTable(replyTableDesign{title: title})
+}
+
+type replyTableDesign struct {
+	title  string
+	target libraryRef
+}
+
+func (w *workspace) routeReplyTable(design replyTableDesign) {
 	if w.menu != "" || w.active().Pane != "chat" || !w.canPreviewTemplate() {
 		return
 	}
@@ -55,19 +77,24 @@ func (w *workspace) previewReplyTable(title string) {
 		return
 	}
 	if len(sources) > 1 {
-		w.chooseReplyTable(title, sources)
+		w.chooseReplyTable(design, sources)
 		return
 	}
 	if len(sources) == 0 {
 		w.notice = "No table in the latest reply"
 		return
 	}
-	w.previewTableSource(title, sources[0])
+	w.previewTableSource(design, sources[0])
 }
-func (w *workspace) previewTableSource(title, body string) {
-	t, _, err := parseTableBody(title, body)
+
+func (w *workspace) previewTableSource(design replyTableDesign, body string) {
+	t, _, err := parseTableBody(design.title, body)
 	if err != nil {
 		w.notice = err.Error()
+		return
+	}
+	if design.target.id != "" {
+		w.previewBoardChange(design.target, func(d *mod.Draft) error { return d.AddSearchableTable(t) })
 		return
 	}
 	w.previewSearchableTable(t)
