@@ -31,6 +31,8 @@ Other local requests include **Add the file count**, **Add tool readiness**, **A
 
 Open Project Pulse and say **Stack the metrics** in the builder. To reverse the arrangement, say **Put the metrics side by side**. This changes the preview locally. Review the result before saving. The builder keeps buttons and text in order and keeps metrics inside their original sections.
 
+For a narrower dashboard, say **Make this dashboard more compact**. Ferro pairs neighboring metrics in rows of two, leaving a single last metric on its own. The change stays local. Press Ctrl+Z to undo it or Ctrl+Y to redo it. Pairs stack automatically when the pane is too narrow.
+
 A horizontal row needs room for all its metrics. When the preview says **Stacked to fit this pane**, widen the terminal to see the requested arrangement. The dashboard keeps the horizontal setting.
 
 ## Combine dashboard templates

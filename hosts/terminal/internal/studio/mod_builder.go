@@ -14,6 +14,7 @@ import (
 
 const builderMenu = "Build Mod"
 
+var compactDashboard = regexp.MustCompile(`(?i)^(?:please )?make this dashboard more compact[.]?$`)
 var stackMetrics = regexp.MustCompile(`(?i)^(?:please )?stack (?:the )?metrics(?: vertically)?\.?$`)
 var alignMetrics = regexp.MustCompile(`(?i)^(?:please )?(?:put|arrange) (?:the )?metrics side by side\.?$`)
 
@@ -346,6 +347,8 @@ func (w *workspace) localDashboardEdit(text string) (bool, error) {
 		return true, b.history.ReplaceDashboardMetric(from, to)
 	}
 	switch {
+	case compactDashboard.MatchString(text):
+		return true, b.history.CompactDashboardMetrics()
 	case stackMetrics.MatchString(text):
 		return true, b.history.ArrangeDashboardMetrics(false)
 	case alignMetrics.MatchString(text):
