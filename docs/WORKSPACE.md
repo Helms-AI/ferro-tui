@@ -140,6 +140,8 @@ One [`ferro-mod` block](CHAT-MODS.md) can request a command from a Mod you enabl
 
 ## Plan a mission with agents
 
+From **Project tasks**, press **Ctrl+L** to plan from search results. If you marked tasks with **Ctrl+T**, the plan uses those tasks across searches instead. Edit the objective or change recipients before review. Press Esc twice from review to return to your selection.
+
 Try **Plan a mission from open tasks on Desk** or **Plan a mission with Codex and Claude Code from active tasks on Desk: Prioritize verification**. Choose open, active, pending or completed tasks. Quote a board name containing a colon. Review the attached titles and statuses separately from the editable planning instructions. Reopen the request if the board changes.
 
 Type **Create a mission planning workflow called Release plan** in Chat. Fill in the objective, scope, verification and stop condition to preview a brief locally. Use ↑ and ↓ to move between fields. Ctrl+S opens a separate review of the blank workflow. Preview answers stay out of the saved Mod.
