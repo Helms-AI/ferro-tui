@@ -193,6 +193,18 @@ func (b *modBuilder) showRevision(request string, next mod.Manifest) {
 func (w *workspace) builderKey(k *tcell.EventKey) {
 	b := &w.mods.builder
 	key := k.Key()
+	if b.stage == builderChat && b.focus && b.preview.entry.SchemaVersion == 2 {
+		// The preview owns visible tab shortcuts. Other text continues the
+		// instruction at its existing caret. Paste never activates a shortcut.
+		if w.pasting {
+			switch key {
+			case tcell.KeyRune, tcell.KeyEnter, tcell.KeyCtrlJ, tcell.KeyTab:
+				b.focus = false
+			}
+		} else if key == tcell.KeyRune && k.Modifiers() & ^tcell.ModShift == 0 && !b.preview.dashboard.hasVisibleShortcut(k) {
+			b.focus = false
+		}
+	}
 	if w.pasting {
 		if b.stage != builderChat {
 			return

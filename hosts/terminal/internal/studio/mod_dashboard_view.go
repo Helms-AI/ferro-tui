@@ -305,17 +305,28 @@ func (d *dashboardView) changeTab(c dashboardCell, tab int) {
 	d.shortcuts = d.shortcuts[:0]
 }
 
+func (d *dashboardView) visibleShortcut(k *tcell.EventKey) (dashboardShortcut, bool) {
+	if k.Key() == tcell.KeyRune && k.Modifiers() == tcell.ModNone {
+		for _, shortcut := range d.shortcuts {
+			if k.Rune() == shortcut.key && d.visible(d.cells[shortcut.strip]) {
+				return shortcut, true
+			}
+		}
+	}
+	return dashboardShortcut{}, false
+}
+
+func (d *dashboardView) hasVisibleShortcut(k *tcell.EventKey) bool {
+	_, ok := d.visibleShortcut(k)
+	return ok
+}
+
 func (d *dashboardView) key(k *tcell.EventKey) string {
 	i := d.selection()
 	switch k.Key() {
 	case tcell.KeyRune:
-		if k.Modifiers() == tcell.ModNone {
-			for _, shortcut := range d.shortcuts {
-				if c := d.cells[shortcut.strip]; k.Rune() == shortcut.key && d.visible(c) {
-					d.changeTab(c, shortcut.tab)
-					break
-				}
-			}
+		if shortcut, ok := d.visibleShortcut(k); ok {
+			d.changeTab(d.cells[shortcut.strip], shortcut.tab)
 		}
 		return ""
 	case tcell.KeyEnter:
