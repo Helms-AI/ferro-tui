@@ -24,7 +24,11 @@ func TestDashboardFollowupEditStaysLocal(t *testing.T) {
 				finishChat(t, w, false)
 			}
 			before, turns := w.chat.editing, len(w.history)
-			for _, request := range []string{"Restore dashboard Private Pulse", "  Please inspect dashboard Secret.  ", "Preview previous dashboard Quality", "Copy dashboard Pulse as New", "Fix Mod Greeting", "Fix manifest for Mod Greeting", "Recover Mod Greeting", "Recover Mod Greeting then run tests"} {
+			for _, request := range []string{
+				"Restore dashboard Private Pulse", "  Please inspect dashboard Secret.  ", "Preview previous dashboard Quality", "Copy dashboard Pulse as New",
+				"Fix Mod Greeting", "Fix manifest for Mod Greeting", "Recover Mod Greeting", "Recover Mod Greeting then run tests",
+				"Which Mods are paused?", "Show broken Mods", "Show paused Mods", "Which Mods need attention?",
+			} {
 				w.draft.set(request)
 				keyboard(w, tcell.KeyEnter)
 				if w.chat.editing != before || w.draft.text() != request || !slices.Equal(w.chat.queue, original[1:]) || len(w.history) != turns || w.menu != "" || !strings.Contains(w.notice, "Esc") {

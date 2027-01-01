@@ -212,6 +212,10 @@ func (w *workspace) drawMenu(p painter) {
 		w.scroll = p.lines(r, rows, w.scroll, false)
 		return
 	}
+	if w.menu == pausedModsMenu && len(w.mods.pausedRefs) == 0 {
+		p.line(r, 2, "No paused Mods", p.Text, p.Canvas, true)
+		return
+	}
 	if w.menu == dashboardLibrary && len(w.mods.library) == 0 {
 		p.line(r, 2, "No available dashboards", p.Text, p.Canvas, true)
 		p.line(r, 4, "Try /mod templates in Chat", p.Muted, p.Canvas, false)

@@ -29,6 +29,7 @@ type modWorkspace struct {
 	formChoices                       []option
 	pack                              []mod.Manifest
 	library                           []dashboardRef
+	pausedRefs                        []pausedModRef
 	inspection                        dashboardInspection
 	templates                         []mod.Manifest
 	index                             modIndex

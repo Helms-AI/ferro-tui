@@ -62,6 +62,10 @@ func (w *workspace) modChat(text string) bool {
 		w.previewNamedDashboard("Git dashboard")
 		return true
 	}
+	if pausedModsRequest(text) {
+		w.browsePausedMods()
+		return true
+	}
 	if w.dashboardLibraryRequest(text) {
 		w.browseSavedDashboards()
 		return true
