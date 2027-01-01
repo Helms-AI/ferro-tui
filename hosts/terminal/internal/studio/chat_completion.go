@@ -69,6 +69,9 @@ func (w *workspace) commandChoices(query string) []option {
 	if strings.HasPrefix(modGuideCommand, query) && w.modGuideRequest(modGuideCommand) {
 		add(option{label: modGuideCommand, detail: "Browse Mod commands"})
 	}
+	if strings.HasPrefix(contractCommand, query) && w.contractRequest(contractCommand) {
+		add(option{label: contractCommand, detail: "Browse Mod contracts"})
+	}
 	const workflowsCommand = "/mod workflows"
 	if strings.HasPrefix(workflowsCommand, query) && w.workflowLibraryRequest(workflowsCommand) {
 		add(option{label: workflowsCommand, detail: "Browse saved workflows"})
