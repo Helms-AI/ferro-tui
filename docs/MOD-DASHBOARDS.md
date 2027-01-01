@@ -207,6 +207,8 @@ Ask **What does dashboard Desk depend on?** or **Show dependencies for dashboard
 
 Press **Tab** on a ready dashboard or shared metric source to inspect its own dependencies without opening the pane. Esc steps back through your searches. Ferro stops at a repeated dashboard or a path of 12 dashboards. If a file changes, ask again to inspect its new revision.
 
+To start directly with a bundled design, ask **Create missing workflow release-gate for dashboard Desk using template Mission planning**. Use the full template name. Quote dashboard names containing “using template”. The preview still needs review before registration. Omit the template clause to browse saved and bundled options.
+
 Try **Create missing workflow release-gate for dashboard Desk** or **Create missing dashboard pulse for dashboard Desk**. Ferro checks that Desk references the exact missing target, then opens the template picker. If a dashboard is both a link and a metric source, choose a template with metrics.
 
 If the dashboard changes or the target appears during review, a warning stays above both the summary and JSON. Press **Esc** to recover your draft.

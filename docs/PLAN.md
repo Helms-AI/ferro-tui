@@ -43,6 +43,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Contextual revisions](MOD-DASHBOARDS.md#edit-the-dashboard-in-front-of-you) | Saved Mod identity and visible pane bindings | Edit a focused dashboard by verified identity and preserve its pane after approval |
 | [Local dashboard templates](MOD-DASHBOARDS.md#start-with-a-local-template) | Dashboard contract and draft history | Preview, review and register a fresh declarative template offline |
 | Extend a saved board from a reply table | Reply picker and verified board revision | Add one named searchable table, undo the insertion and review the exact change before saving. |
+| Choose a dependency starter in Chat | Exact built-in names and dependency review | Skip the template picker without bypassing preview, compatibility validation or registration review. |
 | Keep stale review warnings visible | Dependency registration and catalog refresh | Flag changed references in both summary and JSON. Hide the save shortcut and preserve preview recovery. |
 | Revalidate missing dependencies at save | Source identity, compatible projections and reviewed registration | Identify the referring dashboard, preserve the requested ID and block stale saves before writing. |
 | Keep Mod save review concise | Structured action summaries and a separate JSON viewer | Wrap save paths by folder. Keep JSON in the builder’s Tab view and retain inline manifest review for the standalone wizard. |
