@@ -24,6 +24,7 @@ var menuNames = []string{"Mods", "Tools", "Settings", "Commands", "Agents", "Lay
 var placements = []string{"At end", "Before", "After"}
 
 type modWizard struct {
+	showJSON                                  bool
 	fromBuilder, named                        bool
 	design                                    modDesign
 	step, kind, placement                     int
@@ -182,6 +183,7 @@ func (w *workspace) createMod(intent string) {
 func (w *workspace) wizardStep(index int) {
 	z := &w.mods.wizard
 	z.step = index
+	z.showJSON = false
 	w.scroll = 0
 	switch index {
 	case 0:
@@ -293,6 +295,10 @@ func (w *workspace) wizardKey(k *tcell.EventKey) {
 		return
 	case z.step == 5 && (key == tcell.KeyPgDn || key == tcell.KeyPgUp):
 		w.page(key)
+		return
+	case z.step == 5 && key == tcell.KeyTab:
+		z.showJSON = !z.showJSON
+		w.scroll = 0
 		return
 	case z.step == 5 && move:
 		w.scroll = max(0, w.scroll+delta)
@@ -408,12 +414,19 @@ func (w *workspace) wizardText() bool {
 }
 func (w *workspace) drawWizard(p painter, r rect) {
 	z := w.mods.wizard
-	p.line(r, 0, fmt.Sprintf("Create Mod    %d / %d", z.step+1, len(wizardSteps)), p.Text, p.Canvas, true)
+	title := fmt.Sprintf("Create Mod    %d / %d", z.step+1, len(wizardSteps))
+	if z.fromBuilder {
+		title = "Save Mod"
+	}
+	p.line(r, 0, title, p.Text, p.Canvas, true)
 	if z.design.stage != designIdle {
 		w.drawDesign(p, r)
 		return
 	}
 	label := wizardSteps[z.step]
+	if z.step == 5 && z.showJSON {
+		label = "mod.json"
+	}
 	if z.step == 2 {
 		label = "Mods folder"
 	}
@@ -432,30 +445,30 @@ func (w *workspace) drawWizard(p painter, r rect) {
 		p.list(rect{r.x, r.y + 4, r.w, min(r.h-4, len(rows))}, rows, z.kind, true)
 	case 5:
 		m := z.manifest()
-		if z.kind == designTemplate {
-			raw, err := json.MarshalIndent(m, "", "  ")
-			if err != nil {
-				p.line(r, 3, "Cannot display this form", p.Warning, p.Canvas, true)
-				return
-			}
-			w.designLines(p, r, filepath.Join(z.folder, m.ID, "mod.json")+"\n\n"+string(raw))
+		raw, err := json.MarshalIndent(m, "", "  ")
+		if err != nil {
+			p.line(r, 3, "Cannot display the manifest", p.Warning, p.Canvas, true)
 			return
 		}
-		var names []string
-		for _, c := range m.Commands {
-			names = append(names, c.Label)
+		if z.showJSON {
+			w.designLines(p, r, string(raw))
+			return
 		}
-		notes := []string{m.Name + " · " + starterNames[z.kind], m.Menu + " → " + m.Name, filepath.Join(z.folder, m.ID, "mod.json"), strings.Join(names, " · "), "All providers · No automatic execution"}
+		kind := "Form"
+		if m.SchemaVersion == 2 {
+			kind = "Dashboard"
+		}
+		items := []string{kind + " · " + m.Name, "Menu · " + m.Menu}
 		if z.placement != 0 {
-			notes[1] += " · " + placements[z.placement] + " " + z.neighbor
+			items = append(items, placements[z.placement]+" "+z.neighbor)
 		}
-		var rows []line
-		for _, v := range notes {
-			for _, part := range wrap(v, r.w-4) {
-				rows = append(rows, line{part, p.Text, false})
-			}
+		if m.SchemaVersion == 2 {
+			items = append(items, dashboardReviewDetails(m)...)
+		} else {
+			items = append(items, formReviewDetails(m)...)
 		}
-		w.scroll = p.lines(rect{r.x, r.y + 3, r.w, r.h - 3}, rows, w.scroll, false)
+		items = append(items, "", "Save to", filepath.Join(z.folder, m.ID, "mod.json"), "", "Manifest", string(raw))
+		w.designLines(p, r, strings.Join(items, "\n"))
 	case 4:
 		p.line(r, 3, placements[z.placement]+"   ↑ ↓", p.Text, p.Canvas, true)
 		if z.placement != 0 {
