@@ -46,6 +46,13 @@ func (w *workspace) drawBuilder(p painter) {
 		foot = "y Discard    Esc Resume"
 	default:
 		left, right := b.columns(p.w)
+		version := ""
+		switch b.comparison {
+		case previousDesign:
+			version = "Previous"
+		case currentDesign:
+			version = "Current"
+		}
 		if left > 0 {
 			col := rect{0, 0, left, p.h - 2}
 			heading, hint := "Chat  /  Mod builder", "Describe a form or dashboard."
@@ -112,7 +119,10 @@ func (w *workspace) drawBuilder(p painter) {
 				p.fill(rect{x - 1, 0, 1, p.h - 2}, p.Edge)
 			}
 			v := &b.preview
-			label := fmt.Sprintf("Draft %d", b.history.Revision())
+			label := version
+			if label == "" {
+				label = fmt.Sprintf("Draft %d", b.history.Revision())
+			}
 			if b.partial != nil {
 				v = b.partial
 				label = "Building…"
@@ -145,13 +155,28 @@ func (w *workspace) drawBuilder(p painter) {
 				foot = "Tab Switch   Ctrl+S Review changes   Ctrl+Z Undo   Ctrl+Y Redo   Esc Back"
 			}
 		}
+		switch b.comparison {
+		case previousDesign:
+			foot = "^Z Current  Tab View  ^S Review  Esc"
+			if p.w >= 76 {
+				foot = "Ctrl+Z Current   Tab Switch   Ctrl+S Review changes   Esc Back"
+			}
+		case currentDesign:
+			foot = "^Y Previous  Tab View  Esc Back"
+			if p.w >= 76 {
+				foot = "Ctrl+Y Previous   Tab Switch   Esc Back"
+			}
+		}
 		if b.stage == builderWaiting {
 			foot = "Esc Cancel request"
 		}
 		if w.notice != "" {
 			p.line(area, p.h-2, w.notice, p.Warning, p.Canvas, false)
 		} else if right == 0 && b.history.Revision() > 0 {
-			p.line(area, p.h-2, "Preview ready · "+b.preview.entry.Title, p.Good, p.Canvas, false)
+			if version == "" {
+				version = "Preview ready"
+			}
+			p.line(area, p.h-2, version+" · "+b.preview.entry.Title, p.Good, p.Canvas, false)
 		}
 	}
 	bottom := rect{0, p.h - 1, p.w, 1}

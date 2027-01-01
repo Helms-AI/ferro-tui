@@ -2,6 +2,7 @@ package studio
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
@@ -78,6 +79,11 @@ func metricChange(old, next designCounts) string {
 	return from + " → " + to
 }
 
+// Defaults belong to the local registration, outside the portable design.
+func sameFieldDesign(a, b mod.Field) bool {
+	return a.ID == b.ID && a.Kind == b.Kind && a.Label == b.Label && slices.Equal(a.Options, b.Options)
+}
+
 // Derive receipts from the validated design, without consulting live data.
 func designSummary(before, after mod.Manifest) string {
 	if before.SchemaVersion == 0 {
@@ -126,6 +132,17 @@ func designSummary(before, after mod.Manifest) string {
 				label, _ := mod.DestinationLabel(mod.DestinationID(id))
 				parts = append(parts, fmt.Sprintf("%s link %d → %d", label, old.totals[key], next.totals[key]))
 			}
+		}
+	}
+	if before.SchemaVersion == mod.FormCapabilities().SchemaVersion && after.SchemaVersion == before.SchemaVersion && len(before.Fields) == len(after.Fields) {
+		if before.Template != after.Template {
+			parts = append(parts, "Template changed")
+		}
+		if !slices.EqualFunc(before.Fields, after.Fields, sameFieldDesign) {
+			parts = append(parts, "Fields changed")
+		}
+		if len(before.Commands) == 1 && len(after.Commands) == 1 && before.Commands[0].Label != after.Commands[0].Label {
+			parts = append(parts, "Button changed")
 		}
 	}
 	if before.Title != after.Title {

@@ -200,6 +200,15 @@ func (w *workspace) modActions() []option {
 			})
 		}
 		if e.CanRestore {
+			if canRevise(*e) && e.Supports(w.provider().ID) && !w.mods.catalogIndex().duplicatePaths[e.Path] {
+				add("Compare previous", "Preview", func() {
+					if e.SchemaVersion == 2 {
+						w.previewPreviousDashboard(*e)
+					} else {
+						w.previewPreviousWorkflow(*e)
+					}
+				})
+			}
 			add("Restore previous version", "", func() {
 				snapshot := *e
 				w.ask("Restore the previous version of "+snapshot.Name+"?\nThis replaces the whole file and turns off Chat access.\n"+snapshot.Path, func() {

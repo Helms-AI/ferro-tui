@@ -24,7 +24,7 @@ func TestParseFormRestore(t *testing.T) {
 			t.Errorf("missing local correction for %q", input)
 		}
 	}
-	for _, input := range []string{"How can I restore form Team greeting?", "Preview previous dashboard Team greeting", "Restore formatting", "Restore form.json", "Restore forms", "/restore form Team greeting"} {
+	for _, input := range []string{"How can I restore form Team greeting?", "Preview previous dashboard Team greeting", "Restore formatting", "Restore form.json", "Restore forms", "Compare workflow.yml", "How do I compare workflow Daily?", "/restore form Team greeting"} {
 		if name, matched, err := parseFormRestore(input); name != "" || matched || err != nil {
 			t.Errorf("intercepted %q", input)
 		}
@@ -32,7 +32,7 @@ func TestParseFormRestore(t *testing.T) {
 }
 
 func TestFormRestoreEditedFollowup(t *testing.T) {
-	for _, input := range []string{"Restore form Private", "Preview previous form Private", "Restore form: Private"} {
+	for _, input := range []string{"Restore form Private", "Preview previous form Private", "Restore form: Private", "Compare workflow Private", "Preview previous workflow Private then save"} {
 		for _, finished := range []bool{false, true} {
 			w := queueTwo(t)
 			original := slices.Clone(w.chat.queue)

@@ -8,9 +8,14 @@ import (
 
 var formRestoreStart = regexp.MustCompile(`(?i)^(?:please\s+)?(?:restore|preview\s+previous)\s+form(?:\s+|:|$)`)
 
+var workflowCompareStart = regexp.MustCompile(`(?i)^(?:please\s+)?(?:compare|preview\s+previous)\s+workflow(?:\s+|[:;,!?]|$)`)
+
 // Preserve the exact name for local lookup. A malformed restore request
 // still belongs in Chat for correction, including in the follow-up editor.
 func parseFormRestore(text string) (name string, matched bool, err error) {
+	if name, matched, err := namedModRequest(text, workflowCompareStart, "Compare workflow Weekly Review"); matched {
+		return name, true, err
+	}
 	text = strings.TrimSuffix(strings.TrimSpace(text), ".")
 	prefix := formRestoreStart.FindString(text)
 	if prefix == "" {

@@ -40,7 +40,16 @@ const (
 	builderDiscard
 )
 
+type designComparison uint8
+
+const (
+	noComparison designComparison = iota
+	previousDesign
+	currentDesign
+)
+
 type modBuilder struct {
+	comparison  designComparison
 	sections    mod.DashboardSections
 	fromPack    bool
 	original    *mod.Entry
@@ -178,6 +187,7 @@ func (w *workspace) receiveBuilder(reply designReply) {
 }
 
 func (b *modBuilder) recordRevision(next mod.Manifest) {
+	b.comparison = noComparison
 	b.redoAnswers = nil
 	b.showRevision(b.instruction.text(), next)
 	b.instruction.set("")
@@ -288,6 +298,12 @@ func (w *workspace) builderKey(k *tcell.EventKey) {
 		if key == tcell.KeyCtrlZ && !b.history.Undo() || key == tcell.KeyCtrlY && !b.history.Redo() {
 			w.notice = "No more revisions"
 			return
+		}
+		if b.comparison != noComparison {
+			b.comparison = currentDesign
+			if key == tcell.KeyCtrlY {
+				b.comparison = previousDesign
+			}
 		}
 		action := "Undo"
 		if key == tcell.KeyCtrlY {
