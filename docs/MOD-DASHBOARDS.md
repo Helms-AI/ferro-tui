@@ -205,6 +205,8 @@ Ask **Edit dashboard Quality: Add a link to Saved workflows** using the register
 
 Ask **What does dashboard Desk depend on?** or **Show dependencies for dashboard Desk**. Search the local catalog snapshot by target ID, type or status. Press Enter to see which dashboards use that target, even when it is missing. Esc restores the previous search. A shared metric source and a link to the same dashboard have separate compatibility checks.
 
+Press **Tab** on a ready dashboard or shared metric source to inspect its own dependencies without opening the pane. Esc steps back through your searches. Ferro stops at a repeated dashboard or a path of 12 dashboards. If a file changes, ask again to inspect its new revision.
+
 Save review checks dashboard and workflow links and shared metric sources against the local catalog. Missing, disabled or incompatible targets appear above the details. You can still save a portable design or press Esc to fix it first. Activation checks the files again.
 
 In the builder, ask **Fix broken links**. Or start in Chat with **Edit dashboard Desk: Repair broken links**. Choose a link and a compatible local replacement with the arrow keys and Enter or click a row. Type any part of a replacement name or ID to narrow the list. Spaces combine search terms. Ctrl+U clears the search. Esc backs out, Ctrl+Z undoes the change and Ctrl+S opens save review. Nothing opens or runs during repair.

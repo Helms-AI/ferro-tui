@@ -13,9 +13,11 @@ var dependencyStart = regexp.MustCompile(`(?i)^(?:please +)?(?:(?:show|list) +de
 var dependencyTargetName = regexp.MustCompile(`(?i)^(?:please +)?(?:(?:show|list) +dependencies +(?:for|of) +(?:the +)?dashboard +` + sectionTitlePattern + `|what +does +(?:the +)?dashboard +` + sectionTitlePattern + ` +depend +on)[?.]?$`)
 
 type dependencyBrowser struct {
-	owner  libraryRef
-	query  string
-	choice int
+	owner    libraryRef
+	parent   *dependencyBrowser
+	children map[string]libraryRef
+	query    string
+	choice   int
 }
 
 func (w *workspace) browseDependencies(text string) bool {
@@ -45,8 +47,13 @@ func (w *workspace) showDependencies(e *mod.Entry) {
 	w.menuAt(dependenciesMenu)
 	d := &dependencyBrowser{owner: libraryRef{name: e.Name, id: e.ID, path: e.Path, digest: e.Digest}}
 	w.mods.dependencies = d
-	w.visitDependencies(e.Manifest, func(target mod.DestinationID, link linkedMod, _ *mod.Entry, status string) {
-		w.mods.formChoices = append(w.mods.formChoices, option{link.label() + " · " + link.id, status, func() {
+	d.children = make(map[string]libraryRef)
+	w.visitDependencies(e.Manifest, func(target mod.DestinationID, link linkedMod, child *mod.Entry, status string) {
+		label := link.label() + " · " + link.id
+		if link.dashboard && child != nil {
+			d.children[label] = libraryRef{name: child.Name, id: child.ID, path: child.Path, digest: child.Digest}
+		}
+		w.mods.formChoices = append(w.mods.formChoices, option{label, status, func() {
 			if w.menu != dependenciesMenu || w.mods.dependencies != d {
 				return
 			}
@@ -72,6 +79,7 @@ func (w *workspace) dependencyOwner(d *dependencyBrowser) *mod.Entry {
 func (w *workspace) restoreDependencies(d *dependencyBrowser) {
 	if e := w.dependencyOwner(d); e != nil {
 		w.showDependencies(e)
+		w.mods.dependencies.parent = d.parent
 		w.query.set(d.query)
 		w.choice = max(0, min(d.choice, len(w.options())-1))
 	} else {

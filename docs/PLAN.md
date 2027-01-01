@@ -43,6 +43,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Contextual revisions](MOD-DASHBOARDS.md#edit-the-dashboard-in-front-of-you) | Saved Mod identity and visible pane bindings | Edit a focused dashboard by verified identity and preserve its pane after approval |
 | [Local dashboard templates](MOD-DASHBOARDS.md#start-with-a-local-template) | Dashboard contract and draft history | Preview, review and register a fresh declarative template offline |
 | Extend a saved board from a reply table | Reply picker and verified board revision | Add one named searchable table, undo the insertion and review the exact change before saving. |
+| Follow dashboard dependencies | Direct references and verified file snapshots | Tab inspects a child without activation. Block cycles and changed files, bound traversal to 12 dashboards and restore each search on Esc. |
 | Inspect dashboard dependencies | Typed local link resolution and reverse usage | Search workflow, dashboard and shared metric targets, including inactive tabs. Trace callers of missing links and return to the filter. |
 | Inspect pack compatibility | Atomic tab composition | Check the full pack from a filtered selection. Explain conflicts or offer a reversible preview without another file read. |
 | Compose an entire template pack | Snapshot, tab validation and draft history | Preview the remaining templates in order, undo as one edit and reject conflicts without partial changes. |
