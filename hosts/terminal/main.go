@@ -32,6 +32,7 @@ const help = `Ferro TUI
   ferro-tui mod contracts [--json]
                               Inspect declarative Mod contracts offline
   ferro-tui mod starters [--json]
+  ferro-tui mod dashboard-starters [--json]
                               List workflow starters and their Chat prompts
   ferro-tui mod contributions [--json]
                               List menu placement and shortcut options
