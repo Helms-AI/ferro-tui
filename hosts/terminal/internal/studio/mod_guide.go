@@ -5,6 +5,8 @@ const modGuideMenu = "Mod commands"
 // Chat dispatch and follow-up editing must agree on which questions stay local.
 func (w *workspace) guideFor(text string) string {
 	switch {
+	case w.contractRequest(text):
+		return contractGuide
 	case w.modGuideRequest(text):
 		return modGuideMenu
 	case formQuestion(text) || text == formGuideCommand && w.modByName("forms") == nil:
@@ -23,7 +25,9 @@ func (w *workspace) openGuide(text string) bool {
 	w.menuAt(guide)
 	switch guide {
 	case modGuideMenu:
-		w.stageGuideOptions()
+		w.stageGuideOptions(w.modGuideItems())
+	case contractGuide:
+		w.stageGuideOptions(contractItems())
 	case formGuide:
 		w.draft.set("")
 		w.mods.formChoices = w.formExamples()
@@ -34,17 +38,17 @@ func (w *workspace) openGuide(text string) bool {
 }
 
 // Freeze context-dependent suggestions only for the lifetime of this menu.
-func (w *workspace) stageGuideOptions() {
+func (w *workspace) stageGuideOptions(items []modGuideItem) {
 	request := w.draft.text()
-	items := w.modGuideItems()
+	menu := w.menu
 	rows := make([]option, len(items))
 	for i, item := range items {
 		rows[i] = option{item.label, item.detail, func() {
-			if w.menu != modGuideMenu || i >= len(w.mods.formChoices) || &w.mods.formChoices[i] != &rows[i] {
+			if w.menu != menu || i >= len(w.mods.formChoices) || &w.mods.formChoices[i] != &rows[i] {
 				return
 			}
 			if w.draft.text() != request {
-				w.notice = "Draft changed · reopen Mod commands"
+				w.notice = "Draft changed · reopen " + menu
 				return
 			}
 			w.menuAt("")

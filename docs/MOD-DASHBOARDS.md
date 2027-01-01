@@ -35,6 +35,8 @@ Press **Tab** to edit the draft and type `Add task Review API`. Use **Ctrl+S** t
 
 ## Track tasks on a dashboard
 
+Ask **What can I build with Mods?** or type `/mod contracts` for a searchable version guide. Select **Tasks** and press Enter to stage **Show project boards**. Press Enter again to browse eligible boards. Esc from the guide keeps the original request. If a Mod already uses the name Contracts, the question still opens the built-in guide.
+
 Run `ferro-tui mod contracts` for a version summary and commands to inspect each contract. Use `ferro-tui mod contracts --json` for one offline snapshot. Catalog version 1 groups `dashboard`, `form`, `panes`, `tasks`, `dashboard_pack` and `workflow_template`. Each retains its own schema or version. The ordered `metrics` entries map binding IDs to display titles and discovery labels. These describe host support only. They include no current readings, installed Mod names, project files or permissions.
 
 Run `ferro-tui mod task-capabilities` to inspect the supported Tasks table and matching statuses for each destination. Add `--json` for version 1 of the contract. The output describes the host vocabulary and reads no personal boards. Dashboard design instructions use this mapping so a provider can generate compatible task links.
