@@ -48,7 +48,7 @@ func (w *workspace) localDashboardRequest(text string) bool {
 		return true
 	}
 	text = strings.TrimSpace(text)
-	if shortcutRequest.MatchString(text) {
+	if moveMenuRequest(text) || shortcutRequest.MatchString(text) {
 		return true
 	}
 	if _, matched, _ := parseWorkflowHistory(text); matched {
