@@ -38,8 +38,12 @@ func (w *workspace) modChat(text string) bool {
 		w.previewStarterForm(title)
 		return true
 	}
+	if agentMonitorRequest.MatchString(text) {
+		w.previewNamedDashboard("Agent monitor")
+		return true
+	}
 	if gitDashboardRequest.MatchString(text) {
-		w.previewGitDashboard()
+		w.previewNamedDashboard("Git dashboard")
 		return true
 	}
 	if w.dashboardLibraryRequest(text) {

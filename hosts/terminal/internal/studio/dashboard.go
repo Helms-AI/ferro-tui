@@ -30,10 +30,12 @@ type observation struct {
 	at    time.Time
 }
 
-// Read only the last local scan or a public run's outcome. No paths, logs,
+// Read only local aggregates, the last scan or a public run outcome. No paths, logs,
 // prompts or private tools are available through a binding.
 func (w *workspace) observe(b panelBinding) observation {
 	switch b {
+	case panelBinding(mod.MetricAgents):
+		return observation{value: w.requestCounts().label(), at: time.Now()}
 	case panelBinding(mod.MetricBranch):
 		return observation{value: w.branchName, at: w.scanned}
 	case fileCount:
