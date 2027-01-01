@@ -221,12 +221,7 @@ func (w *workspace) key(k *tcell.EventKey) {
 	if key == tcell.KeyEscape {
 		switch {
 		case w.menu != "":
-			resume := w.chat.waiting && readingMenu(w.menu)
-			w.chat.waiting = false
-			w.menuAt("")
-			if resume {
-				w.advanceQueue(true)
-			}
+			w.dismissMenuTo("")
 		case w.cancel != nil:
 			w.cancel()
 		case w.attachment != "" || w.active().Pane == "chat" && w.chat.handoff.body != "":
