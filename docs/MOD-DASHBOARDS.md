@@ -359,3 +359,19 @@ Ask **Search tables on Project board** in Chat. Replace Project board with the n
 In a dashboard editor, try **Add a link to Search tables**. The schema 2 destination `tables.local` opens a read-only search of that saved dashboard. It does not grant access to other Mods or share records with agents.
 
 Press **Tab** in Table search to choose a column and one of its saved values. Values match exactly, including case. The filter applies to that table and combines with your search text. Press Tab again and choose **Clear filter** to search all tables. Esc backs out of a choice without applying it.
+
+### Create a searchable table from Markdown
+
+Paste this whole block in Chat and press Enter.
+
+```text
+Build a searchable table called Services
+| Service | Owner |
+| --- | --- |
+| Checkout | Core |
+| Search | Data |
+```
+
+Review the preview, then press Ctrl+S to review saving. To extend an existing dashboard, paste a block starting with **Add a searchable table called Clients** in its editor. Each insertion is one undoable change. Tabbed boards place the table in the first tab. Existing Search tables links are reused.
+
+Use simple pipe tables with up to eight columns and 32 data rows. Include a divider with at least three dashes per column. Cell text stays literal. Escaped pipes are unsupported. Invalid requests remain local for correction.
