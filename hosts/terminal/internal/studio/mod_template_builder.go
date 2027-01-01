@@ -28,6 +28,24 @@ func (w *workspace) previewDashboardTemplate(m mod.Manifest) bool {
 	}
 	preview, _ := next.history.Current()
 	next.preview.update(preview)
+	// Suggest a complementary section from the open catalog without
+	// reparsing templates during paint. A new revision clears the example.
+	for _, candidate := range w.mods.templates {
+		if candidate.Title == m.Title {
+			continue
+		}
+		overlap := false
+		for _, binding := range mod.DashboardCapabilities().Bindings {
+			if mod.HasDashboardMetric(m.View, binding) && mod.HasDashboardMetric(candidate.View, binding) {
+				overlap = true
+				break
+			}
+		}
+		if !overlap {
+			next.preview.sectionExample = "Add " + candidate.Title + " as a section"
+			break
+		}
+	}
 	w.mods.builder = next
 	w.menuAt(builderMenu)
 	w.notice = ""

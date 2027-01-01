@@ -9,6 +9,7 @@ import (
 
 // The draft has its own input buffers. No provider or catalog is consulted.
 type draftPreview struct {
+	sectionExample string
 	dashboard      dashboardView
 	entry          mod.Entry
 	form           *modForm
