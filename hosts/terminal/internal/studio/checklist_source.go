@@ -41,16 +41,12 @@ func checklistTasks(body string) ([]mod.TaskSnapshot, error) {
 		}
 		// Source lines retain literal markup and never expand link references.
 		line := strings.TrimRight(string(block.Lines().Value(source)), "\r\n")
-		if len(line) < 4 || line[3] != ' ' {
+		if _, ok := checklistMarker(item, source); !ok || len(line) < 4 {
 			return nil, errReplyChecklist
 		}
 		status := "To do"
-		switch line[:3] {
-		case "[ ]":
-		case "[x]", "[X]":
+		if line[1] != ' ' {
 			status = "Done"
-		default:
-			return nil, errReplyChecklist
 		}
 		title := strings.TrimSpace(line[4:])
 		if title == "" || len(title) > 80 || !utf8.ValidString(title) || clean(line) != line {

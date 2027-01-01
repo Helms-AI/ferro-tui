@@ -129,6 +129,16 @@ func (d *markdownDocument) inline(parent ast.Node, format ink) spans {
 
 func (d *markdownDocument) paragraph(n ast.Node, first, indent string, format ink) {
 	parts := d.inline(n, format)
+	if parent, ok := n.Parent().(*ast.ListItem); ok && parent.FirstChild() == n {
+		if marker, ok := checklistMarker(parent, d.source); ok {
+			parts = checklistText(parts)
+			if marker == "✓ " {
+				for i := range parts {
+					parts[i].ink |= muted
+				}
+			}
+		}
+	}
 	start := 0
 	for i, part := range parts {
 		if part.text == "\n" {
@@ -204,6 +214,13 @@ func (d *markdownDocument) blocks(parent ast.Node, first, indent string) {
 					marker = strconv.Itoa(count) + ". "
 					count++
 				}
+				if status, ok := checklistMarker(child, d.source); ok {
+					if n.IsOrdered() {
+						marker += status
+					} else {
+						marker = status
+					}
+				}
 				d.blocks(child, first+marker, indent+strings.Repeat(" ", width(marker)))
 				first = indent
 			}
@@ -212,4 +229,19 @@ func (d *markdownDocument) blocks(parent ast.Node, first, indent string) {
 		}
 		first = indent
 	}
+}
+
+// A literal checkbox may span several text nodes. Consume its four ASCII
+// bytes before wrapping while keeping the remaining inline styles intact.
+func checklistText(parts spans) spans {
+	remaining := 4
+	for len(parts) > 0 && remaining > 0 {
+		n := min(remaining, len(parts[0].text))
+		parts[0].text = parts[0].text[n:]
+		remaining -= n
+		if parts[0].text == "" {
+			parts = parts[1:]
+		}
+	}
+	return parts
 }

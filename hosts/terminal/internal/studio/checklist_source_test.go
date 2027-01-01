@@ -26,7 +26,7 @@ func TestChecklistTasks(t *testing.T) {
 }
 func TestChecklistTasksRejectPartial(t *testing.T) {
 	for _, body := range []string{
-		"", "Private [x] prose", "~~~\n- [x] Private\n~~~", "> - [ ] Private", "    - [ ] Private",
+		"- [x] reference\n\n[x]: https://example.org", "", "Private [x] prose", "~~~\n- [x] Private\n~~~", "> - [ ] Private", "    - [ ] Private",
 		"- [ ] First\n- Private", "- Private\n- [x] Second", "- [ ] First\n  - [x] Private",
 		"- [ ] First\n  Private continuation", "- [x] First\n\n  Private continuation",
 		"- [x] First\n\nPrivate prose\n\n- [ ] Second", "- [ ] First\n* [ ] Private",
