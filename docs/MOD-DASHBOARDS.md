@@ -35,6 +35,8 @@ Run `ferro-tui mod task-capabilities` to inspect the supported Tasks table and m
 
 If an imported table has inconsistent capitalization or spacing, try **Diagnose Mod Desk**. Press **t** to preview a suggested correction or say **Edit dashboard Desk: Repair task table**. Only headings and known statuses change. Task titles remain intact. Unknown statuses require a decision about the row, and ambiguous tables remain unchanged. Press Ctrl+Z to undo the repair or Ctrl+S to review saving.
 
+For an unfamiliar status, choose its meaning explicitly. Try **Edit dashboard Desk: Map task status "Blocked" to "To do"**. The change applies to all exact matches. Case and spaces inside quotes matter. Choose **To do**, **In progress** or **Done** as the destination. Each mapping can be undone separately. Map remaining custom statuses before opening a filtered task list.
+
 Open a dashboard draft, then type `Add task Review API`. Follow with `Start task Review API`, `Complete task Review API` or `Reopen task Review API`. Quote titles that include conjunctions, for example `Add task "Review API and CI"`. A dashboard can have one **Tasks** table with up to 32 distinct task names. Ferro creates the table on the first tab if needed.
 
 Long task names wrap within their column. Very narrow tables stack the fields in each row. Scroll to read additional rows.

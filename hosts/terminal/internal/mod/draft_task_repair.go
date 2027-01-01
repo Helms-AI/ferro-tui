@@ -42,34 +42,53 @@ func (d *Draft) RepairTaskTable() error {
 	return d.Push(m)
 }
 
-// Prepare a detached replacement only for an unambiguous, fully recoverable table.
-func (m *Manifest) taskTableRepair() (*Component, Component, error) {
+func canonicalTaskStatus(value string) (string, bool) {
+	status := strings.Join(strings.Fields(value), " ")
+	for _, candidate := range taskStatuses[""] {
+		if strings.EqualFold(status, candidate) {
+			return candidate, true
+		}
+	}
+	return "", false
+}
+
+// Imported tables may need several status mappings before strict validation.
+func (m *Manifest) importedTaskTable() (*Component, error) {
 	if Validate(*m) != nil {
-		return nil, Component{}, errors.New("Choose a valid dashboard")
+		return nil, errors.New("Choose a valid dashboard")
 	}
 	pos, multiple := m.findComponent(isTaskTable)
 	if multiple {
-		return nil, Component{}, errors.New("Choose a dashboard with only one Tasks table")
+		return nil, errors.New("Choose a dashboard with only one Tasks table")
 	}
 	if pos.siblings == nil {
-		return nil, Component{}, ErrNoTaskTable
+		return nil, ErrNoTaskTable
 	}
 	table := &(*pos.siblings)[pos.index]
 	columns := taskColumns()
 	if !slices.EqualFunc(table.Columns, columns, func(got, want string) bool { return strings.EqualFold(strings.TrimSpace(got), want) }) {
-		return nil, Component{}, errors.New("Use Task and Status columns in that order")
+		return nil, errors.New("Use Task and Status columns in that order")
 	}
+	return table, nil
+}
+
+// Prepare a detached replacement only for an unambiguous, fully recoverable table.
+func (m *Manifest) taskTableRepair() (*Component, Component, error) {
+	table, err := m.importedTaskTable()
+	if err != nil {
+		return nil, Component{}, err
+	}
+	columns := taskColumns()
 	fixed := *table
 	fixed.Label, fixed.Columns = taskTableLabel, columns
 	fixed.Rows = slices.Clone(table.Rows)
 	changed := table.Label != fixed.Label || !slices.Equal(table.Columns, columns)
 	for i, row := range table.Rows {
-		status := strings.Join(strings.Fields(row[1]), " ")
-		index := slices.IndexFunc(taskStatuses[""], func(s string) bool { return strings.EqualFold(status, s) })
-		if index < 0 {
+		canonical, ok := canonicalTaskStatus(row[1])
+		if !ok {
 			return nil, Component{}, fmt.Errorf("Tasks row %d · Use To do, In progress or Done", i+1)
 		}
-		canonical := taskStatuses[""][index]
+
 		if row[1] != canonical {
 			fixed.Rows[i] = []string{row[0], canonical}
 			changed = true
