@@ -24,6 +24,8 @@ Ask **Build a workflow called Release check with fields Branch, Owner and Risks*
 
 Press Tab to edit and ask **Add a toggle called Reviewed**. Ctrl+Z undoes that edit. Ctrl+S takes you to the save wizard with the name filled in. The saved form renders a brief locally. It cannot run commands or submit a request.
 
+For a subset, ask **Add field Status from workflow Status report** or **Add fields Notes and Status from workflow Status report**. Separate labels with commas or **and**. The new fields follow the order in your request. Each label must identify one field.
+
 Use **Add fields from workflow Status report** in the builder to append the fields from a saved render-only workflow. The copy keeps field IDs, types, order and choices. Its output uses labeled lines. Original answers, defaults, commands and template text stay behind. If any ID or label conflicts or the result exceeds 12 fields, the entire edit is rejected. Ctrl+Z removes the whole addition.
 
 In the builder, try **Rename field Owner to Reviewer**. You can also select Owner in the preview, press Tab and ask **Rename this field to Reviewer**. The field ID and entered answer stay the same. Matching generated output labels change too. Custom prose stays untouched.

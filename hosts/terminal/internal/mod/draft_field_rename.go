@@ -10,19 +10,24 @@ func (d *Draft) formFieldByLabel(name string) (Manifest, int, error) {
 	if !ok || m.SchemaVersion != formVersion {
 		return Manifest{}, -1, errors.New("Open a form preview first")
 	}
+	index, err := m.fieldIndex(name)
+	return m, index, err
+}
+
+func (m Manifest) fieldIndex(name string) (int, error) {
 	index := -1
 	for i, f := range m.Fields {
 		if strings.EqualFold(f.Label, name) {
 			if index >= 0 {
-				return Manifest{}, -1, errors.New("Choose a field with a unique label")
+				return -1, errors.New("Choose a field with a unique label")
 			}
 			index = i
 		}
 	}
 	if index < 0 {
-		return Manifest{}, -1, errors.New("Choose an existing field label")
+		return -1, errors.New("Choose an existing field label")
 	}
-	return m, index, nil
+	return index, nil
 }
 
 // RenameField changes one display label without changing its ID or submitted values.
