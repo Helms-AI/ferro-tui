@@ -269,6 +269,14 @@ func (d *dashboardView) layout(w *workspace, p painter, items []mod.Component, p
 	return end
 }
 
+func dashboardTabWidth(section mod.Component) int {
+	cells := 1 + width(section.Label)
+	if section.Shortcut != "" {
+		cells += 4
+	}
+	return max(8, cells)
+}
+
 // At narrow widths keep one readable title and wrap-around mouse targets.
 func (d *dashboardView) tabStrip(p painter, sections []mod.Component, id string, active, x, y, cols int) {
 	n := len(sections)
@@ -279,7 +287,15 @@ func (d *dashboardView) tabStrip(p painter, sections []mod.Component, id string,
 			}
 		}
 	}
-	compact := n > 1 && cols < 8*n
+	// Preserve existing click targets when equal shares fit. Otherwise
+	// redistribute spare cells before switching to the compact strip.
+	needed, equal := 0, true
+	for i, section := range sections {
+		minimum := dashboardTabWidth(section)
+		needed += minimum
+		equal = equal && minimum <= (i+1)*cols/n-i*cols/n
+	}
+	compact := n > 1 && cols < needed
 	tab := func(index, left, size int, arrow string) {
 		cell := dashboardCell{x: x + left, y: y, cols: size, text: arrow, color: p.Muted, tab: index, count: n, target: id}
 		if index == active {
@@ -292,8 +308,14 @@ func (d *dashboardView) tabStrip(p painter, sections []mod.Component, id string,
 			if section.Shortcut != "" {
 				prefix = "[" + section.Shortcut + "] "
 			}
-			if compact && size >= 8+len(prefix) {
-				prefix = strconv.Itoa(active+1) + "/" + strconv.Itoa(n) + " " + prefix
+			if compact {
+				position := strconv.Itoa(active+1) + "/" + strconv.Itoa(n) + " "
+				if size >= dashboardTabWidth(section)+len(position) {
+					prefix = position + prefix
+				}
+				if size <= len(prefix)+1 {
+					prefix = ""
+				}
 			}
 			cell.text = prefix + fit(section.Label, size-1-len(prefix))
 		}
@@ -306,9 +328,15 @@ func (d *dashboardView) tabStrip(p painter, sections []mod.Component, id string,
 		tab((active+1)%n, cols-edge, edge, "›")
 		return
 	}
-	for i := range sections {
-		start, stop := i*cols/n, (i+1)*cols/n
+	start := 0
+	for i, section := range sections {
+		stop := (i + 1) * cols / n
+		if !equal && n > 1 {
+			extra := cols - needed
+			stop = start + dashboardTabWidth(section) + (i+1)*extra/n - i*extra/n
+		}
 		tab(i, start, stop-start, "")
+		start = stop
 	}
 }
 
