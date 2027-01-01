@@ -9,7 +9,7 @@ import (
 const workflowStepPrefix = `(?i)^(?:please +)?add +(saved +workflow|workflow +template)\b`
 
 var workflowStepStart = regexp.MustCompile(workflowStepPrefix)
-var workflowStepTarget = regexp.MustCompile(workflowStepPrefix + ` +` + sectionTitlePattern + ` +as +a +step\.?$`)
+var workflowStepTarget = regexp.MustCompile(workflowStepPrefix + ` +` + sectionTitlePattern + ` +as +a +step( +reusing +matching +fields)?\.?$`)
 
 func (w *workspace) addWorkflowStep(text string) (bool, error) {
 	raw := strings.TrimSpace(text)
@@ -35,6 +35,9 @@ func (w *workspace) addWorkflowStep(text string) (bool, error) {
 	source, err := load(name)
 	if err != nil {
 		return true, err
+	}
+	if match[3] != "" {
+		return true, w.mods.builder.history.AppendSharedWorkflowStep(source)
 	}
 	return true, w.mods.builder.history.AppendWorkflowStep(source)
 }
