@@ -137,7 +137,7 @@ func (w *workspace) options() []option {
 		rows = w.packOptions()
 	case pausedModsMenu:
 		rows = w.pausedOptions()
-	case replacementMenu, launcherMenu, dashboardLauncherMenu, workflowLibrary, dashboardLibrary:
+	case linkHealthMenu, replacementMenu, launcherMenu, dashboardLauncherMenu, workflowLibrary, dashboardLibrary:
 		return w.libraryResults()
 	case dashboardTemplatesMenu:
 		return w.templateOptions()

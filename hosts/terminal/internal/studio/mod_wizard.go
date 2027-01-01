@@ -32,6 +32,10 @@ type modWizard struct {
 }
 
 func (w *workspace) modChat(text string) bool {
+	if linkHealthRequest(text) {
+		w.browseBrokenLinks()
+		return true
+	}
 	if workflowLauncherRequest(text) {
 		w.chooseLauncher(launcherMenu)
 		return true

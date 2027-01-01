@@ -240,6 +240,11 @@ func (w *workspace) drawMenu(p painter) {
 		p.line(r, 2, "No paused Mods", p.Text, p.Canvas, true)
 		return
 	}
+	if w.menu == linkHealthMenu && len(w.mods.library) == 0 {
+		p.line(r, 2, "No broken links found", p.Text, p.Canvas, true)
+		p.line(r, 4, "Available dashboards only", p.Muted, p.Canvas, false)
+		return
+	}
 	if (w.menu == workflowLibrary || w.menu == launcherMenu) && len(w.mods.library) == 0 {
 		p.line(r, 2, "No available workflows", p.Text, p.Canvas, true)
 		p.line(r, 4, "Try /mod forms in Chat", p.Muted, p.Canvas, false)
@@ -494,6 +499,9 @@ func (w *workspace) footer(width int) string {
 	if w.libraryMenu() {
 		if !w.libraryMatch() {
 			return "Esc Back"
+		}
+		if w.menu == linkHealthMenu {
+			return "Enter Diagnose  Esc Back"
 		}
 		if w.menu == replacementMenu {
 			return "Enter Preview  Esc Back"
