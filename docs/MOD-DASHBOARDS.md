@@ -150,6 +150,8 @@ Dashboard buttons use the host's existing availability and approval rules. Custo
 
 ## Customize a pane
 
+When a button cannot show its full action name, widen the pane to enable it. Preview and unavailable buttons wrap their status and remain inactive.
+
 Open **F5 → Pane bindings** and choose Project, Source, Chat, Comparison, Status, Review, Tools, Output or Dashboard. Choose an installed dashboard, disable the pane, or restore its built-in renderer. The choice applies to that pane type across layouts. Dashboard refers to the panel panes in generated layouts. Ferro keeps the original layout intact and saves the binding locally. A missing or disabled replacement shows a recovery hint. A different file with the same Mod ID cannot take its place.
 
 The replacement receives no tool output, private commands or diagnostic contents. Run history remains available in F7. Restore the built-in Output pane to browse its original report and diagnostics.
