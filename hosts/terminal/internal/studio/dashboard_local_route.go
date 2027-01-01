@@ -29,7 +29,7 @@ func (w *workspace) localDashboardRequest(text string) bool {
 	if _, matched, _ := parseTableSearch(text); matched {
 		return true
 	}
-	if _, _, matched, _ := parseTaskHandoff(text); matched {
+	if _, matched, _ := parseTaskHandoff(text); matched {
 		return true
 	}
 	if boardPickerRequest.MatchString(strings.TrimSpace(text)) {

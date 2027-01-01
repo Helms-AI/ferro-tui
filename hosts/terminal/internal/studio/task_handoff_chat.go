@@ -16,26 +16,55 @@ var (
 	errHandoffSource = errors.New("Try “Create a handoff from open tasks on Project board”")
 )
 
-func parseTaskHandoff(text string) (board string, scope mod.TaskScope, matched bool, err error) {
+type handoffRequest struct {
+	board, workflow string
+	scope           mod.TaskScope
+}
+
+var handoffDesign = regexp.MustCompile(`(?i)^` + sectionTitlePattern + ` +using +workflow +` + sectionTitlePattern + `$`)
+
+func parseTaskHandoff(text string) (handoffRequest, bool, error) {
 	text = strings.TrimSuffix(strings.TrimSpace(text), ".")
 	if !handoffStart.MatchString(text) {
-		return "", "", false, nil
+		return handoffRequest{}, false, nil
 	}
 	prefix := handoffSource.FindStringSubmatch(text)
-	if prefix == nil {
-		return "", "", true, errHandoffSource
+	if prefix == nil || clean(text) != text {
+		return handoffRequest{}, true, errHandoffSource
 	}
-	board, err = boardBrowserTarget(text, prefix[0], errHandoffSource)
+	req := handoffRequest{scope: taskScopeFor(prefix[1])}
+	if pair := handoffDesign.FindStringSubmatch(text[len(prefix[0]):]); pair != nil {
+		board, validBoard := taskQuestionName(pair[1])
+		workflow, validWorkflow := taskQuestionName(pair[2])
+		if !validBoard || !validWorkflow {
+			return handoffRequest{}, true, errHandoffSource
+		}
+		req.board, req.workflow = board, workflow
+		return req, true, nil
+	}
+	board, err := boardBrowserTarget(text, prefix[0], errHandoffSource)
 	if err != nil {
-		return "", "", true, err
+		return handoffRequest{}, true, err
 	}
-	return board, taskScopeFor(prefix[1]), true, nil
+	req.board = board
+	return req, true, nil
+}
+
+func (w *workspace) draftTaskHandoff(board mod.Manifest, req handoffRequest) (mod.Manifest, error) {
+	if req.workflow == "" {
+		return board.TaskHandoff(req.scope)
+	}
+	workflow, err := w.verifiedWorkflowSource(req.workflow)
+	if err != nil {
+		return mod.Manifest{}, err
+	}
+	return board.TaskHandoffWith(req.scope, *workflow)
 }
 
 // The handoff is an independent form draft. Source permissions, chat data
 // and the original board identity stay out of the saved workflow.
 func (w *workspace) buildTaskHandoff(text string) bool {
-	board, scope, matched, err := parseTaskHandoff(text)
+	req, matched, err := parseTaskHandoff(text)
 	if !matched {
 		return false
 	}
@@ -46,7 +75,7 @@ func (w *workspace) buildTaskHandoff(text string) bool {
 	if w.menu != "" || w.active().Pane != "chat" || w.binding(w.active()).active() || !w.canPreviewTemplate() {
 		return true
 	}
-	source, err := w.verifiedDashboardSource(board)
+	source, err := w.verifiedDashboardSource(req.board)
 	if err != nil {
 		w.notice = err.Error()
 		return true
@@ -55,7 +84,7 @@ func (w *workspace) buildTaskHandoff(text string) bool {
 		w.notice = "Multiple Mods share this file · Check F9"
 		return true
 	}
-	draft, err := source.Manifest.TaskHandoff(scope)
+	draft, err := w.draftTaskHandoff(source.Manifest, req)
 	if err != nil {
 		w.notice = err.Error()
 		return true
