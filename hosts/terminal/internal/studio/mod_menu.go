@@ -201,7 +201,10 @@ func (w *workspace) modActions() []option {
 		}
 		if e.CanRestore {
 			add("Restore previous version", "", func() {
-				w.ask("Restore the previous version of "+e.Path+"?", func() { w.modChanged(w.modCatalog().Restore(e.Path, e.Digest)) })
+				snapshot := *e
+				w.ask("Restore the previous version of "+snapshot.Name+"?\nThis replaces the whole file and turns off Chat access.\n"+snapshot.Path, func() {
+					w.modChanged(w.modCatalog().RestoreReviewed(snapshot))
+				})
 			})
 		}
 	}
