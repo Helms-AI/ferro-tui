@@ -459,6 +459,18 @@ func (w *workspace) submit() {
 		return
 	}
 	text := strings.TrimSpace(w.draft.text())
+	if side, matched := parseChatDock(text); matched {
+		if w.active().Pane != "chat" || w.menu != "" || w.confirm != nil || w.pointer.dock != nil {
+			w.notice = "Focus the Chat pane first"
+			return
+		}
+		w.dockFocused(side)
+		if d := w.pointer.dock; d != nil {
+			d.request = w.draft.text()
+			d.blocked = d.plan(w).blocked
+		}
+		return
+	}
 	if w.openLayoutRequest(text) {
 		return
 	}

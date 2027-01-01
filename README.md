@@ -19,6 +19,10 @@ The installer verifies the host binary and installs the supported public tools. 
 
 The TUI uses the agent CLIs you already have. The first launch offers Codex first when available, then Claude Code and a locally configured Ollama. Pick **Offline** to work without a model. Change your choice in **F5 Settings**. The app remembers the selection and leaves your shell and agent configuration alone.
 
+## Move Chat
+
+With another pane visible, type “Move Chat to the right”. The docking preview highlights a target. Press Tab to choose another pane, Enter to place Chat, or Esc to keep the request for editing. You can also ask for left, top or bottom. This uses the same local layout controls as keyboard docking.
+
 ## Save a workspace layout
 
 Ask “Save this workspace as Engineering Review” in Chat. Edit the suggested name and press Enter. Replacing an existing layout requires confirmation. Press Esc to keep the request in Chat. Names accept up to 40 characters, including single spaces between words.

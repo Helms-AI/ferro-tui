@@ -6,6 +6,9 @@ import "strings"
 // without opening a menu, consuming a draft or starting a design request.
 func (w *workspace) localDashboardRequest(text string) bool {
 	text = strings.TrimSpace(text)
+	if _, matched := parseChatDock(text); matched {
+		return true
+	}
 	if _, matched, _ := parseLayoutOpen(text); matched {
 		return true
 	}
