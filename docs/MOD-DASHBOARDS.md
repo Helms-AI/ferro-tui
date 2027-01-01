@@ -92,3 +92,16 @@ Type `/mod edit Project Pulse` or use **F9 → Manage → Edit with Chat**. Dash
 The Mod keeps its ID, name and menu. To roll back during this session, use **Restore** in F9. Both editing and restoring clear Chat permission. Enable it again only after reviewing the saved version.
 
 **F5** also offers Chat spacing, Settings style and Diagnostics style. Replacing a conversation pane preserves its draft. Restore the built-in pane to continue typing. The host retains control of approvals, provider choices and the F6 review menu.
+
+## Try a full conversation
+
+1. In Chat, type **Build Project Pulse beside Chat.** Add the facts you want, such as file count and the last check. Inspect the request, then press Enter to send it.
+2. Ask for **a Tests metric next to the check result**. The builder summarizes the change. Use **Undo that** and **Redo that** to compare. Compatible tab groups keep their selection and scroll position. Renaming or reordering tabs resets that selection.
+3. Type **Keep it under Quality** and review the destination before saving. The panel opens in the current workspace. Use **Ctrl+P → Save layout as** to keep the arrangement.
+4. Type **Change my saved panel** to reopen a single editable dashboard. If several panels match, specify one with **/mod edit project-pulse**.
+
+In **F5 → Agent list**, choose whether to show each provider's configured model beside its status. The host still owns provider selection, permissions and approval prompts. Replacing a pane changes its displayed content. It cannot install new executable code or replace these safeguards.
+
+## Performance checks
+
+From `hosts/terminal`, run `FERRO_TUI_CAPACITY=1 go test -count=1 -v ./internal/studio -run '^TestModCapacity$'` to measure a simulated terminal through the screen update. The test exercises typing with streaming Chat and command progress, then draft rendering. It reports catalog registration, rescan, heap deltas and filtering at 100 and 1,000 Mods. Model latency and terminal transport are outside the frame budgets. The regular test suite also runs 100 edit and rollback cycles.

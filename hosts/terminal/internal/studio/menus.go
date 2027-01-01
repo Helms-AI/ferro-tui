@@ -117,7 +117,7 @@ func (w *workspace) options() []option {
 		for _, provider := range w.agents {
 			add(provider.Name, w.agentAction(provider.ID), func() { w.openAgent(provider) })
 		}
-		if len(w.agents) > 0 {
+		if len(w.agents) > 0 && w.canAskAgents() {
 			add("Ask selected agents", "Ctrl+K", w.askAgents)
 		}
 		if w.parallel.prior != nil {
@@ -130,6 +130,8 @@ func (w *workspace) options() []option {
 	case "Settings":
 		rows = w.settingsOptions()
 	case "Layout", "Commands":
+		original := !w.binding(w.active()).active()
+		chat := !w.prefs.Panes["chat"].active()
 		for _, name := range slices.Sorted(maps.Keys(w.prefs.Layouts)) {
 			add("Open "+name, "Layout", func() { w.open(name) })
 		}
@@ -161,7 +163,7 @@ func (w *workspace) options() []option {
 				add(label, "Choose target", func() { w.dockFocused(d) })
 			}
 		}
-		if w.active().Pane == "source" {
+		if original && w.active().Pane == "source" {
 			for _, a := range []struct {
 				label string
 				key   rune
@@ -173,14 +175,16 @@ func (w *workspace) options() []option {
 		add("Grow first pane", "Alt +", func() { w.resize(5) })
 		add("Close pane", "Ctrl+W", w.closePane)
 		add("Toggle full size", "Ctrl+F", func() { w.menu = ""; w.zoom = !w.zoom })
-		add("Generate a layout", "AI", func() { w.show("chat"); w.draft.set("Design a ferro-ui layout for ") })
+		if chat {
+			add("Generate a layout", "AI", func() { w.show("chat"); w.draft.set("Design a ferro-ui layout for ") })
+		}
 		if w.menu == "Commands" {
-			if w.hasTranscript(w.active()) {
+			if original && w.hasTranscript(w.active()) {
 				add("Find in transcript", "Ctrl+S", func() { w.navigateChat("find", "") })
 				add("Previous exchange", "Alt+↑", func() { w.navigateChat("prev", "") })
 				add("Next exchange", "Alt+↓", func() { w.navigateChat("next", "") })
 			}
-			if n := w.active(); (n.Pane == "chat" || n.Pane == "agent") && n.local().scroll > 0 {
+			if n := w.active(); original && (n.Pane == "chat" || n.Pane == "agent") && n.local().scroll > 0 {
 				add("Jump to latest", "Ctrl+End", w.jumpToLatest)
 			}
 			add("Create Mod", "", func() { w.createMod("") })
@@ -191,22 +195,24 @@ func (w *workspace) options() []option {
 			if w.parallel.prior != nil {
 				add("Back to workspace", "Ctrl+X", w.backToWorkspace)
 			}
-			if len(w.agents) > 0 {
+			if len(w.agents) > 0 && w.canAskAgents() {
 				add("Ask selected agents", "Ctrl+K", w.askAgents)
 			}
-			if w.active().Pane == "agent" {
+			if original && w.active().Pane == "agent" {
 				s := w.parallel.session(w.active().Agent)
 				if s.cancel == nil && s.failed != nil {
 					add("Restore interrupted request", "Ctrl+Y", func() { w.menuAt(""); w.retrySide() })
 				}
-				if s.cancel == nil && s.failed == nil && len(s.history) > 0 && !s.history[len(s.history)-1].incomplete {
+				if chat && s.cancel == nil && s.failed == nil && len(s.history) > 0 && !s.history[len(s.history)-1].incomplete {
 					add("Attach agent answer to Chat", "Ctrl+G", func() { w.menuAt(""); w.stageAgentReply() })
 				}
-			} else if w.chatRetryAvailable() {
+			} else if original && chat && w.chatRetryAvailable() {
 				add("Restore interrupted request", "Ctrl+Y", func() { w.menuAt(""); w.retryChat() })
 			}
-			add("Search prompt history", "Ctrl+R", func() { w.menuAt(promptMenu) })
-			if pane := w.active(); pane.Pane == "chat" || pane.Pane == "agent" {
+			if chat {
+				add("Search prompt history", "Ctrl+R", func() { w.menuAt(promptMenu) })
+			}
+			if pane := w.active(); original && (pane.Pane == "chat" || pane.Pane == "agent") {
 				id := ""
 				if pane.Pane == "agent" {
 					id = pane.Agent
@@ -220,14 +226,20 @@ func (w *workspace) options() []option {
 			if len(w.agents) > 0 {
 				add(detailsMenu, "/details", func() { w.providerDetails("") })
 			}
-			add("Save Chat locally", "/save-chat", func() { w.saveConversation("") })
-			add("Resume saved Chat", "/resume", func() { w.resumeConversation("") })
-			if w.canManageQueue() {
-				add("Queued follow-ups", "/queue list", func() { w.menuAt(queueMenu) })
+			if chat {
+				add("Save Chat locally", "/save-chat", func() { w.saveConversation("") })
+				add("Resume saved Chat", "/resume", func() { w.resumeConversation("") })
+				if w.canManageQueue() {
+					add("Queued follow-ups", "/queue list", func() { w.menuAt(queueMenu) })
+				}
+				add("Start a new conversation", "", func() { w.guardChat("Start over", w.clear) })
+				if original && !w.prefs.Panes["source"].active() {
+					add("Attach selected source", "", func() { w.attach("source") })
+				}
+				if original && !w.prefs.Panes["output"].active() {
+					add("Attach last result", "", func() { w.attach("output") })
+				}
 			}
-			add("Start a new conversation", "", func() { w.guardChat("Start over", w.clear) })
-			add("Attach selected source", "", func() { w.attach("source") })
-			add("Attach last result", "", func() { w.attach("output") })
 			review := "Review proposal"
 			if w.proposal.kind == "ferro-ui" {
 				review = "Preview generated layout"
@@ -315,7 +327,10 @@ func (w *workspace) saveAs(name string) {
 	}
 }
 func (w *workspace) attach(kind string) {
-	if w.binding(w.active()).active() {
+	if kind != "output" && kind != "agent" && kind != "mod" {
+		kind = "source"
+	}
+	if w.binding(w.active()).active() || w.prefs.Panes["chat"].active() || w.prefs.Panes[kind].active() {
 		w.notice = "Choose the original pane before sharing"
 		return
 	}
@@ -343,9 +358,6 @@ func (w *workspace) attach(kind string) {
 	if kind == "agent" {
 		w.stageAgentReply()
 		return
-	}
-	if kind != "output" {
-		kind = "source"
 	}
 	local, ok := w.localContextFor(kind)
 	if !ok {

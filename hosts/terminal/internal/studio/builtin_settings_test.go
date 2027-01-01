@@ -118,3 +118,24 @@ func TestBuiltinSettingsProviderSnapshot(t *testing.T) {
 		t.Fatal("busy provider guard lost")
 	}
 }
+
+func TestProviderPresentationSwitch(t *testing.T) {
+	w := settingsChat(t)
+	w.menuAt("Settings")
+	original := w.providerMenu()
+	w.prefs.Models = map[string]string{"codex": "model-a"}
+	settingRow(t, w, "Agent list").choose()
+	saved, err := loadSettings(w.config)
+	if err != nil {
+		t.Fatal(err)
+	}
+	w.prefs = saved
+	shown := w.providerMenu()
+	if len(shown) != len(original) || shown[0].id != "codex" || shown[0].detail != "Current · model-a" || shown[len(shown)-1] != original[len(original)-1] {
+		t.Fatal("provider identity or model display changed", shown)
+	}
+	settingRow(t, w, "Agent list").choose()
+	if w.providerMenu()[0] != original[0] || w.prefs.Agent != "codex" {
+		t.Fatal("provider switch or view failed to restore")
+	}
+}

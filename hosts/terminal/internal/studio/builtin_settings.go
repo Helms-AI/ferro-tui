@@ -71,6 +71,11 @@ func (w *workspace) settingsOptions() []option {
 		option{"Refresh tools", s.hint("Scan again"), func() { w.refresh(); w.notice = "Tool paths refreshed" }},
 	)
 	if s.hasProviders {
+		view := "Status"
+		if w.prefs.ProviderModels {
+			view = "Status and model"
+		}
+		rows = append(rows, option{"Agent list", view, func() { w.toggleStyle(providerStyle) }})
 		rows = append(rows, option{detailsMenu, s.hint("/details"), func() { w.providerDetails("") }})
 	}
 	rows = append(rows,
@@ -86,11 +91,14 @@ type menuStyle uint8
 const (
 	settingsStyle menuStyle = iota
 	diagnosticsStyle
+	providerStyle
 )
 
 func (w *workspace) toggleStyle(style menuStyle) {
 	next := w.prefs
 	switch style {
+	case providerStyle:
+		next.ProviderModels = !next.ProviderModels
 	case settingsStyle:
 		next.CompactSettings = !next.CompactSettings
 	case diagnosticsStyle:
@@ -140,6 +148,9 @@ func (w *workspace) providerMenu() []providerMenuEntry {
 			detail = "Current"
 		case a.ID == "codex":
 			detail = "Recommended"
+		}
+		if w.prefs.ProviderModels {
+			detail += " · " + w.configuredModel(a.ID)
 		}
 		entries = append(entries, providerMenuEntry{a.ID, a.Name, detail})
 	}

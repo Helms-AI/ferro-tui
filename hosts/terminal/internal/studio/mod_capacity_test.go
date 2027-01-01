@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -72,8 +73,15 @@ func TestModCapacity(t *testing.T) {
 				w.receiveMods(modEvent{entries: entries, done: true})
 				w.paint(screen)
 			}
+			// Record the incremental heap cost of discovery, registration and
+			// the first populated frame. Keep the workspace alive across GC.
+			before := capacityMemory()
+			start = time.Now()
 			scan()
-			ready := time.Since(start)
+			ready := first + time.Since(start)
+			after := capacityMemory()
+			runtime.KeepAlive(w)
+			t.Logf("catalog + populated frame allocated=%d B retained heap delta=%d B", after.TotalAlloc-before.TotalAlloc, int64(after.HeapAlloc)-int64(before.HeapAlloc))
 			if len(w.mods.forms) != count || len(w.frame.panes) != 10 || strings.Count(screenText(screen), "Ready") < 8 {
 				t.Fatalf("registered %d/%d, visible panes %d\n%s", len(w.mods.forms), count, len(w.frame.panes), screenText(screen))
 			}
@@ -102,6 +110,13 @@ func TestModCapacity(t *testing.T) {
 			capacityFrames(t, w, screen, m)
 		})
 	}
+}
+
+func capacityMemory() runtime.MemStats {
+	runtime.GC()
+	var stats runtime.MemStats
+	runtime.ReadMemStats(&stats)
+	return stats
 }
 
 func capacityLayout(count int) node {
@@ -136,6 +151,12 @@ func capacityFrames(t *testing.T, w *workspace, screen tcell.SimulationScreen, m
 			w.menuAt(builderMenu)
 			w.mods.builder = modBuilder{stage: builderWaiting, request: agent.Request{Provider: provider, Effort: w.prefs.requestEffort(provider.ID)}}
 		}
+		if !preview {
+			w.chat.ctx = t.Context()
+			w.history = []turn{{who: "You", body: "Report progress"}}
+			w.output = ""
+		}
+		var expected strings.Builder
 		var samples []time.Duration
 		start := time.Now()
 		for i := range 50 {
@@ -146,11 +167,16 @@ func capacityFrames(t *testing.T, w *workspace, screen tcell.SimulationScreen, m
 				t.Fatal(err)
 			}
 			time.Sleep(time.Until(start.Add(time.Duration(i+1) * 20 * time.Millisecond)))
-			if cap(w.updates)-len(w.updates) < 20 {
+			if cap(w.updates)-len(w.updates) < 21 {
 				t.Fatal("progress batch exceeds queue")
 			}
 			for j := range 20 {
 				w.updates <- update{progress: fmt.Sprintf("Step %d", i*20+j+1)}
+			}
+			// One additional bounded chat chunk per typing frame, interleaved
+			// with 1,000 progress updates. No provider or tool is started.
+			if !preview {
+				w.updates <- update{chunk: fmt.Sprintf("Chunk %02d\n", i+1)}
 			}
 			since := time.Now()
 			for len(w.updates) > 0 {
@@ -167,6 +193,13 @@ func capacityFrames(t *testing.T, w *workspace, screen tcell.SimulationScreen, m
 				t.Fatal("incomplete progress batch")
 			}
 			shown := screenText(screen)
+			if !preview {
+				marker := fmt.Sprintf("Chunk %02d", i+1)
+				expected.WriteString(marker + "\n")
+				if w.live.String() != expected.String() || !strings.Contains(shown, marker) {
+					t.Fatalf("missing or out-of-order chat at frame %d", i+1)
+				}
+			}
 			if !preview && (len(w.frame.panes) != 10 || !strings.Contains(shown, strings.Repeat("x", i+1)) || !strings.Contains(shown, w.output)) {
 				t.Fatalf("input or progress missing on frame %d", i)
 			}
@@ -175,7 +208,11 @@ func capacityFrames(t *testing.T, w *workspace, screen tcell.SimulationScreen, m
 			}
 		}
 		p95 := capacityP95(samples)
-		t.Logf("%s 1000 updates in %v, 50 frames p95=%v budget=%v", name, time.Since(start), p95, limit)
+		t.Logf("%s 1000 progress updates in %v, 50 frames p95=%v budget=%v", name, time.Since(start), p95, limit)
+		if !preview {
+			t.Logf("verified 50 chat chunks (%d B) alongside output and typing", w.live.Len())
+			w.chat.ctx = nil
+		}
 		if p95 > limit {
 			t.Errorf("%s p95 exceeded %v", name, limit)
 		}

@@ -42,7 +42,8 @@ func (w *workspace) key(k *tcell.EventKey) {
 	if w.dockKey(k) {
 		return
 	}
-	if w.menu == "" && w.confirm == nil && w.binding(w.active()).active() {
+	bound := w.menu == "" && w.confirm == nil && w.binding(w.active()).active()
+	if bound {
 		if w.pasting || w.boundKey(k) {
 			return
 		}
@@ -60,7 +61,7 @@ func (w *workspace) key(k *tcell.EventKey) {
 		return
 	}
 	key := k.Key()
-	if !recallMotion(k) {
+	if !bound && !recallMotion(k) {
 		w.chat.recall = promptRecall{}
 	}
 	if w.pointer.drag != nil {
@@ -166,7 +167,7 @@ func (w *workspace) key(k *tcell.EventKey) {
 		w.modActivityKey(k)
 		return
 	}
-	if w.menu == "" && w.active().Pane == "agent" && w.active().local().finder == nil && w.completeKey(k) {
+	if !bound && w.menu == "" && w.active().Pane == "agent" && w.active().local().finder == nil && w.completeKey(k) {
 		return
 	}
 	if w.menu == "" && w.active().Pane == "agent" && (key == tcell.KeyEscape || key == tcell.KeyCtrlC) {
@@ -214,7 +215,7 @@ func (w *workspace) key(k *tcell.EventKey) {
 	if key == tcell.KeyEscape && w.menu == "" && w.active().Pane == "chat" && w.cancelFollowupAction() {
 		return
 	}
-	if w.menu == "" && w.active().Pane == "chat" && w.active().local().finder == nil && w.completeKey(k) {
+	if !bound && w.menu == "" && w.active().Pane == "chat" && w.active().local().finder == nil && w.completeKey(k) {
 		return
 	}
 	if key == tcell.KeyEscape {
@@ -281,7 +282,8 @@ func (w *workspace) key(k *tcell.EventKey) {
 		w.menuAt("Commands")
 		return
 	case tcell.KeyCtrlK:
-		if w.menu == "" && w.boundKey(k) {
+		if !w.canAskAgents() {
+			w.notice = "Restore the original pane and Comparison in F5"
 			return
 		}
 		if w.menu != "Ask agents" {
@@ -295,6 +297,10 @@ func (w *workspace) key(k *tcell.EventKey) {
 	}
 	if key == tcell.KeyEnd && k.Modifiers() == tcell.ModCtrl && (w.active().Pane == "chat" || w.active().Pane == "agent") {
 		w.jumpToLatest()
+		return
+	}
+	if key == tcell.KeyCtrlG && w.prefs.Panes["chat"].active() {
+		w.notice = "Restore Chat in F5 before attaching"
 		return
 	}
 	if w.boundKey(k) || w.diagnosticKey(k) {
@@ -339,6 +345,8 @@ func (w *workspace) key(k *tcell.EventKey) {
 	case tcell.KeyCtrlY:
 		if w.active().Pane == "agent" {
 			w.retrySide()
+		} else if w.prefs.Panes["chat"].active() {
+			w.notice = "Restore Chat in F5"
 		} else if w.active().Pane == "chat" && len(w.chat.queue) > 0 && !w.chatRetryAvailable() {
 			w.editFollowup(0)
 		} else {
