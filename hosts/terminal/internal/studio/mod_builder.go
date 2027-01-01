@@ -74,6 +74,12 @@ type modBuilder struct {
 	base          uint64
 }
 
+// Revision is monotonic, including undo. Only the initial saved
+// dashboard can close without losing design history or form input.
+func (b *modBuilder) originalDashboard() bool {
+	return b.original != nil && b.original.SchemaVersion == dashboardSchema && b.history.Revision() == 1
+}
+
 func (b *modBuilder) stop() {
 	if b.cancel != nil {
 		b.cancel()
@@ -251,6 +257,9 @@ func (w *workspace) builderKey(k *tcell.EventKey) {
 			b.stop()
 		case b.focus:
 			b.focus = false
+		case b.originalDashboard() && len(b.instruction.runes) == 0 && len(b.turns) == 0 && b.issue == nil:
+			*b = modBuilder{}
+			w.menuAt("")
 		case b.history.Revision() > 0:
 			b.stage = builderDiscard
 		default:
