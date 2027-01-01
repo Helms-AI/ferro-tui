@@ -86,3 +86,29 @@ func (d *Draft) Redo() bool {
 
 // Revision advances on every successful change, including undo and redo.
 func (d *Draft) Revision() uint64 { return d.revision }
+
+// AddDashboardMetric appends a live metric to the current dashboard as one undoable edit.
+func (d *Draft) AddDashboardMetric(binding string) error {
+	m, ok := d.Current()
+	if !ok || m.SchemaVersion != dashboardVersion {
+		return errors.New("Open a dashboard preview first")
+	}
+	if !slices.Contains(dashboardBindings, binding) {
+		return errors.New("Unknown dashboard metric")
+	}
+	if includesMetric(m.View, binding) {
+		return errors.New("Metric already on dashboard")
+	}
+	m.View = append(m.View, Component{Kind: dashboardMetric, Binding: binding})
+	return d.Push(m)
+}
+
+// Drafts contain only validated trees. Include inactive tabs and nested groups.
+func includesMetric(view []Component, binding string) bool {
+	for _, node := range view {
+		if node.Binding == binding || includesMetric(node.Children, binding) {
+			return true
+		}
+	}
+	return false
+}
