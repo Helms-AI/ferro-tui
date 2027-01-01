@@ -167,3 +167,13 @@ func writeModContracts(out io.Writer, jsonMode bool) error {
 	_, err := io.WriteString(out, b.String())
 	return err
 }
+
+func writeContributions(out io.Writer, jsonMode bool) error {
+	c := mod.Contributions()
+	if jsonMode {
+		return json.NewEncoder(out).Encode(c)
+	}
+	k := c.OpenKey
+	_, err := fmt.Fprintf(out, "Mod contributions v%d\nMenus · %s or a custom menu\nPosition · %s\nF9 %s · open_key %s+%s through %s+%s\nDashboard schema %d or render-only form schema %d\n", c.Version, strings.Join(c.Menus, ", "), strings.Join(c.Placement, " or "), k.Menu, k.Modifier, k.Digits[0], k.Modifier, k.Digits[len(k.Digits)-1], k.DashboardSchema, k.FormSchema)
+	return err
+}
