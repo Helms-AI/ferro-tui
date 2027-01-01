@@ -116,6 +116,8 @@ List and table cells are single-line strings up to 160 bytes each.
 
 To combine dashboards into tabs, start with **Build a Git dashboard**, press Tab to focus Ask, then say **Add Agent monitor as a tab**. The original view becomes the first tab. The preview selects the new tab. You can also say **Add saved dashboard Quality as a tab** or **Add pack template "QA" as a tab** while editing an imported pack. Each edit copies the design into this draft. Changes to the source stay separate. Ctrl+Z undoes the whole addition.
 
+With a single top-level tab bar, say **Move tab Agent monitor first** or **Move this tab left** in the builder. You can also move right or last. The preview follows the moved tab and its shortcut. To change the default tab of a saved dashboard, ask **Edit dashboard Git dashboard: Move tab Test monitor first** and review the change with Ctrl+S.
+
 Ask **Build a test monitor** or **Add a panel showing failing tests**. The panel shows the latest public test run outcome for this workspace. It reports the suite status only. Choose **Runs** for recent reports or **Run tests** to review a new run. Previews cannot start tests. Add the same history link elsewhere with **Add a link to Runs**.
 
 Ask “Build a Mod health dashboard” for a local preview. To add one count to a saved dashboard, try “Edit dashboard Pulse: Add paused Mods”. Ask “Which Mods are paused?” to find a specific registration.

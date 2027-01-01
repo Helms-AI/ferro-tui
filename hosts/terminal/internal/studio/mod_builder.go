@@ -314,7 +314,11 @@ func (w *workspace) builderKey(k *tcell.EventKey) {
 		if key == tcell.KeyCtrlZ {
 			b.redoAnswers = append(b.redoAnswers, b.preview.removedAnswers(m))
 		}
+		tab := b.preview.movedHistoryTab(m)
 		b.showRevision(action, m)
+		if tab >= 0 && b.preview.dashboard.selected == "" {
+			b.preview.selectRootTab(tab)
+		}
 		if last := len(b.redoAnswers) - 1; key == tcell.KeyCtrlY && last >= 0 {
 			b.preview.restoreAnswers(b.redoAnswers[last])
 			b.redoAnswers[last] = nil

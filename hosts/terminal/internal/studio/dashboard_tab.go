@@ -39,6 +39,9 @@ func (w *workspace) applyTabEdit(instruction string) bool {
 	if b.preview.entry.SchemaVersion != 2 {
 		return false
 	}
+	if w.applyTabMove(instruction) {
+		return true
+	}
 	source, title, matched, err := requestedDashboardTab(instruction)
 	if !matched {
 		return false
@@ -53,9 +56,6 @@ func (w *workspace) applyTabEdit(instruction string) bool {
 	next, _ := b.history.Current()
 	b.recordRevision(next)
 	// Show the new tab without changing the default tab of the saved design.
-	d := &b.preview.dashboard
-	d.selected = "/0"
-	d.scroll = 0
-	d.tabs = map[string]int{d.selected: len(next.View[0].Children) - 1}
+	b.preview.selectRootTab(len(next.View[0].Children) - 1)
 	return true
 }
