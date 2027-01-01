@@ -50,3 +50,24 @@ func (d *Draft) RemoveDashboardDestination(id DestinationID) error {
 	*pos.siblings = slices.Delete(*pos.siblings, pos.index, pos.index+1)
 	return d.Push(*m)
 }
+
+// ReplaceDashboardDestination retargets one link without moving it or its siblings.
+func (d *Draft) ReplaceDashboardDestination(from, to DestinationID) error {
+	m, pos, err := d.destinationPreview(from)
+	if err != nil {
+		return err
+	}
+	if pos.siblings == nil {
+		return errors.New("Destination missing from dashboard")
+	}
+	if _, ok := DestinationLabel(to); !ok {
+		return errors.New("Unknown dashboard destination")
+	}
+	if hasDashboardComponent(m.View, func(n Component) bool {
+		return n.Kind == dashboardNavigate && n.Value == string(to)
+	}) {
+		return errors.New("Destination already on dashboard")
+	}
+	(*pos.siblings)[pos.index].Value = string(to)
+	return d.Push(*m)
+}

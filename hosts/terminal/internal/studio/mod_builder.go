@@ -399,6 +399,12 @@ func (w *workspace) localDashboardEdit(text string) (bool, error) {
 		}
 		return true, b.history.AddPackSection(b.sections, title)
 	}
+	if from, to, matched, err := requestedWorkflowRelink(text); matched {
+		if err != nil {
+			return true, err
+		}
+		return true, b.history.ReplaceDashboardDestination(from, to)
+	}
 	if id, remove, matched, err := requestedDestinationEdit(text); matched {
 		if err != nil {
 			return true, err

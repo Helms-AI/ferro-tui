@@ -42,6 +42,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Dashboard discovery](MOD-DASHBOARDS.md) | Versioned dashboard contract | Search examples offline and edit one in Chat before provider review |
 | [Contextual revisions](MOD-DASHBOARDS.md#edit-the-dashboard-in-front-of-you) | Saved Mod identity and visible pane bindings | Edit a focused dashboard by verified identity and preserve its pane after approval |
 | [Local dashboard templates](MOD-DASHBOARDS.md#start-with-a-local-template) | Dashboard contract and draft history | Preview, review and register a fresh declarative template offline |
+| Diagnose and repair workflow links | Shared local dependency resolution and draft navigation | Distinguish missing, disabled, ambiguous and incompatible forms. Retarget a link in place as one reversible edit. |
 | Link a dashboard to a workflow | Schema 2 navigation and schema 1 form resolution | Open by stable ID, disable unavailable links and recheck both sources on activation. |
 | Browse Mod commands | Local Chat routes and reusable prompt eligibility | Filter examples and stage one for editing without sending it or overwriting a newer draft. |
 | Diagnose a Mod | Typed availability from the latest catalog scan | Distinguish registration, provider readiness and Chat grants locally. Open Manage only for a matching source. |
