@@ -97,7 +97,7 @@ Ask **Show starter templates** in Chat. Search by title, kind or ID. For example
 
 When two steps should use the same answer, ask **Add saved workflow Desk as a step reusing matching fields**. A match requires identical field ID, label, kind and choice order. Existing answers remain in place and incoming defaults stay out. The ordinary add command still rejects duplicate fields.
 
-In a workflow preview, type **Add a workflow step** in Ask. Filter built-in and saved designs by title or ID. **Enter** appends the selected step and **Esc** returns to your unchanged instruction. If a field conflicts, choose a different design.
+In a workflow preview, type **Add a workflow step** in Ask. Filter built-in and saved designs by title or ID. **Enter** appends the selected step and **Esc** returns to your unchanged instruction. If a field conflicts, press **Tab** to check for a match. When details label each field **Reuse** or **Add**, press **Ctrl+R** to accept sharing. **Enter** never shares answers.
 
 Press **Tab** on a step to review its fields and compatibility. **Esc** returns to the same search and row. If the step fits, **Enter** checks it again and adds it. The details view excludes saved defaults, answers and template text.
 

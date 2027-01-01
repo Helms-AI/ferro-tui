@@ -48,10 +48,12 @@ func (w *workspace) key(k *tcell.EventKey) {
 			w.menu, w.scroll, w.notice = workflowStepMenu, 0, ""
 			w.mods.stepDetail = nil
 			return
-		case tcell.KeyEnter:
-			if d := w.mods.stepDetail; d != nil && d.problem == "" && w.mods.libraryChoice != nil {
+		case tcell.KeyEnter, tcell.KeyCtrlR:
+			d := w.mods.stepDetail
+			if d != nil && w.mods.libraryChoice != nil && ((k.Key() == tcell.KeyEnter && d.problem == "") || (k.Key() == tcell.KeyCtrlR && d.reuse)) {
 				w.mods.libraryChoice(d.ref)
 				if w.menu == stepDetailMenu && w.notice != "" {
+					d.reuse = false
 					d.problem = "Reopen the picker to refresh"
 					w.scroll = 0
 				}

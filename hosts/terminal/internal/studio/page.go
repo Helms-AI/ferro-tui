@@ -516,7 +516,9 @@ func (w *workspace) footer(width int) string {
 		return keys + "  Esc Back"
 	}
 	if w.menu == stepDetailMenu {
-		if d := w.mods.stepDetail; d != nil && d.problem == "" {
+		if d := w.mods.stepDetail; d != nil && d.reuse {
+			return "Ctrl+R Reuse  ↑↓ Scroll  Esc Back"
+		} else if d != nil && d.problem == "" {
 			return "Enter Add step  ↑↓ Scroll  Esc Back"
 		}
 		return "↑↓ Scroll  Esc Back"
