@@ -122,7 +122,7 @@ func (w *workspace) queueBlock(q followUp) string {
 		return "unsent draft"
 	case w.busy != "" && (c.ctx == nil || c.ctx.Err() != nil):
 		return "task in progress"
-	case w.menu != "" && w.menu != queueMenu && !readingMenu(w.menu):
+	case w.menu != "" && w.menu != queueMenu && !w.readingMenu(w.menu):
 		return "menu open"
 	}
 	return w.followupChange(q)
@@ -167,7 +167,19 @@ func (w *workspace) resumeQueue() {
 	w.advanceQueue(true)
 }
 
-func readingMenu(menu string) bool { return menu == detailsMenu || menu == "Shortcuts" }
+func (w *workspace) readingMenu(menu string) bool {
+	return menu == detailsMenu || menu == "Shortcuts" ||
+		(menu == dashboardInspector && w.mods.inspection.back == "")
+}
+
+func (w *workspace) dismissMenuTo(back string) {
+	resume := w.chat.waiting && w.readingMenu(w.menu) && back == ""
+	w.chat.waiting = false
+	w.menuAt(back)
+	if resume {
+		w.advanceQueue(true)
+	}
+}
 
 func (w *workspace) advanceQueue(ok bool) {
 	if w.notice == queuedNotice || w.notice == pausedNotice {
@@ -203,7 +215,7 @@ func (w *workspace) advanceQueue(ok bool) {
 		c.holdQueue(reason)
 		return
 	}
-	if readingMenu(w.menu) {
+	if w.readingMenu(w.menu) {
 		c.waiting = true
 		return
 	}

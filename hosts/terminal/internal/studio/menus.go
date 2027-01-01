@@ -15,7 +15,7 @@ type option struct {
 }
 
 func (w *workspace) menuAt(name string) {
-	if w.chat.waiting && !readingMenu(name) {
+	if w.chat.waiting && !w.readingMenu(name) {
 		w.chat.holdQueue("menu changed")
 	}
 	if name != citationMenu && name != citationView {

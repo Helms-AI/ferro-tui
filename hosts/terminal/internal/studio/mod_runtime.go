@@ -256,8 +256,11 @@ func (w *workspace) showNewPlugin(p mod.Progress) bool {
 func (w *workspace) modActivityKey(k *tcell.EventKey) {
 	if w.menu == dashboardInspector {
 		switch k.Key() {
-		case tcell.KeyEscape, tcell.KeyCtrlC, tcell.KeyEnter:
+		case tcell.KeyCtrlC:
 			w.menuAt(w.mods.inspection.back)
+			return
+		case tcell.KeyEscape, tcell.KeyEnter:
+			w.dismissMenuTo(w.mods.inspection.back)
 			return
 		case tcell.KeyRune:
 			return
