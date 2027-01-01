@@ -27,36 +27,15 @@ func (d *Draft) ReplaceDashboardMetric(from, to MetricID) error {
 	return d.Push(m)
 }
 
-type metricPosition struct {
-	siblings *[]Component
-	index    int
-}
-
-// Only traverse the bounded, validated copy of a draft returned by Current.
-// Keep the owning slice so an edit can shorten a nested group or the root.
-func (m *Manifest) uniqueMetric(id MetricID) (metricPosition, error) {
-	var pos metricPosition
-	var find func(*[]Component) error
-	find = func(nodes *[]Component) error {
-		for i := range *nodes {
-			n := &(*nodes)[i]
-			if n.Kind == dashboardMetric && n.Binding == string(id) {
-				if pos.siblings != nil {
-					return errors.New("Multiple matching metrics · choose a unique source")
-				}
-				pos = metricPosition{siblings: nodes, index: i}
-			}
-			if err := find(&n.Children); err != nil {
-				return err
-			}
-		}
-		return nil
-	}
-	if err := find(&m.View); err != nil {
-		return metricPosition{}, err
+func (m *Manifest) uniqueMetric(id MetricID) (componentPosition, error) {
+	pos, multiple := m.findComponent(func(n *Component) bool {
+		return n.Kind == dashboardMetric && n.Binding == string(id)
+	})
+	if multiple {
+		return componentPosition{}, errors.New("Multiple matching metrics · choose a unique source")
 	}
 	if pos.siblings == nil {
-		return metricPosition{}, errors.New("Source metric missing from dashboard")
+		return componentPosition{}, errors.New("Source metric missing from dashboard")
 	}
 	return pos, nil
 }
