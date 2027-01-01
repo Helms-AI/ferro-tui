@@ -313,7 +313,7 @@ func (w *workspace) builderKey(k *tcell.EventKey) {
 	case builderReview:
 		switch key {
 		case tcell.KeyPgUp, tcell.KeyPgDn:
-			w.page(key)
+			w.pageDesign(key)
 		case tcell.KeyUp:
 			w.scroll = max(0, w.scroll-1)
 		case tcell.KeyDown:

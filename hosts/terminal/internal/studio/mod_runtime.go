@@ -24,6 +24,7 @@ type modEvent struct {
 	err       error
 }
 type modWorkspace struct {
+	designPageRows                    int
 	repair                            linkRepair
 	replyActions                      *replyActions
 	tables                            *tableSearch
