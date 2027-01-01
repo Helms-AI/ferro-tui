@@ -567,7 +567,7 @@ func (w *workspace) applyDraftEdit(instruction string) bool {
 		return true
 	}
 	if b.preview.entry.SchemaVersion == dashboardSchema {
-		if w.mapTaskStatus(instruction) || w.addTaskLinks(instruction) {
+		if w.choosePackInsert(instruction) || w.mapTaskStatus(instruction) || w.addTaskLinks(instruction) {
 			return true
 		}
 		if repairDraftRequest.MatchString(strings.TrimSpace(instruction)) {

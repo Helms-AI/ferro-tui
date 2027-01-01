@@ -42,6 +42,10 @@ func (w *workspace) key(k *tcell.EventKey) {
 		w.builderKey(k)
 		return
 	}
+	if w.menu == packInsertMenu && w.confirm == nil && !w.pasting {
+		w.packInsertKey(k)
+		return
+	}
 	if w.dockKey(k) {
 		return
 	}

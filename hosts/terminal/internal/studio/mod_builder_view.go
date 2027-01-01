@@ -131,7 +131,7 @@ func (w *workspace) drawBuilder(p painter) {
 					rows = append(rows, line{"Try “" + example + "”", p.Text, false})
 				}
 				if b.fromPack {
-					for _, part := range wrap(`Add pack template "Name" as a section`, left-5) {
+					for _, part := range wrap("Try “Add pack template”", left-5) {
 						rows = append(rows, line{part, p.Text, false})
 					}
 				}
