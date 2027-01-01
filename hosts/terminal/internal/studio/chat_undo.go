@@ -10,12 +10,13 @@ import (
 // Only the old split geometry is needed. Weak references distinguish
 // identical panes without retaining private editors after a layout closes.
 type chatMove struct {
-	restore  []int
-	name     string
-	before   node
-	after    []byte
-	panes    []weak.Pointer[paneState]
-	from, to int
+	temporary, edited bool
+	restore           []int
+	name              string
+	before            node
+	after             []byte
+	panes             []weak.Pointer[paneState]
+	from, to          int
 }
 
 func recordChatMove(w *workspace, plan *dockPlan) *chatMove {
@@ -23,7 +24,7 @@ func recordChatMove(w *workspace, plan *dockPlan) *chatMove {
 	if err != nil {
 		return nil
 	}
-	move := &chatMove{restore: plan.restore, name: w.name, before: w.layout.dockingTree(), after: after, from: w.focus, to: plan.focus}
+	move := &chatMove{temporary: plan.temporary, edited: w.layoutEdited, restore: plan.restore, name: w.name, before: w.layout.dockingTree(), after: after, from: w.focus, to: plan.focus}
 	for _, n := range move.before.leaves() {
 		*n = node{}
 	}
@@ -35,7 +36,7 @@ func recordChatMove(w *workspace, plan *dockPlan) *chatMove {
 
 func (m *chatMove) matches(w *workspace) bool {
 	now, err := json.Marshal(w.layout)
-	if err != nil || w.name != m.name || !bytes.Equal(now, m.after) {
+	if err != nil || (m.temporary && w.name != "" || !m.temporary && w.name != m.name) || !bytes.Equal(now, m.after) {
 		return false
 	}
 	for i, n := range w.layout.leaves() {
@@ -78,5 +79,9 @@ func (w *workspace) undoChatMove() {
 	w.layout, w.focus = move.before, move.from
 	w.draft.set("")
 	w.notice = "Restored Chat position"
+	if move.temporary {
+		w.name, w.layoutEdited = move.name, move.edited
+		return
+	}
 	w.remember()
 }

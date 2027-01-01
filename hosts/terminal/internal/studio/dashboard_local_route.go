@@ -72,7 +72,7 @@ func (w *workspace) localDashboardRequest(text string) bool {
 	if _, _, matched := w.dashboardInstruction(text); matched {
 		return true
 	}
-	if isChatMoveUndo(text) || chatStackPhrase.MatchString(strings.TrimSpace(text)) || modDockStart.MatchString(strings.TrimSpace(text)) || namedDockPhrase.MatchString(strings.TrimSpace(text)) {
+	if openBesideRequest(text) || isChatMoveUndo(text) || chatStackPhrase.MatchString(strings.TrimSpace(text)) || modDockStart.MatchString(strings.TrimSpace(text)) || namedDockPhrase.MatchString(strings.TrimSpace(text)) {
 		return true
 	}
 	if _, matched := parseChatDock(text); matched {

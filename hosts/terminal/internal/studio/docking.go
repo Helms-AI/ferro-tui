@@ -17,14 +17,18 @@ type dockIntent struct {
 }
 
 type dockPlan struct {
-	restore []int
-	root    node
-	focus   int
-	blocked string
+	temporary bool
+	restore   []int
+	root      node
+	focus     int
+	blocked   string
 }
 
 func (d dockIntent) plan(w *workspace) dockPlan {
 	if d.stack != nil {
+		if d.selector != nil {
+			return d.openBesidePlan(w)
+		}
 		return d.stackPlan(w)
 	}
 	leaves := w.layout.leaves()
@@ -106,6 +110,12 @@ func (w *workspace) applyDock(d *dockIntent) {
 	w.lastChatMove = nil
 	if d.request != "" {
 		w.lastChatMove = recordChatMove(w, &plan)
+	}
+	if plan.temporary {
+		w.name = ""
+		if e := w.modNamed(d.selector.ref.id); e != nil && w.mods.forms[e.ID] == nil {
+			w.reconcileForm(*e)
+		}
 	}
 	w.layout, w.focus = plan.root, plan.focus
 	if d.request != "" {
@@ -270,7 +280,11 @@ func (d *dockIntent) draw(p painter, t tile) {
 	case d.from:
 		label = "Moving pane"
 		if d.stack != nil {
-			label = "Chat " + d.side + " · Output below"
+			if d.selector != nil {
+				label = "Open " + d.side + " · " + d.selector.ref.name
+			} else {
+				label = "Chat " + d.side + " · Output below"
+			}
 		}
 	case d.to:
 		fg = p.Text
