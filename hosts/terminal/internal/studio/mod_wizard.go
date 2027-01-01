@@ -241,6 +241,7 @@ func (z modWizard) manifest() mod.Manifest {
 	case designTemplate:
 		d := z.design.proposal
 		m.SchemaVersion, m.View = d.SchemaVersion, d.View
+		m.ReviewQuestion = d.ReviewQuestion
 		m.Title, m.Template, m.Fields, m.Commands = d.Title, d.Template, d.Fields, d.Commands
 		if z.named && d.SchemaVersion == 2 {
 			m.Title = z.name
