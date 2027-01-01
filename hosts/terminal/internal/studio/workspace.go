@@ -68,6 +68,12 @@ const (
 
 type workspace struct {
 	themeRequest                                           string
+	sharedPalette                                          palette
+	selection                                              appearance
+	themeChoices                                           []themeChoice
+	localPalette                                           palette
+	themeSources                                           themeSources
+	localThemeID                                           string
 	layoutMap                                              layoutMapSelection
 	previewCounts                                          requestCounts
 	branchName, gitOperation                               string
@@ -118,7 +124,16 @@ type workspace struct {
 }
 
 func newWorkspace(d, c, b string, p preferences, extra []runner.Command) *workspace {
+	return newWorkspaceWithThemes(d, c, b, p, extra, nil)
+}
+
+func newWorkspaceWithThemes(d, c, b string, p preferences, extra []runner.Command, project themeProjection) *workspace {
+	return newWorkspaceWithCatalog(d, c, b, p, extra, themeSources{installed: project})
+}
+
+func newWorkspaceWithCatalog(d, c, b string, p preferences, extra []runner.Command, themes themeSources) *workspace {
 	w := &workspace{dir: d, config: c, bin: b, prefs: p, agents: agent.Discover(), commands: append(slices.Clone(spec.Actions), extra...), updates: make(chan update, 128), ready: make(map[string]bool)}
+	w.themeSources = themes
 	w.open(p.Start)
 	w.refresh()
 	w.restoreEditPolicy()
@@ -199,6 +214,7 @@ func (w *workspace) show(pane string) {
 	w.name = ""
 }
 func (w *workspace) refresh() {
+	w.refreshAppearance()
 	w.refreshSources()
 	for _, cmd := range w.commands {
 		w.ready[cmd.ID] = cmd.Risk == "mod" || runner.Resolve(w.bin, cmd.Program) != ""

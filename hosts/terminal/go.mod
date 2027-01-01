@@ -5,6 +5,7 @@ go 1.24.0
 require (
 	github.com/gdamore/tcell/v2 v2.13.10
 	github.com/rivo/uniseg v0.4.7
+	github.com/tetratelabs/wazero v1.11.0
 	github.com/yuin/goldmark v1.7.8
 	golang.org/x/sys v0.38.0
 	golang.org/x/text v0.31.0

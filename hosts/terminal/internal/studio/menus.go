@@ -28,6 +28,9 @@ func (w *workspace) menuAt(name string) {
 		w.refreshSources()
 	}
 	w.themeRequest = ""
+	if name != themeMenu {
+		w.themeChoices = nil
+	}
 	w.mods.reselect = false
 	if w.menu == "Runs" {
 		w.runs.held = nil
@@ -123,12 +126,19 @@ func (w *workspace) options() []option {
 	add := func(name, value string, fn func()) { rows = append(rows, option{name, value, fn}) }
 	switch w.menu {
 	case themeMenu:
-		for _, theme := range spec.Themes {
+		current := w.currentPalette().ID
+		for _, theme := range w.themeChoices {
 			detail := ""
-			if theme.ID == w.prefs.Theme {
+			if theme.ID == current {
 				detail = "Current"
 			}
+			if validInstalledThemeID(theme.ID) {
+				detail = theme.ID
+			}
 			add(theme.Name, detail, func() { w.applyTheme(theme.ID) })
+		}
+		if w.sharedPalette.ID != "" {
+			add("Use shared theme", w.sharedPalette.Name, func() { w.applyTheme("") })
 		}
 		return rows
 	case tableSearchMenu:
