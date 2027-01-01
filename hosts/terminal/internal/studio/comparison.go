@@ -112,8 +112,8 @@ func (w *workspace) drawQuestion(p painter, r rect) {
 	p.line(r, 1, "Read only · No prior messages", p.Muted, p.Canvas, false)
 	list := rect{r.x, r.y + 2, r.w, len(rows)}
 	p.list(list, rows, w.choice-1, w.choice != 0)
-	input := rect{r.x, list.y + list.h, r.w, min(4, r.h-2-list.h)}
-	p.composer(input, &w.query, "Ask selected agents…", w.choice == 0)
+	input := rect{r.x, list.y + list.h, r.w, r.h - 2 - list.h}
+	p.paintInput(input, &w.query, "Message", "Ask selected agents…", w.choice == 0, input.h, anchorTop)
 }
 func (w *workspace) questionClick(r rect, x, y int) {
 	if x < r.x || x >= r.x+r.w || y < r.y+2 || y >= r.y+r.h {

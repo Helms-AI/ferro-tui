@@ -116,6 +116,23 @@ func (p painter) chatComposer(compact bool, r rect, e *editor, hint string, focu
 	if compact {
 		label = "Ask"
 	}
+	// Keep compact panes usable. Tall panes lend up to half their rows
+	// to the message without pushing the entire conversation off screen.
+	limit := 4
+	if r.h >= 18 && !compact {
+		limit = r.h / 2
+	}
+	return p.paintInput(r, e, label, hint, focused, limit, anchorBottom)
+}
+
+type inputAnchor uint8
+
+const (
+	anchorBottom inputAnchor = iota
+	anchorTop
+)
+
+func (p painter) paintInput(r rect, e *editor, label, hint string, focused bool, limit int, anchor inputAnchor) int {
 	if r.h <= 0 {
 		return 0
 	}
@@ -124,16 +141,12 @@ func (p painter) chatComposer(compact bool, r rect, e *editor, hint string, focu
 	}
 	columns := r.w - len(label) - 6
 	layout := e.layout(columns)
-	// Keep compact panes usable. Tall panes lend up to half their rows
-	// to the message without pushing the entire conversation off screen.
-	limit := 4
-	if r.h >= 18 && !compact {
-		limit = r.h / 2
-	}
 	height := min(limit, len(layout.rows), r.h)
 	first := min(e.firstRow, layout.caret, len(layout.rows)-height)
 	first = max(first, layout.caret-height+1)
-	r.y += r.h - height
+	if anchor == anchorBottom {
+		r.y += r.h - height
+	}
 	r.h = height
 	p.fill(r, p.Surface)
 	p.line(r, 0, label, p.Text, p.Surface, true)

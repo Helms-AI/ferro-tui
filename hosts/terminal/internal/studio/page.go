@@ -114,7 +114,7 @@ Agent handoffs still need review before editing.`
 
 func (w *workspace) menuBox(p painter) rect {
 	width := min(68, p.w-4)
-	if w.menu == "Review" || w.menu == detailsMenu || w.menu == citationView {
+	if w.menu == "Ask agents" || w.menu == "Review" || w.menu == detailsMenu || w.menu == citationView {
 		width = min(112, p.w-4)
 	}
 	y := max(1, min((p.h-14)/3, 6))
