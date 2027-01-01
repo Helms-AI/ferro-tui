@@ -47,7 +47,7 @@ func (w *workspace) reviseMod(e mod.Entry) bool {
 		w.notice = "Finish the current request first"
 		return false
 	}
-	if w.provider().ID == "" {
+	if w.provider().ID == "" && e.SchemaVersion != mod.DashboardCapabilities().SchemaVersion {
 		w.notice = "Choose an agent to edit with Chat"
 		return false
 	}
