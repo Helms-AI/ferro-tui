@@ -99,14 +99,19 @@ func (f formDesign) preview() (Manifest, error) {
 	if strings.TrimSpace(f.Title) == "" || len(f.Fields) == 0 {
 		return Manifest{}, errInvalidForm
 	}
-	m := Manifest{SchemaVersion: formVersion, ID: "preview", Name: "Preview", Menu: "Mods", Title: f.Title, Template: f.Template, Commands: []Command{{ID: "show", Label: f.Button, Action: formRender}}}
-	for _, field := range f.Fields {
-		m.Fields = append(m.Fields, Field{ID: field.ID, Label: field.Label, Kind: field.Kind, Options: field.Options})
-	}
+	m := f.manifest()
 	if err := Validate(m); err != nil {
 		return Manifest{}, err
 	}
 	return m, nil
+}
+
+func (f formDesign) manifest() Manifest {
+	m := Manifest{SchemaVersion: formVersion, ID: "preview", Name: "Preview", Menu: "Mods", Title: f.Title, Template: f.Template, Commands: []Command{{ID: "show", Label: f.Button, Action: formRender}}}
+	for _, field := range f.Fields {
+		m.Fields = append(m.Fields, Field{ID: field.ID, Label: field.Label, Kind: field.Kind, Options: field.Options})
+	}
+	return m
 }
 
 // EncodeFormDesign excludes saved defaults and local registration details.

@@ -239,7 +239,7 @@ In the builder, ask “Remove the Tests metric” or “Remove run.test”. A te
 
 Ask **Show history for dashboard Quality** or choose **Design history** in F9 → Manage. Pick an earlier design and press Enter to preview it. Ctrl+Z shows the current design. Ctrl+Y returns to the selected version. Ctrl+S opens a separate review before saving.
 
-The catalog remembers up to three distinct earlier designs per dashboard and up to 64 across the catalog in memory. It skips unchanged scans and invalid intermediate edits. Old entries can expire. No history file is created. Disabling or unregistering the dashboard clears its design history after a scan.
+The catalog remembers up to three distinct earlier designs per dashboard and up to 64 across workflows and dashboards in memory. It skips unchanged scans and invalid intermediate edits. Old entries can expire. No history file is created. Disabling or unregistering the dashboard clears its design history after a scan.
 
 ## Preview a previous design
 

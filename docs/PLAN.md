@@ -42,6 +42,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Dashboard discovery](MOD-DASHBOARDS.md) | Versioned dashboard contract | Search examples offline and edit one in Chat before provider review |
 | [Contextual revisions](MOD-DASHBOARDS.md#edit-the-dashboard-in-front-of-you) | Saved Mod identity and visible pane bindings | Edit a focused dashboard by verified identity and preserve its pane after approval |
 | [Local dashboard templates](MOD-DASHBOARDS.md#start-with-a-local-template) | Dashboard contract and draft history | Preview, review and register a fresh declarative template offline |
+| Workflow history | Shared session design catalog | Compare earlier render-only forms without restoring previous defaults, answers or Chat grants. Reuse current compatible defaults in a reviewed preview. |
 | Dashboard history | Session catalog and verified design previews | Compare up to three distinct earlier designs without replaying registrations or commands. Reject stale choices. |
 | Compare saved designs | Verified workflow and dashboard previews | Identify Current and Previous at compact widths. Summarize changed form structure without displaying values. Keep review separate from full file restore. |
 | Review previous version | Catalog snapshot and checked file replacement | Refuse an F9 restore if the predecessor changes while the confirmation is open, even when current bytes match again. |
