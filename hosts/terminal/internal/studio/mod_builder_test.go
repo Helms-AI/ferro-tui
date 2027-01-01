@@ -18,7 +18,7 @@ func TestConversationalBuilderEntry(t *testing.T) {
 	w.agents = []agent.Provider{{ID: "codex", Name: "Codex"}}
 	w.prefs.Agent = "codex"
 	p.screen.SetSize(40, 14)
-	for _, text := range []string{"/mod build A checklist", "Build a Mod for release notes"} {
+	for _, text := range []string{"/mod build A checklist", "Build a Mod for release notes", "Build a Project Pulse panel beside Chat with file count and the last check."} {
 		if !w.modChat(text) {
 			t.Fatalf("%q was sent to normal Chat", text)
 		}

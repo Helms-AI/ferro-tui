@@ -24,6 +24,7 @@ type modEvent struct {
 	err       error
 }
 type modWorkspace struct {
+	index                             modIndex
 	builder                           modBuilder
 	openTarget                        *savedMod
 	running                           *modRequest
@@ -63,19 +64,6 @@ func (w *workspace) modCatalog() *mod.Catalog {
 	}
 	return w.mods.registry
 }
-func (w *workspace) modNamed(id string) *mod.Entry {
-	for i, e := range w.mods.entries {
-		if e.ID != "" && e.ID == id && !e.Disabled && e.Problem == "" {
-			return &w.mods.entries[i]
-		}
-	}
-	for i, e := range w.mods.entries {
-		if e.ID != "" && e.ID == id {
-			return &w.mods.entries[i]
-		}
-	}
-	return nil
-}
 func (w *workspace) modByName(name string) *mod.Entry {
 	if e := w.modNamed(name); e != nil {
 		return e
@@ -88,10 +76,8 @@ func (w *workspace) modByName(name string) *mod.Entry {
 	return nil
 }
 func (w *workspace) selectedMod() *mod.Entry {
-	for i, e := range w.mods.entries {
-		if e.Path == w.mods.path {
-			return &w.mods.entries[i]
-		}
+	if i, ok := w.mods.catalogIndex().byPath[w.mods.path]; ok && w.mods.entries[i].Path == w.mods.path {
+		return &w.mods.entries[i]
 	}
 	return nil
 }
@@ -175,7 +161,7 @@ func (w *workspace) receiveMods(event modEvent) {
 		w.agents = event.providers
 	}
 	changed := !slices.EqualFunc(m.entries, event.entries, func(a, b mod.Entry) bool {
-		return a.Path == b.Path && a.Digest == b.Digest && a.Problem == b.Problem && a.Disabled == b.Disabled && a.ChatEnabled == b.ChatEnabled &&
+		return a.ID == b.ID && a.Menu == b.Menu && a.Path == b.Path && a.Digest == b.Digest && a.Problem == b.Problem && a.Disabled == b.Disabled && a.ChatEnabled == b.ChatEnabled &&
 			slices.EqualFunc(a.Bindings, b.Bindings, func(x, y mod.Binding) bool {
 				return x.Provider == y.Provider && x.Digest == y.Digest && x.Problem == y.Problem && x.ObservedDigest == y.ObservedDigest
 			})
@@ -184,9 +170,13 @@ func (w *workspace) receiveMods(event modEvent) {
 		return
 	}
 	restoreChoice := w.keepModChoice()
+	previous := m.catalogIndex().byPath
 	for _, e := range event.entries {
-		idx := slices.IndexFunc(m.entries, func(v mod.Entry) bool { return v.Path == e.Path })
-		if idx == -1 || m.entries[idx].Digest != e.Digest || m.entries[idx].Disabled != e.Disabled || m.entries[idx].Problem != e.Problem {
+		idx, found := previous[e.Path]
+		if !found {
+			idx = -1
+		}
+		if idx == -1 || m.entries[idx].ID != e.ID || m.entries[idx].Digest != e.Digest || m.entries[idx].Disabled != e.Disabled || m.entries[idx].Problem != e.Problem {
 			if e.Problem != "" {
 				w.notice = "Mod paused · " + e.Problem
 			} else if !e.Disabled {
@@ -213,6 +203,7 @@ func (w *workspace) receiveMods(event modEvent) {
 		}
 	}
 	m.entries = event.entries
+	m.index = modIndex{}
 	for id, f := range m.forms {
 		if entry := w.modNamed(id); entry == nil || entry.Path != f.path || entry.Disabled {
 			delete(m.forms, id)

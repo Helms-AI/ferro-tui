@@ -144,6 +144,9 @@ func (w *workspace) activeComposer() *editor {
 		return nil
 	}
 	n := w.active()
+	if w.binding(n).active() {
+		return nil
+	}
 	switch n.Pane {
 	case "chat":
 		return &w.draft

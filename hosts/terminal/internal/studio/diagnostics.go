@@ -13,7 +13,7 @@ import (
 )
 
 // The selected location belongs to the current compiler report. Arrow and
-// pointer input address the same two-row entries, including after a resize.
+// pointer input address the same entries, including after a resize.
 type diagnosticList struct {
 	items                  []runner.Diagnostic
 	selected, page, offset int
@@ -152,16 +152,29 @@ func (w *workspace) diagnosticKey(k *tcell.EventKey) bool {
 	return true
 }
 
-func diagnosticRoom(height int) int { return max(1, (height-1)/2) }
+// Leave one line for the raw-output toggle in both presentations.
+type diagnosticLayout struct{ stride, room int }
+
+func diagnosticRows(height int, compact bool) diagnosticLayout {
+	stride := 2
+	if compact {
+		stride = 1
+	}
+	return diagnosticLayout{stride, max(0, (height-1)/stride)}
+}
 
 func (w *workspace) clickDiagnostic(t tile, row int) {
 	if !w.hasDiagnostics() || row < 0 {
 		return
 	}
 	list := &w.diagnostics
-	room := diagnosticRoom(t.h - 2)
-	i := rangeStart(len(list.items), list.selected, room) + row/2
-	if row/2 < room && i < len(list.items) {
+	layout := diagnosticRows(t.h-2, w.prefs.CompactDiagnostics)
+	index := row / layout.stride
+	if index >= layout.room {
+		return
+	}
+	i := rangeStart(len(list.items), list.selected, layout.room) + index
+	if i < len(list.items) {
 		list.selected = i
 		w.visitDiagnostic()
 	}

@@ -354,3 +354,9 @@ func (m Manifest) PreviewTemplate(values map[string]string) (Invocation, error) 
 	}
 	return Invocation{Action: "render", Template: body}, nil
 }
+
+// Current reports whether the same enabled source remains registered.
+func (e Entry) Current() bool {
+	_, _, err := e.checkedRoute("offline", false)
+	return err == nil
+}

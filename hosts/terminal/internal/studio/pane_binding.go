@@ -23,6 +23,12 @@ var builtins = []paneContribution{
 	{"tools", "Tools", func(w *workspace, p painter, r rect, _ *node, focus bool) { w.toolsSnapshot().draw(p, r, focus) }},
 	{"output", "Output", (*workspace).paintOutput},
 	{"panel", "Dashboard", (*workspace).drawPanel},
+	{"files", "Project", (*workspace).paintFiles},
+	{"source", "Source", (*workspace).paintSource},
+	{"chat", "Chat", (*workspace).paintChat},
+	{"agent", "Comparison", (*workspace).paintAgent},
+	{"status", "Status", (*workspace).paintStatus},
+	{"review", "Review", (*workspace).paintReview},
 }
 
 func contribution(kind string) (paneContribution, bool) {

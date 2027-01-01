@@ -78,8 +78,17 @@ Dashboard buttons use the host's existing availability and approval rules. Custo
 
 ## Customize a pane
 
-Open **F5 → Pane bindings** and choose Tools, Output or Dashboard. Choose an installed dashboard, disable the pane, or restore its built-in renderer. The choice applies to that pane type across layouts. Dashboard refers to the panel panes in generated layouts. Ferro keeps the original layout intact and saves the binding locally. A missing or disabled replacement shows a recovery hint. A different file with the same Mod ID cannot take its place.
+Open **F5 → Pane bindings** and choose Project, Source, Chat, Comparison, Status, Review, Tools, Output or Dashboard. Choose an installed dashboard, disable the pane, or restore its built-in renderer. The choice applies to that pane type across layouts. Dashboard refers to the panel panes in generated layouts. Ferro keeps the original layout intact and saves the binding locally. A missing or disabled replacement shows a recovery hint. A different file with the same Mod ID cannot take its place.
 
 The replacement receives no tool output, private commands or diagnostic contents. Run history remains available in F7. Restore the built-in Output pane to browse its original report and diagnostics.
 
 Ask the builder to accent a heading or give a tab a shortcut. Text and named groups support a theme-relative `tone` of `default`, `accent` or `muted`. Each group directly under `tabs` can set a unique lowercase `shortcut` such as `g`. Press the letter while the pane has focus and the tab strip is visible. Shortcuts only select tabs.
+
+
+## Revise an installed Mod
+
+Type `/mod edit Project Pulse` or use **F9 → Manage → Edit with Chat**. Dashboards and single-command render forms support conversational revisions. Review the design request before sending. Use **Ctrl+Z** and **Ctrl+Y** to compare revisions, then **Ctrl+S** to inspect the diff. Confirm once to update the registered file. If another editor changed it, reopen the Mod first.
+
+The Mod keeps its ID, name and menu. To roll back during this session, use **Restore** in F9. Both editing and restoring clear Chat permission. Enable it again only after reviewing the saved version.
+
+**F5** also offers Chat spacing, Settings style and Diagnostics style. Replacing a conversation pane preserves its draft. Restore the built-in pane to continue typing. The host retains control of approvals, provider choices and the F6 review menu.

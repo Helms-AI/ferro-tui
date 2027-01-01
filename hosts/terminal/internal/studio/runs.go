@@ -163,35 +163,79 @@ func (w *workspace) rerun() {
 	w.request(cmd)
 }
 
-func (w *workspace) drawRuns(p painter, r rect) {
-	if !w.runs.active && len(w.runs.latest) == 0 {
+// Run history exposes no output, command arguments or executable paths.
+// Only the host can bind a row to its report or re-authorize a rerun.
+type runHistoryRow struct{ label, detail, clock string }
+type runHistorySnapshot struct {
+	entries  []runHistoryRow
+	selected int
+	active   bool
+}
+
+func (w *workspace) runHistorySnapshot() runHistorySnapshot {
+	return w.historyForRuns(w.runs.reports())
+}
+
+func (w *workspace) historyForRuns(reports []runEntry) runHistorySnapshot {
+	s := runHistorySnapshot{active: w.runs.active, selected: w.choice}
+	if s.active {
+		s.entries = append(s.entries, runHistoryRow{label: w.busy, detail: "Live"})
+	}
+	for _, item := range reports {
+		detail := item.summary()
+		if w.staleReport(item) {
+			detail = "Stale · " + item.result.Outcome()
+		}
+		s.entries = append(s.entries, runHistoryRow{item.label, detail, item.at.Format("15:04:05")})
+	}
+	return s
+}
+
+func (s runHistorySnapshot) rows(cols int) []option {
+	rows := make([]option, len(s.entries))
+	for i, item := range s.entries {
+		label, detail := item.label, item.detail
+		if cols >= 56 && item.clock != "" {
+			detail = item.clock + "   " + detail
+		}
+		if cols > 0 {
+			label = fit(label, cols-6-width(detail))
+		}
+		rows[i] = option{label: label, detail: detail}
+	}
+	return rows
+}
+
+func (w *workspace) runOptions() []option {
+	reports := w.runs.reports()
+	s := w.historyForRuns(reports)
+	rows := s.rows(0)
+	start := 0
+	if s.active {
+		rows[0].choose = w.showLive
+		start = 1
+	}
+	for i, item := range reports {
+		rows[start+i].choose = func() { w.showRun(item) }
+	}
+	return rows
+}
+
+func (w *workspace) drawRuns(p painter, r rect) { w.runHistorySnapshot().draw(p, r) }
+func (s runHistorySnapshot) draw(p painter, r rect) {
+	if len(s.entries) == 0 {
 		p.line(r, 2, "No runs in this session.", p.Muted, p.Canvas, false)
 		p.line(r, 4, "F4  Open tools", p.Text, p.Canvas, false)
 		return
 	}
 	subtitle := "This session · newest first"
-	if w.runs.active {
+	if s.active {
 		subtitle = "Run in progress · newest first"
 	}
 	p.line(r, 1, subtitle, p.Muted, p.Canvas, false)
-	rows := w.options()
-	if r.w >= 56 {
-		start := 0
-		if w.runs.active {
-			start = 1
-		}
-		for i, report := range w.runs.reports() {
-			row := &rows[start+i]
-			row.detail = report.at.Format("15:04:05") + "   " + row.detail
-		}
-	}
-	// The outcome and elapsed time must fit even in a 40-column terminal.
-	for i := range rows {
-		rows[i].label = fit(rows[i].label, r.w-6-width(rows[i].detail))
-	}
 	r.y += 4
 	r.h -= 4
-	p.list(r, rows, w.choice, true)
+	p.list(r, s.rows(r.w), s.selected, true)
 }
 
 func (w *workspace) runsFooter() string {

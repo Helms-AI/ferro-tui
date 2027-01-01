@@ -38,10 +38,15 @@ func (w *workspace) drawBuilder(p painter) {
 		left, right := b.columns(p.w)
 		if left > 0 {
 			col := rect{0, 0, left, p.h - 2}
-			p.line(col, 0, "Chat  /  Mod builder", p.Text, p.Canvas, !b.focus)
+			heading, hint := "Chat  /  Mod builder", "Describe a form or dashboard."
+			if b.original != nil {
+				heading = "Edit · " + b.original.Name
+				hint = "Describe a change to review."
+			}
+			p.line(col, 0, heading, p.Text, p.Canvas, !b.focus)
 			var rows []line
 			if len(b.turns) == 0 {
-				rows = append(rows, line{"Describe a form or dashboard.", p.Muted, false})
+				rows = append(rows, line{hint, p.Muted, false})
 			} else {
 				for _, s := range b.turns {
 					for _, part := range wrap("You  "+s, left-5) {
@@ -83,6 +88,12 @@ func (w *workspace) drawBuilder(p painter) {
 			}
 			if p.w >= 76 {
 				foot = "Tab Switch   Ctrl+S Keep   Ctrl+Z Undo   Ctrl+Y Redo   Esc Back"
+			}
+		}
+		if b.original != nil {
+			foot = "Tab Switch  ^S Review changes  Esc"
+			if p.w >= 76 {
+				foot = "Tab Switch   Ctrl+S Review changes   Ctrl+Z Undo   Ctrl+Y Redo   Esc Back"
 			}
 		}
 		if b.stage == builderWaiting {

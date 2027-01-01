@@ -109,7 +109,13 @@ func (e *editor) vertical(delta int) {
 }
 
 func (p painter) composer(r rect, e *editor, hint string, focused bool) int {
-	const label = "Message"
+	return p.chatComposer(false, r, e, hint, focused)
+}
+func (p painter) chatComposer(compact bool, r rect, e *editor, hint string, focused bool) int {
+	label := "Message"
+	if compact {
+		label = "Ask"
+	}
 	if r.h <= 0 {
 		return 0
 	}
@@ -121,7 +127,7 @@ func (p painter) composer(r rect, e *editor, hint string, focused bool) int {
 	// Keep compact panes usable. Tall panes lend up to half their rows
 	// to the message without pushing the entire conversation off screen.
 	limit := 4
-	if r.h >= 18 {
+	if r.h >= 18 && !compact {
 		limit = r.h / 2
 	}
 	height := min(limit, len(layout.rows), r.h)

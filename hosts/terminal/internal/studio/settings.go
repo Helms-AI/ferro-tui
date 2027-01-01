@@ -40,6 +40,9 @@ var modes = []string{"Review", "Read only", "Auto edit"}
 var efforts = []string{"Default", "Low", "Medium", "High"}
 
 type preferences struct {
+	ChatStyle                         string                 `json:"chat_style,omitempty"`
+	CompactSettings                   bool                   `json:"compact_settings,omitempty"`
+	CompactDiagnostics                bool                   `json:"compact_diagnostics,omitempty"`
 	Panes                             map[string]paneBinding `json:"pane_bindings,omitempty"`
 	ModDirectory                      string                 `json:"mod_directory,omitempty"`
 	Start, Agent, Theme, Mode, Effort string

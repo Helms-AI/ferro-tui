@@ -83,7 +83,6 @@ func (w *workspace) options() []option {
 	}
 	var rows []option
 	add := func(name, value string, fn func()) { rows = append(rows, option{name, value, fn}) }
-	next := func(list []string, v string) string { return list[(slices.Index(list, v)+1)%len(list)] }
 	switch w.menu {
 	case citationMenu:
 		for _, l := range w.links.choices {
@@ -110,16 +109,7 @@ func (w *workspace) options() []option {
 	case "Mods":
 		add("Create Mod", "Chat", func() { w.createMod("") })
 	case "Runs":
-		if w.runs.active {
-			add(w.busy, "Live", w.showLive)
-		}
-		for _, item := range w.runs.reports() {
-			detail := item.summary()
-			if w.staleReport(item) {
-				detail = "Stale · " + item.result.Outcome()
-			}
-			add(item.label, detail, func() { w.showRun(item) })
-		}
+		rows = w.runOptions()
 	case "Agents":
 		if len(w.agents) > 1 {
 			add("Compare installed agents", "New view", w.compareAgents)
@@ -134,57 +124,11 @@ func (w *workspace) options() []option {
 			add("Back to workspace", "Ctrl+X", w.backToWorkspace)
 		}
 	case "Welcome", "Agent":
-		for _, a := range w.agents {
-			detail := "Installed"
-			if a.ID == "codex" {
-				detail = "Recommended"
-			}
-			if a.ID == w.prefs.Agent {
-				detail = "Current"
-			}
-			add(a.Name, detail, func() { w.pick(a.ID) })
-		}
-		add("Offline", "Use tools without AI", func() { w.pick("offline") })
+		rows = w.providerOptions()
 	case "Edit policy":
-		add("Review", "Ask before writing", func() { w.setEditPolicy("Review") })
-		add("Read only", "No source edits", func() { w.setEditPolicy("Read only") })
-		add("Auto edit", "Session only", func() { w.setEditPolicy("Auto edit") })
+		rows = w.editPolicyOptions()
 	case "Settings":
-		names := slices.Sorted(maps.Keys(w.prefs.Layouts))
-		add("Startup view", w.prefs.Start, func() { w.prefs.Start = next(names, w.prefs.Start); w.persist() })
-		add("Theme", w.prefs.palette().Name, func() {
-			i := slices.IndexFunc(spec.Themes, func(t palette) bool { return t.ID == w.prefs.Theme })
-			w.prefs.Theme = spec.Themes[(i+1)%len(spec.Themes)].ID
-			w.persist()
-		})
-		add("Agent", w.agentName(), func() {
-			if w.busy == "" {
-				w.agents = agent.Discover()
-				w.menuAt("Agent")
-			} else {
-				w.notice = "Finish the task first"
-			}
-		})
-		add("Edit policy", w.prefs.Mode, w.chooseEditPolicy)
-		if id := w.provider().ID; id != "" {
-			model := w.configuredModel(id)
-			add("Model", model, func() {
-				w.openProviderPicker(providerPicker{id: id, setting: modelSetting, fromSettings: true})
-			})
-			if len(effortChoices(id)) > 0 {
-				add("Reasoning effort", w.prefs.effort(id), func() { w.openProviderPicker(providerPicker{id: id, setting: effortSetting, fromSettings: true}) })
-			}
-		}
-		layoutName := w.name
-		if layoutName == "" {
-			layoutName = "Unsaved"
-		}
-		add("Manage layout", layoutName, func() { w.menuAt("Layout") })
-		add("Pane bindings", "Tools, Output, Dashboard", func() { w.menuAt("Pane bindings") })
-		add("Refresh tools", "Scan again", func() { w.refresh(); w.notice = "Tool paths refreshed" })
-		if len(w.agents) > 0 {
-			add(detailsMenu, "/details", func() { w.providerDetails("") })
-		}
+		rows = w.settingsOptions()
 	case "Layout", "Commands":
 		for _, name := range slices.Sorted(maps.Keys(w.prefs.Layouts)) {
 			add("Open "+name, "Layout", func() { w.open(name) })

@@ -356,7 +356,7 @@ func (c *Catalog) Restore(path, expectedDigest string) error {
 }
 
 func (c *Catalog) edit(path, expectedDigest, source string, restore bool) error {
-	return c.locked(func(_ string, r registry, _ string) error {
+	return c.update(func(r *registry) error {
 		e, err := c.current(path, expectedDigest, true)
 		if err != nil {
 			return err
@@ -371,9 +371,14 @@ func (c *Catalog) edit(path, expectedDigest, source string, restore bool) error 
 		if err != nil {
 			return err
 		}
-		if err = c.checkID(r, m.ID, path); err != nil {
+		if err = c.checkID(*r, m.ID, path); err != nil {
 			return err
 		}
+		if digest([]byte(source)) != expectedDigest {
+			r.forgetChat(path)
+		}
+		return nil
+	}, func() error {
 		return publish(path, []byte(source), expectedDigest)
 	})
 }
