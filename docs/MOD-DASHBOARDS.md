@@ -107,7 +107,7 @@ The `view` array holds 1–64 components across the entire tree, up to six level
 | `metric` | One read-only `binding` from the list below. |
 | `list` | `rows` contains 1–32 single-cell arrays, such as `[["Plan"],["Ship"]]`. |
 | `table` | `columns` contains 1–8 nonempty names up to 80 bytes each. Supply 1–32 `rows` of matching width. |
-| `navigate` | Set `value` to `mods.paused`, `dashboards.saved`, `agents.menu`, `workflows.saved`, `runs.menu` or `workflow:<id>`. Ferro supplies the label. |
+| `navigate` | Set `value` to `mods.paused`, `dashboards.saved`, `agents.menu`, `workflows.saved`, `runs.menu`, `agents.status`, `agents.ask` or `workflow:<id>`. Ferro supplies the label. |
 | `button` | One `action` from the command table below. |
 
 List and table cells are single-line strings up to 160 bytes each.
@@ -146,6 +146,8 @@ Ask **Edit dashboard Quality: Add a link to Saved workflows** using the register
 To open a specific form, ask **Edit dashboard Quality: Add a link to workflow release-gate**. Use the exact ID from Saved workflows. This adds `{"kind":"navigate","value":"workflow:release-gate"}`. Press Enter on the saved link to open or refocus the form. The dashboard still works if the workflow is missing. Ferro shows **Unavailable** until a unique enabled render-only form with that ID supports the selected provider. It checks both files again on activation. Say **Remove the link to workflow release-gate** during editing to remove just the reference.
 
 Ask **Diagnose Mod Quality** to check every linked workflow against the latest scan. If a workflow moved to a new ID, use **Edit dashboard Quality: Replace workflow link old-gate with release-gate**. This keeps the link in its original tab or group. Undo with **Ctrl+Z** or review with **Ctrl+S**. A replacement can reference a workflow that is still missing. Check the status after saving.
+
+Try `Build a dashboard with a link to Ask agents.` and then `Add a link to Agent activity`. The activity view (`agents.status`) shows live phases and elapsed time without conversation text. In a standalone dashboard, **Ask agents** (`agents.ask`) opens an empty comparison with idle recipients selected. It requires the built-in Comparison pane. The dashboard cannot supply recipients, context or a prompt. Enter a question, review it and approve before sending.
 
 The Mod health template includes `{"kind":"navigate","value":"mods.paused"}`. Save it, then press Enter on **Paused Mods** or click the row to inspect registrations. Use `dashboards.saved` to open **Saved dashboards**. Say **Add a link to Agents** for the `agents.menu` destination. The preview is inert. Menu navigation opens a local picker and adds no executable commands. Paths, URLs and custom labels are invalid.
 
