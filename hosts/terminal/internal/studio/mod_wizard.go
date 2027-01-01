@@ -269,6 +269,15 @@ func (w *workspace) wizardKey(k *tcell.EventKey) {
 			w.menuAt(builderMenu)
 			return
 		}
+		if z.step == 5 && key == tcell.KeyCtrlR && z.design.proposal.SchemaVersion == dashboardSchema {
+			w.reviewDraftLinks()
+			if v := w.mods.builder.repairs; v != nil {
+				v.fromReview = true
+				v.reviewScroll = w.scroll
+				w.menuAt(builderMenu)
+			}
+			return
+		}
 		if z.step == 5 && key == tcell.KeyCtrlE {
 			w.wizardStep(0)
 			return
@@ -479,6 +488,9 @@ func (w *workspace) drawWizard(p painter, r rect) {
 		if m.SchemaVersion == 2 {
 			review := w.reviewDependencies(m)
 			items = append(items, review.warnings...)
+			if z.fromBuilder && len(review.warnings) > 0 {
+				items = append(items, "^R Repair links")
+			}
 			items = append(items, review.dashboardReviewDetails(m)...)
 		} else {
 			items = append(items, formReviewDetails(m)...)

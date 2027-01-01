@@ -43,6 +43,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Contextual revisions](MOD-DASHBOARDS.md#edit-the-dashboard-in-front-of-you) | Saved Mod identity and visible pane bindings | Edit a focused dashboard by verified identity and preserve its pane after approval |
 | [Local dashboard templates](MOD-DASHBOARDS.md#start-with-a-local-template) | Dashboard contract and draft history | Preview, review and register a fresh declarative template offline |
 | Extend a saved board from a reply table | Reply picker and verified board revision | Add one named searchable table, undo the insertion and review the exact change before saving. |
+| Repair links from Save Mod | Dependency warnings and draft picker | Return to review with the same name, placement, menu and folder. Escape preserves the original review. |
 | Find a replacement by name or ID | Draft repair and local catalog identity | Search across both fields, distinguish duplicate names and apply only the selected match. |
 | Repair a dashboard draft in Chat | Catalog checks and reversible link replacements | Select an unavailable dependency and preview a compatible replacement before any write. |
 | Page through complete Mod reviews | Visible request and manifest rows | Keep one line of overlap and recalculate on resize in creation, JSON and provider reviews. |
