@@ -11,6 +11,8 @@ In **F2 Chat**, type `Create a mod called Project Checks. Put it in a new Qualit
 
 ## Replace a pane with a dashboard
 
+Ask **Which panes can I customize?** or **Show pane bindings** in Chat. Move through the list to see the supported Mod types and how many match your current provider. Press Enter to review a replacement or Esc to return to your draft. **Unavailable** means a saved selection no longer resolves to a compatible Mod.
+
 Run `ferro-tui mod pane-capabilities` to list the available panes offline. Append `--json` for contract version 1. Each entry in `slots` has a stable `id`, the `label` used in Chat and Settings, and a `dashboard_schema`. Only Status advertises `form_schema`. Schema support describes a presentation option. It grants no permissions.
 
 If two registered Mods share an ID or file path, a previously selected dashboard becomes unavailable. Resolve the conflict or choose **Built-in**. A valid update at the original path can reload without selecting the dashboard again.

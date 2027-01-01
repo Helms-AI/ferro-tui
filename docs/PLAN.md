@@ -64,6 +64,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | Unnamed layout edits | Layout checkpoints and shortcut navigation | Confirm before discarding edits, including after restore, and clear the warning on successful save |
 | Conversational pane replacement | Dashboard lookup and the Settings binding picker | Stage a dashboard or restore the original pane locally and require selection before saving |
 | Picker recovery | Frozen choices and visible rejection hints | Keep rejected rows unavailable until reopen, including when the original file returns. Verify at 40×14 with long titles. |
+| Pane discovery | Versioned pane slots and provider-specific catalog counts | Show compatible choices and unavailable selections in Chat and Settings at 40×14 |
 | Pane contract v1 | Offline capability discovery, Chat, Settings and live restoration | Check nine renderer mappings, reject ambiguous replacements and recover after a valid reload |
 | Stable pane bindings | Frozen catalog rows and provider, path and version checks | Keep the highlighted Mod through catalog reordering and reject stale selections before saving |
 | Chat move undo | Previous split geometry and live pane identities | Restore the latest conversational move without rolling back form edits or overwriting a reopened layout |
