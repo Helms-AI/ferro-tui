@@ -163,7 +163,7 @@ func (w *workspace) key(k *tcell.EventKey) {
 		w.wizardKey(k)
 		return
 	}
-	if w.menu == modSetup {
+	if w.menu == modSetup || w.menu == modProblem {
 		w.modActivityKey(k)
 		return
 	}

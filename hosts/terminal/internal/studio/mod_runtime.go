@@ -240,6 +240,15 @@ func (w *workspace) showNewPlugin(p mod.Progress) bool {
 	return p.Writing || !slices.ContainsFunc(w.mods.entries, func(e mod.Entry) bool { return e.Path == p.Path })
 }
 func (w *workspace) modActivityKey(k *tcell.EventKey) {
+	if w.menu == modProblem {
+		switch k.Key() {
+		case tcell.KeyEnter, tcell.KeyEscape, tcell.KeyCtrlC:
+			w.menuAt(modDetailMenu)
+			return
+		case tcell.KeyRune:
+			return
+		}
+	}
 	switch k.Key() {
 	case tcell.KeyEnter, tcell.KeyEscape:
 		w.menuAt("")
