@@ -34,4 +34,6 @@ See the [manifest reference](MODS-FORMAT.md) for a working example, supported ac
 
 Create a **Greeting** or **Formatted report** Mod, then open **F5 → Pane bindings → Status**. Choose the form by name. Type into its fields and press Enter for a local preview. Use the arrow keys to move between fields or change a selection. To restore the normal workspace summary, choose **Built-in**.
 
+In Chat, ask “Show Status pane choices”, “Use form Team greeting in Status” or “Restore built-in Status”. Use a form's ID if names overlap. Check the highlighted row and press Enter to apply it across layouts, or Esc to cancel. Changing bindings clears temporary form input.
+
 The binding is saved locally. Each pane keeps its own temporary input and result. Only enabled forms with a single render action are eligible. A form that runs a command cannot replace Status. If the form changes while you work, check the fields and select again before previewing.

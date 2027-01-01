@@ -6,6 +6,9 @@ import "strings"
 // without opening a menu, consuming a draft or starting a design request.
 func (w *workspace) localDashboardRequest(text string) bool {
 	text = strings.TrimSpace(text)
+	if _, matched, _ := parseStatusRequest(text); matched {
+		return true
+	}
 	// Malformed file requests can contain private paths too.
 	if _, matched := parseTemplateRequest(text); matched {
 		return true

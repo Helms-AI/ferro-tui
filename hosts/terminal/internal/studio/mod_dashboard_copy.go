@@ -52,7 +52,7 @@ func (w *workspace) copyDashboardFrom(source, name string, snapshot *mod.Entry) 
 
 // Prefer an exact ID over display names. A unique name is insufficient
 // when a second registration shares the ID used for subsequent checks.
-func (w *workspace) verifiedDashboardSource(source string) (*mod.Entry, error) {
+func (w *workspace) uniqueModSource(source, missing string) (*mod.Entry, error) {
 	ids := w.mods.catalogIndex().byID
 	const ambiguous = "Multiple Mods match · check names and IDs in F9"
 	var chosen *mod.Entry
@@ -70,10 +70,18 @@ func (w *workspace) verifiedDashboardSource(source string) (*mod.Entry, error) {
 		}
 	}
 	if chosen == nil || chosen.ID == "" {
-		return nil, errors.New("Choose a saved dashboard · F9 to browse")
+		return nil, errors.New(missing)
 	}
 	if len(ids[chosen.ID]) != 1 {
 		return nil, errors.New(ambiguous)
+	}
+	return chosen, nil
+}
+
+func (w *workspace) verifiedDashboardSource(source string) (*mod.Entry, error) {
+	chosen, err := w.uniqueModSource(source, "Choose a saved dashboard · F9 to browse")
+	if err != nil {
+		return nil, err
 	}
 	if !canRevise(*chosen) || chosen.SchemaVersion != mod.DashboardCapabilities().SchemaVersion {
 		return nil, errors.New("Choose an enabled dashboard")

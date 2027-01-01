@@ -31,7 +31,7 @@ type modWizard struct {
 }
 
 func (w *workspace) modChat(text string) bool {
-	if w.stageTemplateRequest(text) {
+	if w.stageStatusRequest(text) || w.stageTemplateRequest(text) {
 		return true
 	}
 	if gitDashboardRequest.MatchString(text) {
