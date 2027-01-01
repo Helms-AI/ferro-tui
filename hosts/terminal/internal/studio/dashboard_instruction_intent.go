@@ -11,8 +11,12 @@ var dashboardInstructionStart = regexp.MustCompile(`(?i)^(?:please[ \t]+)?edit[ 
 // For bare names, consult the current snapshot without building an index
 // or activating a Mod while classifying an edited follow-up.
 func (w *workspace) dashboardInstruction(text string) (name, instruction string, matched bool) {
+	return w.savedInstruction(text, dashboardInstructionStart)
+}
+
+func (w *workspace) savedInstruction(text string, start *regexp.Regexp) (name, instruction string, matched bool) {
 	text = strings.TrimSpace(text)
-	prefix := dashboardInstructionStart.FindString(text)
+	prefix := start.FindString(text)
 	if prefix == "" {
 		return "", "", false
 	}
@@ -78,6 +82,11 @@ func (w *workspace) editDashboardFromChat(text string) bool {
 	if !w.reviseMod(*e) {
 		return true
 	}
+	w.stageDraftInstruction(instruction)
+	return true
+}
+
+func (w *workspace) stageDraftInstruction(instruction string) {
 	w.draft.set("")
 	if instruction != "" {
 		b := &w.mods.builder
@@ -86,5 +95,4 @@ func (w *workspace) editDashboardFromChat(text string) bool {
 			w.notice = "Review the instruction before continuing"
 		}
 	}
-	return true
 }
