@@ -5,6 +5,7 @@ import "github.com/gdamore/tcell/v2"
 // A pane move is a preview until the pointer is released or Enter is pressed.
 // Source and target refer to the painted tree, even when some leaves are hidden.
 type dockIntent struct {
+	stack           []dockTarget
 	target          dockTarget
 	source          *node
 	from, to        int
@@ -15,12 +16,16 @@ type dockIntent struct {
 }
 
 type dockPlan struct {
+	restore []int
 	root    node
 	focus   int
 	blocked string
 }
 
 func (d dockIntent) plan(w *workspace) dockPlan {
+	if d.stack != nil {
+		return d.stackPlan(w)
+	}
 	leaves := w.layout.leaves()
 	if d.from < 0 || d.to < 0 || d.from >= len(leaves) || d.to >= len(leaves) || d.from == d.to ||
 		leaves[d.from] != d.source || w.menu != "" || w.confirm != nil || w.zoom {
@@ -92,7 +97,7 @@ func (w *workspace) applyDock(d *dockIntent) {
 		w.notice = "Draft changed · Review the move again"
 		return
 	}
-	if d.request != "" && plan.focus == d.from && w.layout.Split == plan.root.Split && len(w.layout.leaves()) == 2 {
+	if d.stack == nil && d.request != "" && plan.focus == d.from && w.layout.Split == plan.root.Split && len(w.layout.leaves()) == 2 {
 		w.draft.set("")
 		w.notice = "Chat is already on this side"
 		return
@@ -179,7 +184,7 @@ func (w *workspace) dockFocused(direction string) {
 }
 
 func (d *dockIntent) cycle(w *workspace, step int) {
-	if d.target.node != nil {
+	if d.target.node != nil || d.stack != nil {
 		return
 	}
 	tiles := w.frame.panes
@@ -229,6 +234,9 @@ func (w *workspace) dockKey(k *tcell.EventKey) bool {
 }
 
 func (d *dockIntent) hint() string {
+	if d.stack != nil {
+		return "Enter Place   Esc Cancel"
+	}
 	if d.target.node != nil {
 		return "Enter Place   Esc Cancel"
 	}
@@ -260,6 +268,9 @@ func (d *dockIntent) draw(p painter, t tile) {
 	switch t.index {
 	case d.from:
 		label = "Moving pane"
+		if d.stack != nil {
+			label = "Chat " + d.side + " · Output below"
+		}
 	case d.to:
 		fg = p.Text
 		if d.blocked != "" {

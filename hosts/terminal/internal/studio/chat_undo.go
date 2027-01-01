@@ -10,6 +10,7 @@ import (
 // Only the old split geometry is needed. Weak references distinguish
 // identical panes without retaining private editors after a layout closes.
 type chatMove struct {
+	restore  []int
 	name     string
 	before   node
 	after    []byte
@@ -22,7 +23,7 @@ func recordChatMove(w *workspace, plan *dockPlan) *chatMove {
 	if err != nil {
 		return nil
 	}
-	move := &chatMove{name: w.name, before: w.layout.dockingTree(), after: after, from: w.focus, to: plan.focus}
+	move := &chatMove{restore: plan.restore, name: w.name, before: w.layout.dockingTree(), after: after, from: w.focus, to: plan.focus}
 	for _, n := range move.before.leaves() {
 		*n = node{}
 	}
@@ -60,13 +61,19 @@ func (w *workspace) undoChatMove() {
 		w.notice = "Layout changed · Cannot undo Chat move"
 		return
 	}
-	// A directional drop preserves the relative order of all other leaves.
 	current := w.layout.leaves()
-	chat := current[move.to]
-	current = slices.Delete(current, move.to, move.to+1)
-	current = slices.Insert(current, move.from, chat)
-	for i, n := range move.before.leaves() {
-		*n = *current[i]
+	if move.restore != nil {
+		for i, n := range move.before.leaves() {
+			*n = *current[move.restore[i]]
+		}
+	} else {
+		// A single directional drop preserves the order of the other leaves.
+		chat := current[move.to]
+		current = slices.Delete(current, move.to, move.to+1)
+		current = slices.Insert(current, move.from, chat)
+		for i, n := range move.before.leaves() {
+			*n = *current[i]
+		}
 	}
 	w.layout, w.focus = move.before, move.from
 	w.draft.set("")
