@@ -5,13 +5,14 @@ import (
 	"strings"
 
 	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/agent"
+	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
 )
 
 type questionSnapshot struct {
 	component                           int
 	provider                            agent.Provider
 	id, path, digest, label, body, task string
-	openTasks                           bool
+	scope                               mod.TaskScope
 }
 
 // A task is a projection of a single saved row. Only the title and status
@@ -33,8 +34,8 @@ func (w *workspace) questionSource(name, task string) (questionSnapshot, error) 
 
 // Keep task titles in the reviewed context. They are never interpreted as
 // commands, recipient names or file mentions in the user's question.
-func (w *workspace) captureQuestionSource(name, task string, openTasks bool) (questionSnapshot, error) {
-	if !openTasks {
+func (w *workspace) captureQuestionSource(name, task string, scope mod.TaskScope) (questionSnapshot, error) {
+	if scope == "" {
 		return w.questionSource(name, task)
 	}
 	e, err := w.verifiedDashboardSource(name)
@@ -44,7 +45,7 @@ func (w *workspace) captureQuestionSource(name, task string, openTasks bool) (qu
 	if w.mods.catalogIndex().duplicatePaths[e.Path] {
 		return questionSnapshot{}, errors.New("Multiple Mods share this file · Check F9")
 	}
-	rows, err := e.Manifest.OpenDashboardTasks()
+	rows, err := e.Manifest.ScopedDashboardTasks(scope)
 	if err != nil {
 		return questionSnapshot{}, err
 	}
@@ -55,5 +56,5 @@ func (w *workspace) captureQuestionSource(name, task string, openTasks bool) (qu
 		}
 		body.WriteString("Task: " + row.Title + "\nStatus: " + row.Status)
 	}
-	return questionSnapshot{id: e.ID, path: e.Path, digest: e.Digest, label: "Open tasks", body: body.String(), openTasks: true}, nil
+	return questionSnapshot{id: e.ID, path: e.Path, digest: e.Digest, label: string(scope), body: body.String(), scope: scope}, nil
 }
