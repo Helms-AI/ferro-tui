@@ -20,24 +20,9 @@ func requestedTabComponent(text string) (title string, component mod.Component, 
 		return "", mod.Component{}, false, nil
 	}
 	hint := errors.New("Try “Add the file count to this tab” or “Add a build button to tab Checks”")
-	raw := text[target[1]:]
-	if clean(text) != text {
+	title, ok := tabDestinationTitle(text, target)
+	if !ok {
 		return "", mod.Component{}, true, hint
-	}
-	if target[2] >= 0 {
-		if raw != "" {
-			return "", mod.Component{}, true, hint
-		}
-	} else {
-		name := tabMoveTitle.FindStringSubmatch(raw)
-		if name == nil || !strings.HasPrefix(name[1], `"`) && tabComponentTarget.MatchString(raw) {
-			return "", mod.Component{}, true, hint
-		}
-		var ok bool
-		title, ok = sectionTitle(name[1])
-		if !ok {
-			return "", mod.Component{}, true, hint
-		}
 	}
 	request := text[:target[0]]
 	if binding, ok := requestedDashboardMetric(request); ok {
@@ -50,4 +35,27 @@ func requestedTabComponent(text string) (title string, component mod.Component, 
 		return title, mod.Component{Kind: "button", Action: string(id)}, true, nil
 	}
 	return "", mod.Component{}, true, hint
+}
+
+func tabDestinationTitle(text string, target []int) (title string, valid bool) {
+	raw := text[target[1]:]
+	if clean(text) != text {
+		return "", false
+	}
+	if target[2] >= 0 {
+		if raw != "" {
+			return "", false
+		}
+	} else {
+		name := tabMoveTitle.FindStringSubmatch(raw)
+		if name == nil || !strings.HasPrefix(name[1], `"`) && tabComponentTarget.MatchString(raw) {
+			return "", false
+		}
+		var ok bool
+		title, ok = sectionTitle(name[1])
+		if !ok {
+			return "", false
+		}
+	}
+	return title, true
 }
