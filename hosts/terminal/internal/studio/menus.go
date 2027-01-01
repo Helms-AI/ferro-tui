@@ -489,7 +489,7 @@ func (w *workspace) submit() {
 		return
 	}
 	text := strings.TrimSpace(w.draft.text())
-	if w.buildChecklistBoard(text) || w.buildSearchableTable(text) || w.browseTables(text) || w.browseTasks(text) || w.stageAgentQuestion(text) {
+	if w.buildChecklistBoard(text) || w.buildSearchableTable(text) || w.browseTables(text) || w.browseTasks(text) || w.buildTaskHandoff(text) || w.stageAgentQuestion(text) {
 		return
 	}
 	if agentStatusQuestion(text) {

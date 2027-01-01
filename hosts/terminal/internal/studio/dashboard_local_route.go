@@ -26,6 +26,9 @@ func (w *workspace) localDashboardRequest(text string) bool {
 	if _, matched, _ := parseTableSearch(text); matched {
 		return true
 	}
+	if _, _, matched, _ := parseTaskHandoff(text); matched {
+		return true
+	}
 	if _, matched, _ := parseTaskBrowser(text); matched {
 		return true
 	}
