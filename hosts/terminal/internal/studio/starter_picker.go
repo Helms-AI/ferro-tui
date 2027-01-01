@@ -36,12 +36,12 @@ func (w *workspace) pickStarter(title string, dashboard bool, missing *linkRepai
 		return
 	}
 	request := w.draft.text()
-	load, preview := w.starterFrom, w.previewFormTemplate
+	load := w.starterFrom
 	if dashboard {
 		if !w.openDashboardStarters() {
 			return
 		}
-		load, preview = w.dashboardStarterFrom, w.previewDashboardTemplate
+		load = w.dashboardStarterFrom
 	} else {
 		w.menuAt(starterMenu)
 		for _, s := range mod.WorkflowStarters().Starters {
@@ -65,20 +65,28 @@ func (w *workspace) pickStarter(title string, dashboard bool, missing *linkRepai
 			w.notice = err.Error()
 			return
 		}
-		if missing != nil && missing.broken.metrics && len(m.ProjectedMetrics()) == 0 {
-			w.notice = "Choose a dashboard with its own metrics"
-			return
+		w.previewStarter(m, dashboard, missing)
+	}
+}
+
+func (w *workspace) previewStarter(m mod.Manifest, dashboard bool, missing *linkRepair) {
+	preview := w.previewFormTemplate
+	if dashboard {
+		preview = w.previewDashboardTemplate
+	}
+	if missing != nil && missing.broken.metrics && len(m.ProjectedMetrics()) == 0 {
+		w.notice = "Choose a dashboard with its own metrics"
+		return
+	}
+	if !preview(m) {
+		if !dashboard {
+			w.notice = "Cannot preview this workflow"
 		}
-		if !preview(m) {
-			if !dashboard {
-				w.notice = "Cannot preview this workflow"
-			}
-			return
-		}
-		w.mods.builder.missing = missing
-		if missing == nil {
-			w.draft.set("")
-		}
+		return
+	}
+	w.mods.builder.missing = missing
+	if missing == nil {
+		w.draft.set("")
 	}
 }
 
