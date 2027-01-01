@@ -71,6 +71,10 @@ func (w *workspace) startRevision(e mod.Entry, previous *mod.Manifest) bool {
 }
 
 func (w *workspace) openRevision(e mod.Entry, previous *mod.Manifest) bool {
+	return w.openVersion(e, previous, "Previous")
+}
+
+func (w *workspace) openVersion(e mod.Entry, previous *mod.Manifest, label string) bool {
 	if !e.Current() {
 		w.notice = revisionChanged
 		return false
@@ -90,7 +94,12 @@ func (w *workspace) openRevision(e mod.Entry, previous *mod.Manifest) bool {
 			return false
 		}
 		b.comparison = previousDesign
-		b.showRevision("Previous design", *previous)
+		b.comparedLabel = label
+		request := "Previous design"
+		if label != "Previous" {
+			request = "Compare design · " + label
+		}
+		b.showRevision(request, *previous)
 	}
 	w.mods.builder.stop()
 	w.mods.builder = b

@@ -214,6 +214,7 @@ func (c *Catalog) Scan(ctx context.Context, providers []string, report func(Prog
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
+	c.recordDesigns(entries, next)
 	c.previous = next
 	return entries, nil
 }

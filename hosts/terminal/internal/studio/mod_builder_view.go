@@ -46,10 +46,14 @@ func (w *workspace) drawBuilder(p painter) {
 		foot = "y Discard    Esc Resume"
 	default:
 		left, right := b.columns(p.w)
+		earlier := b.comparedLabel
+		if earlier == "" {
+			earlier = "Previous"
+		}
 		version := ""
 		switch b.comparison {
 		case previousDesign:
-			version = "Previous"
+			version = earlier
 		case currentDesign:
 			version = "Current"
 		}
@@ -162,9 +166,9 @@ func (w *workspace) drawBuilder(p painter) {
 				foot = "Ctrl+Z Current   Tab Switch   Ctrl+S Review changes   Esc Back"
 			}
 		case currentDesign:
-			foot = "^Y Previous  Tab View  Esc Back"
+			foot = "^Y " + earlier + "  Tab View  Esc Back"
 			if p.w >= 76 {
-				foot = "Ctrl+Y Previous   Tab Switch   Esc Back"
+				foot = "Ctrl+Y " + earlier + "   Tab Switch   Esc Back"
 			}
 		}
 		if b.stage == builderWaiting {

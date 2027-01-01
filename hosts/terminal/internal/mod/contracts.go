@@ -40,6 +40,7 @@ type Command struct {
 }
 
 type Entry struct {
+	designs         designList
 	stable, restore string
 	checked         []checkedProgram
 	Manifest
