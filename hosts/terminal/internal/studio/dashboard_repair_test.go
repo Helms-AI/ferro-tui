@@ -10,7 +10,7 @@ import (
 
 func TestWorkflowLinkDiagnosis(t *testing.T) {
 	w, form := workflowLookupFixture(t)
-	m, err := mod.Dashboard("Quality", []mod.Component{{Kind: "navigate", Value: "workflow:brief"}, {Kind: "navigate", Value: "workflow:old-gate"}})
+	m, err := mod.Dashboard("Quality", []mod.Component{{Kind: "navigate", Value: "workflow:brief"}, {Kind: "navigate", Value: "workflow:old-gate"}, {Kind: "navigate", Value: "dashboard:absent"}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -37,7 +37,7 @@ func TestWorkflowLinkDiagnosis(t *testing.T) {
 		}
 		w.paint(s)
 		text := screenText(s)
-		if !strings.Contains(text, "brief · "+want) || !strings.Contains(text, "old-gate · Missing") || !strings.Contains(text, "Workflow links") || strings.Contains(text, "private") || strings.Contains(text, form.Path) {
+		if !strings.Contains(text, "Dashboard links") || !strings.Contains(text, "absent · Missing") || !strings.Contains(text, "brief · "+want) || !strings.Contains(text, "old-gate · Missing") || !strings.Contains(text, "Workflow links") || strings.Contains(text, "private") || strings.Contains(text, form.Path) {
 			t.Fatal(text)
 		}
 	}

@@ -13,7 +13,7 @@ import (
 // tree path stays the same when a horizontal group collapses into a stack.
 type dashboardView struct {
 	taskTitle             string
-	workflows             map[string]libraryRef
+	links                 map[linkedMod]libraryRef
 	collapsed             bool
 	tabs                  map[string]int
 	cells                 []dashboardCell
@@ -39,7 +39,7 @@ type dashboardCell struct {
 }
 
 func (d *dashboardView) draw(w *workspace, p painter, r rect, e *mod.Entry, focus, preview bool) {
-	clear(d.workflows)
+	clear(d.links)
 	d.collapsed = false
 	d.cells = d.cells[:0]
 	d.shortcuts = d.shortcuts[:0]
@@ -179,7 +179,7 @@ func (d *dashboardView) layout(w *workspace, p painter, items []mod.Component, p
 				row(label, p.Muted, false)
 				break
 			}
-			if target, linked := mod.WorkflowTarget(mod.DestinationID(c.Value)); linked && !d.rememberWorkflow(w, target) {
+			if target, linked := linkedDestination(mod.DestinationID(c.Value)); linked && !d.rememberLink(w, target) {
 				mutedRows(label + " · Unavailable")
 				break
 			}
