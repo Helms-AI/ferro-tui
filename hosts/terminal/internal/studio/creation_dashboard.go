@@ -30,6 +30,9 @@ func dashboardReviewDetails(m mod.Manifest) []string {
 	if counts.totals["tabs"] > 0 {
 		lines = append(lines, fmt.Sprintf("Tabs · %d", dashboardReviewTabCount(m.View)))
 	}
+	if count := reviewTaskCount(m.View); count > 0 {
+		lines = append(lines, fmt.Sprintf("Tasks saved in manifest · %d", count))
+	}
 	var metrics []string
 	for _, binding := range caps.Bindings {
 		id := mod.MetricID(binding)
@@ -70,4 +73,15 @@ func dashboardReviewTabCount(view []mod.Component) int {
 		total += dashboardReviewTabCount(c.Children)
 	}
 	return total
+}
+
+func reviewTaskCount(view []mod.Component) int {
+	count := 0
+	for _, c := range view {
+		if c.Kind == "table" && c.Label == "Tasks" {
+			count += len(c.Rows)
+		}
+		count += reviewTaskCount(c.Children)
+	}
+	return count
 }

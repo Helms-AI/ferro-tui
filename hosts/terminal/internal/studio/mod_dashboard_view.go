@@ -12,6 +12,7 @@ import (
 // All positions are relative to the pane, before scrolling. A component's
 // tree path stays the same when a horizontal group collapses into a stack.
 type dashboardView struct {
+	taskTitle             string
 	workflows             map[string]libraryRef
 	collapsed             bool
 	tabs                  map[string]int
@@ -51,6 +52,7 @@ func (d *dashboardView) draw(w *workspace, p painter, r rect, e *mod.Entry, focu
 		d.tabs = make(map[string]int)
 	}
 	d.total = d.layout(w, p, e.View, "", 0, 0, r.w-1, false, preview)
+	d.taskTitle = ""
 	d.scroll = min(d.scroll, max(0, d.total-d.height))
 	if i := d.selection(); i >= 0 {
 		d.reveal(d.cells[i])
@@ -265,6 +267,18 @@ func (d *dashboardView) table(p painter, c mod.Component, x, y, cols int) int {
 	n := len(c.Columns)
 	if n == 0 {
 		return y
+	}
+	if d.taskTitle != "" && c.Label == "Tasks" {
+		for i, row := range c.Rows {
+			if len(row) == 2 && sameTask(row[0], d.taskTitle) {
+				first, last := y+i+1, y+i+1
+				if cols < 10*n {
+					first, last = y+i*n, y+i*n+n-1
+				}
+				d.scroll = max(0, max(last-d.height+1, min(d.scroll, first)))
+				break
+			}
+		}
 	}
 	if cols < 10*n {
 		for _, record := range c.Rows {
