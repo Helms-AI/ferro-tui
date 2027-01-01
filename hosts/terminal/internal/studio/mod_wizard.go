@@ -246,16 +246,16 @@ func (z modWizard) manifest() mod.Manifest {
 	case 1:
 		m.Fields = []mod.Field{{ID: "filter", Kind: "text", Label: "Filter diagnostics"}, {ID: "failures", Label: "Failures only", Kind: "toggle"}}
 		m.Commands = []mod.Command{{ID: "check", Label: "Check project", Action: "check"}, {ID: "test", Label: "Run tests", Action: "test"}, {ID: "build", Label: "Build project", Action: "build"}}
-	case 2:
-		report, err := mod.StatusReportTemplate()
+	default:
+		starter := "Greeting"
+		if z.kind == 2 {
+			starter = "Status report"
+		}
+		form, err := mod.StarterDraft(starter, z.name)
 		if err != nil {
 			return mod.Manifest{}
 		}
-		m.Template, m.Fields, m.Commands = report.Template, report.Fields, report.Commands
-	default:
-		m.Template = "## Hello, {name}!\n\nWelcome to **" + z.name + "**."
-		m.Fields = []mod.Field{{ID: "name", Kind: "text", Label: "Your name"}}
-		m.Commands = []mod.Command{{ID: "greet", Label: "Greet", Action: "render"}}
+		m.Template, m.Fields, m.Commands = form.Template, form.Fields, form.Commands
 	}
 	return m
 }

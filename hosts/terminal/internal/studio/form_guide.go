@@ -1,6 +1,9 @@
 package studio
 
-import "strings"
+import (
+	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
+	"strings"
+)
 
 const editBoundFormExample = "Edit my Status form"
 const formGuide = "Form Mods"
@@ -51,10 +54,9 @@ func (w *workspace) formExamples() []option {
 			w.notice = "Edit the example or press Enter"
 		}})
 	}
-	add("Status report", "Text and choices", "Build me a status report form", "")
-	add("Greeting", "Text input", "Create a greeting form", "")
-	add("Pull request review", "Review workflow", "Build me a pull request review workflow", "")
-	add("Mission planning", "Reusable brief", "Create a mission planning workflow", "")
+	for _, starter := range mod.WorkflowStarters().Starters {
+		add(starter.Title, starter.Detail, starter.Prompt, "")
+	}
 	add("Status pane", "Choose a form", "Show Status pane choices", "")
 	if e := w.boundForm(&node{Pane: "status"}); e != nil {
 		add("Edit bound form", e.ID, editBoundFormExample, e.Path)

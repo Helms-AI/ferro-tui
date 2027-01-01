@@ -20,6 +20,8 @@ func (app cli) modCommand(args []string) error {
 	}
 	fileArg := len(args) == 2 && args[1] != "" && !strings.HasPrefix(args[1], "-")
 	switch {
+	case len(args) == 1 && args[0] == "starters":
+		return writeWorkflowStarters(app.out, jsonMode)
 	case len(args) == 1 && args[0] == "contributions":
 		return writeContributions(app.out, jsonMode)
 	case len(args) == 1 && args[0] == "contracts":
@@ -43,7 +45,7 @@ func (app cli) modCommand(args []string) error {
 	case fileArg && args[0] == "check":
 		return checkFile(app.out, args[1], jsonMode, mod.CheckManifest, writeModCheck, errInvalidManifest)
 	default:
-		return errors.New("use mod capabilities, mod task-capabilities, mod form-capabilities, mod pane-capabilities, mod pack-capabilities, mod workflow-capabilities, mod contracts, mod contributions, mod check-workflow FILE, mod check-pack FILE or mod check FILE, optionally followed by --json")
+		return errors.New("use mod capabilities, mod task-capabilities, mod form-capabilities, mod pane-capabilities, mod pack-capabilities, mod workflow-capabilities, mod contracts, mod starters, mod contributions, mod check-workflow FILE, mod check-pack FILE or mod check FILE, optionally followed by --json")
 	}
 }
 
