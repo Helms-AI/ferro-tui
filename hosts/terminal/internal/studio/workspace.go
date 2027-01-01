@@ -66,6 +66,7 @@ const (
 )
 
 type workspace struct {
+	previewCounts                                          requestCounts
 	branchName                                             string
 	links                                                  sourceLinks
 	pasteTarget                                            *editor

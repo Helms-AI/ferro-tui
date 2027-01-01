@@ -89,7 +89,8 @@ func (w *workspace) drawDashboardPreview(p painter) {
 	// Keep the live input, selection, scroll positions, pointer hit targets
 	// and execution channels completely separate from the proposed view.
 	preview := workspace{
-		menu: "Review", layout: n, focus: index, dir: w.dir, prefs: w.prefs, agents: w.agents,
+		previewCounts: w.requestCounts(),
+		menu:          "Review", layout: n, focus: index, dir: w.dir, prefs: w.prefs, agents: w.agents,
 		files: w.files, file: w.file, source: w.source, ready: w.ready, commands: spec.Actions,
 		scanned: w.scanned, branchName: w.branchName, runs: w.runs, resultName: w.resultName, output: w.output,
 	}

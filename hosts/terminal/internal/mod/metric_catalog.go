@@ -13,6 +13,7 @@ const (
 	MetricTest   MetricID = "run.test"
 	MetricBuild  MetricID = "run.build"
 	MetricBranch MetricID = "git.branch"
+	MetricAgents MetricID = "agents.running"
 )
 
 // Preserve the order used by schema 2 clients and the example picker.
@@ -23,6 +24,7 @@ var dashboardMetrics = [...]MetricDescriptor{
 	{MetricTest, "Tests", "Last test"},
 	{MetricBuild, "Build", "Last build"},
 	{MetricBranch, "Branch", "Git branch"},
+	{MetricAgents, "Agent requests", "Running agents"},
 }
 
 func LookupMetric(id MetricID) (MetricDescriptor, bool) {

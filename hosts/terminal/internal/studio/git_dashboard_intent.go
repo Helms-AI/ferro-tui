@@ -10,11 +10,11 @@ import (
 // instructions about another project or app belong to ordinary Chat.
 var gitDashboardRequest = regexp.MustCompile(`(?i)^(?:please +)?build +(?:me +)?a +git +dashboard(?: +beside +chat)?[.!]?$`)
 
-func (w *workspace) previewGitDashboard() {
+func (w *workspace) previewNamedDashboard(title string) {
 	templates, err := mod.DashboardTemplates()
 	if err == nil {
 		for _, m := range templates {
-			if m.Title == "Git dashboard" {
+			if m.Title == title {
 				if w.previewDashboardTemplate(m) {
 					w.draft.set("")
 				}
@@ -22,5 +22,5 @@ func (w *workspace) previewGitDashboard() {
 			}
 		}
 	}
-	w.notice = "Git dashboard unavailable"
+	w.notice = title + " unavailable"
 }

@@ -30,6 +30,10 @@ Choose **F9 → Manage** followed by the Mod name to move its menu item, edit, d
 
 See the [manifest reference](MODS-FORMAT.md) for a working example, supported actions and executable approval rules.
 
+## Monitor active requests
+
+Ask “Build a Mod that monitors my running agents”. The offline preview starts idle. Save it beside Chat, then start a conversation or comparison. The `agents.running` metric counts active and stopping requests in this workspace. Two simultaneous requests to the same provider count separately. External CLIs, queued prompts and build jobs are excluded. Prompts, outputs and provider names stay out of the metric.
+
 ## Find form Mods
 
 Ask “What can form Mods do?” or enter `/mod forms`. Search for a starter, the Status picker or a saved form by name. Enter puts an example in Chat for editing. Submit it to open a local preview or picker. An installed Mod named `forms` keeps its slash command.

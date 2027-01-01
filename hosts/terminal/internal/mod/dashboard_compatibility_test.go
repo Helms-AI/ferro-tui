@@ -72,3 +72,21 @@ func TestDashboardTabCompatibility(t *testing.T) {
 		t.Fatalf("expected tab-specific guidance, got %v", err)
 	}
 }
+
+func TestDashboardCompatibilityDeepMetricChoices(t *testing.T) {
+	c := mod.DashboardCapabilities()
+	bad := mod.Component{Kind: "metric", Binding: "private"}
+	for i := 1; i < c.MaxDepth; i++ {
+		nodes := make([]mod.Component, 10, 11)
+		for j := range nodes {
+			nodes[j] = mod.Component{Kind: "text", Value: "row"}
+		}
+		bad = mod.Component{Kind: "group", Children: append(nodes, bad)}
+	}
+	_, err := mod.Dashboard("Preview", []mod.Component{bad})
+	prefix := "view[0]" + strings.Repeat(".children[10]", c.MaxDepth-1) + ".binding"
+	var problem *mod.DashboardCompatibilityError
+	if !errors.As(err, &problem) || !strings.HasPrefix(problem.Error(), prefix) || len(problem.Error()) > 192 || !strings.Contains(problem.Error(), "unknown metric") || !strings.HasSuffix(problem.Error(), strings.Join(c.Bindings, ", ")) {
+		t.Fatalf("expected bounded guidance with complete path and metrics: %v", err)
+	}
+}
