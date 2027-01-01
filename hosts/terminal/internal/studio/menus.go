@@ -27,6 +27,7 @@ func (w *workspace) menuAt(name string) {
 	if name == "Runs" {
 		w.refreshSources()
 	}
+	w.themeRequest = ""
 	w.mods.reselect = false
 	if w.menu == "Runs" {
 		w.runs.held = nil
@@ -114,6 +115,15 @@ func (w *workspace) options() []option {
 	var rows []option
 	add := func(name, value string, fn func()) { rows = append(rows, option{name, value, fn}) }
 	switch w.menu {
+	case themeMenu:
+		for _, theme := range spec.Themes {
+			detail := ""
+			if theme.ID == w.prefs.Theme {
+				detail = "Current"
+			}
+			add(theme.Name, detail, func() { w.applyTheme(theme.ID) })
+		}
+		return rows
 	case tableSearchMenu:
 		return w.tableResults()
 	case tableRecordMenu:
@@ -245,6 +255,7 @@ func (w *workspace) options() []option {
 				rows = append(rows, a.options...)
 			}
 			add("Manage Mods", "F9", func() { w.menuAt("Mods") })
+			add(themeMenu, "", func() { w.previewTheme("", "") })
 			add("Settings", "F5", func() { w.menuAt("Settings") })
 			add("Recent runs", "F7", func() { w.menuAt("Runs") })
 			add("Open agent panes", "F8", w.chooseAgents)
@@ -494,6 +505,10 @@ func (w *workspace) submit() {
 		return
 	}
 	text := strings.TrimSpace(w.draft.text())
+	if name, matched := themeRequest(text); matched {
+		w.previewTheme(name, w.draft.text())
+		return
+	}
 	if w.buildChecklistBoard(text) || w.buildSearchableTable(text) || w.browseTables(text) || w.browseTasks(text) || w.buildTaskHandoff(text) || w.stageAgentQuestion(text) {
 		return
 	}

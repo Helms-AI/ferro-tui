@@ -2,6 +2,10 @@
 
 **Chat** combines an assistant and a summary of the open folder. **Project** docks a file list beside the source and conversation. **Tools** puts the action list beside project status and command output. The views share the same file selection, conversation and most recent result.
 
+## Preview a theme
+
+Type **Show themes** or **Preview theme Cobalt** in Chat. You can also choose **Ctrl+P → Preview theme** while keeping another draft. Use ↑ and ↓ to compare palettes and their sample status colors. Enter saves the selected theme. Esc restores your original colors.
+
 ## Layouts
 
 Drag a pane title to the edge of another pane to dock it there. Drop in the center to exchange positions. The destination indicates the result before release. Press Esc to cancel. In Ctrl+P, choose a docking direction or **Swap with a pane**, cycle targets with Tab and press Enter. If the panes cannot fit, enlarge the terminal or pick another target.
