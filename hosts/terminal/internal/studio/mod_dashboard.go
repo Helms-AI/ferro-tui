@@ -32,6 +32,27 @@ func (w *workspace) dashboardEntry(n *node) *mod.Entry {
 	return e
 }
 
+// Only offer the dashboard painted in this pane. Resolve from memory here
+// because the footer calls this each frame. reviseMod checks the file on use.
+func (w *workspace) editableDashboard(n *node) *mod.Entry {
+	if n.state == nil || n.state.dashboard == nil || !n.state.dashboard.view.focused {
+		return nil
+	}
+	e := w.dashboardEntry(n)
+	if n.Pane != "mod" {
+		e = w.boundDashboard(n)
+	}
+	provider := w.provider().ID
+	if e == nil || provider == "" || !canRevise(*e) || !e.Supports(provider) {
+		return nil
+	}
+	painted := n.state.dashboard
+	if painted.path != e.Path || painted.digest != e.Digest {
+		return nil
+	}
+	return e
+}
+
 func (w *workspace) dashboardAction(e *mod.Entry, action string) {
 	if action == "" {
 		return
@@ -81,6 +102,15 @@ func (w *workspace) dashboardKey(n *node, e *mod.Entry, k *tcell.EventKey) {
 	}
 	if !e.Supports(w.provider().ID) {
 		w.notice = "Mod paused · F9 for details"
+		return
+	}
+
+	if k.Key() == tcell.KeyRune && k.Rune() == '/' && k.Modifiers() == tcell.ModNone {
+		if n != w.active() || w.editableDashboard(n) != e {
+			w.notice = "Choose an available dashboard to edit"
+			return
+		}
+		w.reviseMod(*e)
 		return
 	}
 
