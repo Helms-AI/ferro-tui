@@ -58,6 +58,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Portable template files](MOD-DASHBOARDS.md#open-a-local-template-file) | Bounded local reads and schema 2 validation | Preview a reusable library without installation |
 | Interactive local fields | Form contract, draft history and preview controls | Add a toggle or choice and keep selections through redo |
 | Form design requests | Shared validator contract and restricted field descriptions | Show supported limits before sending and keep defaults under local control |
+| Workspace layout saves | Local request recognition and transactional preferences | Review a named layout from Chat, preserving the draft on failure or cancellation |
 | Named starters | Bundled schema 1 report and shared name checks | Start a named form from Chat with the same design as the wizard |
 | Reuse installed forms | Verified render-only form design and independent draft | Copy a saved form under a new name, edit locally and review before registering |
 | Status continuity | Private, in-memory checkpoints and verified form identity | Recover unfinished answers after a comparison or layout undo |

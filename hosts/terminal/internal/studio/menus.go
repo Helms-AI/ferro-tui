@@ -336,13 +336,33 @@ func (w *workspace) closePane() {
 	w.zoom = false
 	w.remember()
 }
-func (w *workspace) resize(d int) { w.menu = ""; w.layout.adjust(w.focus, d); w.remember() }
-func (w *workspace) saveAs(name string) {
-	if !identifier.MatchString(name) {
-		w.notice = "Use a short name without spaces"
+func (w *workspace) resize(d int)       { w.menu = ""; w.layout.adjust(w.focus, d); w.remember() }
+func (w *workspace) saveAs(name string) { w.saveNamedLayout(name, "") }
+
+func (w *workspace) saveNamedLayout(name, request string) {
+	if !validLayoutName(name) {
+		w.notice = "Use a layout name of 1–40 characters"
 		return
 	}
-	save := func() { w.name = name; w.remember(); w.notice = "Saved layout · " + name }
+	save := func() {
+		layout := w.layout.clone()
+		if layout.validate(0) != nil {
+			w.notice = "Cannot save this layout"
+			return
+		}
+		next := w.prefs
+		next.Layouts = maps.Clone(w.prefs.Layouts)
+		next.Layouts[name] = layout
+		if err := next.save(w.config); err != nil {
+			w.notice = "Cannot save layout · Check settings folder"
+			return
+		}
+		w.name, w.prefs = name, next
+		if request != "" && w.draft.text() == request {
+			w.draft.set("")
+		}
+		w.notice = "Saved layout · " + name
+	}
 	if _, exists := w.prefs.Layouts[name]; exists {
 		w.ask("Replace layout "+name+"?", save)
 	} else {
@@ -437,6 +457,16 @@ func (w *workspace) submit() {
 		return
 	}
 	text := strings.TrimSpace(w.draft.text())
+	if name, matched := parseLayoutSave(text); matched {
+		if name == "" {
+			w.notice = "Try “Save this workspace as Engineering”"
+			return
+		}
+		request := w.draft.text()
+		w.field("Layout name", func(value string) { w.saveNamedLayout(value, request) })
+		w.query.set(name)
+		return
+	}
 	if w.modChat(text) {
 		return
 	}
@@ -456,11 +486,13 @@ func (w *workspace) submit() {
 		w.send("Design a ferro-ui layout for " + arg)
 		return
 	}
+	if name == "save" {
+		w.saveNamedLayout(arg, w.draft.text())
+		return
+	}
 	original := w.draft
 	w.draft.set("")
 	switch name {
-	case "save":
-		w.saveAs(arg)
 	case "load":
 		w.open(arg)
 	case "new":
