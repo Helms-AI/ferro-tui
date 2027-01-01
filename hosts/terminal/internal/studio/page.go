@@ -442,7 +442,10 @@ func (w *workspace) footer(width int) string {
 		}
 		return "↑↓ Select  Tab Filter  Enter Read  Esc Back"
 	}
-	if w.menu == layoutCheckMenu || w.menu == agentStatusMenu || w.menu == modProblem || w.menu == dashboardInspector {
+	if w.menu == dashboardInspector {
+		return "↑↓ Select  Esc Back"
+	}
+	if w.menu == layoutCheckMenu || w.menu == agentStatusMenu || w.menu == modProblem {
 		return "↑↓ Scroll   Esc Back"
 	}
 	if w.menu == modSetup {

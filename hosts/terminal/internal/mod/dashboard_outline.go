@@ -12,6 +12,15 @@ type DashboardPart struct {
 	Label, Detail string
 }
 
+// DashboardItem identifies the host capability behind a structural outline row.
+type DashboardItem struct {
+	DashboardPart
+	Kind        string
+	Action      DashboardActionID
+	Binding     MetricID
+	Destination DestinationID
+}
+
 var partTitles = map[string]string{
 	dashboardGroup: "Group",
 	dashboardTabs:  "Tabs",
@@ -23,41 +32,56 @@ var partTitles = map[string]string{
 // DashboardOutline lists all components in display order, including inactive
 // tabs. It omits observations, text values, table columns and row data.
 func DashboardOutline(m Manifest) ([]DashboardPart, error) {
-	if m.SchemaVersion != dashboardVersion || Validate(m) != nil {
-		return nil, errors.New("Choose a valid dashboard")
-	}
-	// Validation verifies that each button has exactly the host's action label.
-	actions := make(map[string]string, len(m.Commands))
-	for _, c := range m.Commands {
-		actions[c.Action] = c.Label
-	}
 	var parts []DashboardPart
+	err := walkDashboardItems(m, func(item DashboardItem) {
+		parts = append(parts, item.DashboardPart)
+	})
+	return parts, err
+}
+
+// DashboardItems includes typed references without reading any linked Mod.
+func DashboardItems(m Manifest) ([]DashboardItem, error) {
+	var items []DashboardItem
+	err := walkDashboardItems(m, func(item DashboardItem) {
+		items = append(items, item)
+	})
+	return items, err
+}
+
+func walkDashboardItems(m Manifest, emit func(DashboardItem)) error {
+	if m.SchemaVersion != dashboardVersion || Validate(m) != nil {
+		return errors.New("Choose a valid dashboard")
+	}
 	var visit func([]Component, int)
 	visit = func(view []Component, depth int) {
 		for _, n := range view {
-			row := DashboardPart{Depth: depth}
+			row := DashboardItem{DashboardPart: DashboardPart{Depth: depth}, Kind: n.Kind}
 			switch n.Kind {
 			case dashboardMetric:
-				metric, _ := LookupMetric(MetricID(n.Binding))
+				row.Binding = MetricID(n.Binding)
+				metric, _ := LookupMetric(row.Binding)
 				row.Label, row.Detail = metric.Discovery, "Live metric"
-			case dashboardMetricsRef:
-				row.Label, _ = DestinationLabel(DestinationID(n.Value))
-				row.Detail = "Live metrics"
-			case dashboardNavigate:
-				row.Label, _ = DestinationLabel(DestinationID(n.Value))
+			case dashboardMetricsRef, dashboardNavigate:
+				row.Destination = DestinationID(n.Value)
+				row.Label, _ = DestinationLabel(row.Destination)
 				row.Detail = "Navigation"
+				if n.Kind == dashboardMetricsRef {
+					row.Detail = "Live metrics"
+				}
 			case dashboardButton:
-				row.Label, row.Detail = actions[n.Action], "Action button"
+				row.Action = DashboardActionID(n.Action)
+				row.Label, _ = DashboardActionLabel(row.Action)
+				row.Detail = "Action button"
 			default:
 				row.Label = partTitles[n.Kind]
 				if !strings.ContainsAny(n.Label, "/\\") {
 					row.Detail = n.Label
 				}
 			}
-			parts = append(parts, row)
+			emit(row)
 			visit(n.Children, depth+1)
 		}
 	}
 	visit(m.View, 0)
-	return parts, nil
+	return nil
 }

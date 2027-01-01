@@ -249,6 +249,8 @@ The new section is a snapshot. Its metrics stay live, but editing the source lat
 
 Ask “Explain dashboard Pulse” or select **Explain dashboard** from Manage Mod. Use the registered name or exact ID. Scroll the outline to see which live metrics and action buttons each group or tab contains, even for inactive tabs. Esc returns to your previous screen.
 
+Press ↑ or ↓ to select a component. Home and End jump to the first or last item. The selected row explains the component, including whether a button is available and requires approval. Inactive tabs are included.
+
 The outline is local and read-only. Opening it never runs actions or sends the dashboard to an agent. It leaves out table data, text values, and current readings. If the Mod reloads while you read, reopen the outline to inspect the new version.
 
 ## Add a metric by its display name
