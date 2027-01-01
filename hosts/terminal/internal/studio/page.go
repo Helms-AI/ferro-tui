@@ -341,7 +341,7 @@ func (w *workspace) drawMenu(p painter) {
 	if w.menu == workflowMenu && w.mods.workflow != nil {
 		w.mods.workflow.display.fitVisible(rows, r, w.choice)
 	}
-	if w.menu == tableSearchMenu || w.menu == tableColumnMenu || w.menu == tableValueMenu {
+	if w.menu == replyTablesMenu || w.menu == tableSearchMenu || w.menu == tableColumnMenu || w.menu == tableValueMenu {
 		rows = slices.Clone(rows)
 		start := rangeStart(len(rows), w.choice, r.h)
 		for i := start; i < min(len(rows), start+r.h); i++ {
@@ -512,7 +512,7 @@ func (w *workspace) footer(width int) string {
 		}
 		return "→ Read   Space Mark   Enter Preview   Esc Back"
 	}
-	if w.menu == designHistoryMenu || w.menu == dashboardTemplatesMenu || w.menu == templatePackMenu {
+	if w.menu == replyTablesMenu || w.menu == designHistoryMenu || w.menu == dashboardTemplatesMenu || w.menu == templatePackMenu {
 		return "↑↓ Select  Enter Preview  Esc Back"
 	}
 	if w.menu == layoutMapMenu {

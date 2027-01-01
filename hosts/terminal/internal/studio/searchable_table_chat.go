@@ -49,11 +49,22 @@ func (w *workspace) previewReplyTable(title string) {
 		w.notice = "Finish a Chat exchange with a table first"
 		return
 	}
-	body, err := replyTableSource(w.history[n-1].body)
+	sources, err := replyTableSources(w.history[n-1].body)
 	if err != nil {
 		w.notice = err.Error()
 		return
 	}
+	if len(sources) > 1 {
+		w.chooseReplyTable(title, sources)
+		return
+	}
+	if len(sources) == 0 {
+		w.notice = "No table in the latest reply"
+		return
+	}
+	w.previewTableSource(title, sources[0])
+}
+func (w *workspace) previewTableSource(title, body string) {
 	t, _, err := parseTableBody(title, body)
 	if err != nil {
 		w.notice = err.Error()

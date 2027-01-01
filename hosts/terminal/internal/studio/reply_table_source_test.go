@@ -1,6 +1,7 @@
 package studio
 
 import (
+	"slices"
 	"strings"
 	"testing"
 )
@@ -41,6 +42,30 @@ func TestReplyTableSourceRejects(t *testing.T) {
 		got, err := replyTableSource(body)
 		if got != "" || err == nil || strings.Contains(err.Error(), "private") {
 			t.Errorf("unsafe or ambiguous result %q, %v", got, err)
+		}
+	}
+}
+
+func TestReplyTableSources(t *testing.T) {
+	const a = "  | **Name** | Status | \r\n  | --- | --- |\r\n  | 日本 | &amp; |  "
+	const b = "A | B\n--- | ---\nextra | cells | remain"
+	body := "private introduction\n\n" + a + "\r\n\r\n~~~\n" + b + "\n~~~\n\n" + b + "\n\n> A | B\n> --- | ---\n> 1 | 2\n\n" + a
+	got, err := replyTableSources(body)
+	if err != nil || !slices.Equal(got, []string{a, b, a}) {
+		t.Fatalf("lost order, repeated tables or literal source: %q, %v", got, err)
+	}
+}
+
+func TestReplyTableSourcesLimits(t *testing.T) {
+	const a = "Name | Status\n--- | ---\nDemo | Ready"
+	full := strings.Repeat(a+"\n\n", 32)
+	got, err := replyTableSources(full)
+	if err != nil || len(got) != 32 || got[31] != a {
+		t.Fatalf("expected 32 complete tables, got %d, %v", len(got), err)
+	}
+	for _, body := range []string{full + a, full + strings.Repeat("|", 65), full + strings.Repeat("x", 128<<10), "private prose", "~~~\n" + a + "\n~~~"} {
+		if got, err := replyTableSources(body); err == nil || got != nil || strings.Contains(err.Error(), "private") {
+			t.Errorf("invalid reply returned %d partial tables or unsafe error: %v", len(got), err)
 		}
 	}
 }
