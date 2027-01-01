@@ -79,6 +79,14 @@ Ask **Show my saved workflows** or choose **Saved workflows** from F9. Type part
 
 To return later, ask **Open workflow Reusable workflow** or **Open my saved form Release gate**. If names overlap, use the exact Mod ID. Ferro checks the source, then opens or focuses the pane without running it. Existing answers remain in place.
 
+## Import a workflow
+
+Ask **Import workflow template from team.json** or just **Import workflow template**. Check the path and press Enter to read the file. Relative paths start at the project folder. Esc cancels and keeps the request. Errors leave the path editable.
+
+Try the [example workflow](examples/workflow.json) with **Import workflow template from docs/examples/workflow.json** in this repository. Enter a branch to test the report, press Tab to customize the draft and use Ctrl+S to review a separate save. Editing the preview leaves the source file alone.
+
+The file contains one template with `pack_version` 1 and `form_schema` 1. The limit is 16 KiB. Use a title, fields, template text and one button label. Ferro supplies the render action and preview identity. Exclude saved defaults, registration metadata and executable actions. Check the text before sharing or asking a provider to edit it.
+
 ## Prepare a pull request review
 
 Ask **Build a Mod that helps me review pull requests** or **Create a PR review form called Release gate**. You can also select **Pull request review** under `/mod forms`. Press Ctrl+S to review the design before saving it.

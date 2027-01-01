@@ -46,6 +46,9 @@ func (w *workspace) localDashboardRequest(text string) bool {
 		return true
 	}
 	// Malformed file requests can contain private paths too.
+	if _, matched, _ := parseWorkflowImport(text); matched {
+		return true
+	}
 	if _, matched := parseTemplateRequest(text); matched {
 		return true
 	}

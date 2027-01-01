@@ -238,7 +238,7 @@ func (w *workspace) drawMenu(p painter) {
 		label := "Search"
 		if w.input != nil {
 			label = "Value"
-			if w.menu == templateFileField || w.menu == templateExportField || w.menu == packExportField {
+			if w.menu == workflowFileField || w.menu == templateFileField || w.menu == templateExportField || w.menu == packExportField {
 				label = "Path"
 			}
 		}
@@ -437,7 +437,7 @@ func (w *workspace) footer(width int) string {
 	if w.menu == templateExportField || w.menu == packExportField {
 		return "Enter Review   Esc Cancel"
 	}
-	if w.menu == templateFileField {
+	if w.menu == workflowFileField || w.menu == templateFileField {
 		return "Enter Open    Esc Cancel"
 	}
 	if w.menu == workflowMenu {
