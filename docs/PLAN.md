@@ -51,6 +51,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Metric replacement](MOD-DASHBOARDS.md#replace-a-live-metric) | Typed metrics and draft history | Switch one live binding in place and show the change on undo and redo |
 | [Metric catalog](MOD-DASHBOARDS.md#add-a-metric-by-its-display-name) | Schema 2 bindings and host observations | Recognize compact and discovery names for the same live metric |
 | [Design rollback](MOD-DASHBOARDS.md#preview-a-previous-design) | Session history and revision review | Compare the prior view with the installed design before applying it |
+| [Local request routing](MOD-DASHBOARDS.md#keep-dashboard-requests-local) | Chat command detection and follow-up editor | Keep local requests out of queued messages and preserve attachments on missing dashboards |
 | [Dashboard copies](MOD-DASHBOARDS.md#copy-a-saved-dashboard) | Verified catalog identity and template preview | Start an independent draft from an installed dashboard without copying permissions |
 | [Metric arrangement](MOD-DASHBOARDS.md#arrange-the-metrics) | Dashboard groups and local revision history | Switch between stacked and horizontal metrics without losing the requested layout on resize |
 | [Offline developer checks](MODS-FORMAT.md#check-a-mod-before-loading-it) | Typed capabilities and manifest validation | Let tools inspect the contract and check an unregistered file without a provider |
