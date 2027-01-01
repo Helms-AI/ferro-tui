@@ -173,6 +173,12 @@ Ask “Copy dashboard Pulse as Release Pulse” in Chat or choose **Copy dashboa
 
 The builder previews an independent draft. Refine it, then press Ctrl+S to review the new registration. The original stays intact. The copy gets its own menu placement and permissions. Copying a view never runs its actions.
 
+## Name a new dashboard before saving
+
+In a fresh preview, press **Tab** to enter the builder conversation. Type **Keep as Release Watch** or **Save as "Build and Test"**. The review shows the new title, name, destination and file. Press Enter to create it, Ctrl+E to edit the details or Esc to return to the draft. You can also change the name with Ctrl+S then Ctrl+E.
+
+Create **Alpha** and **Beta** from the same template. Open Alpha for editing, then ask **Add saved dashboard Beta as a section**. The copy keeps its own title. To branch from an installed dashboard, first ask **Copy dashboard Alpha as Gamma** in Chat.
+
 ## Use a saved dashboard as a section
 
 In a dashboard preview, press Tab to focus the instruction field and ask “Add saved dashboard Pulse as a section”. Choose an enabled dashboard available to your current agent. You can use its exact Mod ID to resolve a naming conflict.
