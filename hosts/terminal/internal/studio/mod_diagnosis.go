@@ -46,6 +46,10 @@ func (w *workspace) diagnosisSource() *mod.Entry {
 
 func (w *workspace) diagnosisKey(k *tcell.EventKey) {
 	switch k.Key() {
+	case tcell.KeyRune:
+		if k.Rune() == 'r' && k.Modifiers() == tcell.ModNone {
+			w.chooseBrokenLink()
+		}
 	case tcell.KeyEscape:
 		w.dismissMenuTo("")
 	case tcell.KeyCtrlC:

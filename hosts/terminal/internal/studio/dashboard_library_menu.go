@@ -16,7 +16,7 @@ func (w *workspace) browseSavedWorkflows() {
 }
 
 func (w *workspace) libraryMenu() bool {
-	return w.choosingLauncher() || w.menu == dashboardLibrary || w.menu == workflowLibrary
+	return w.menu == replacementMenu || w.choosingLauncher() || w.menu == dashboardLibrary || w.menu == workflowLibrary
 }
 
 func (w *workspace) libraryMatch() bool {
