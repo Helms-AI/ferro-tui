@@ -8,6 +8,7 @@ import (
 	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
 )
 
+var errThemeLink = errors.New("Choose a built-in theme · try “Add a link to theme Cobalt”")
 var destinationEdit = regexp.MustCompile(`(?i)^(?:please )?(add|remove) (?:(?:a|the) )?link(?: to(?: (.*))?)?$`)
 
 // Require an explicit link so that "Paused Mods" can still name a metric.
@@ -22,6 +23,15 @@ func requestedDestinationEdit(text string) (id mod.DestinationID, remove, matche
 	// the destination has not been installed in this workspace yet.
 	kind, target, _ := strings.Cut(match[2], " ")
 	switch strings.ToLower(kind) {
+	case "theme":
+		if clean(text) == text && !strings.ContainsAny(text, "\r\n") {
+			for _, theme := range mod.ThemeCapabilities().Themes {
+				if target == string(theme.ID) || strings.EqualFold(target, theme.Name) {
+					return mod.DestinationID("theme:" + theme.ID), strings.EqualFold(match[1], "remove"), true, nil
+				}
+			}
+		}
+		return "", false, true, errThemeLink
 	case "dashboard":
 		candidate := mod.DestinationID("dashboard:" + target)
 		if _, ok := mod.DashboardTarget(candidate); ok && clean(text) == text {

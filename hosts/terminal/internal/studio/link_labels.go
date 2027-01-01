@@ -11,6 +11,9 @@ import (
 type linkLabels struct{ action, preview, surface string }
 
 func dashboardLinkLabels(id mod.DestinationID, label string, scope mod.TaskScope) linkLabels {
+	if theme, ok := mod.ThemeTarget(id); ok {
+		return linkLabels{label, theme.Name, "Theme picker · " + theme.Name}
+	}
 	switch id {
 	case mod.DestinationThemes:
 		return linkLabels{label, "Theme picker", "Theme picker"}

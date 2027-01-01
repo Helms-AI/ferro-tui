@@ -20,6 +20,10 @@ func (w *workspace) startDestinationDashboard(text string) bool {
 		return true
 	}
 	value, _, matched, err := requestedDestinationEdit(edit)
+	if err == errThemeLink {
+		w.notice = err.Error()
+		return true
+	}
 	if !matched || err != nil {
 		if edit != instruction {
 			w.notice = "Build the shortcut first, then choose a tab while editing"
