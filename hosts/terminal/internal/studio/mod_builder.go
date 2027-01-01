@@ -447,6 +447,9 @@ func (w *workspace) localDraftEdit(text string) (bool, error) {
 		}
 		return true, b.history.Rename(name)
 	}
+	if matched, err := w.addWorkflowStep(text); matched {
+		return true, err
+	}
 	if matched, err := w.addWorkflowFields(text); matched {
 		return true, err
 	}
