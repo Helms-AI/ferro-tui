@@ -15,6 +15,7 @@ func TestRequestedDestinationEdit(t *testing.T) {
 	}{
 		{"Add a link to Paused Mods", mod.DestinationPausedMods, false},
 		{"Add link to Saved dashboards", mod.DestinationSavedDashboards, false},
+		{"Add a link to Agents", mod.DestinationAgents, false},
 		{"Remove the link to Paused Mods", mod.DestinationPausedMods, true},
 		{" Please remove link to SAVED DASHBOARDS. ", mod.DestinationSavedDashboards, true},
 	} {

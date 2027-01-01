@@ -188,7 +188,7 @@ func (w *workspace) compareProviders(providers []agent.Provider) {
 }
 func (w *workspace) agentAction(id string) string {
 	if s := w.parallel.threads[id]; s != nil && s.cancel != nil {
-		return "Working"
+		return activityLabel(s.activity, s.stopped)
 	}
 	for _, n := range w.layout.leaves() {
 		if n.Agent == id {
