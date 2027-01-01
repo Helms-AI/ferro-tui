@@ -214,6 +214,9 @@ func (w *workspace) drawModEditor(p painter, r rect) {
 	d.buffer.alignCaret()
 	e := d.view()
 	heading := modEditor
+	if d.recovery {
+		heading = "Recovery draft"
+	}
 	if d.buffer.text() != d.entry.Source {
 		heading += " · Unsaved"
 	}

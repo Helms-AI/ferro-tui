@@ -50,10 +50,11 @@ type modWorkspace struct {
 	edit                              *modDocument
 }
 type modDocument struct {
-	issue  *mod.JSONLocationError
-	height int
-	entry  mod.Entry
-	buffer editor
+	recovery bool
+	issue    *mod.JSONLocationError
+	height   int
+	entry    mod.Entry
+	buffer   editor
 }
 type modForm struct {
 	provenance       *modResult

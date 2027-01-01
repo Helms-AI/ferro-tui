@@ -31,6 +31,9 @@ type modWizard struct {
 }
 
 func (w *workspace) modChat(text string) bool {
+	if w.recoverManifest(text) {
+		return true
+	}
 	if name, ok := chatFixIntent(text); ok {
 		w.fixManifest(name)
 		return true
