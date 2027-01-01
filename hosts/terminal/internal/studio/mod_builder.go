@@ -353,6 +353,12 @@ func (w *workspace) localDashboardEdit(text string) (bool, error) {
 		return false, nil
 	}
 	text = strings.TrimSpace(text)
+	if title, matched, err := requestedSectionRemoval(text); matched {
+		if err != nil {
+			return true, err
+		}
+		return true, b.history.RemoveDashboardSection(title)
+	}
 	if title, matched, err := requestedPackSection(text); matched {
 		if err != nil {
 			return true, err

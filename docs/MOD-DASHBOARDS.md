@@ -43,6 +43,8 @@ Open Project Pulse from **Show me dashboard templates**, press **Tab** and type 
 
 Ferro copies the selected template into a named group. It creates no dependency on another installation. Adding Quality Checks can introduce buttons. Review them before saving. Previewing a button never runs its command. A duplicate section or a composition that exceeds dashboard limits leaves the previous draft in place.
 
+To keep later edits, say **Remove section Tool Readiness**. Quote names with punctuation, as in **Remove section "Build and Test"**. Ferro removes one uniquely named group and keeps buttons used elsewhere. A group cannot be the only item in its container. Undo restores the removed section.
+
 ## Design and refine
 
 In Chat, try **Build a project dashboard with file count, last check and a Check project button.** Review the request and press **Enter** to send it. As complete components arrive, Ferro can preview them beside Chat. Preview buttons never run commands.
