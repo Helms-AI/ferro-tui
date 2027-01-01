@@ -254,6 +254,8 @@ func (w *workspace) drawMenu(p painter) {
 		switch w.menu {
 		case queueMenu:
 			detail = w.queueStatus()
+		case designHistoryMenu:
+			detail = "This session · Newest first"
 		case workflowMenu:
 			detail = "Local preview · Save keeps text"
 			if selection := w.mods.workflow; selection != nil && selection.count() > 0 {
@@ -449,7 +451,7 @@ func (w *workspace) footer(width int) string {
 		}
 		return "→ Read   Space Mark   Enter Preview   Esc Back"
 	}
-	if w.menu == dashboardTemplatesMenu || w.menu == templatePackMenu {
+	if w.menu == designHistoryMenu || w.menu == dashboardTemplatesMenu || w.menu == templatePackMenu {
 		return "↑↓ Select  Enter Preview  Esc Back"
 	}
 	if w.menu == savedLayoutsMenu {

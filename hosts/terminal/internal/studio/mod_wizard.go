@@ -103,7 +103,7 @@ func (w *workspace) modChat(text string) bool {
 		w.browseSavedDashboards()
 		return true
 	}
-	if w.stageFormRestore(text) || w.dashboardRestoreIntent(text) || w.dashboardInspectIntent(text) ||
+	if w.stageDashboardHistory(text) || w.stageFormRestore(text) || w.dashboardRestoreIntent(text) || w.dashboardInspectIntent(text) ||
 		w.dashboardCopyIntent(text) || w.browseTemplates(text) {
 		return true
 	}

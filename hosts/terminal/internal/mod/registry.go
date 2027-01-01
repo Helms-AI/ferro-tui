@@ -37,6 +37,7 @@ type registry struct {
 // Catalog tracks registered locations and keeps the last valid UI for an
 // invalid edit. Entries returned by Scan are independent snapshots.
 type Catalog struct {
+	designs  []savedDesign
 	scan     sync.Mutex
 	dir      string
 	mu       sync.Mutex

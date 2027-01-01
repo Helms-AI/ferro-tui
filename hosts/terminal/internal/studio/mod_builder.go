@@ -49,27 +49,28 @@ const (
 )
 
 type modBuilder struct {
-	comparison  designComparison
-	sections    mod.DashboardSections
-	fromPack    bool
-	original    *mod.Entry
-	boundOrigin *paneState
-	issue       *mod.DashboardCompatibilityError
-	destination string
-	progress    chan mod.Manifest
-	partial     *draftPreview
-	history     mod.Draft
-	redoAnswers []map[string]redoAnswer
-	preview     draftPreview
-	stage       builderStage
-	instruction editor
-	turns       []designTurn
-	tail        builderTail
-	focus       bool
-	request     agent.Request
-	cancel      context.CancelFunc
-	replies     <-chan designReply
-	base        uint64
+	comparedLabel string
+	comparison    designComparison
+	sections      mod.DashboardSections
+	fromPack      bool
+	original      *mod.Entry
+	boundOrigin   *paneState
+	issue         *mod.DashboardCompatibilityError
+	destination   string
+	progress      chan mod.Manifest
+	partial       *draftPreview
+	history       mod.Draft
+	redoAnswers   []map[string]redoAnswer
+	preview       draftPreview
+	stage         builderStage
+	instruction   editor
+	turns         []designTurn
+	tail          builderTail
+	focus         bool
+	request       agent.Request
+	cancel        context.CancelFunc
+	replies       <-chan designReply
+	base          uint64
 }
 
 func (b *modBuilder) stop() {

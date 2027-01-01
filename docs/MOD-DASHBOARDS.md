@@ -235,6 +235,12 @@ A replacement needs one matching source and an unused target. Nested groups and 
 
 In the builder, ask “Remove the Tests metric” or “Remove run.test”. A test button in the same group stays put. Ctrl+Z brings the metric back. If removing it would leave a group, tab or dashboard empty, replace it with another metric first or revise the layout.
 
+## Browse session history
+
+Ask **Show history for dashboard Quality** or choose **Design history** in F9 → Manage. Pick an earlier design and press Enter to preview it. Ctrl+Z shows the current design. Ctrl+Y returns to the selected version. Ctrl+S opens a separate review before saving.
+
+The catalog remembers up to three distinct earlier designs per dashboard and up to 64 across the catalog in memory. It skips unchanged scans and invalid intermediate edits. Old entries can expire. No history file is created. Disabling or unregistering the dashboard clears its design history after a scan.
+
 ## Preview a previous design
 
 After saving a change, ask “Restore dashboard Pulse” in Chat. Ferro opens the last valid design from this session in the builder. The current dashboard stays installed. Press Ctrl+Z to compare with the current design, then Ctrl+Y to return to the previous one.

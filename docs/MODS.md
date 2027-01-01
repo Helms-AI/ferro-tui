@@ -49,7 +49,7 @@ Choose **F9 → Load from folder** for one Mod or **Add directory** for a collec
 
 A new CLI with a [recognized companion manifest](MODS-FORMAT.md) triggers a processing dialog when the workspace is idle. Ferro checks the executable and creates missing provider bindings. While you type, discovery can finish in the background. Open **F9 → Mod activity** to see results, **d** for files and routes or **r** to rescan. During processing, **Esc** continues in the background. **Ctrl+C** pauses scanning until a rescan.
 
-Ask **Compare workflow Release gate** or choose **Compare previous** in F9 → Manage for a form or dashboard. The builder opens the preceding design from this session. Press Ctrl+Z for **Current**, Ctrl+Y for **Previous** and Tab to switch between the summary and the preview. Ctrl+S reviews changes before saving. The comparison keeps the registration and compatible defaults.
+Ask **Compare workflow Release gate** or choose **Compare previous** in F9 → Manage for a form. For dashboards, choose **Design history** and select a version. The builder opens the preceding design from this session. Press Ctrl+Z for **Current**, Ctrl+Y for **Previous** and Tab to switch between the summary and the preview. Ctrl+S reviews changes before saving. The comparison keeps the registration and compatible defaults.
 
 **Restore previous version** replaces the whole file with its previous valid version from this session and turns off Chat access. If the file or its previous version changes during confirmation, reopen Manage and review again.
 
