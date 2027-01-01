@@ -4,33 +4,24 @@ import (
 	"fmt"
 	"strings"
 	"time"
+
+	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
 )
 
 type panelBinding string
 
 const (
-	fileCount  panelBinding = "workspace.files"
-	toolCount  panelBinding = "tools.ready"
-	lastCheck  panelBinding = "run.check"
-	lastBuild  panelBinding = "run.build"
-	lastTest   panelBinding = "run.test"
+	fileCount  panelBinding = panelBinding(mod.MetricFiles)
+	toolCount  panelBinding = panelBinding(mod.MetricTools)
+	lastCheck  panelBinding = panelBinding(mod.MetricCheck)
+	lastBuild  panelBinding = panelBinding(mod.MetricBuild)
+	lastTest   panelBinding = panelBinding(mod.MetricTest)
 	staleAfter              = 5 * time.Minute
 )
 
 func (b panelBinding) title() string {
-	switch b {
-	case fileCount:
-		return "Ferro files"
-	case toolCount:
-		return "Tools"
-	case lastCheck:
-		return "Check"
-	case lastBuild:
-		return "Build"
-	case lastTest:
-		return "Tests"
-	}
-	return ""
+	metric, _ := mod.LookupMetric(mod.MetricID(b))
+	return metric.Title
 }
 
 type observation struct {

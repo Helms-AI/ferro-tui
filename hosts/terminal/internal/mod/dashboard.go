@@ -158,7 +158,7 @@ func (d *dashboardSpec) walk(nodes []Component, depth int, tabGroups bool) error
 				return errors.New("use single-line text up to 512 bytes")
 			}
 		case dashboardMetric:
-			if !slices.Contains(dashboardBindings, n.Binding) {
+			if _, ok := LookupMetric(MetricID(n.Binding)); !ok {
 				return d.compatibility(depth, "binding", "unknown dashboard metric", DashboardCapabilities().Bindings)
 			}
 		case dashboardList, dashboardTable:

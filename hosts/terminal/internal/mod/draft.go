@@ -93,7 +93,7 @@ func (d *Draft) AddDashboardMetric(binding string) error {
 	if !ok || m.SchemaVersion != dashboardVersion {
 		return errors.New("Open a dashboard preview first")
 	}
-	if !slices.Contains(dashboardBindings, binding) {
+	if _, ok := LookupMetric(MetricID(binding)); !ok {
 		return errors.New("Unknown dashboard metric")
 	}
 	if HasDashboardMetric(m.View, binding) {
