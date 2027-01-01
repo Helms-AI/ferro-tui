@@ -66,6 +66,9 @@ func (w *workspace) localDashboardRequest(text string) bool {
 	if _, matched, _ := parseRepairMod(text); matched {
 		return true
 	}
+	if _, _, matched := w.savedInstruction(text, workflowInstructionStart); matched {
+		return true
+	}
 	if _, _, matched := w.dashboardInstruction(text); matched {
 		return true
 	}

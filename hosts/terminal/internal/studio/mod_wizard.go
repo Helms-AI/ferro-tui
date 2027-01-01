@@ -78,7 +78,7 @@ func (w *workspace) modChat(text string) bool {
 	if w.repairModRequest(text) {
 		return true
 	}
-	if w.editDashboardFromChat(text) {
+	if w.editDashboardFromChat(text) || w.editWorkflowFromChat(text) {
 		return true
 	}
 	if w.stageWorkflowExport(text) || w.stageWorkflowImport(text) || w.staleFormExample(text) || w.stageStatusRequest(text) || w.stagePaneRequest(text) || w.stageTemplateRequest(text) {

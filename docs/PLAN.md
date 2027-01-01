@@ -43,6 +43,7 @@ The initial import seeds `main` and `develop` at the same revision. Future work 
 | [Contextual revisions](MOD-DASHBOARDS.md#edit-the-dashboard-in-front-of-you) | Saved Mod identity and visible pane bindings | Edit a focused dashboard by verified identity and preserve its pane after approval |
 | [Local dashboard templates](MOD-DASHBOARDS.md#start-with-a-local-template) | Dashboard contract and draft history | Preview, review and register a fresh declarative template offline |
 | Extend a saved board from a reply table | Reply picker and verified board revision | Add one named searchable table, undo the insertion and review the exact change before saving. |
+| Edit a saved workflow from Chat | Verified workflow identity and draft revisions | Preview field edits directly, keep unrecognized requests editable and review the exact change before saving.
 | Build custom Status forms | Named workflow preview and reviewed pane replacement | Save a local form, then choose separately whether to bind it to Status.
 | Keep generated headings current | Exact generated template matching | Renaming, copying and save suggestions update the generated heading. Later field moves still reorder the brief.
 | Arrange form fields | Stable field lookup and local history | Move by name or selection, retain answers and keep custom output templates intact.
