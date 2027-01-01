@@ -5,29 +5,40 @@ import (
 	"strings"
 )
 
-// RenameField changes one display label without changing its ID or submitted values.
-// Only standalone generated field lines follow the new label.
-func (d *Draft) RenameField(name, next string) error {
+func (d *Draft) formFieldByLabel(name string) (Manifest, int, error) {
 	m, ok := d.Current()
 	if !ok || m.SchemaVersion != formVersion {
-		return errors.New("Open a form preview first")
-	}
-	if !label(next) || !draftFieldLabel.MatchString(next) {
-		return errors.New("Start with a letter · use letters, digits, spaces, hyphens or underscores")
+		return Manifest{}, -1, errors.New("Open a form preview first")
 	}
 	index := -1
 	for i, f := range m.Fields {
 		if strings.EqualFold(f.Label, name) {
 			if index >= 0 {
-				return errors.New("Choose a field with a unique label")
+				return Manifest{}, -1, errors.New("Choose a field with a unique label")
 			}
 			index = i
-		} else if strings.EqualFold(strings.TrimSpace(f.Label), next) {
-			return errors.New("Field label already in use")
 		}
 	}
 	if index < 0 {
-		return errors.New("Choose an existing field label")
+		return Manifest{}, -1, errors.New("Choose an existing field label")
+	}
+	return m, index, nil
+}
+
+// RenameField changes one display label without changing its ID or submitted values.
+// Only standalone generated field lines follow the new label.
+func (d *Draft) RenameField(name, next string) error {
+	m, index, err := d.formFieldByLabel(name)
+	if err != nil {
+		return err
+	}
+	if !label(next) || !draftFieldLabel.MatchString(next) {
+		return errors.New("Start with a letter · use letters, digits, spaces, hyphens or underscores")
+	}
+	for i, f := range m.Fields {
+		if i != index && strings.EqualFold(strings.TrimSpace(f.Label), next) {
+			return errors.New("Field label already in use")
+		}
 	}
 	field := &m.Fields[index]
 	if field.Label == next {
