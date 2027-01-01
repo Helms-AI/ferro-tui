@@ -31,6 +31,11 @@ type modWizard struct {
 }
 
 func (w *workspace) modChat(text string) bool {
+	if dashboardQuestion(text) || text == dashboardCommand && w.modByName("capabilities") == nil {
+		w.draft.set("")
+		w.menuAt(dashboardGuide)
+		return true
+	}
 	if (text == "/mod edit" || strings.HasPrefix(text, "/mod edit ")) && w.modByName(strings.TrimSpace(text[5:])) == nil {
 		w.reviseNamed(strings.TrimSpace(text[len("/mod edit"):]))
 		return true

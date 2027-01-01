@@ -335,6 +335,9 @@ func (w *workspace) footer(width int) string {
 		}
 		return "↑↓ Select   ←→ Reorder   Enter Edit   Ctrl+D Remove   Esc Back"
 	}
+	if w.menu == dashboardGuide {
+		return "↑↓ Select  Enter Draft  Esc Back"
+	}
 	if w.menu == "Runs" {
 		return w.runsFooter()
 	}

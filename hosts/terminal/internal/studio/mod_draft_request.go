@@ -17,7 +17,8 @@ func draftPrompt(instruction string, current *mod.Manifest) (string, error) {
 	if instruction == "" || len(instruction) > 4096 || !utf8.ValidString(instruction) || clean(instruction) != instruction {
 		return "", errors.New("Use one line, up to 4 KiB")
 	}
-	if current != nil && current.SchemaVersion == 2 || current == nil && dashboardIntent.MatchString(instruction) {
+	if current != nil && current.SchemaVersion == mod.DashboardCapabilities().SchemaVersion ||
+		current == nil && dashboardIntent.MatchString(instruction) {
 		return dashboardPrompt(instruction, current)
 	}
 	if current == nil {

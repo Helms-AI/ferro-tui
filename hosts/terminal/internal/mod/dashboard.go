@@ -3,6 +3,7 @@ package mod
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"slices"
 	"strings"
 )
@@ -23,7 +24,7 @@ type Component struct {
 
 // Dashboard builds a preview without registering it or executing any action.
 func Dashboard(title string, view []Component) (Manifest, error) {
-	m := Manifest{SchemaVersion: 2, ID: "preview", Name: "Preview", Menu: "Mods", Title: title, View: view}
+	m := Manifest{SchemaVersion: dashboardVersion, ID: "preview", Name: "Preview", Menu: "Mods", Title: title, View: view}
 	commands, template, err := dashboardActions(view)
 	if err != nil {
 		return Manifest{}, err
@@ -93,22 +94,22 @@ func dashboardActions(view []Component) ([]Command, string, error) {
 // Check depth and total nodes before copying or serializing, including for
 // cyclic Go values that could never have come from a JSON manifest.
 func (d *dashboardSpec) walk(nodes []Component, depth int, tabGroups bool) error {
-	if depth > 6 || len(nodes) == 0 || len(nodes) > 64-d.count {
-		return errors.New("dashboard needs nonempty groups, at most 6 levels and 64 components")
+	if depth > dashboardDepth || len(nodes) == 0 || len(nodes) > dashboardSize-d.count {
+		return fmt.Errorf("dashboard needs nonempty groups, at most %d levels and %d components", dashboardDepth, dashboardSize)
 	}
 	d.count += len(nodes)
 	for _, n := range nodes {
 		if !safe(n.Label, 80) || n.Label != "" && !label(n.Label) ||
-			n.Binding != "" && n.Kind != "metric" ||
-			n.Action != "" && n.Kind != "button" ||
-			n.Value != "" && n.Kind != "group" && n.Kind != "text" ||
-			n.Columns != nil && n.Kind != "table" ||
-			n.Rows != nil && n.Kind != "table" && n.Kind != "list" ||
-			n.Children != nil && n.Kind != "tabs" && n.Kind != "group" {
+			n.Binding != "" && n.Kind != dashboardMetric ||
+			n.Action != "" && n.Kind != dashboardButton ||
+			n.Value != "" && n.Kind != dashboardGroup && n.Kind != dashboardText ||
+			n.Columns != nil && n.Kind != dashboardTable ||
+			n.Rows != nil && n.Kind != dashboardTable && n.Kind != dashboardList ||
+			n.Children != nil && n.Kind != dashboardTabs && n.Kind != dashboardGroup {
 			return errors.New("invalid label or unrelated component property")
 		}
 		if n.Tone != "" {
-			if n.Kind != "text" && (n.Kind != "group" || n.Label == "") {
+			if n.Kind != dashboardText && (n.Kind != dashboardGroup || n.Label == "") {
 				return errors.New("tone applies only to text and group headings")
 			}
 			switch n.Tone {
@@ -128,37 +129,35 @@ func (d *dashboardSpec) walk(nodes []Component, depth int, tabGroups bool) error
 			d.shortcuts[index] = true
 		}
 		switch n.Kind {
-		case "group", "tabs":
-			if n.Kind == "tabs" {
+		case dashboardGroup, dashboardTabs:
+			if n.Kind == dashboardTabs {
 				if len(n.Children) > 8 {
 					return errors.New("use at most 8 tabs")
 				}
 				for _, tab := range n.Children {
-					if tab.Kind != "group" || !label(tab.Label) {
+					if tab.Kind != dashboardGroup || !label(tab.Label) {
 						return errors.New("each tab must be a named group")
 					}
 				}
 			} else if n.Value != "" && n.Value != "vertical" && n.Value != "horizontal" {
 				return errors.New("choose horizontal or vertical for a group")
 			}
-			if err := d.walk(n.Children, depth+1, n.Kind == "tabs"); err != nil {
+			if err := d.walk(n.Children, depth+1, n.Kind == dashboardTabs); err != nil {
 				return err
 			}
-		case "text":
+		case dashboardText:
 			if !safe(n.Value, 512) || strings.TrimSpace(n.Value) == "" {
 				return errors.New("use single-line text up to 512 bytes")
 			}
-		case "metric":
-			switch n.Binding {
-			case "workspace.files", "tools.ready", "run.check", "run.test", "run.build":
-			default:
+		case dashboardMetric:
+			if !slices.Contains(dashboardBindings, n.Binding) {
 				return errors.New("unknown dashboard metric")
 			}
-		case "list", "table":
+		case dashboardList, dashboardTable:
 			if err := n.validateRows(); err != nil {
 				return err
 			}
-		case "button":
+		case dashboardButton:
 			if err := d.button(n.Action); err != nil {
 				return err
 			}
@@ -171,7 +170,7 @@ func (d *dashboardSpec) walk(nodes []Component, depth int, tabGroups bool) error
 
 func (n Component) validateRows() error {
 	width := 1
-	if n.Kind == "table" {
+	if n.Kind == dashboardTable {
 		width = len(n.Columns)
 		if width < 1 || width > 8 {
 			return errors.New("use 1–8 table columns")
@@ -201,11 +200,11 @@ func (n Component) validateRows() error {
 func (d *dashboardSpec) button(action string) error {
 	var name string
 	switch action {
-	case "check":
+	case dashboardCheck:
 		name = "Check project"
-	case "test":
+	case dashboardTest:
 		name = "Run tests"
-	case "build":
+	case dashboardBuild:
 		name = "Build project"
 	default:
 		return errors.New("unknown dashboard action")

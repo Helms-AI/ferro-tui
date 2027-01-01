@@ -66,6 +66,9 @@ func (w *workspace) commandChoices(query string) []option {
 		}
 		add(row)
 	}
+	if strings.HasPrefix(dashboardCommand, query) && w.modByName("capabilities") == nil {
+		add(option{label: dashboardCommand, detail: "Browse dashboard examples"})
+	}
 	for _, c := range w.commands {
 		if c.Risk != "private" && c.Risk != "mod" {
 			add(option{label: "/" + c.ID, detail: c.Label})

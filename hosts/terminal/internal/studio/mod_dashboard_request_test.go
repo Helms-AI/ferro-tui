@@ -2,6 +2,7 @@ package studio
 
 import (
 	"context"
+	"fmt"
 	"strings"
 	"testing"
 	"time"
@@ -119,5 +120,31 @@ func TestDashboardRequestInvalidTailStaysProvisional(t *testing.T) {
 		}
 	case <-time.After(2 * time.Second):
 		t.Fatal("invalid stream blocked")
+	}
+}
+
+func TestDashboardRequestAdvertisesHostContract(t *testing.T) {
+	saved, err := decodeDashboardDesign(requestPulseDesign)
+	if err != nil {
+		t.Fatal(err)
+	}
+	contract := mod.DashboardCapabilities()
+	for _, current := range []*mod.Manifest{nil, &saved} {
+		prompt, err := draftPrompt("Build a dashboard", current)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, rule := range []string{
+			fmt.Sprintf("Dashboard schema %d", contract.SchemaVersion),
+			fmt.Sprintf("1–%d components total, at most %d levels", contract.MaxComponents, contract.MaxDepth),
+			"Allowed kinds: " + strings.Join(contract.Components, ", ") + ".",
+			"metric: choose one binding from " + strings.Join(contract.Bindings, ", ") + ".",
+			"button: choose one action from " + strings.Join(contract.Actions, ", ") + ".",
+			"Preview never executes buttons.",
+		} {
+			if !strings.Contains(prompt, rule) {
+				t.Errorf("dashboard prompt missing %q", rule)
+			}
+		}
 	}
 }
