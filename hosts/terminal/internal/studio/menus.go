@@ -50,6 +50,7 @@ func (w *workspace) menuAt(name string) {
 	w.mods.taskTarget = taskSelection{}
 	w.mods.workflow = nil
 	w.mods.pack = nil
+	w.mods.templateDetail = nil
 	w.layoutMap = layoutMapSelection{}
 	w.mods.plans = nil
 	w.mods.contextActions = nil

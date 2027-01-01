@@ -33,6 +33,12 @@ Ask **Show me dashboard templates** or enter `/mod templates`. If a Mod already 
 
 Press **Tab** and type **Keep it under Quality**. Press **Enter** to review the destination and manifest, then confirm to register the Mod. You can also press **Ctrl+S** to review a save directly. This works offline. With an agent, try **Group the results into tabs** before saving and review the design request. Changes to saved copies leave the bundled originals intact.
 
+## Inspect a template
+
+In **Dashboard templates** or **File templates**, highlight a row and press **Tab**. Inspect the actions that need approval, navigation targets, metrics and local dependency warnings, including items in inactive tabs. The summary uses the catalog at inspection time. It does not execute actions or display live readings. Scroll with the arrows or Page Up and Page Down.
+
+Press **Esc** to return to the same row and search, then **Enter** to preview. The file picker keeps the designs it originally loaded. Reopen the file to load edits you made elsewhere.
+
 ## Start a named dashboard
 
 Ask **Create a dashboard called My desk from a template**. Type part of a title or ID to search the built-in designs and your eligible saved dashboards together. Each saved row shows its ID. Press **Enter** to preview a copy under the new name, then **Ctrl+S** to review. Press **Esc** in the picker to keep your original request.
