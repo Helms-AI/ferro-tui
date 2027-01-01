@@ -48,6 +48,9 @@ func (d *Draft) appendSection(current Manifest, title string, view []Component) 
 	}) {
 		return errors.New("Section already on dashboard")
 	}
+	if err := checkSectionLinks(current.View, view); err != nil {
+		return err
+	}
 	section := Component{Kind: dashboardGroup, Label: title, Children: view}
 	// Derive the combined command list from validated buttons only.
 	next, err := Dashboard(current.Title, append(current.View, section))
@@ -55,4 +58,25 @@ func (d *Draft) appendSection(current Manifest, title string, view []Component) 
 		return err
 	}
 	return d.Push(next)
+}
+
+// Existing dashboards may repeat links. Only reject repetitions introduced
+// by the new section, so its links can be edited by destination afterward.
+func checkSectionLinks(current, incoming []Component) error {
+	section := Manifest{View: incoming}
+	for _, value := range DashboardCapabilities().Destinations {
+		found, multiple := section.findComponent(func(n *Component) bool {
+			return n.Kind == dashboardNavigate && n.Value == value
+		})
+		if !multiple && found.siblings == nil {
+			continue
+		}
+		if multiple || hasDashboardComponent(current, func(n Component) bool {
+			return n.Kind == dashboardNavigate && n.Value == value
+		}) {
+			label, _ := DestinationLabel(DestinationID(value))
+			return errors.New("Duplicate link to " + label + " · keep only one")
+		}
+	}
+	return nil
 }

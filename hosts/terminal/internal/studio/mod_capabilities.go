@@ -32,6 +32,11 @@ func (w *workspace) dashboardExamples() []option {
 		metric, _ := mod.LookupMetric(mod.MetricID(name))
 		add(metric.Discovery, name, "showing the "+name+" metric")
 	}
+	for _, id := range c.Destinations {
+		if label, ok := mod.DestinationLabel(mod.DestinationID(id)); ok {
+			add("Link · "+label, id, "with a link to "+label)
+		}
+	}
 	for _, name := range c.Actions {
 		add("Button · "+name, "Reviewed action", "with a button to run "+name+" after approval")
 	}
