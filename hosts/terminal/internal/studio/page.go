@@ -161,6 +161,10 @@ func (w *workspace) drawMenu(p painter) {
 		w.drawDiagnosis(p, r)
 		return
 	}
+	if w.menu == layoutCheckMenu {
+		w.drawLayoutCheck(p, r)
+		return
+	}
 	if w.menu == agentStatusMenu {
 		w.drawAgentStatus(p, r)
 		return
@@ -386,7 +390,7 @@ func (w *workspace) footer(width int) string {
 		}
 		return "↑↓ Scroll  Enter Manage  Esc Back"
 	}
-	if w.menu == agentStatusMenu || w.menu == modProblem || w.menu == dashboardInspector {
+	if w.menu == layoutCheckMenu || w.menu == agentStatusMenu || w.menu == modProblem || w.menu == dashboardInspector {
 		return "↑↓ Scroll   Esc Back"
 	}
 	if w.menu == modSetup {
@@ -736,7 +740,7 @@ func (w *workspace) paint(s tcell.Screen) {
 			msg = fit(msg, width-4) + "\n" + w.notice
 		}
 	}
-	if w.menu == diagnosisMenu || w.menu == agentStatusMenu {
+	if w.menu == layoutCheckMenu || w.menu == diagnosisMenu || w.menu == agentStatusMenu {
 		// The view already shows live phases. Keep task names and prior notices out of it.
 		msg = ""
 	}

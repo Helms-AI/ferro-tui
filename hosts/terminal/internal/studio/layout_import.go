@@ -64,7 +64,11 @@ func (w *workspace) stageLayoutImport(text string) bool {
 			return
 		}
 		w.notice = ""
-		w.ask(fmt.Sprintf("Save layout %q without opening it?\n%s\nUses local panes and bindings. No commands will run on import.\n\n%s", doc.Name, file, data), func() {
+		report := ""
+		if issues := w.layoutWarnings(doc.Layout); len(issues) > 0 {
+			report = "Local dependencies\n" + strings.Join(issues, "\n") + "\n\n"
+		}
+		w.ask(fmt.Sprintf("Save layout %q without opening it?\n%s\nUses local panes and bindings. No commands will run on import.\n\n%s%s", doc.Name, file, report, data), func() {
 			if !w.canPreviewTemplate() || !available() {
 				return
 			}
