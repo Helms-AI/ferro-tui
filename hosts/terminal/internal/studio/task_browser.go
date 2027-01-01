@@ -10,12 +10,13 @@ const taskListMenu = "Project tasks"
 const taskActionsMenu = "Task actions"
 
 type taskSelection struct {
-	boundPane string
-	scope     mod.TaskScope
-	board     libraryRef
-	row       mod.TaskSnapshot
-	draft     string
-	fromChat  bool
+	boardQuery *string // nil when opened directly, empty for an unfiltered picker
+	boundPane  string
+	scope      mod.TaskScope
+	board      libraryRef
+	row        mod.TaskSnapshot
+	draft      string
+	fromChat   bool
 }
 
 func (w *workspace) browseTasks(text string) bool {
@@ -35,11 +36,11 @@ func (w *workspace) browseTasks(text string) bool {
 		w.notice = err.Error()
 		return true
 	}
-	w.openTaskList(e, true, scope)
+	w.openTaskList(e, true, scope, nil)
 	return true
 }
 
-func (w *workspace) openTaskList(e *mod.Entry, fromChat bool, scope mod.TaskScope) {
+func (w *workspace) openTaskList(e *mod.Entry, fromChat bool, scope mod.TaskScope, boardQuery *string) {
 	var tasks []mod.TaskSnapshot
 	var err error
 	if scope != "" {
@@ -55,7 +56,7 @@ func (w *workspace) openTaskList(e *mod.Entry, fromChat bool, scope mod.TaskScop
 		w.notice = err.Error()
 		return
 	}
-	target := taskSelection{scope: scope, board: libraryRef{e.Name, e.ID, e.Path, e.Digest}, draft: w.draft.text(), fromChat: fromChat}
+	target := taskSelection{boardQuery: boardQuery, scope: scope, board: libraryRef{e.Name, e.ID, e.Path, e.Digest}, draft: w.draft.text(), fromChat: fromChat}
 	if !fromChat && w.binding(w.active()).active() {
 		target.boundPane = w.active().Pane
 	}

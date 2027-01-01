@@ -205,7 +205,7 @@ func (w *workspace) openLinkedTableView(origin *mod.Entry, destination mod.Desti
 	if destination == mod.DestinationSearchTables {
 		w.openTableSearch(e)
 	} else {
-		w.openTaskList(e, false, scope)
+		w.openTaskList(e, false, scope, nil)
 	}
 	return true
 }

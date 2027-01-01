@@ -1,6 +1,9 @@
 package studio
 
-import "strings"
+import (
+	"slices"
+	"strings"
+)
 
 // The library is frozen on open. Keep one set of callbacks and search keys
 // for that snapshot, and only the most recent filtered result.
@@ -64,4 +67,16 @@ func (w *workspace) libraryResults() []option {
 	}
 	search.matches = matches
 	return matches
+}
+
+func (w *workspace) restoreLibrarySelection(query string, selected libraryRef) {
+	w.query.set(query)
+	if slices.Contains(w.mods.library, selected) {
+		for i, row := range w.libraryResults() {
+			if row.detail == selected.id {
+				w.choice = i
+				break
+			}
+		}
+	}
 }

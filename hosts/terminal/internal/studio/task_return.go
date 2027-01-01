@@ -20,7 +20,7 @@ func (w *workspace) restoreTaskList(back *taskReturn) bool {
 	if e == nil {
 		return false
 	}
-	w.openTaskList(e, s.fromChat, s.scope)
+	w.openTaskList(e, s.fromChat, s.scope, s.boardQuery)
 	if w.menu != taskListMenu {
 		return false
 	}
