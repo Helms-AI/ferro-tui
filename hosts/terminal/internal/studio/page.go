@@ -651,13 +651,7 @@ func (w *workspace) footer(width int) string {
 		return "↑↓ Move   ←→ Tabs   Enter Select   PgUp/PgDn Scroll   Ctrl+E Edit"
 	}
 	if w.active().Pane == "mod" {
-		if width < 72 {
-			return "↑↓ Move   Enter Run   Ctrl+E Edit"
-		}
-		if width < 108 {
-			return "↑↓ Move   ←→ Change   Enter Run   Ctrl+E Edit   Ctrl+K Ask"
-		}
-		return "↑ ↓ Move   ← → Change   Enter Run   Ctrl+E Edit   Ctrl+G Stage result   Ctrl+K Ask agents   F9 Mods"
+		return w.formFooter(width)
 	}
 	if w.active().Pane == "chat" && w.chat.editing != nil {
 		if w.chat.inFlight != nil {

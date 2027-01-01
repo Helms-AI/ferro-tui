@@ -24,6 +24,7 @@ Ask **Build a workflow called Release check with fields Branch, Owner and Risks*
 
 Press Tab to edit and ask **Add a toggle called Reviewed**. Ctrl+Z undoes that edit. Ctrl+S takes you to the save wizard with the name filled in. The saved form renders a brief locally. It cannot run commands or submit a request.
 
+In the saved form, use ↑ and ↓ to switch fields. Tab switches panes. **Enter Preview** renders the selected action locally. **Enter Run** identifies an executable action on a Mod that provides one. If a reload replaces the selected action, choose an action again before pressing Enter.
 ## Ask for a custom form
 
 1. Confirm the name. At **Template**, choose **Design with** followed by the active assistant’s name. This option appears when Ferro has a provider selected and available.
