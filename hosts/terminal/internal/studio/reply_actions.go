@@ -21,7 +21,7 @@ func (w *workspace) replyCommands() *replyActions {
 		return w.designCommands(reply.body, func() bool {
 			current, ok := w.selectedAgentReply()
 			return ok && current == reply
-		}, false)
+		}, "Agent table")
 	}
 	if !w.eligibleReply() {
 		return nil
@@ -30,10 +30,10 @@ func (w *workspace) replyCommands() *replyActions {
 	question, author, body := w.history[n-2].body, w.history[n-1].who, w.history[n-1].body
 	return w.designCommands(body, func() bool {
 		return len(w.history) == n && w.eligibleReply() && w.history[n-2].body == question && w.history[n-1].body == body && w.history[n-1].who == author
-	}, true)
+	}, "Chat table")
 }
 
-func (w *workspace) designCommands(body string, current func() bool, allowTable bool) *replyActions {
+func (w *workspace) designCommands(body string, current func() bool, title string) *replyActions {
 	a := &replyActions{}
 	available := availableReplyDesigns(body)
 	add := func(label string, open func()) {
@@ -52,8 +52,8 @@ func (w *workspace) designCommands(body string, current func() bool, allowTable 
 			open()
 		}})
 	}
-	if allowTable && available.table {
-		add("Make reply table searchable", func() { w.previewReplyTable("Chat table") })
+	if available.table {
+		add("Make reply table searchable", func() { w.offerReplyTables(replyTableDesign{title: title}, body, current) })
 	}
 	if available.checklist {
 		add("Create board from checklist", func() { w.previewChecklist("Project board", body, false) })
