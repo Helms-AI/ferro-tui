@@ -199,7 +199,7 @@ func (w *workspace) openLinkedTableView(origin *mod.Entry, destination mod.Desti
 	}
 	switch destination {
 	case mod.DestinationProjectTasks:
-		w.openTaskList(e, false)
+		w.openTaskList(e, false, "")
 	case mod.DestinationSearchTables:
 		w.openTableSearch(e)
 	}

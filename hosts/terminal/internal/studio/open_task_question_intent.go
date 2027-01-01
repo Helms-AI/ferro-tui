@@ -9,7 +9,7 @@ import (
 )
 
 var (
-	scopedTaskQuestionMarker = regexp.MustCompile(`(?i)\s+about\s+(open|active|pending|completed)\s+tasks\b`)
+	scopedTaskQuestionMarker = regexp.MustCompile(`(?i)\s+about\s+` + taskScopePattern + `\s+tasks\b`)
 	scopedTaskQuestionTarget = regexp.MustCompile(`(?i)^ +on +` + sectionTitlePattern + ` *:`)
 	errScopedTaskQuestion    = errors.New("Try “Ask agents about open tasks on Project board: Which should we tackle first?”")
 )
@@ -39,16 +39,8 @@ func parseScopedTaskQuestion(text string) (names []string, board, question strin
 	if !matched || err != nil {
 		return nil, "", "", "", true, errScopedTaskQuestion
 	}
-	switch strings.ToLower(header[marker[2]:marker[3]]) {
-	case "open":
-		scope = mod.TasksOpen
-	case "active":
-		scope = mod.TasksActive
-	case "completed":
-		scope = mod.TasksCompleted
-	case "pending":
-		scope = mod.TasksPending
-	default:
+	scope = taskScopeFor(header[marker[2]:marker[3]])
+	if scope == "" {
 		return nil, "", "", "", true, errScopedTaskQuestion
 	}
 	return names, board, question, scope, true, nil

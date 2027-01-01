@@ -274,6 +274,9 @@ func (w *workspace) drawMenu(p painter) {
 				label = "Path"
 			}
 		}
+		if w.menu == taskListMenu && w.mods.taskTarget.scope != "" {
+			p.line(r, 1, string(w.mods.taskTarget.scope), p.Muted, p.Canvas, false)
+		}
 		if w.menu == tableSearchMenu && w.mods.tables != nil && w.mods.tables.facetLabel != "" {
 			p.line(r, 1, taskRowLabel(w.mods.tables.facetLabel, r.w-4), p.Muted, p.Canvas, false)
 		}
