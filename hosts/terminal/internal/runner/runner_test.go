@@ -58,6 +58,19 @@ func TestProcess(t *testing.T) {
 			os.Exit(4)
 		}
 		fmt.Print(`{"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"{\"children\":[{\"name\":\"src\",\"size_label\":\"12 KB\"}],\"total_label\":\"15 KB\",\"partial\":true}"}],"isError":false}}`)
+	case "architect":
+		var call struct {
+			Params struct {
+				Name      string
+				Arguments struct{ Root string }
+			}
+		}
+		if err := json.NewDecoder(os.Stdin).Decode(&call); err != nil || call.Params.Name != args[1] || call.Params.Arguments.Root != args[2] {
+			fmt.Fprintln(os.Stderr, "Wrong architecture question")
+			os.Exit(4)
+		}
+		reply, _ := json.Marshal(args[3])
+		fmt.Printf(`{"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":%s}],"isError":%s}}`, reply, args[4])
 	case "private":
 		content, err := io.ReadAll(os.Stdin)
 		if err != nil || len(content) != 0 {
@@ -178,6 +191,44 @@ func TestDiskAndPrivateInput(t *testing.T) {
 	got = runner.Run(t.Context(), dir, "", cmd)
 	if got.Failed || got.Text != "Private action" {
 		t.Errorf("private output %+v", got)
+	}
+}
+
+// The running Ferro Architect app answers over MCP. Ferro TUI holds no copy of it.
+func TestArchitectAnswers(t *testing.T) {
+	dir := t.TempDir()
+	for _, tc := range []struct {
+		id, tool, report, broken string
+		failed                   bool
+		want                     string
+	}{
+		{"analyze", "plugger_analyze", `{"ok":true,"ferro_files":12,"total_loc":1234}`, "false", false, "12 Ferro files · 1234 lines"},
+		{"audit", "plugger_audit_atomic", `{"ok":true,"schema_version":1,"violations":[]}`, "false", false, "Checks passed."},
+		{"governance", "plugger_governance", `{"ok":false,"violations":[{"file":"a.lock","line":1,"col":2,"message":"missing hash"}]}`, "true", true, "a.lock:1:2  missing hash"},
+		{"analyze", "plugger_analyze", "Open Ferro Architect and allow this folder.", "true", true, "Open Ferro Architect and allow this folder."},
+		{"audit", "plugger_audit_atomic", "no report", "false", true, "Ferro Architect did not return a valid report."},
+	} {
+		cmd := fixture(t, "architect", tc.tool, dir, tc.report, tc.broken)
+		cmd.ID = tc.id
+		got := runner.Run(t.Context(), dir, "", cmd)
+		if got.Failed != tc.failed || got.Text != tc.want {
+			t.Errorf("%s: got %+v, want %q", tc.id, got, tc.want)
+		}
+	}
+	cmd := fixture(t, "private")
+	cmd.ID = "analyze"
+	cmd.Risk = "private"
+	cmd.ExpectedSHA256 = fixtureDigest(t, cmd.Program)
+	if got := runner.Run(t.Context(), dir, "", cmd); got.Failed || got.Text != "Private action" {
+		t.Errorf("an add-on got an architecture question: %+v", got)
+	}
+}
+
+func TestMissingArchitectSaysWhatToInstall(t *testing.T) {
+	t.Setenv("PATH", t.TempDir())
+	got := runner.Run(t.Context(), t.TempDir(), "", runner.Command{ID: "audit", Program: "architect", Args: []string{"mcp"}})
+	if !got.Failed || got.Text != "Ferro Architect is not installed. Install the app, then try again." {
+		t.Errorf("unexpected result %+v", got)
 	}
 }
 

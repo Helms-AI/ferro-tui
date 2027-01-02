@@ -95,9 +95,6 @@ func (a archive) unpack(ctx context.Context, data []byte, stage string) error {
 	// Output and source names passed to the compiler are always fixed relative
 	// paths. The install location can include spaces or shell metacharacters.
 	args := []string{"build", "src", "-o", "tool"}
-	if a.build == "ferro-architect" {
-		args = []string{"build", "--plugger", "src/architect/architect.lock", "src/architect/main.ferro", "-o", "tool"}
-	}
 	cmd := exec.CommandContext(ctx, filepath.Join(stage, "ferro"), args...)
 	cmd.Dir = dir
 	if err := cmd.Run(); err != nil {

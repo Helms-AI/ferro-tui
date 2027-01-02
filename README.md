@@ -15,7 +15,7 @@ sh install-ferro-tui.sh
 ~/.local/bin/ferro-tui .
 ```
 
-The installer verifies the host binary and installs the supported public tools. Apple Silicon gets nine tools, Linux arm64 gets seven and Linux amd64 gets six. Linux requires Clang and Python 3.11 or later. macOS 15 through 26 requires the Xcode Command Line Tools. See [versions and prerequisites](docs/TOOLS.md).
+The installer verifies the host binary and installs the supported public tools. Apple Silicon gets eight tools, Linux arm64 gets six and Linux amd64 gets five. Linux requires Clang and Python 3.11 or later. macOS 15 through 26 requires the Xcode Command Line Tools. See [versions and prerequisites](docs/TOOLS.md).
 
 The TUI uses the agent CLIs you already have. The first launch offers Codex first when available, then Claude Code and a locally configured Ollama. Pick **Offline** to work without a model. Change your choice in **F5 Settings**. The app remembers the selection and leaves your shell and agent configuration alone.
 

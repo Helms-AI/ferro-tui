@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Analyze layers, Audit components and Check contracts ask the Ferro Architect app over MCP. Setup no longer installs the old `ferro-architect` program.
 - The develop build of this product can start with a copy of your data.
 - Previews: a preview of Ferro TUI has its own settings folder, and its version names the branch and commit.
 - Releases hold one archive per platform. The installer checks and unpacks the right one.

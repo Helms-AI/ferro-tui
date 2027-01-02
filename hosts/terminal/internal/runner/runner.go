@@ -97,6 +97,9 @@ func Stream(ctx context.Context, dir, binDir string, cmd Command, observe Observ
 	start := time.Now()
 	defer func() { result.Duration = time.Since(start) }()
 	path := Resolve(binDir, cmd.Program)
+	if path == "" && cmd.Program == "architect" {
+		return Result{Failed: true, Text: "Ferro Architect is not installed. Install the app, then try again."}
+	}
 	if path == "" {
 		return Result{Failed: true, Text: clean(filepath.Base(cmd.Program)) + " not found. Check the tool installation and PATH."}
 	}
@@ -142,6 +145,9 @@ func Stream(ctx context.Context, dir, binDir string, cmd Command, observe Observ
 		}
 		if cmd.ID == "usage" {
 			proc.Stdin = diskRequest(root)
+		}
+		if tool := architectTools[cmd.ID]; tool != "" {
+			proc.Stdin = toolRequest(tool, architectArguments{Root: root})
 		}
 	}
 	var out, stderr transcript
@@ -199,21 +205,38 @@ type diskArguments struct {
 	MaxEntries int    `json:"max_entries"`
 }
 
-type toolCall[T diskArguments] struct {
+type architectArguments struct {
+	Root string `json:"root"`
+}
+
+// The tools of the Ferro Architect app that answer each action.
+var architectTools = map[string]string{
+	"analyze": "plugger_analyze", "audit": "plugger_audit_atomic", "governance": "plugger_governance",
+}
+
+type toolArguments interface {
+	diskArguments | architectArguments
+}
+
+type toolCall[T toolArguments] struct {
 	Name      string `json:"name"`
 	Arguments T      `json:"arguments"`
 }
 
-type rpcRequest[P toolCall[diskArguments]] struct {
-	JSONRPC string `json:"jsonrpc"`
-	ID      int    `json:"id"`
-	Method  string `json:"method"`
-	Params  P      `json:"params"`
+type rpcRequest[T toolArguments] struct {
+	JSONRPC string      `json:"jsonrpc"`
+	ID      int         `json:"id"`
+	Method  string      `json:"method"`
+	Params  toolCall[T] `json:"params"`
 }
 
 func diskRequest(root string) *bytes.Buffer {
-	call := toolCall[diskArguments]{Name: "ferro_drill_directory", Arguments: diskArguments{Path: root, MaxEntries: 15}}
-	req := rpcRequest[toolCall[diskArguments]]{JSONRPC: "2.0", ID: 1, Method: "tools/call", Params: call}
+	return toolRequest("ferro_drill_directory", diskArguments{Path: root, MaxEntries: 15})
+}
+
+func toolRequest[T toolArguments](name string, arguments T) *bytes.Buffer {
+	call := toolCall[T]{Name: name, Arguments: arguments}
+	req := rpcRequest[T]{JSONRPC: "2.0", ID: 1, Method: "tools/call", Params: call}
 	var body bytes.Buffer
 	_ = json.NewEncoder(&body).Encode(req)
 	return &body
