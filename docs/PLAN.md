@@ -26,7 +26,7 @@ The [Go terminal host](../hosts/terminal/) owns the event loop, responsive layou
 
 Go 1.24 or newer is required. Run `make build` for `target/ferro-tui`. Run `make test` for Go vet and the race-enabled suite. Run `make install` to provision the public tools and install to `~/.local/bin`. Set `BIN_DIR` to choose another destination.
 
-For development of the core, install Ferro 0.3.0, ferro-architect 0.5.0 and Clang. Place Ferro Theme v0.2.0 alongside this checkout, using a clean dedicated checkout if needed.
+For development of the core, install Ferro 0.3.0 and Clang. Place Ferro Theme v0.2.0 alongside this checkout, using a clean dedicated checkout if needed.
 
 ```sh
 git clone --depth 1 --branch v0.2.0 https://github.com/Helms-AI/ferro-theme.git ../ferro-theme

@@ -63,16 +63,12 @@ func platformPlan(platform string, macMajor int) (plan, error) {
 		})
 	}
 	if platform == "darwin/arm64" {
-		// These three prebuilt tools target macOS 27. Earlier hosts compile
+		// These two prebuilt tools target macOS 27. Earlier hosts compile
 		// the same versions using the bundled compiler and local clang.
 		if macMajor < 27 {
 			return append(p, sourceTools()...), nil
 		}
-		return append(p, archive{
-			url:    releases + "ferro-plugger/releases/download/v0.5.0/ferro-architect-v0.5.0-macos-arm64.tar.gz",
-			digest: "54aaab5b24a80b71a2c2b8b902a9c0a6039e9e0d1bebd67948e882cc1e7ed05a",
-			files:  map[string]string{"ferro-architect": "ferro-architect"},
-		}), nil
+		return p, nil
 	}
 	p = append(p, sourceTools()...)
 	return append(p, linuxTools()...), nil
@@ -86,13 +82,6 @@ func sourceTools() plan {
 		buildSource("ferro-harness-detection", "43dd4830d541425a46b20e79cb997956065a51fa",
 			"54cfd718c04238fc108eb80eb5af2fcfea269c2d39eeac5f7930b73d1a938177",
 			"ferro-harness-detect", "catalog.ferro discovery.ferro main.ferro model.ferro tck.ferro"),
-		buildSource("ferro-plugger", "bd26c213a4525bcb5edc41a31baf311a8499a471",
-			"d31133dcc29b540c66286f63a877938cde03202cc67c250461cada23f29770c5",
-			"ferro-architect",
-			"architect/architect.lock architect/atomic_audit.ferro architect/commands.ferro "+
-				"architect/governance.ferro architect/main.ferro architect/mcp.ferro architect/templates.ferro "+
-				"plugger/model.ferro plugger/lockfile.ferro plugger/lockfile_io.ferro plugger/contracts/shell.ferro "+
-				"plugger/pipeline.ferro plugger/decorators.ferro plugger/container.ferro plugger/tck.ferro"),
 	}
 }
 
@@ -147,7 +136,7 @@ func (p plan) outputs() []string {
 func (p plan) report() Report {
 	out := p.outputs()
 	r := Report{Installed: []string{}, Unsupported: []string{}}
-	for _, exe := range []string{"ferro", "ferro-acp", "ferro-architect", "ferro-capture", "ferro-designer", "ferro-desktop", "ferro-harness-detect", "ferro-memories", "ferrodisk-mcp"} {
+	for _, exe := range []string{"ferro", "ferro-acp", "ferro-capture", "ferro-designer", "ferro-desktop", "ferro-harness-detect", "ferro-memories", "ferrodisk-mcp"} {
 		if slices.Contains(out, exe) {
 			r.Installed = append(r.Installed, exe)
 		} else {

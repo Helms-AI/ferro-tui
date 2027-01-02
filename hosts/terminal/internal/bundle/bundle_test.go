@@ -30,7 +30,7 @@ func TestPublishedTools(t *testing.T) {
 				t.Fatal(err)
 			}
 			got := plan.report()
-			if len(got.Installed)+len(got.Unsupported) != 9 || !slices.Equal(got.Unsupported, tc.unsupported) {
+			if len(got.Installed)+len(got.Unsupported) != 8 || !slices.Equal(got.Unsupported, tc.unsupported) {
 				t.Fatalf("incomplete tool matrix: %+v", got)
 			}
 			for _, a := range plan {
@@ -169,13 +169,13 @@ func TestMacDeploymentTargets(t *testing.T) {
 				compiled = append(compiled, a.build)
 			}
 		}
-		if major < 27 && !slices.Equal(compiled, []string{"ferro-acp", "ferro-harness-detect", "ferro-architect"}) {
+		if major < 27 && !slices.Equal(compiled, []string{"ferro-acp", "ferro-harness-detect"}) {
 			t.Errorf("macOS %d would install incompatible executables", major)
 		}
 		if major >= 27 && len(compiled) != 0 {
 			t.Error("expected compatible prebuilt macOS package")
 		}
-		if len(p.report().Installed) != 9 || len(p.outputs()) != 10 {
+		if len(p.report().Installed) != 8 || len(p.outputs()) != 9 {
 			t.Errorf("unexpected output files: %v", p.outputs())
 		}
 	}
