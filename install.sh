@@ -1,7 +1,7 @@
 #!/bin/sh
 # Install one pinned release and provision the matching public tool bundle.
 set -eu
-version=0.11.0
+version=0.12.0
 case "$(uname -s)-$(uname -m)" in
   Darwin-arm64) platform=macos-arm64 ;;
   Linux-aarch64|Linux-arm64) platform=linux-aarch64 ;;
