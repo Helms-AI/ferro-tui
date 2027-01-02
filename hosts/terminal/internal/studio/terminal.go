@@ -4,6 +4,7 @@ package studio
 import (
 	"context"
 	"fmt"
+	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/identity"
 	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/runner"
 	"github.com/gdamore/tcell/v2"
 	"os"
@@ -13,7 +14,8 @@ import (
 	"time"
 )
 
-func Version() string { return spec.Version }
+// Version names this exact build. A preview includes its branch and commit.
+func Version() string { return identity.Version }
 func Catalog() []runner.Command {
 	out := slices.Clone(spec.Actions)
 	for i := range out {

@@ -19,6 +19,7 @@ import (
 	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/addon"
 	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/agent"
 	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/bundle"
+	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/identity"
 	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/runner"
 	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/studio"
 )
@@ -135,7 +136,8 @@ func configDir() (string, error) {
 		}
 		base = filepath.Join(home, ".config")
 	}
-	return filepath.Join(base, "ferro-tui"), nil
+	// A preview has its own folder, so it never changes the normal settings.
+	return filepath.Join(base, identity.DataFolder), nil
 }
 
 func (app cli) launch(path string) error {

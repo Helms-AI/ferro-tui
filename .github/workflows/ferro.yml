@@ -1,31 +1,31 @@
 name: ferro
+
 on:
   push:
     branches: [main, develop]
   pull_request:
     branches: [main, develop]
   workflow_dispatch:
+    inputs:
+      preview:
+        description: Name of a preview to sign and share, such as "Designer Scan"
+        type: string
+      branch:
+        description: Branch to build the preview from
+        type: string
+
 permissions:
-  contents: read
+  contents: write
+  pull-requests: write
+
 jobs:
   ferro:
-    uses: Helms-AI/ferro-workflows/.github/workflows/ferro-ci-lib.yml@v1.6.0
+    uses: Helms-AI/ferro-workflows/.github/workflows/ferro-pipeline.yml@f20502514d876ea704f274849933a23e6e818920
     with:
-      workflows-ref: v1.6.0
-      ferro-version: "0.5.2"
-      version-file: src/main.ferro
-      deps: Helms-AI/ferro-theme@v0.2.0
-      # Hosted Macs are scarce, so pull requests use Linux. Pushes to develop and main run everything on a Mac.
-      runs-on: ${{ github.event_name == 'pull_request' && '"ubuntu-latest"' || '"macos-15"' }}
-      atomic-guard: ${{ github.event_name != 'pull_request' }}
-      architect-version: "0.5.0"
-      build-cmd: make ci
-      smoke-cmd: target/ferro-tui actions --json
+      workflows-ref: f20502514d876ea704f274849933a23e6e818920
+    secrets: inherit
   backmerge:
     needs: [ferro]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    permissions:
-      contents: write
-      pull-requests: write
-    uses: Helms-AI/ferro-workflows/.github/workflows/ferro-backmerge-develop.yml@v1.6.0
+    uses: Helms-AI/ferro-workflows/.github/workflows/ferro-backmerge-develop.yml@f20502514d876ea704f274849933a23e6e818920
     secrets: inherit
