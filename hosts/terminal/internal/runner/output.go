@@ -56,7 +56,7 @@ type toolResult struct {
 	IsError bool
 	Content []textContent
 }
-type diskReply struct{ Result toolResult }
+type toolReply struct{ Result toolResult }
 type contrast struct {
 	ID     string
 	Text   int `json:"text_on_canvas_x100"`
@@ -103,6 +103,9 @@ func format(cmd Command, raw []byte) Result {
 		if cmd.ID == "usage" && cmd.Risk != "private" {
 			return Result{Text: "Disk service did not return a valid response.", Failed: true}
 		}
+		if architectTools[cmd.ID] != "" && cmd.Risk != "private" {
+			return Result{Text: noArchitectReport, Failed: true}
+		}
 		text, _ := logText(raw)
 		return Result{Text: text}
 	}
@@ -126,7 +129,10 @@ func format(cmd Command, raw []byte) Result {
 		if cmd.ID == "usage" {
 			return formatDisk(raw)
 		}
-		if cmd.Program == "ferro" || cmd.Program == "ferro-architect" {
+		if architectTools[cmd.ID] != "" {
+			return formatArchitect(cmd, raw)
+		}
+		if cmd.Program == "ferro" {
 			return inspectResult(cmd, raw, failed)
 		}
 		if message := summary(cmd.Program, raw); message != "" {
@@ -226,7 +232,7 @@ func summary(program string, raw []byte) string {
 }
 
 func formatDisk(raw []byte) Result {
-	var reply diskReply
+	var reply toolReply
 	var report diskReport
 	if json.Unmarshal(raw, &reply) != nil || len(reply.Result.Content) == 0 {
 		return Result{Failed: true, Text: "Disk service returned no report."}
@@ -247,6 +253,25 @@ func formatDisk(raw []byte) Result {
 		lines = append(lines, fmt.Sprintf("%10s  %s", entry.Size, entry.Name))
 	}
 	return Result{Text: strings.Join(lines, "\n")}
+}
+
+const noArchitectReport = "Ferro Architect did not return a valid report."
+
+func formatArchitect(cmd Command, raw []byte) Result {
+	var reply toolReply
+	if json.Unmarshal(raw, &reply) != nil || len(reply.Result.Content) == 0 {
+		return Result{Text: noArchitectReport, Failed: true}
+	}
+	text := reply.Result.Content[0].Text
+	var state status
+	if json.Unmarshal([]byte(text), &state) != nil {
+		// A refusal is a sentence. A report with problems is JSON, and also marked as an error.
+		if reply.Result.IsError {
+			return Result{Text: text, Failed: true}
+		}
+		return Result{Text: noArchitectReport, Failed: true}
+	}
+	return inspectResult(cmd, []byte(text), reply.Result.IsError || state.OK == nil || !*state.OK)
 }
 
 // Bound nesting before adding indentation, which otherwise magnifies deeply nested input.

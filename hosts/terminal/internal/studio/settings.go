@@ -1,7 +1,6 @@
 package studio
 
 import (
-	_ "embed"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -11,11 +10,11 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/hostspec"
 	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/runner"
 )
 
-//go:embed workspace.json
-var compiled []byte
+var compiled = hostspec.Workspace()
 
 type palette struct{ ID, Name, Canvas, Rail, Surface, Edge, Text, Muted, Quiet, Accent, Focus, Selected, Good, Warning, Danger string }
 type manifest struct {
@@ -28,7 +27,7 @@ type manifest struct {
 
 func contract() manifest {
 	var m manifest
-	if json.Unmarshal(compiled, &m) != nil || m.Schema != 1 || len(m.Views) != 3 || len(m.Themes) < 1 || len(m.Actions) == 0 {
+	if json.Unmarshal(compiled, &m) != nil || m.Schema != 1 || !validViews(m.Views) || len(m.Themes) < 1 || len(m.Actions) == 0 {
 		panic("invalid embedded Ferro contract")
 	}
 	return m
@@ -36,17 +35,24 @@ func contract() manifest {
 
 var spec = contract()
 var identifier = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9._-]{0,39}$`)
+var layoutNamePattern = regexp.MustCompile(`^[a-zA-Z0-9]( ?[a-zA-Z0-9._-])*$`)
 var modes = []string{"Review", "Read only", "Auto edit"}
 var efforts = []string{"Default", "Low", "Medium", "High"}
 
 type preferences struct {
-	ModDirectory                      string `json:"mod_directory,omitempty"`
-	Start, Agent, Theme, Mode, Effort string
-	Models                            map[string]string
-	Efforts                           map[string]string `json:"Efforts,omitempty"`
-	Layouts                           map[string]node
-	priorMode                         string
-	resetAuto                         bool
+	ProviderModels             bool                   `json:"provider_models,omitempty"`
+	ChatStyle                  string                 `json:"chat_style,omitempty"`
+	CompactSettings            bool                   `json:"compact_settings,omitempty"`
+	CompactDiagnostics         bool                   `json:"compact_diagnostics,omitempty"`
+	Panes                      map[string]paneBinding `json:"pane_bindings,omitempty"`
+	ModDirectory               string                 `json:"mod_directory,omitempty"`
+	Start, Agent, Mode, Effort string
+	Theme                      string `json:"Theme,omitempty"`
+	Models                     map[string]string
+	Efforts                    map[string]string `json:"Efforts,omitempty"`
+	Layouts                    map[string]node
+	priorMode                  string
+	resetAuto                  bool
 }
 
 func effortChoices(id string) []string {
@@ -102,20 +108,31 @@ func (p preferences) MarshalJSON() ([]byte, error) {
 }
 
 func defaults() preferences {
-	p := preferences{Start: "Chat", Theme: "ferro", Mode: "Review", Effort: "Default", Models: map[string]string{}, Layouts: map[string]node{}}
+	p := preferences{Start: "Chat", Mode: "Review", Effort: "Default", Models: map[string]string{}, Layouts: map[string]node{}}
 	for _, name := range spec.Views {
 		p.Layouts[name] = preset(name)
 	}
 	return p
 }
-func (p preferences) palette() palette {
+func catalogPalette(id string) (palette, bool) {
 	for _, v := range spec.Themes {
-		if v.ID == p.Theme {
-			return v
+		if v.ID == id {
+			return v, true
 		}
+	}
+	return palette{}, false
+}
+
+func (p preferences) palette() palette {
+	if v, ok := catalogPalette(p.Theme); ok {
+		return v
 	}
 	return spec.Themes[0]
 }
+func validLayoutName(name string) bool {
+	return len(name) <= 40 && layoutNamePattern.MatchString(name)
+}
+
 func loadSettings(dir string) (preferences, error) {
 	b, err := os.ReadFile(filepath.Join(dir, "settings.json"))
 	if errors.Is(err, os.ErrNotExist) {
@@ -125,14 +142,14 @@ func loadSettings(dir string) (preferences, error) {
 		return defaults(), err
 	}
 	p := defaults()
-	if json.Unmarshal(b, &p) != nil || p.Layouts == nil || p.Models == nil || !slices.Contains(modes, p.Mode) || !slices.Contains(efforts, p.Effort) || p.palette().ID != p.Theme {
+	if json.Unmarshal(b, &p) != nil || p.Layouts == nil || p.Models == nil || !slices.Contains(modes, p.Mode) || !slices.Contains(efforts, p.Effort) {
 		return defaults(), errors.New("invalid settings.json")
 	}
 	if _, ok := p.Layouts[p.Start]; !ok {
 		return defaults(), errors.New("invalid startup layout")
 	}
 	for name, n := range p.Layouts {
-		if !identifier.MatchString(name) || n.validate(0) != nil {
+		if !validLayoutName(name) || n.validate(0) != nil {
 			return defaults(), fmt.Errorf("invalid layout %q", name)
 		}
 	}

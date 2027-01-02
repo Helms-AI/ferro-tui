@@ -9,15 +9,29 @@ Inspect a Ferro project, run the compiler and ask a coding assistant about the r
 On Apple Silicon or Linux arm64 and amd64, download and run the [installer](install.sh).
 
 ```sh
-curl -fsSL https://github.com/Helms-AI/ferro-tui/releases/download/v0.11.0/install.sh -o install-ferro-tui.sh
+curl -fsSL https://github.com/Helms-AI/ferro-tui/releases/download/v0.12.0/install.sh -o install-ferro-tui.sh
 sh install-ferro-tui.sh
 ~/.local/bin/ferro-tui doctor
 ~/.local/bin/ferro-tui .
 ```
 
-The installer verifies the host binary and installs the supported public tools. Apple Silicon gets nine tools, Linux arm64 gets seven and Linux amd64 gets six. Linux requires Clang and Python 3.11 or later. macOS 15 through 26 requires the Xcode Command Line Tools. See [versions and prerequisites](docs/TOOLS.md).
+The installer verifies the host binary and installs the supported public tools. Apple Silicon gets eight tools, Linux arm64 gets six and Linux amd64 gets five. Linux requires Clang and Python 3.11 or later. macOS 15 through 26 requires the Xcode Command Line Tools. See [versions and prerequisites](docs/TOOLS.md).
 
 The TUI uses the agent CLIs you already have. The first launch offers Codex first when available, then Claude Code and a locally configured Ollama. Pick **Offline** to work without a model. Change your choice in **F5 Settings**. The app remembers the selection and leaves your shell and agent configuration alone.
+
+## Move Chat
+
+With another pane visible, type “Move Chat to the right”. The docking preview highlights a target. Press Tab to choose another pane, Enter to place Chat, or Esc to keep the request for editing. You can also ask for left, top or bottom. This uses the same local layout controls as keyboard docking.
+
+Ask “Undo the last Chat move” to restore the previous split and focus. This works once in the same layout. It keeps edits made inside panes after the move. If you resize or reopen the layout, Ferro leaves it alone and keeps your request in the composer.
+
+## Save a workspace layout
+
+Ask “Save this workspace as Engineering Review” in Chat. Edit the suggested name and press Enter. Replacing an existing layout requires confirmation. Press Esc to keep the request in Chat. Names accept up to 40 characters, including single spaces between words.
+
+This saves the current pane arrangement in local settings. Chats, attachments and temporary form answers stay out of the layout. Ask “Show my layouts” or type `/load` to search. Press Enter to open the selected layout or Esc to return to the draft. To open one directly, ask “Open saved layout Engineering Review” or type `/load Engineering Review`. Use `/layout` with a description to request a new design from your provider.
+
+After you apply a generated layout or edit an unnamed view, F2–F4 and the command palette ask before discarding the arrangement. Press Esc to keep it, then use Ctrl+P → Save layout as. You can leave an untouched temporary view directly.
 
 ## Try it in a trusted project
 
@@ -29,6 +43,10 @@ The TUI uses the agent CLIs you already have. The first launch offers Codex firs
 ![Toolbox with a passing project check](docs/tools.png)
 
 ## Create a Mod
+
+For a [live dashboard](docs/MOD-DASHBOARDS.md), try `Build me a project dashboard with build status, the latest test result and a button to run tests. Put it under Development.` Ask for tabs, tables or side-by-side metrics, then press **Ctrl+S** to review and save.
+
+Try `Build a Mod for release notes with a title and a Ready toggle` in Chat. Review the request, press **Enter** to send it, then use **Tab** to try the form. Switch back and ask for changes such as `Add a notes field`. Type `Keep it under Quality` to review and save. See [the conversational builder](docs/MOD-DESIGN.md) for controls and sharing details.
 
 Type `Create a mod called Project Checks. Put it in a new Quality menu.` in Chat. Choose a template, folder and menu position. Ferro remembers the parent folder for future Mods. The new form opens in a dockable pane. Edit it with **Ctrl+E**, save with **Ctrl+S** and watch it reload.
 
@@ -74,7 +92,7 @@ Choose **Design with** your active agent to generate a custom form, or start fro
 | Ctrl+L · Ctrl+G | Refresh files and tools · attach a file, diagnostic, result or completed agent reply |
 | Esc · Ctrl+C | Back or stop work · cancel a task or quit when idle |
 
-Use **Ctrl+P** for layout actions if a terminal multiplexer intercepts a shortcut. The terminal must be at least 40 columns by 14 rows. **F5** also selects one of seven Ferro themes. Terminals that set `NO_COLOR` request monochrome output.
+Use **Ctrl+P** for layout actions if a terminal multiplexer intercepts a shortcut. The terminal must be at least 40 columns by 14 rows. **F5 → Theme** cycles through the built-ins and the [shared Ferro theme](docs/WORKSPACE.md#preview-a-theme). Type **Show themes** to preview installed themes. Terminals that set `NO_COLOR` request monochrome output.
 
 ## Agents and permissions
 

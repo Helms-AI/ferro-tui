@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "pull-request-review",
+  "name": "Pull request review",
+  "menu": "Mods",
+  "title": "Pull request review",
+  "review_question": "What regressions and missing tests does this brief suggest? Distinguish evidence from assumptions and flag missing context.",
+  "template": "Review {target} with a focus on {focus}.\n\nPrioritize findings by severity. Cite the file and line for each issue and explain its impact. Flag missing context. Do not execute code or post comments.\n\nReview notes\n{context}",
+  "fields": [
+    {"id": "target", "label": "PR or branch", "kind": "text"},
+    {"id": "focus", "label": "Focus", "kind": "select", "options": ["Correctness", "Regression risk", "Tests"]},
+    {"id": "context", "label": "Review notes", "kind": "text"}
+  ],
+  "commands": [
+    {"id": "brief", "label": "Show brief", "action": "render"}
+  ]
+}

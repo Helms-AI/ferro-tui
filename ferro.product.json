@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "profile": "desktop",
+  "name": "Ferro TUI",
+  "slug": "ferro-tui",
+  "data_folder": "ferro-tui",
+  "data_paths": [
+    { "normal": "~/.config/ferro-tui", "preview": "~/.config/{data_folder}" }
+  ],
+  "platforms": { "macos-arm64": "ready", "linux-x86_64": "ready", "linux-aarch64": "ready" },
+  "programs": [
+    { "name": "ferro-tui", "kind": "command", "build": ["make", "program", "PLATFORM={platform}", "OUT={out}"], "smoke": ["actions", "--json"] }
+  ],
+  "identity_files": [
+    { "path": "hosts/terminal/internal/identity/identity.go", "language": "go", "namespace": "identity" },
+    { "path": "src/build_identity.ferro", "language": "ferro", "namespace": "tui" }
+  ],
+  "version_files": ["hosts/terminal/internal/hostspec/workspace.json", "install.sh", "README.md"],
+  "release_files": ["install.sh"],
+  "siblings": ["Helms-AI/ferro-theme@v0.2.0"],
+  "tests": [["ferro", "check", "."], ["ferro", "test", "."], ["make", "verify-host"]]
+}

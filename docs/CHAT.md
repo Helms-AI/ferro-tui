@@ -2,6 +2,28 @@
 
 Open **F2** and try `Compare @basket.ferro and @shipping.ferro` with filenames from your own project. Type **@** to browse and **Tab** to insert. Review the recipient, files and full prompt before sending. See the [context limits and file rules](WORKSPACE.md#chat-commands).
 
+## Share a saved layout
+
+Type `Preview layout Chat` or press **Tab** on a search result in `Show my layouts`. The preview shows pane positions without opening files, rendering private content or launching agents. Use **Tab** and **Shift+Tab** to visit each pane, including panes hidden at narrow widths. **Esc** returns to your draft or filtered list.
+
+Try `Show my layouts`, then `Export layout Chat to team.json`. Edit the destination and press **Enter** to inspect the path and the full version 1 document. Confirm to create a new file. Existing files are never replaced. The document includes the saved arrangement, pane IDs, static panel notes and any public check, test or build controls. Read notes before sharing. It omits live pane state, conversation text, local bindings and permissions.
+
+On another machine, type `Import layout team.json as Morning Review` or `Import layout` to enter the path. Review the new name and panes. Approval adds a layout without opening it. Open it separately with `/load Morning Review`. Existing names cannot be replaced. Imports reference local agents and Mods by ID and never install them. Files must be regular JSON files up to 64 KiB.
+
+The import preview lists unavailable dependencies from the local catalog. To check again later, type `Inspect layout Morning Review`. This checks pane bindings, referenced Mods, installed agents and public project controls without opening the layout, loading any file or starting an agent.
+
+If the check flags an unavailable Mod, try `Repair layout Agent room: Replace Mod missing-monitor with release-gate`. Use exact Mod IDs. Choose a new layout name and review every affected pane and remaining issue. Approval saves a separate copy without opening it. The original remains available.
+
+For an uninstalled agent, try `Repair layout Agent room: Replace agent Claude Code with Codex`. The replacement must be installed and the built-in agent pane must be available. Ferro rejects duplicate panes for the replacement agent. Saving the copy starts no session and transfers no messages.
+
+## Compare answers
+
+Type `Ask Codex and Claude Code: Compare the failure modes.` or `Ask agents: Suggest a regression test.` to select all idle agents. Review the recipients and edit the question. Existing context starts unchecked. Review any explicit file references before confirming. Press **Enter** for a preview, then **y** to send the question without conversation history. Cancel to keep the draft.
+
+To compare a saved workflow, open it, fill the form and render the brief. In **F2**, try `Ask agents using workflow Release gate: What is missing?` or name specific recipients. The rendered result starts checked in place of your usual attachment. Uncheck it to ask without context. File mentions inside the result remain plain text. If the form or its output changes, render it again before asking.
+
+For a saved task, try `Ask agents about task Review API on Project board: What should we test?`. Name specific recipients if you prefer. The attachment contains only that task’s title and status. Uncheck **Project task** to omit it. Review the exact prompt before sending. An edited dashboard requires a fresh review. No task status changes when you ask a question.
+
 ## Compose and follow up
 
 - **Enter** sends. **Ctrl+N** or **Alt+Enter** adds a line. The composer expands while leaving room for the conversation.

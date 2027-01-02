@@ -8,7 +8,6 @@ import (
 	"maps"
 	"slices"
 	"strings"
-	"unicode/utf8"
 
 	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/agent"
 	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
@@ -80,7 +79,7 @@ func (w *workspace) describeChatMods(b *strings.Builder) {
 func parseModCall(body string) (modCall, error) {
 	var call modCall
 	invalid := errors.New("expected a Mod ID, command ID and string fields")
-	if len(body) > 64<<10 || !utf8.ValidString(body) || !uniqueDesign(json.NewDecoder(strings.NewReader(body)), 0) {
+	if len(body) > 64<<10 || !mod.CanonicalDesignJSON(body) {
 		return modCall{}, invalid
 	}
 	d := json.NewDecoder(strings.NewReader(body))

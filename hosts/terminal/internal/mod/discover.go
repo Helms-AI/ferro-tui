@@ -117,6 +117,7 @@ func (e *Entry) inspect(prior Entry) error {
 }
 
 func clone(e Entry) Entry {
+	e.View = cloneComponents(e.View)
 	e.Fields = slices.Clone(e.Fields)
 	for i := range e.Fields {
 		e.Fields[i].Options = slices.Clone(e.Fields[i].Options)
@@ -213,6 +214,7 @@ func (c *Catalog) Scan(ctx context.Context, providers []string, report func(Prog
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
+	c.recordDesigns(entries, next)
 	c.previous = next
 	return entries, nil
 }

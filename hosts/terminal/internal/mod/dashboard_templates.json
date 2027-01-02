@@ -1,0 +1,166 @@
+{
+  "pack_version": 1,
+  "dashboard_schema": 2,
+  "templates": [
+    {
+      "title": "Project Pulse",
+      "view": [
+        {
+          "kind": "group",
+          "value": "horizontal",
+          "children": [
+            {"kind": "metric", "binding": "run.build"},
+            {"kind": "metric", "binding": "run.test"}
+          ]
+        },
+        {"kind": "button", "action": "test"}
+      ]
+    },
+    {
+      "title": "Tool Readiness",
+      "view": [
+        {
+          "kind": "group",
+          "value": "horizontal",
+          "children": [
+            {"kind": "metric", "binding": "tools.ready"},
+            {"kind": "metric", "binding": "workspace.files"}
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Quality Checks",
+      "view": [
+        {
+          "kind": "group",
+          "value": "horizontal",
+          "children": [
+            {"kind": "metric", "binding": "run.check"},
+            {"kind": "button", "action": "check"}
+          ]
+        },
+        {
+          "kind": "group",
+          "value": "horizontal",
+          "children": [
+            {"kind": "metric", "binding": "run.test"},
+            {"kind": "button", "action": "test"}
+          ]
+        },
+        {
+          "kind": "group",
+          "value": "horizontal",
+          "children": [
+            {"kind": "metric", "binding": "run.build"},
+            {"kind": "button", "action": "build"}
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Git dashboard",
+      "view": [
+        {"kind": "metric", "binding": "git.branch"},
+        {"kind": "metric", "binding": "git.operation"},
+        {
+          "kind": "group",
+          "value": "horizontal",
+          "children": [
+            {"kind": "metric", "binding": "run.check"},
+            {"kind": "metric", "binding": "run.test"}
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Agent monitor",
+      "view": [
+        {"kind": "metric", "binding": "agents.running"},
+        {"kind": "metric", "binding": "agents.activity"},
+        {"kind": "text", "value": "Chat and side agents in this workspace."},
+        {"kind": "navigate", "value": "agents.menu"}
+      ]
+    },
+    {
+      "title": "Mod health",
+      "view": [
+        {"kind": "metric", "binding": "mods.ready"},
+        {"kind": "metric", "binding": "mods.paused"},
+        {"kind": "metric", "binding": "mods.disabled"},
+        {"kind": "navigate", "value": "mods.paused"}
+      ]
+    },
+    {
+      "title": "Test monitor",
+      "view": [
+        {"kind": "metric", "binding": "run.test"},
+        {"kind": "navigate", "value": "runs.menu"},
+        {"kind": "button", "action": "test"}
+      ]
+    },
+    {
+      "title": "Project board",
+      "view": [
+        {
+          "kind": "tabs",
+          "children": [
+            {
+              "kind": "group",
+              "label": "Work",
+              "shortcut": "w",
+              "children": [
+                {"kind": "metric", "binding": "git.branch"},
+                {"kind": "navigate", "value": "workflows.saved"},
+                {"kind": "navigate", "value": "tasks.local"}
+              ]
+            },
+            {
+              "kind": "group",
+              "label": "Agents",
+              "shortcut": "a",
+              "children": [
+                {"kind": "metric", "binding": "agents.activity"},
+                {"kind": "navigate", "value": "agents.status"},
+                {"kind": "navigate", "value": "agents.ask"}
+              ]
+            },
+            {
+              "kind": "group",
+              "label": "Checks",
+              "shortcut": "c",
+              "children": [
+                {"kind": "metric", "binding": "run.test"},
+                {"kind": "metric", "binding": "run.check"},
+                {"kind": "metric", "binding": "run.build"},
+                {"kind": "navigate", "value": "runs.menu"},
+                {"kind": "button", "action": "test"}
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Project explorer",
+      "view": [
+        {"kind": "navigate", "value": "project.files"},
+        {"kind": "metric", "binding": "workspace.files"},
+        {"kind": "metric", "binding": "git.branch"},
+        {"kind": "metric", "binding": "git.operation"},
+        {"kind": "navigate", "value": "runs.menu"}
+      ]
+    },
+    {
+      "title": "Workspace launcher",
+      "view": [
+        {"kind": "navigate", "value": "layouts.saved"},
+        {"kind": "navigate", "value": "themes.preview"},
+        {"kind": "navigate", "value": "dashboards.saved"},
+        {"kind": "navigate", "value": "workflows.saved"},
+        {"kind": "navigate", "value": "project.files"},
+        {"kind": "navigate", "value": "agents.status"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+package studio
+
+import (
+	"errors"
+
+	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
+)
+
+const dashboardStarterMenu = "Choose dashboard template"
+
+func (w *workspace) openDashboardStarters() bool {
+	designs, err := mod.DashboardTemplates()
+	if err != nil {
+		w.notice = "Dashboard templates unavailable"
+		return false
+	}
+	w.menuAt(dashboardStarterMenu)
+	w.mods.templates = designs
+	for _, m := range designs {
+		w.mods.library = append(w.mods.library, libraryRef{name: m.Title, id: modID(m.Title)})
+	}
+	w.mods.library = append(w.mods.library, w.dashboardSnapshot()...)
+	return true
+}
+
+// A saved source may have the same name as a built-in. Only the selected
+// view is copied, without registration, placement or access settings.
+func (w *workspace) dashboardStarterFrom(ref libraryRef, title string) (mod.Manifest, error) {
+	if ref.path == "" {
+		for _, m := range w.mods.templates {
+			if m.Title == ref.name {
+				if title == "" {
+					title = m.Title
+				}
+				return mod.Dashboard(title, m.View)
+			}
+		}
+	} else if e, err := w.verifiedDashboardSource(ref.id); err == nil && ref.matches(e) {
+		if title == "" {
+			title = e.Title
+		}
+		return mod.Dashboard(title, e.View)
+	}
+	return mod.Manifest{}, errors.New("Dashboard changed · reopen the picker")
+}

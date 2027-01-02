@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "greeting",
+  "name": "Greeting",
+  "menu": "Mods",
+  "title": "Greeting",
+  "template": "## Hello, {name}!\n\nWelcome to **Greeting**.",
+  "fields": [{"id": "name", "kind": "text", "label": "Your name"}],
+  "commands": [{"id": "greet", "label": "Greet", "action": "render"}]
+}

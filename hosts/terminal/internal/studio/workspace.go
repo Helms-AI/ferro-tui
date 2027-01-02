@@ -34,6 +34,7 @@ type update struct {
 	err              error
 }
 type editor struct {
+	literal                 bool
 	edits                   draftEdits
 	runes                   []rune
 	pos                     int
@@ -66,6 +67,16 @@ const (
 )
 
 type workspace struct {
+	themeRequest                                           string
+	sharedPalette                                          palette
+	selection                                              appearance
+	themeChoices                                           []themeChoice
+	localPalette                                           palette
+	themeSources                                           themeSources
+	localThemeID                                           string
+	layoutMap                                              layoutMapSelection
+	previewCounts                                          requestCounts
+	branchName, gitOperation                               string
 	links                                                  sourceLinks
 	pasteTarget                                            *editor
 	choiceProvider                                         providerPicker
@@ -79,7 +90,9 @@ type workspace struct {
 	mods                                                   modWorkspace
 	approval                                               approvalKind
 	scanned                                                time.Time
+	layoutEdited                                           bool
 	priorLayout                                            *layoutCheckpoint
+	lastChatMove                                           *chatMove
 	edits                                                  sourceEdits
 	parallel                                               agentPanes
 	runs                                                   runBook
@@ -111,7 +124,16 @@ type workspace struct {
 }
 
 func newWorkspace(d, c, b string, p preferences, extra []runner.Command) *workspace {
+	return newWorkspaceWithThemes(d, c, b, p, extra, nil)
+}
+
+func newWorkspaceWithThemes(d, c, b string, p preferences, extra []runner.Command, project themeProjection) *workspace {
+	return newWorkspaceWithCatalog(d, c, b, p, extra, themeSources{installed: project})
+}
+
+func newWorkspaceWithCatalog(d, c, b string, p preferences, extra []runner.Command, themes themeSources) *workspace {
 	w := &workspace{dir: d, config: c, bin: b, prefs: p, agents: agent.Discover(), commands: append(slices.Clone(spec.Actions), extra...), updates: make(chan update, 128), ready: make(map[string]bool)}
+	w.themeSources = themes
 	w.open(p.Start)
 	w.refresh()
 	w.restoreEditPolicy()
@@ -135,6 +157,7 @@ func (w *workspace) persist() {
 }
 func (w *workspace) remember() {
 	if w.name == "" {
+		w.layoutEdited = true
 		w.notice = "Unsaved layout · Ctrl+P to save"
 		return
 	}
@@ -156,6 +179,7 @@ func (w *workspace) open(name string) {
 	w.zoom = false
 	w.scroll = 0
 	w.name = name
+	w.layoutEdited = false
 	w.menuAt("")
 }
 func (w *workspace) active() *node { return w.layout.leaves()[w.focus] }
@@ -168,14 +192,10 @@ func (w *workspace) show(pane string) {
 			return
 		}
 	}
-	switch pane {
-	case "chat":
-		w.open("Chat")
-	case "files", "source":
-		w.open("Project")
-	case "tools", "output":
-		w.open("Tools")
-	default:
+	if home := homeView(pane); home != "" {
+		w.open(home)
+	} else {
+		w.layoutEdited = false
 		w.layout = node{Pane: pane}
 		w.focus = 0
 		w.name = ""
@@ -188,15 +208,19 @@ func (w *workspace) show(pane string) {
 			return
 		}
 	}
+	w.layoutEdited = false
 	w.layout = node{Pane: pane}
 	w.focus = 0
 	w.name = ""
 }
 func (w *workspace) refresh() {
+	w.refreshAppearance()
 	w.refreshSources()
 	for _, cmd := range w.commands {
 		w.ready[cmd.ID] = cmd.Risk == "mod" || runner.Resolve(w.bin, cmd.Program) != ""
 	}
+	git := localGitState(w.dir)
+	w.branchName, w.gitOperation = git.branch, git.operation
 	w.scanned = time.Now()
 }
 func (w *workspace) reloadPinned() {

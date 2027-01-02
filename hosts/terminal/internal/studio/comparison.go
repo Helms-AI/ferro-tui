@@ -1,6 +1,7 @@
 package studio
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/agent"
@@ -9,15 +10,25 @@ import (
 
 type contextItem struct{ label, body string }
 type comparisonForm struct {
-	local      localContext
-	selected   map[string]bool
-	context    contextItem
-	include    bool
-	diagnostic *diagnosticContext
-	excerpt    bool
+	draftReview  *draftReview
+	linkedReview *workflowLinkSelection
+	reviewOrigin *libraryRef
+	taskBack     *taskReturn
+	source       *questionSnapshot
+	original     string
+	roster       []agent.Provider
+	local        localContext
+	selected     map[string]bool
+	context      contextItem
+	include      bool
+	diagnostic   *diagnosticContext
+	excerpt      bool
 }
 
 func (w *workspace) comparisonContext() contextItem {
+	if w.binding(w.active()).active() {
+		return contextItem{}
+	}
 	switch n := w.active(); n.Pane {
 	case "mod":
 		return w.modContext(n.Mod)
@@ -104,8 +115,8 @@ func (w *workspace) drawQuestion(p painter, r rect) {
 	p.line(r, 1, "Read only · No prior messages", p.Muted, p.Canvas, false)
 	list := rect{r.x, r.y + 2, r.w, len(rows)}
 	p.list(list, rows, w.choice-1, w.choice != 0)
-	input := rect{r.x, list.y + list.h, r.w, min(4, r.h-2-list.h)}
-	p.composer(input, &w.query, "Ask selected agents…", w.choice == 0)
+	input := rect{r.x, list.y + list.h, r.w, r.h - 2 - list.h}
+	p.paintInput(input, &w.query, "Message", "Ask selected agents…", w.choice == 0, input.h, anchorTop)
 }
 func (w *workspace) questionClick(r rect, x, y int) {
 	if x < r.x || x >= r.x+r.w || y < r.y+2 || y >= r.y+r.h {
@@ -148,7 +159,14 @@ func (w *workspace) questionKey(k *tcell.EventKey) {
 }
 func (w *workspace) previewQuestion() {
 	f := w.parallel.form
-	q := sideRequest{text: w.query.text(), isolated: true}
+	if !w.currentQuestionSource(f) {
+		return
+	}
+	if f.roster != nil && !slices.Equal(f.roster, w.agents) {
+		w.notice = "Agents changed · reopen the question"
+		return
+	}
+	q := sideRequest{text: w.query.text(), isolated: true, reviewOrigin: f.reviewOrigin}
 	if strings.TrimSpace(q.text) == "" {
 		w.notice = "Enter a question"
 		w.choice = 0
@@ -156,6 +174,7 @@ func (w *workspace) previewQuestion() {
 	}
 	if f.include {
 		q.context = f.context
+		q.source = f.source
 		q.diagnostic = f.diagnostic
 		if f.excerpt {
 			src := f.diagnostic.excerpt
@@ -180,7 +199,7 @@ func (w *workspace) previewQuestion() {
 		return
 	}
 	var selectedStamps map[string]sourceStamp
-	if w.active().Pane == "chat" {
+	if w.active().Pane == "chat" && !w.binding(w.active()).active() {
 		selectedStamps = w.chat.files
 	}
 	files, ok := w.resolveFiles(q.text, selectedStamps)
@@ -189,10 +208,37 @@ func (w *workspace) previewQuestion() {
 	}
 	q.files = files
 	w.reviewRequest(strings.Join(names, ", "), q.prompt(nil), files, selectedStamps, func() {
-		if f.include && !w.currentLocal(f.local) {
+		if !w.currentQuestionSource(f) || f.include && !w.currentLocal(f.local) {
 			return
 		}
-		w.compareProviders(selected)
+		if f.roster != nil {
+			if !slices.Equal(f.roster, w.agents) || !w.comparisonAvailable(f) {
+				w.notice = "Agents changed · reopen the question"
+				return
+			}
+			for _, p := range selected {
+				if w.parallel.session(p.ID).cancel != nil {
+					w.notice = "Agent busy · review recipients again"
+					return
+				}
+			}
+			if f.original != "" && w.draft.text() == f.original {
+				w.draft.set("")
+			}
+		}
+		if f.draftReview != nil {
+			w.parallel.form = comparisonForm{}
+			w.menuAt(builderMenu)
+			w.mods.builder.results = &draftReviewResults{recipients: selected}
+		} else {
+			w.compareProviders(selected)
+		}
+		if len(selected) > 1 {
+			q.batch = &comparisonBatch{}
+			for _, p := range selected {
+				q.batch.recipients = append(q.batch.recipients, p.ID)
+			}
+		}
 		for _, p := range selected {
 			w.launchSide(p, q)
 		}
@@ -233,4 +279,20 @@ func (w *workspace) retrySide() {
 		return
 	}
 	restore()
+}
+
+// A dashboard can open the host composer but never supply question text,
+// recipients or context. Preserve any draft in the separate Chat pane.
+func (w *workspace) openDashboardQuestion() {
+	if !w.canAskAgents() {
+		w.notice = "Open a standalone dashboard with the built-in Comparison pane"
+		return
+	}
+	selected, err := w.questionTargets(nil)
+	if err != nil {
+		w.notice = err.Error()
+		return
+	}
+	w.parallel.form = comparisonForm{selected: selected, roster: slices.Clone(w.agents)}
+	w.menuAt("Ask agents")
 }

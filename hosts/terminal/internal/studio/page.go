@@ -3,6 +3,7 @@ package studio
 import (
 	"fmt"
 	"github.com/gdamore/tcell/v2"
+	"slices"
 	"strings"
 	"time"
 )
@@ -20,6 +21,7 @@ Mods
 ↑ ↓ / Enter        Select a field or run an action
 ← → / Space        Change selection or toggle
 Ctrl+E / Ctrl+S    Edit Mod / save and reload
+/                  Edit focused dashboard
 Ctrl+G / Ctrl+K    Stage result / ask agents
 
 Layout
@@ -112,16 +114,24 @@ Agent handoffs still need review before editing.`
 
 func (w *workspace) menuBox(p painter) rect {
 	width := min(68, p.w-4)
-	if w.menu == "Review" || w.menu == detailsMenu || w.menu == citationView {
+	if w.menu == "Ask agents" || w.menu == "Review" || w.menu == detailsMenu || w.menu == citationView {
 		width = min(112, p.w-4)
 	}
 	y := max(1, min((p.h-14)/3, 6))
 	if w.menu == "Review" || w.menu == "Shortcuts" || w.menu == detailsMenu || w.menu == citationView {
 		y = 1
 	}
-	return rect{(p.w - width) / 2, y, width, p.h - y - 3}
+	bottom := 3
+	if w.menu == themeMenu {
+		bottom = 2
+	}
+	return rect{(p.w - width) / 2, y, width, p.h - y - bottom}
 }
 func (w *workspace) drawMenu(p painter) {
+	if w.menu == layoutMapMenu {
+		w.paintLayoutMap(p)
+		return
+	}
 	if w.menu == citationView {
 		w.drawCitedSource(p, w.menuBox(p))
 		return
@@ -149,6 +159,42 @@ func (w *workspace) drawMenu(p painter) {
 	}
 	if w.menu == wizardMenu {
 		w.drawWizard(p, r)
+		return
+	}
+	if w.menu == workflowMenu && w.mods.workflow != nil && w.mods.workflow.reader != nil {
+		w.mods.workflow.reader.draw(p, r, w.mods.workflow.marked(w.choice))
+		return
+	}
+	if w.menu == diagnosisMenu {
+		w.drawDiagnosis(p, r)
+		return
+	}
+	if w.menu == workflowDetailMenu || w.menu == stepDetailMenu {
+		w.drawWorkflowDetails(p, r)
+		return
+	}
+	if w.menu == templateDetailMenu {
+		w.drawTemplateDetails(p, r)
+		return
+	}
+	if w.menu == layoutCheckMenu {
+		w.drawLayoutCheck(p, r)
+		return
+	}
+	if w.menu == agentStatusMenu {
+		w.drawAgentStatus(p, r)
+		return
+	}
+	if w.menu == tableRecordMenu {
+		w.drawTableRecord(p, r)
+		return
+	}
+	if w.menu == dashboardInspector {
+		w.drawDashboardInspector(p, r)
+		return
+	}
+	if w.menu == modProblem {
+		w.drawModProblem(p, r)
 		return
 	}
 	if w.menu == modSetup {
@@ -202,10 +248,82 @@ func (w *workspace) drawMenu(p painter) {
 		w.scroll = p.lines(r, rows, w.scroll, false)
 		return
 	}
+	if w.menu == pausedModsMenu && len(w.mods.pausedRefs) == 0 {
+		p.line(r, 2, "No paused Mods", p.Text, p.Canvas, true)
+		return
+	}
+	if w.menu == dependenciesMenu && w.mods.dependencies != nil {
+		p.line(r, 1, taskRowLabel(w.mods.dependencies.owner.name, r.w-4), p.Muted, p.Canvas, false)
+	}
+	if w.menu == dependenciesMenu && len(w.mods.formChoices) == 0 {
+		p.line(r, 2, "No Mod dependencies", p.Text, p.Canvas, true)
+		return
+	}
+	if w.menu == dashboardUsageMenu && len(w.mods.library) == 0 {
+		p.line(r, 2, "No dashboards found", p.Text, p.Canvas, true)
+		p.line(r, 4, "Available dashboards only", p.Muted, p.Canvas, false)
+		return
+	}
+	if w.menu == linkHealthMenu && len(w.mods.library) == 0 {
+		p.line(r, 2, "No broken links found", p.Text, p.Canvas, true)
+		p.line(r, 4, "Available dashboards only", p.Muted, p.Canvas, false)
+		return
+	}
+	if (w.menu == workflowLibrary || w.menu == launcherMenu) && len(w.mods.library) == 0 {
+		p.line(r, 2, "No available workflows", p.Text, p.Canvas, true)
+		p.line(r, 4, "Try /mod forms in Chat", p.Muted, p.Canvas, false)
+		return
+	}
+	if w.menu == projectBoardsMenu && len(w.mods.library) == 0 {
+		title, hint := "No available project boards", "Try “Build a project board”"
+		if scope := w.mods.taskTarget.scope; scope != "" {
+			title = "No boards with " + strings.ToLower(string(scope))
+			hint = "Try “Show project boards”"
+		}
+		p.line(r, 2, title, p.Text, p.Canvas, true)
+		p.line(r, 4, hint, p.Muted, p.Canvas, false)
+		return
+	}
+	if (w.menu == boardChoiceMenu || w.menu == dashboardLibrary || w.menu == dashboardLauncherMenu || w.menu == packSelectionMenu) && len(w.mods.library) == 0 {
+		p.line(r, 2, "No available dashboards", p.Text, p.Canvas, true)
+		p.line(r, 4, "Try /mod templates in Chat", p.Muted, p.Canvas, false)
+		return
+	}
 	if w.input != nil || w.filterMenu() {
 		label := "Search"
 		if w.input != nil {
 			label = "Value"
+			if w.menu == taskEntryMenu {
+				label = "Title"
+			}
+			if w.menu == layoutCopyField {
+				label = "Name"
+			}
+			if w.menu == workflowFileField || w.menu == templateFileField || w.menu == layoutImportField || w.menu == layoutExportField || w.menu == workflowExportField || w.menu == templateExportField || w.menu == packExportField {
+				label = "Path"
+			}
+		}
+		if w.menu == taskListMenu {
+			p.line(r, 1, w.taskListHint(r.w-4), p.Muted, p.Canvas, false)
+		}
+		if w.menu == tableSearchMenu && w.mods.tables != nil && w.mods.tables.facetLabel != "" {
+			p.line(r, 1, taskRowLabel(w.mods.tables.facetLabel, r.w-4), p.Muted, p.Canvas, false)
+		}
+		if w.menu == "Mods" {
+			p.line(r, 1, "Chat · Show Mod shortcuts", p.Muted, p.Canvas, false)
+		}
+		if w.menu == planPickerMenu && w.mods.plans != nil {
+			p.line(r, 1, fmt.Sprintf("%d marked · In mark order", len(w.mods.plans.marked)), p.Muted, p.Canvas, false)
+		}
+		if w.menu == dashboardGuide {
+			hint := "^T Mark metrics"
+			if n := len(w.mods.metricMarks); n > 0 {
+				hint = fmt.Sprintf("%d marked · ^T Toggle", n)
+			}
+			p.line(r, 1, hint, p.Muted, p.Canvas, false)
+		}
+		if w.markingLibrary() && len(w.mods.launcher.marked) > 0 {
+			p.line(r, 1, fmt.Sprintf("%d marked · ^R Review", len(w.mods.launcher.marked)), p.Muted, p.Canvas, false)
 		}
 		p.entry(rect{r.x, r.y + 2, r.w, 1}, label, w.query, "", true)
 		if w.input != nil {
@@ -213,11 +331,41 @@ func (w *workspace) drawMenu(p painter) {
 		}
 	} else {
 		detail := "↑ ↓ Select · Enter Choose"
+		if w.mods.bindingRows != nil {
+			detail = "Enter to apply across layouts"
+		}
 		switch w.menu {
+		case themeMenu:
+			detail = "↑↓ Preview colors"
+			p.themeSample(r)
 		case queueMenu:
 			detail = w.queueStatus()
-		case "Mods":
-			detail = "Create, load or manage Mods."
+		case taskActionsMenu:
+			detail = taskRowLabel(w.mods.taskTitle, r.w-4)
+		case designHistoryMenu:
+			detail = "This session · Newest first"
+		case workflowMenu:
+			detail = "Local preview · Save keeps text"
+			if selection := w.mods.workflow; selection != nil && selection.count() > 0 {
+				detail = fmt.Sprintf("%d marked · Oldest first", selection.count())
+			}
+		case dashboardTemplatesMenu:
+			detail = "Local preview · Save to install"
+
+		case "Pane bindings":
+			if w.choice >= 0 && w.choice < len(builtins) {
+				slot := builtins[w.choice]
+				detail = "Accepts dashboards"
+				if slot.FormSchema > 0 {
+					detail = "Accepts dashboards and forms"
+				}
+				p.line(r, 2, w.paneAvailability(slot), p.Text, p.Canvas, false)
+			}
+		case "Bind Status":
+			detail = "Enter to apply across layouts"
+			if w.prefs.Panes["status"].Form != "" {
+				detail = "Changing clears form input"
+			}
 		case modDetailMenu:
 			detail = "Chat access and local settings."
 		case "Agents":
@@ -234,6 +382,9 @@ func (w *workspace) drawMenu(p painter) {
 		case "Layout":
 			detail = "Adjust a pane or open a layout."
 		}
+		if w.reviewingMarks() {
+			detail = "←→ Reorder · Tab Remove"
+		}
 		p.line(r, 1, detail, p.Muted, p.Canvas, false)
 	}
 	rows := w.options()
@@ -243,12 +394,59 @@ func (w *workspace) drawMenu(p painter) {
 	}
 	r.y += 4
 	r.h -= 4
+	if w.mods.bindingRows != nil {
+		p.listWithPriority(r, rows, w.choice, true, rejectedBinding)
+		return
+	}
+	if w.menu == workflowMenu && w.mods.workflow != nil {
+		w.mods.workflow.display.fitVisible(rows, r, w.choice)
+	}
+	if w.menu == dependenciesMenu || w.menu == planPickerMenu || w.menu == replyTablesMenu || w.menu == tableSearchMenu || w.menu == tableColumnMenu || w.menu == tableValueMenu {
+		rows = slices.Clone(rows)
+		start := rangeStart(len(rows), w.choice, r.h)
+		for i := start; i < min(len(rows), start+r.h); i++ {
+			rows[i].detail = taskRowLabel(rows[i].detail, r.w/2)
+			rows[i].label = taskRowLabel(rows[i].label, r.w-width(rows[i].detail)-6)
+		}
+	}
+	if w.menu == taskListMenu || w.menu == projectFilesMenu {
+		for i := range rows {
+			if w.menu == taskListMenu && w.mods.taskTarget.marks != 0 && w.mods.taskTarget.marks.Contains(w.taskIndex(rows[i].label)) {
+				rows[i].label = "◆ " + rows[i].label
+			}
+			rows[i].label = taskRowLabel(rows[i].label, r.w-width(rows[i].detail)-6)
+		}
+	}
 	p.list(r, rows, w.choice, true)
 	if w.menu == "Welcome" && len(rows)+3 < r.h {
 		p.line(r, len(rows)+1, "Your agent can read this project.", p.Muted, p.Canvas, false)
 		p.line(r, len(rows)+2, "Change it anytime in Settings.", p.Muted, p.Canvas, false)
 	}
 }
+func dashboardEditFooter(cols int, direct, offline bool) string {
+	extra := "F5 Settings"
+	if direct {
+		extra = "Ctrl+E Source"
+	}
+	edit := "/ Edit with Chat"
+	if offline {
+		edit = "/ Edit locally"
+	}
+	edit = "? Explain  " + edit
+	for _, label := range []string{
+		"↑↓ Move  ←→ Tabs  Enter Select  PgUp/PgDn Scroll  " + extra + "  " + edit,
+		"↑↓ Move  ←→ Tabs  Enter  " + extra + "  " + edit,
+		"↑↓ Move  ←→ Tabs  Enter  " + edit,
+		"↑↓  ←→  Enter  " + edit,
+		"↑↓ Enter  " + edit,
+	} {
+		if width(label) <= cols {
+			return label
+		}
+	}
+	return edit
+}
+
 func (w *workspace) footer(width int) string {
 	if d := w.pointer.dock; d != nil {
 		return d.hint()
@@ -259,7 +457,10 @@ func (w *workspace) footer(width int) string {
 	if w.confirm != nil {
 		return "y Approve once   n Cancel   PgDn More"
 	}
-	if w.menu == "" && w.active().local().finder != nil {
+	if w.menu == themeMenu {
+		return "Enter Apply   Esc Cancel"
+	}
+	if w.menu == "" && !w.binding(w.active()).active() && w.active().local().finder != nil {
 		if width < 60 {
 			return "↑↓ Match   Enter Next   Esc Back"
 		}
@@ -282,6 +483,57 @@ func (w *workspace) footer(width int) string {
 			return "Enter Create Mod    Esc Back"
 		}
 		return "Enter Next    Esc Back   Ctrl+C Exit"
+	}
+	if w.menu == diagnosisMenu {
+		if w.diagnosisSource() == nil {
+			return "Esc Back"
+		}
+		if len(w.missingLinks()) > 0 {
+			if width < 52 {
+				return "r Repair  Enter Manage  Esc Back"
+			}
+			return "↑↓ Scroll  r Repair links  Enter Manage  Esc Back"
+		}
+		return "↑↓ Scroll  Enter Manage  Esc Back"
+	}
+	if w.menu == tableRecordMenu {
+		return "↑↓ Scroll  Esc Results"
+	}
+	if w.menu == tableSearchMenu {
+		if width < 50 {
+			return "Tab Filter  Enter Read  Esc Back"
+		}
+		return "↑↓ Select  Tab Filter  Enter Read  Esc Back"
+	}
+	if w.menu == dashboardInspector {
+		keys := "↑↓ Select"
+		if w.canAskOutline() {
+			keys += "  a Ask"
+		}
+		if w.outlineSuggestion() != "" {
+			keys += "  / Remove…"
+		}
+		return keys + "  Esc Back"
+	}
+	if w.menu == workflowDetailMenu {
+		return "Enter Open  ↑↓ Scroll  Esc Back"
+	}
+	if w.menu == stepDetailMenu {
+		if d := w.mods.workflowDetail; d != nil && d.reuse {
+			return "Ctrl+R Reuse  ↑↓ Scroll  Esc Back"
+		} else if d != nil && d.problem == "" {
+			return "Enter Add step  ↑↓ Scroll  Esc Back"
+		}
+		return "↑↓ Scroll  Esc Back"
+	}
+	if w.menu == templateDetailMenu && w.mods.templateDetail != nil && w.mods.templateDetail.combined != nil {
+		if width < 50 {
+			return "Ctrl+T Preview tabs  ↑↓ Scroll  Esc"
+		}
+		return "Ctrl+T Preview tabs   ↑↓ Scroll   Esc Back"
+	}
+	if w.menu == templateDetailMenu || w.menu == layoutCheckMenu || w.menu == agentStatusMenu || w.menu == modProblem {
+		return "↑↓ Scroll   Esc Back"
 	}
 	if w.menu == modSetup {
 		if w.mods.manual {
@@ -334,6 +586,139 @@ func (w *workspace) footer(width int) string {
 		}
 		return "↑↓ Select   ←→ Reorder   Enter Edit   Ctrl+D Remove   Esc Back"
 	}
+	if w.libraryMenu() {
+		if w.reviewingMarks() {
+			if w.menu == packSelectionMenu {
+				return "Enter Path  Esc Back"
+			}
+			return "Enter Preview  Esc Back"
+		}
+		if !w.libraryMatch() {
+			return "Esc Back"
+		}
+		if w.menu == workflowStepMenu {
+			return "Tab Details  Enter Add step  Esc Back"
+		}
+		if w.menu == packInsertMenu {
+			return "Enter Section  Tab New tab  Esc Back"
+		}
+		if w.menu == dashboardUsageMenu || w.menu == linkHealthMenu {
+			return "Enter Diagnose  Esc Back"
+		}
+		if w.menu == projectBoardsMenu {
+			return "Enter Open tasks  Esc Back"
+		}
+		if (w.menu == starterMenu || w.menu == dashboardStarterMenu) && w.markingLibrary() {
+			return "Tab Mark  Enter Preview  Esc Back"
+		}
+		if w.menu == dashboardStarterMenu || w.menu == starterMenu || w.menu == boardChoiceMenu || w.menu == handoffMenu || w.menu == replacementMenu {
+			return "Enter Preview  Esc Back"
+		}
+		if w.menu == packSelectionMenu {
+			return "Tab Mark  Enter Path  Esc Back"
+		}
+		if w.choosingLauncher() {
+			return "Tab Mark  Enter Preview  Esc Back"
+		}
+		if w.menu == workflowLibrary {
+			return "Tab Details  Enter Open  Esc Back"
+		}
+		return "↑↓ Select  Enter Manage  Esc Back"
+	}
+	if w.menu == layoutCopyField || w.menu == layoutImportField || w.menu == layoutExportField || w.menu == workflowExportField || w.menu == templateExportField || w.menu == packExportField {
+		return "Enter Review   Esc Cancel"
+	}
+	if w.menu == workflowFileField || w.menu == templateFileField {
+		return "Enter Open    Esc Cancel"
+	}
+	if w.menu == workflowMenu {
+		if w.mods.workflow != nil && w.mods.workflow.reader != nil {
+			return "↑↓ Scroll  Space Mark  Esc Back"
+		}
+		if width < 48 {
+			return "→ Read  Space Mark  Enter Preview"
+		}
+		return "→ Read   Space Mark   Enter Preview   Esc Back"
+	}
+	if w.menu == dashboardTemplatesMenu || w.menu == templatePackMenu {
+		if w.menu == templatePackMenu && len(w.options()) == 0 {
+			return "Esc Back"
+		}
+		return "Tab Details  Enter Preview  Esc Back"
+	}
+	if w.menu == replyTablesMenu || w.menu == designHistoryMenu {
+		return "↑↓ Select  Enter Preview  Esc Back"
+	}
+	if w.menu == projectFilesMenu {
+		if w.active().Pane == "files" {
+			return "Enter Open file  Esc Back"
+		}
+		return "Enter Open beside  Esc Back"
+	}
+	if w.menu == layoutMapMenu {
+		return "Tab Next  Shift+Tab Prev  Esc Back"
+	}
+	if w.menu == dependenciesMenu {
+		rows := w.options()
+		if len(rows) == 0 {
+			return "Esc Back"
+		}
+		if r, ok := w.selectedRepair(rows); ok {
+			if r.canCreate() {
+				if width >= 58 {
+					return "Ctrl+N New  Ctrl+R Repair  Enter Used by  Esc Back"
+				}
+				return "^N New  Ctrl+R Repair  Enter Uses  Esc"
+			}
+			if width >= 52 {
+				return "↑↓ Move  Ctrl+R Repair  Enter Used by  Esc Back"
+			}
+			return "Ctrl+R Repair  Enter Used by  Esc"
+		}
+		if _, ok := w.selectedDependency(rows); ok {
+			if width >= 52 {
+				return "↑↓ Move  Tab Inspect  Enter Used by  Esc Back"
+			}
+			return "Tab Inspect  Enter Used by  Esc"
+		}
+		return "↑↓ Move  Enter Used by  Esc Back"
+	}
+	if w.menu == taskListMenu {
+		if w.mods.taskTarget.marks != 0 || len(w.options()) > 0 {
+			return w.taskHandoffFooter(width)
+		}
+		if width < 52 {
+			return "Tab New task  Enter Actions  Esc Back"
+		}
+		return "↑↓ Select  Tab New task  Enter Actions  Esc Back"
+	}
+	if w.menu == taskEntryMenu && w.input != nil {
+		return "Enter Preview  Esc Cancel"
+	}
+	if w.menu == savedLayoutsMenu {
+		return "Tab Preview  Enter Open  Esc Back"
+	}
+	if w.menu == planPickerMenu {
+		if w.mods.plans != nil && len(w.mods.plans.marked) > 0 && w.hasPlanDestination() {
+			if width < 58 {
+				return "^T Mark  Enter New  Tab Add  Esc Back"
+			}
+			return "Ctrl+T Mark  Enter New board  Tab Add to board  Esc Back"
+		}
+		return "^T Mark   Enter Preview   Esc Back"
+	}
+	if w.menu == starterGuideMenu || w.menu == dashboardGuide {
+		return "Tab Preview  Enter Draft  Esc Back"
+	}
+	if w.menu == contributionGuide || w.menu == shortcutSlots || w.menu == contractGuide || w.menu == modGuideMenu || w.menu == formGuide {
+		return "↑↓ Select  Enter Draft  Esc Back"
+	}
+	if w.menu == "Pane bindings" && w.revealTarget() != "" {
+		if width < 56 {
+			return "Tab Focus  Enter Change  Esc Back"
+		}
+		return "↑↓ Select   Tab Focus pane   Enter Change   Esc Back"
+	}
 	if w.menu == "Runs" {
 		return w.runsFooter()
 	}
@@ -343,14 +728,29 @@ func (w *workspace) footer(width int) string {
 		}
 		return "↑ ↓ Select    Enter Choose    Esc Back"
 	}
-	if w.active().Pane == "mod" {
+	if w.editableDashboard(w.active()) != nil {
+		return dashboardEditFooter(width-2, w.active().Pane == "mod", w.provider().ID == "")
+	}
+	if w.binding(w.active()).active() {
+		if e := w.boundForm(w.active()); e != nil {
+			if f := w.paintedStatusForm(w.active(), e); f != nil && f.reselect {
+				return "↑↓ Select the preview action"
+			}
+			return "↑↓ Field  ←→ Change  Enter Preview"
+		}
+		if w.boundDashboard(w.active()) == nil {
+			return "F5 Pane bindings"
+		}
+		return "↑↓ Move  ←→ Tabs  Enter  F5 Settings"
+	}
+	if w.dashboardEntry(w.active()) != nil {
 		if width < 72 {
-			return "↑↓ Move   Enter Run   Ctrl+E Edit"
+			return "↑↓ Move  ←→ Tab  Enter  PgUp/PgDn"
 		}
-		if width < 108 {
-			return "↑↓ Move   ←→ Change   Enter Run   Ctrl+E Edit   Ctrl+K Ask"
-		}
-		return "↑ ↓ Move   ← → Change   Enter Run   Ctrl+E Edit   Ctrl+G Stage result   Ctrl+K Ask agents   F9 Mods"
+		return "↑↓ Move   ←→ Tabs   Enter Select   PgUp/PgDn Scroll   Ctrl+E Edit"
+	}
+	if w.active().Pane == "mod" {
+		return w.formFooter(width)
 	}
 	if w.active().Pane == "chat" && w.chat.editing != nil {
 		if w.chat.inFlight != nil {
@@ -475,30 +875,39 @@ type headerTab struct {
 	name, label string
 }
 
-func headerTabs(width int) []headerTab {
-	names := []string{"Chat", "Project", "Tools", "Settings"}
+func headerTabs(cols int) []headerTab {
 	x, gap := 12, 3
-	if width >= 110 {
-		names = append(names, "Review", "Runs", "Agents")
-		if width >= 121 {
-			names = append(names, "Mods")
-		}
-	} else if width < 72 {
-		names = names[:3]
+	if cols < 72 {
 		x, gap = 10, 2
 	}
-	tabs := make([]headerTab, len(names))
-	for i, name := range names {
-		label := fmt.Sprintf("F%d %s", i+2, name)
-		tabs[i] = headerTab{x, tcell.KeyF2 + tcell.Key(i), name, label}
-		x += len(label) + gap
+	tabs := make([]headerTab, 0, 8)
+	add := func(key tcell.Key, name string) {
+		label := fmt.Sprintf("F%d %s", key-tcell.KeyF1+1, name)
+		tabs = append(tabs, headerTab{x, key, name, label})
+		x += width(label) + gap
+	}
+	for _, v := range viewCatalog {
+		if slices.Contains(spec.Views, v.name) {
+			add(v.key, v.name)
+		}
+	}
+	if cols >= 72 {
+		add(tcell.KeyF5, "Settings")
+	}
+	if cols >= 110 {
+		add(tcell.KeyF6, "Review")
+		add(tcell.KeyF7, "Runs")
+		add(tcell.KeyF8, "Agents")
+	}
+	if cols >= 121 {
+		add(tcell.KeyF9, "Mods")
 	}
 	return tabs
 }
 
 func (w *workspace) paint(s tcell.Screen) {
 	width, height := s.Size()
-	p := painter{s, w.prefs.palette(), width, height}
+	p := painter{s, w.displayPalette(), width, height}
 	s.HideCursor()
 	s.SetStyle(style(p.Text, p.Canvas, false))
 	s.Fill(' ', style(p.Text, p.Canvas, false))
@@ -506,6 +915,11 @@ func (w *workspace) paint(s tcell.Screen) {
 		w.pointer.cancel()
 		w.frame = layoutFrame{}
 		p.text(0, 0, width, "Resize to 40 × 14", p.Text, p.Canvas, false)
+		s.Show()
+		return
+	}
+	if w.menu == builderMenu && w.confirm == nil {
+		w.drawBuilder(p)
 		s.Show()
 		return
 	}
@@ -558,6 +972,10 @@ func (w *workspace) paint(s tcell.Screen) {
 		if (w.runs.browsing || w.chat.ctx != nil) && w.notice != "" && w.menu == "" {
 			msg = fit(msg, width-4) + "\n" + w.notice
 		}
+	}
+	if w.menu == layoutMapMenu || w.menu == templateDetailMenu || w.menu == layoutCheckMenu || w.menu == diagnosisMenu || w.menu == agentStatusMenu {
+		// The view already shows live phases. Keep task names and prior notices out of it.
+		msg = ""
 	}
 	if w.menu == "Runs" {
 		// Leave room for the live row and five reports at 40 × 14.
@@ -657,6 +1075,10 @@ func (w *workspace) mouse(s tcell.Screen, e *tcell.EventMouse) {
 	} else if !click && e.Buttons()&tcell.WheelUp == 0 {
 		return
 	}
+	if w.menu == builderMenu {
+		w.builderMouse(width, height, x, y, click, direction)
+		return
+	}
 	if y == 0 && click && w.menu != "Welcome" {
 		for _, tab := range w.header(width) {
 			if x >= tab.x && x < tab.x+lenCells(tab.label) {
@@ -671,7 +1093,10 @@ func (w *workspace) mouse(s tcell.Screen, e *tcell.EventMouse) {
 			w.key(tcell.NewEventKey(direction, 0, 0))
 			return
 		}
-		r := w.menuBox(painter{s, w.prefs.palette(), width, height})
+		r := w.menuBox(painter{s, w.displayPalette(), width, height})
+		if w.menu == workflowMenu && w.mods.workflow != nil && w.mods.workflow.reader != nil {
+			return
+		}
 		if w.menu == modEditor {
 			w.clickModEditor(r, x, y)
 			return
@@ -690,6 +1115,10 @@ func (w *workspace) mouse(s tcell.Screen, e *tcell.EventMouse) {
 		idx := rangeStart(len(rows), w.choice, r.h-4) + y - r.y - 4
 		if y >= r.y+4 && y < r.y+r.h && x >= r.x && x < r.x+r.w && idx >= 0 && idx < len(rows) {
 			w.choice = idx
+			if w.menu == workflowMenu && x >= r.x+2 && x < r.x+5 {
+				w.toggleWorkflowStep(idx)
+				return
+			}
 			rows[idx].choose()
 		}
 		return
@@ -702,7 +1131,27 @@ func (w *workspace) mouse(s tcell.Screen, e *tcell.EventMouse) {
 			w.focus = t.index
 			w.scroll = 0
 		}
+		if w.binding(t.pane).active() {
+			if e := w.boundForm(t.pane); e != nil {
+				if click {
+					w.clickStatusForm(t, e, y-t.y-2)
+				} else {
+					w.statusFormKey(t.pane, e, tcell.NewEventKey(direction, 0, 0))
+				}
+			} else if e := w.boundDashboard(t.pane); e != nil {
+				if click {
+					w.dashboardAction(e, t.pane.dashboardFor(e).click(x-t.x, y-t.y-2))
+				} else {
+					w.dashboardKey(t.pane, e, dashboardWheel(direction))
+				}
+			}
+			return
+		}
 		if !click {
+			if w.dashboardEntry(t.pane) != nil {
+				w.modKey(dashboardWheel(direction))
+				return
+			}
 			if t.pane.Pane == "chat" || t.pane.Pane == "agent" {
 				d := 1
 				if direction == tcell.KeyDown {
@@ -731,6 +1180,12 @@ func (w *workspace) mouse(s tcell.Screen, e *tcell.EventMouse) {
 				}
 			}
 		case "mod":
+			if e := w.dashboardEntry(t.pane); e != nil {
+				if e.Supports(w.provider().ID) {
+					w.dashboardAction(e, t.pane.dashboardFor(e).click(x-t.x, row))
+				}
+				return
+			}
 			w.clickMod(t, row)
 		case "files":
 			i := rangeStart(len(w.files), w.file, t.h-2) + row
@@ -739,14 +1194,7 @@ func (w *workspace) mouse(s tcell.Screen, e *tcell.EventMouse) {
 				w.preview()
 			}
 		case "tools":
-			c := w.commands[w.tool]
-			info := c.Detail
-			if !w.ready[c.ID] {
-				info = "Unavailable · Run ferro-tui setup"
-			}
-			room := t.h - 4 - min(len(wrap(info, t.w-4)), max(1, t.h-7))
-			i := rangeStart(len(w.commands), w.tool, room) + row
-			if row < room && i < len(w.commands) {
+			if i, ok := w.toolsSnapshot().hit(rect{t.x, t.y + 2, t.w, t.h - 2}, row); ok {
 				w.tool = i
 			}
 		case "output":
@@ -756,4 +1204,36 @@ func (w *workspace) mouse(s tcell.Screen, e *tcell.EventMouse) {
 		}
 		return
 	}
+}
+
+func (w *workspace) taskHandoffFooter(cols int) string {
+	handoff := "^R Handoff"
+	if w.availablePaneCounts()[formSchema] > 0 {
+		handoff += "  ^O Workflow"
+	}
+	actions, compact := handoff, handoff
+	if _, err := w.questionTargets(nil); err == nil && w.canAskAboutTasks(w.mods.taskTarget) {
+		target := "results"
+		if w.mods.taskTarget.marks != 0 {
+			target = "marks"
+		}
+		full := "Tab New task  ^K Ask about " + target + "  ^L Plan  " + handoff + "  Enter Actions  Esc Back"
+		if len(full)+2 <= cols {
+			return full
+		}
+		actions = "^K Ask  ^L Plan  " + handoff
+		compact = "^K Ask  " + handoff
+	}
+	const newTask = "Tab New task  "
+	for _, suffix := range []string{"  Enter Actions  Esc Back", "  Enter Actions  Esc", "  Esc"} {
+		if len(newTask)+len(actions)+len(suffix)+2 <= cols {
+			return newTask + actions + suffix
+		}
+	}
+	for _, short := range []string{actions, compact, "^R Handoff"} {
+		if len(short)+len("  Esc")+2 <= cols {
+			return short + "  Esc"
+		}
+	}
+	return "Esc"
 }

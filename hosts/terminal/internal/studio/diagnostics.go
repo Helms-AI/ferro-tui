@@ -13,7 +13,7 @@ import (
 )
 
 // The selected location belongs to the current compiler report. Arrow and
-// pointer input address the same two-row entries, including after a resize.
+// pointer input address the same entries, including after a resize.
 type diagnosticList struct {
 	items                  []runner.Diagnostic
 	selected, page, offset int
@@ -152,60 +152,30 @@ func (w *workspace) diagnosticKey(k *tcell.EventKey) bool {
 	return true
 }
 
-func diagnosticRoom(height int) int { return max(1, (height-1)/2) }
+// Leave one line for the raw-output toggle in both presentations.
+type diagnosticLayout struct{ stride, room int }
+
+func diagnosticRows(height int, compact bool) diagnosticLayout {
+	stride := 2
+	if compact {
+		stride = 1
+	}
+	return diagnosticLayout{stride, max(0, (height-1)/stride)}
+}
 
 func (w *workspace) clickDiagnostic(t tile, row int) {
 	if !w.hasDiagnostics() || row < 0 {
 		return
 	}
 	list := &w.diagnostics
-	room := diagnosticRoom(t.h - 2)
-	i := rangeStart(len(list.items), list.selected, room) + row/2
-	if row/2 < room && i < len(list.items) {
+	layout := diagnosticRows(t.h-2, w.prefs.CompactDiagnostics)
+	index := row / layout.stride
+	if index >= layout.room {
+		return
+	}
+	i := rangeStart(len(list.items), list.selected, layout.room) + index
+	if i < len(list.items) {
 		list.selected = i
 		w.visitDiagnostic()
 	}
-}
-
-func (w *workspace) drawDiagnostics(p painter, r rect, focus bool) bool {
-	list := &w.diagnostics
-	if len(list.items) == 0 {
-		return false
-	}
-	if list.raw {
-		p.line(r, r.h-1, "r Diagnostics", p.Muted, p.Canvas, false)
-		r.h--
-		offset := p.lines(r, w.content(p, r, "output"), list.offset, false)
-		if focus {
-			list.offset = offset
-			list.page = r.h
-		}
-		return true
-	}
-	room := diagnosticRoom(r.h)
-	if focus {
-		list.page = room
-	}
-	start := rangeStart(len(list.items), list.selected, room)
-	for row := 0; row < room && start+row < len(list.items); row++ {
-		index := start + row
-		item := list.items[index]
-		block := rect{r.x, r.y + 2*row, r.w, 2}
-		bg, fg := p.Canvas, p.Muted
-		if index == list.selected {
-			bg, fg = p.Surface, p.Text
-			p.fill(block, bg)
-			if focus {
-				p.text(block.x, block.y, 1, "▌", p.Focus, bg, true)
-			}
-		}
-		p.line(block, 0, location(item), fg, bg, index == list.selected)
-		p.line(block, 1, item.Message, p.Text, bg, false)
-	}
-	cue := "r Full output"
-	if len(list.items) > 1 {
-		cue = fmt.Sprintf("%d / %d   %s", list.selected+1, len(list.items), cue)
-	}
-	p.line(r, r.h-1, cue, p.Muted, p.Canvas, false)
-	return true
 }

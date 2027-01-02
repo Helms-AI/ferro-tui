@@ -20,16 +20,115 @@ var menuIntent = regexp.MustCompile(`(?i)\bin\s+(?:(?:a\s+)?new\s+|the\s+)?([^.,
 var modSlug = regexp.MustCompile(`[^a-z0-9]+`)
 var wizardSteps = []string{"Name", "Template", "Folder", "Menu", "Position", "Review"}
 var starterNames = []string{"Greeting", "Project checks", "Formatted report"}
-var menuNames = []string{"Mods", "Tools", "Settings", "Commands", "Agents", "Layout", "Choose pane"}
+var menuNames = mod.Contributions().Menus
 var placements = []string{"At end", "Before", "After"}
 
 type modWizard struct {
+	saveBlocked                               string
+	showJSON                                  bool
+	fromBuilder, named                        bool
 	design                                    modDesign
 	step, kind, placement                     int
 	name, folder, menu, neighbor, description string
 }
 
 func (w *workspace) modChat(text string) bool {
+	if w.createStarterTabs(text) || w.namedTemplate(text) || w.previewBundledDashboard(text) || w.createMissingFromChat(text) || w.browseDependencies(text) || w.browseProjectBoards(text) || w.browseDashboardUsage(text) {
+		return true
+	}
+	if linkHealthRequest(text) {
+		w.browseBrokenLinks()
+		return true
+	}
+	if workflowLauncherRequest(text) {
+		w.chooseLauncher(launcherMenu)
+		return true
+	}
+	if dashboardLauncherRequest(text) {
+		w.chooseLauncher(dashboardLauncherMenu)
+		return true
+	}
+	if w.stageMenuMove(text) || w.stageShortcut(text) || w.stageModConsent(text) || w.diagnoseMod(text) || w.stageModActivation(text) {
+		return true
+	}
+	if name, matched, err := parseWorkflowOpen(text); matched {
+		if err != nil {
+			w.notice = err.Error()
+			return true
+		}
+		if !w.canPreviewTemplate() {
+			return true
+		}
+		entry, err := w.verifiedWorkflowSource(name)
+		if err != nil {
+			w.notice = err.Error()
+			return true
+		}
+		if w.openMod(entry.ID) {
+			w.draft.set("")
+		}
+		return true
+	}
+	if w.recoverManifest(text) {
+		return true
+	}
+	if name, ok := chatFixIntent(text); ok {
+		w.fixManifest(name)
+		return true
+	}
+	if w.repairModRequest(text) {
+		return true
+	}
+	if w.editDashboardFromChat(text) || w.editWorkflowFromChat(text) {
+		return true
+	}
+	if w.stageWorkflowExport(text) || w.stageWorkflowImport(text) || w.staleFormExample(text) || w.stageStatusRequest(text) || w.stagePaneRequest(text) || w.stageTemplateRequest(text) {
+		return true
+	}
+	if workflowRequest(text) {
+		w.chooseWorkflowSource()
+		return true
+	}
+	if w.chooseStarter(text) || w.startTextWorkflow(text, "") || w.namedStarter(text) {
+		return true
+	}
+	if title, matched := starterFormRequest(text); matched {
+		w.previewStarterForm(title)
+		return true
+	}
+	if w.startMetricComposition(text) || w.startMetricRollup(text) || w.startDestinationDashboard(text) {
+		return true
+	}
+	if title := requestedDashboardStarter(text); title != "" {
+		w.previewNamedDashboard(title)
+		return true
+	}
+	if pausedModsRequest(text) {
+		w.browsePausedMods()
+		return true
+	}
+	if w.workflowLibraryRequest(text) {
+		w.browseSavedWorkflows()
+		return true
+	}
+	if w.dashboardLibraryRequest(text) {
+		w.browseSavedDashboards()
+		return true
+	}
+	if w.stageDesignHistory(text) || w.stageFormRestore(text) || w.dashboardRestoreIntent(text) || w.dashboardInspectIntent(text) ||
+		w.dashboardCopyIntent(text) || w.browseTemplates(text) {
+		return true
+	}
+	if w.openGuide(text) {
+		return true
+	}
+	if (text == "/mod edit" || strings.HasPrefix(text, "/mod edit ")) && w.modByName(strings.TrimSpace(text[5:])) == nil {
+		w.reviseNamed(strings.TrimSpace(text[len("/mod edit"):]))
+		return true
+	}
+	if w.savedEdit(text) || w.startBuilder(text) {
+		return true
+	}
 	if hit := createIntent.FindString(text); hit != "" {
 		w.draft.set("")
 		w.createMod(strings.TrimSpace(text[len(hit):]))
@@ -42,8 +141,9 @@ func (w *workspace) modChat(text string) bool {
 	}
 	if arg, ok := strings.CutPrefix(text, "/mod "); ok {
 		if e := w.modByName(strings.TrimSpace(arg)); e != nil {
-			w.draft.set("")
-			w.openMod(e.ID)
+			if w.openMod(e.ID) {
+				w.draft.set("")
+			}
 		} else {
 			w.notice = "Unknown Mod · F9 to browse"
 		}
@@ -94,7 +194,9 @@ func (w *workspace) createMod(intent string) {
 }
 func (w *workspace) wizardStep(index int) {
 	z := &w.mods.wizard
+	z.saveBlocked = ""
 	z.step = index
+	z.showJSON = false
 	w.scroll = 0
 	switch index {
 	case 0:
@@ -138,18 +240,25 @@ func (z modWizard) manifest() mod.Manifest {
 	switch z.kind {
 	case designTemplate:
 		d := z.design.proposal
+		m.SchemaVersion, m.View = d.SchemaVersion, d.View
+		m.ReviewQuestion = d.ReviewQuestion
 		m.Title, m.Template, m.Fields, m.Commands = d.Title, d.Template, d.Fields, d.Commands
+		if z.named && d.SchemaVersion == 2 {
+			m.Title = z.name
+		}
 	case 1:
 		m.Fields = []mod.Field{{ID: "filter", Kind: "text", Label: "Filter diagnostics"}, {ID: "failures", Label: "Failures only", Kind: "toggle"}}
 		m.Commands = []mod.Command{{ID: "check", Label: "Check project", Action: "check"}, {ID: "test", Label: "Run tests", Action: "test"}, {ID: "build", Label: "Build project", Action: "build"}}
-	case 2:
-		m.Template = "## {subject}\n\n**Status**   {status}\n\n{notes}"
-		m.Fields = []mod.Field{{ID: "subject", Label: "Subject", Kind: "text"}, {ID: "status", Label: "Status", Kind: "select", Options: []string{"In progress", "Ready", "Blocked"}}, {ID: "notes", Label: "Notes", Kind: "text"}}
-		m.Commands = []mod.Command{{ID: "report", Label: "Show report", Action: "render"}}
 	default:
-		m.Template = "## Hello, {name}!\n\nWelcome to **" + z.name + "**."
-		m.Fields = []mod.Field{{ID: "name", Kind: "text", Label: "Your name"}}
-		m.Commands = []mod.Command{{ID: "greet", Label: "Greet", Action: "render"}}
+		starter := "Greeting"
+		if z.kind == 2 {
+			starter = "Status report"
+		}
+		form, err := mod.StarterDraft(starter, z.name)
+		if err != nil {
+			return mod.Manifest{}
+		}
+		m.Template, m.Fields, m.Commands = form.Template, form.Fields, form.Commands
 	}
 	return m
 }
@@ -160,6 +269,26 @@ func (w *workspace) wizardKey(k *tcell.EventKey) {
 		return
 	}
 	key := k.Key()
+	if z.fromBuilder {
+		if key == tcell.KeyEscape || key == tcell.KeyBacktab || key == tcell.KeyCtrlC {
+			w.mods.wizard = modWizard{}
+			w.menuAt(builderMenu)
+			return
+		}
+		if z.step == 5 && key == tcell.KeyCtrlR && z.design.proposal.SchemaVersion == dashboardSchema {
+			w.reviewDraftLinks()
+			if v := w.mods.builder.repairs; v != nil {
+				v.fromReview = true
+				v.reviewScroll = w.scroll
+				w.menuAt(builderMenu)
+			}
+			return
+		}
+		if z.step == 5 && key == tcell.KeyCtrlE {
+			w.wizardStep(0)
+			return
+		}
+	}
 	if key == tcell.KeyEscape || key == tcell.KeyBacktab {
 		if z.step == 0 {
 			w.menuAt("")
@@ -188,7 +317,11 @@ func (w *workspace) wizardKey(k *tcell.EventKey) {
 		z.placement = (z.placement + delta + len(placements)) % len(placements)
 		return
 	case z.step == 5 && (key == tcell.KeyPgDn || key == tcell.KeyPgUp):
-		w.page(key)
+		w.pageDesign(key)
+		return
+	case z.step == 5 && key == tcell.KeyTab:
+		z.showJSON = !z.showJSON
+		w.scroll = 0
 		return
 	case z.step == 5 && move:
 		w.scroll = max(0, w.scroll+delta)
@@ -210,8 +343,20 @@ func (w *workspace) wizardKey(k *tcell.EventKey) {
 			w.notice = "Enter a name with letters or numbers"
 			return
 		}
+		if z.fromBuilder && z.design.proposal.SchemaVersion == 2 && v != z.name {
+			if !w.availableModName(v) {
+				return
+			}
+			z.named = true
+		}
 		z.name = v
 	case 1:
+		if z.kind == 2 {
+			if _, err := mod.StatusReportTemplate(); err != nil {
+				w.notice = err.Error()
+				return
+			}
+		}
 		if z.kind == designTemplate {
 			if w.provider().ID == "" {
 				w.notice = "Connect an agent first"
@@ -247,10 +392,27 @@ func (w *workspace) wizardKey(k *tcell.EventKey) {
 			return
 		}
 	case 5:
+		if warning := w.dependencyWarning(); warning != "" {
+			w.notice = "Return to the preview with Esc"
+			return
+		}
+		if z.named && !w.availableModName(z.name) {
+			return
+		}
 		m := z.manifest()
+		if z.fromBuilder && !w.checkDependencySave(w.mods.builder.missing, m.ID, m) {
+			z.saveBlocked, _, _ = strings.Cut(w.notice, " · ")
+			w.notice = "Return to the preview with Esc"
+			return
+		}
 		if err := w.modCatalog().Create(filepath.Join(z.folder, m.ID), m); err != nil {
 			w.notice = err.Error()
 			return
+		}
+		reviewPane := ""
+		if z.fromBuilder {
+			reviewPane = w.mods.builder.reviewPane
+			w.mods.builder = modBuilder{}
 		}
 		w.prefs.ModDirectory = z.folder
 		w.persist()
@@ -262,7 +424,22 @@ func (w *workspace) wizardKey(k *tcell.EventKey) {
 		}
 		source, _ := json.MarshalIndent(m, "", "  ") // Create validated and serialized the same value.
 		w.reloadSavedMod(m.ID, path, string(source)+"\n")
+		w.mods.reviewPane = reviewPane
 		return
+	}
+	if z.fromBuilder {
+		if z.step == 0 {
+			w.wizardStep(2)
+			return
+		}
+		if z.step == 3 {
+			if err := mod.Validate(z.manifest()); err != nil {
+				w.notice = err.Error()
+				return
+			}
+			w.wizardStep(5)
+			return
+		}
 	}
 	w.wizardStep(z.step + 1)
 }
@@ -272,12 +449,22 @@ func (w *workspace) wizardText() bool {
 }
 func (w *workspace) drawWizard(p painter, r rect) {
 	z := w.mods.wizard
-	p.line(r, 0, fmt.Sprintf("Create Mod    %d / %d", z.step+1, len(wizardSteps)), p.Text, p.Canvas, true)
+	title := fmt.Sprintf("Create Mod    %d / %d", z.step+1, len(wizardSteps))
+	if z.fromBuilder {
+		title = "Save Mod"
+	}
+	p.line(r, 0, title, p.Text, p.Canvas, true)
+	if warning := w.dependencyWarning(); warning != "" {
+		p.line(r, 1, warning, p.Warning, p.Canvas, true)
+	}
 	if z.design.stage != designIdle {
 		w.drawDesign(p, r)
 		return
 	}
 	label := wizardSteps[z.step]
+	if z.step == 5 && z.showJSON {
+		label = "mod.json"
+	}
 	if z.step == 2 {
 		label = "Mods folder"
 	}
@@ -296,30 +483,52 @@ func (w *workspace) drawWizard(p painter, r rect) {
 		p.list(rect{r.x, r.y + 4, r.w, min(r.h-4, len(rows))}, rows, z.kind, true)
 	case 5:
 		m := z.manifest()
-		if z.kind == designTemplate {
-			raw, err := json.MarshalIndent(m, "", "  ")
+		var raw []byte
+		// The creation wizard can receive a provider design without a builder
+		// preview. Keep its exact manifest in the scrollable approval record.
+		if z.showJSON || !z.fromBuilder {
+			var err error
+			raw, err = json.MarshalIndent(m, "", "  ")
 			if err != nil {
-				p.line(r, 3, "Cannot display this form", p.Warning, p.Canvas, true)
+				p.line(r, 3, "Cannot display the manifest", p.Warning, p.Canvas, true)
 				return
 			}
-			w.designLines(p, r, filepath.Join(z.folder, m.ID, "mod.json")+"\n\n"+string(raw))
+		}
+		if z.showJSON {
+			w.designLines(p, r, string(raw))
 			return
 		}
-		var names []string
-		for _, c := range m.Commands {
-			names = append(names, c.Label)
+		kind := "Form"
+		if m.SchemaVersion == 2 {
+			kind = "Dashboard"
 		}
-		notes := []string{m.Name + " · " + starterNames[z.kind], m.Menu + " → " + m.Name, filepath.Join(z.folder, m.ID, "mod.json"), strings.Join(names, " · "), "All providers · No automatic execution"}
+		items := []string{kind + " · " + m.Name, "Menu · " + m.Menu}
+		if missing := w.mods.builder.missing; z.fromBuilder && missing != nil {
+			items = append(items, missing.saveSummary(m.ID))
+		}
+		if slot, ok := contribution(w.mods.builder.reviewPane); z.fromBuilder && ok {
+			items = append(items, "Review "+slot.Label+" binding after save")
+		}
 		if z.placement != 0 {
-			notes[1] += " · " + placements[z.placement] + " " + z.neighbor
+			items = append(items, placements[z.placement]+" "+z.neighbor)
 		}
-		var rows []line
-		for _, v := range notes {
-			for _, part := range wrap(v, r.w-4) {
-				rows = append(rows, line{part, p.Text, false})
+		if m.SchemaVersion == 2 {
+			review := w.reviewDependencies(m)
+			items = append(items, review.warnings...)
+			if z.fromBuilder && len(review.warnings) > 0 {
+				items = append(items, "^R Repair links")
 			}
+			items = append(items, review.dashboardReviewDetails(m)...)
+		} else {
+			items = append(items, formReviewDetails(m)...)
 		}
-		w.scroll = p.lines(rect{r.x, r.y + 3, r.w, r.h - 3}, rows, w.scroll, false)
+		items = append(items, "", "Save to")
+		path := filepath.Join(z.folder, m.ID, "mod.json")
+		items = append(items, wrapSavePath(clean(path), r.w-4)...)
+		if !z.fromBuilder {
+			items = append(items, "", "Manifest", string(raw))
+		}
+		w.designLines(p, r, strings.Join(items, "\n"))
 	case 4:
 		p.line(r, 3, placements[z.placement]+"   ↑ ↓", p.Text, p.Canvas, true)
 		if z.placement != 0 {

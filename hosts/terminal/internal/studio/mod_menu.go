@@ -16,15 +16,7 @@ const modGroupMenu = "Mod menu"
 const modDetailMenu = "Manage Mod"
 
 func (w *workspace) modGroups() []string {
-	var groups []string
-	for _, e := range w.mods.entries {
-		if e.Disabled || e.Problem != "" || slices.Contains(menuNames, e.Menu) || slices.Contains(groups, e.Menu) {
-			continue
-		}
-		groups = append(groups, e.Menu)
-	}
-	slices.Sort(groups)
-	return groups
+	return w.mods.catalogIndex().groups
 }
 func (w *workspace) openGroup(name string) { w.mods.group = name; w.menuAt(modGroupMenu) }
 func (w *workspace) header(cols int) []headerTab {
@@ -123,6 +115,12 @@ func (w *workspace) includeMods(rows []option) []option {
 		}
 	}
 	if w.menu == "Mods" {
+		counts := make(map[mod.OpenKey]int)
+		for _, e := range w.mods.entries {
+			if e.OpenKey.Valid() && canRevise(e) {
+				counts[e.OpenKey]++
+			}
+		}
 		for _, e := range w.mods.entries {
 			name, detail := e.Name, e.Menu
 			if name == "" {
@@ -136,6 +134,13 @@ func (w *workspace) includeMods(rows []option) []option {
 				detail = agentLabel(e.Bindings[i].Provider) + " paused"
 			} else if e.ChatEnabled {
 				detail = "Chat enabled"
+			}
+			if e.OpenKey.Valid() && canRevise(e) {
+				cue := "Alt+" + string(e.OpenKey)
+				if counts[e.OpenKey] > 1 {
+					cue += " conflict"
+				}
+				detail = cue + " · " + detail
 			}
 			add("Manage "+name, detail, func() { w.mods.path = e.Path; w.menuAt(modDetailMenu) })
 		}
@@ -171,6 +176,28 @@ func (w *workspace) modActions() []option {
 	}
 	if !e.CLI && e.Digest != "" && !e.Disabled {
 		add("Edit Mod", "mod.json", func() { w.editMod(*e) })
+		if canRevise(*e) && w.provider().ID != "" {
+			add("Edit with Chat", e.Name, func() { w.reviseMod(*e) })
+		} else if canRevise(*e) && e.SchemaVersion == 2 {
+			add("Edit locally", e.Name, func() { w.reviseMod(*e) })
+		}
+		if canRevise(*e) && e.SchemaVersion == 2 && e.Supports(w.provider().ID) {
+			add("Explain dashboard", "Outline", func() {
+				current, err := w.verifiedDashboardSource(e.ID)
+				if err != nil || current.Path != e.Path || current.Digest != e.Digest {
+					w.notice = revisionChanged
+					return
+				}
+				w.inspectDashboard(*current)
+			})
+			add("Export template", "JSON file", func() { w.exportDashboard(*e) })
+			add("Copy dashboard", "New draft", func() {
+				source := *e
+				w.field("Name for new dashboard", func(name string) {
+					w.copyDashboard(source, name)
+				})
+			})
+		}
 		if e.Problem == "" {
 			add("Move menu entry", e.Menu, func() {
 				w.field("Menu", func(v string) {
@@ -186,8 +213,18 @@ func (w *workspace) modActions() []option {
 			})
 		}
 		if e.CanRestore {
+			if canRevise(*e) && e.Supports(w.provider().ID) && !w.mods.catalogIndex().duplicatePaths[e.Path] {
+				if e.SchemaVersion == 2 || e.DesignCount() > 1 {
+					add(designHistoryMenu, "Preview", func() { w.showDesignHistory(*e, "") })
+				} else {
+					add("Compare previous", "Preview", func() { w.previewPreviousWorkflow(*e) })
+				}
+			}
 			add("Restore previous version", "", func() {
-				w.ask("Restore the previous version of "+e.Path+"?", func() { w.modChanged(w.modCatalog().Restore(e.Path, e.Digest)) })
+				snapshot := *e
+				w.ask("Restore the previous version of "+snapshot.Name+"?\nThis replaces the whole file and turns off Chat access.\n"+snapshot.Path, func() {
+					w.modChanged(w.modCatalog().RestoreReviewed(snapshot))
+				})
 			})
 		}
 	}
@@ -207,25 +244,39 @@ func (w *workspace) modActions() []option {
 				continue
 			}
 			add("Repair "+provider, "Modified binding", func() {
-				w.ask(fmt.Sprintf("Replace the modified %s binding for %q?\n\n%s\n\nFerro will rebuild this file from the registered Mod. Local edits to this binding will be lost.", provider, e.Name, b.Path), func() { w.modChanged(e.RepairBinding(b.Provider)) })
+				w.ask(bindingReview(*e, b), func() { w.modChanged(e.RepairBinding(b.Provider)) })
 			})
 		}
+	}
+	if target, ok := dependencyTarget(*e); ok {
+		add("Find uses", "Dashboards", func() { w.showDashboardUsage(target) })
 	}
 	toggle := "Disable"
 	if e.Disabled {
 		toggle = "Enable"
 	}
 	add(toggle, "", func() { w.modChanged(w.modCatalog().SetEnabled(e.Path, e.Disabled)) })
-	add("View details", filepath.Base(e.Path), func() { w.mods.details = true; w.menuAt(modSetup) })
+	add("View details", filepath.Base(e.Path), func() {
+		if e.Problem != "" {
+			w.menuAt(modProblem)
+			return
+		}
+		w.mods.details = true
+		w.menuAt(modSetup)
+	})
 	add("Unregister", "Keep files", func() {
-		w.ask("Unregister "+e.Path+"? Files will stay on disk.", func() { w.modChanged(w.modCatalog().Unregister(e.Path)) })
+		question := "Unregister " + e.Path + "? Files will stay on disk."
+		if affected := w.dashboardImpact(*e); affected != "" {
+			question += "\n" + affected
+		}
+		w.ask(question, func() { w.modChanged(w.modCatalog().Unregister(e.Path)) })
 	})
 	return rows
 }
-func (w *workspace) reviewModAccess(e mod.Entry) {
+func modAccessQuestion(e mod.Entry) string {
 	spec := e.ChatSpec()
 	var text strings.Builder
-	fmt.Fprintf(&text, "Enable %q in Chat?\n\nFerro will share these names, IDs, labels, field types and choices with the selected Chat provider. This permission persists for this version. Each run still requires approval.\n\nMod   %q · %s\n", spec.Name, spec.Name, spec.ID)
+	fmt.Fprintf(&text, "Enable %q in Chat?\n\nFerro will share these names, IDs, labels, field types and choices with Chat providers you use across projects. This permission persists for this version. Each run still requires approval.\n\nMod   %q · %s\n", spec.Name, spec.Name, spec.ID)
 	for _, cmd := range spec.Commands {
 		fmt.Fprintf(&text, "Command   %q · %s\n", cmd.Label, cmd.ID)
 	}
@@ -236,7 +287,10 @@ func (w *workspace) reviewModAccess(e mod.Entry) {
 		}
 	}
 	text.WriteString("\nProgram paths, arguments, defaults and current form values stay local.")
-	w.ask(text.String(), func() { w.modChanged(w.modCatalog().SetChatEnabled(e.Path, e.Digest, true)) })
+	return text.String()
+}
+func (w *workspace) reviewModAccess(e mod.Entry) {
+	w.ask(modAccessQuestion(e), func() { w.modChanged(w.modCatalog().SetReviewedChatEnabled(e, true)) })
 	w.approval = modAccessApproval
 }
 
@@ -265,4 +319,30 @@ func (w *workspace) keepModChoice() func() {
 		}
 		w.mods.reselect = true
 	}
+}
+
+// Resolve on the key press, never by the displayed row number. A conflict
+// remains a conflict across provider switches, even if one route is offline.
+func (w *workspace) openModKey(key mod.OpenKey) {
+	var target *mod.Entry
+	for i := range w.mods.entries {
+		e := &w.mods.entries[i]
+		if e.OpenKey != key || !canRevise(*e) {
+			continue
+		}
+		if target != nil {
+			w.notice = "Shortcut conflict · Change one Mod’s open_key"
+			return
+		}
+		target = e
+	}
+	if target == nil {
+		w.notice = "No Mod assigned to Alt+" + string(key)
+		return
+	}
+	if w.bindingEntry(target.ID, target.Path, target.SchemaVersion) != target || !target.Current() {
+		w.notice = "Mod unavailable · Rescan or check the selected agent"
+		return
+	}
+	w.openMod(target.ID)
 }

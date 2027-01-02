@@ -37,6 +37,7 @@ type registry struct {
 // Catalog tracks registered locations and keeps the last valid UI for an
 // invalid edit. Entries returned by Scan are independent snapshots.
 type Catalog struct {
+	designs  []savedDesign
 	scan     sync.Mutex
 	dir      string
 	mu       sync.Mutex
@@ -177,7 +178,11 @@ func (r *registry) register(path string) {
 }
 
 func (c *Catalog) checkID(r registry, id, editingPath string) error {
-	for _, candidate := range r.discover(context.Background()) {
+	return c.checkIDIn(r.discover(context.Background()), id, editingPath)
+}
+
+func (c *Catalog) checkIDIn(entries []Entry, id, editingPath string) error {
+	for _, candidate := range entries {
 		if candidate.Path == editingPath {
 			continue
 		}
@@ -272,14 +277,18 @@ func (c *Catalog) SetEnabled(path string, enabled bool) error {
 		return errors.New("invalid Mod path")
 	}
 	return c.change(func(r *registry) error {
-		if enabled {
-			r.Disabled = remove(r.Disabled, path)
-		} else {
-			r.Disabled = add(r.Disabled, path)
-			r.forgetChat(path)
-		}
+		r.setEnabled(path, enabled)
 		return nil
 	})
+}
+
+func (r *registry) setEnabled(path string, enabled bool) {
+	if enabled {
+		r.Disabled = remove(r.Disabled, path)
+	} else {
+		r.Disabled = add(r.Disabled, path)
+		r.forgetChat(path)
+	}
 }
 
 // Unregister leaves the user's files untouched. Remember exclusions so a
@@ -346,22 +355,33 @@ func (c *Catalog) current(path, expectedDigest string, editing bool) (Entry, err
 
 // Save updates an editor snapshot only if it still matches on disk.
 func (c *Catalog) Save(path, expectedDigest, source string) error {
-	return c.edit(path, expectedDigest, source, false)
+	return c.edit(path, expectedDigest, source, false, nil)
 }
 
 // Restore replaces the current file with its most recent valid predecessor
 // from this session. Refuse a stale or externally changed editor snapshot.
 func (c *Catalog) Restore(path, expectedDigest string) error {
-	return c.edit(path, expectedDigest, "", true)
+	return c.edit(path, expectedDigest, "", true, nil)
 }
 
-func (c *Catalog) edit(path, expectedDigest, source string, restore bool) error {
-	return c.locked(func(_ string, r registry, _ string) error {
+// RestoreReviewed restores only the predecessor offered by this catalog when
+// the user opened the confirmation. A digest can recur after another edit.
+func (c *Catalog) RestoreReviewed(snapshot Entry) error {
+	return c.edit(snapshot.Path, snapshot.Digest, "", true, &snapshot)
+}
+
+func (c *Catalog) edit(path, expectedDigest, source string, restore bool, reviewed *Entry) error {
+	return c.update(func(r *registry) error {
 		e, err := c.current(path, expectedDigest, true)
 		if err != nil {
 			return err
 		}
 		if restore {
+			if reviewed != nil && (reviewed.owner != c || reviewed.CLI || reviewed.Disabled || !reviewed.CanRestore ||
+				reviewed.Path != e.Path || reviewed.ID != e.ID || reviewed.Source != e.Source || reviewed.restore != e.restore ||
+				e.Disabled || slices.Contains(r.Disabled, path)) {
+				return errors.New("Mod changed · review the previous version again")
+			}
 			if !e.CanRestore {
 				return errors.New("no previous version available")
 			}
@@ -371,9 +391,14 @@ func (c *Catalog) edit(path, expectedDigest, source string, restore bool) error 
 		if err != nil {
 			return err
 		}
-		if err = c.checkID(r, m.ID, path); err != nil {
+		if err = c.checkID(*r, m.ID, path); err != nil {
 			return err
 		}
+		if digest([]byte(source)) != expectedDigest {
+			r.forgetChat(path)
+		}
+		return nil
+	}, func() error {
 		return publish(path, []byte(source), expectedDigest)
 	})
 }

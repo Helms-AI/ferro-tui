@@ -14,6 +14,7 @@ import (
 // Each provider has one side conversation for this workspace session. Only
 // the primary Chat can create actionable proposals.
 type agentThread struct {
+	batch         *comparisonBatch
 	completion    completionState
 	fileStamps    map[string]sourceStamp
 	contextBudget historyBudget
@@ -182,12 +183,13 @@ func (w *workspace) compareProviders(providers []agent.Provider) {
 		}
 		layout = node{Split: axis, Ratio: ratio, A: &node{Pane: "agent", Agent: providers[i].ID}, B: &rest}
 	}
+	w.layoutEdited = false
 	w.layout, w.focus, w.name, w.zoom = layout, 0, "", false
 	w.notice = "Read only · Each agent has a separate conversation"
 }
 func (w *workspace) agentAction(id string) string {
 	if s := w.parallel.threads[id]; s != nil && s.cancel != nil {
-		return "Working"
+		return activityLabel(s.activity, s.stopped)
 	}
 	for _, n := range w.layout.leaves() {
 		if n.Agent == id {
@@ -237,14 +239,17 @@ func (w *workspace) agentKey(k *tcell.EventKey) {
 }
 func (w *workspace) sendToAgent(id string, s *agentThread) {
 	text := strings.TrimSpace(s.draft.text())
-	if text == "" || w.sideCommand(id, &s.draft, text) {
+	// A restored comparison question is still literal text, even if a
+	// workflow supplied a command name. Edits can introduce new commands.
+	literal := s.retry != nil && s.retry.isolated && text == strings.TrimSpace(s.retry.text)
+	if text == "" || (!literal && w.sideCommand(id, &s.draft, text)) {
 		return
 	}
 	if s.cancel != nil {
 		w.notice = "Wait for this agent or press Esc"
 		return
 	}
-	if text == "/new" {
+	if !literal && text == "/new" {
 		s.fileStamps = nil
 		s.details = agent.Details{}
 		s.history = nil
@@ -264,6 +269,9 @@ func (w *workspace) sendToAgent(id string, s *agentThread) {
 	request.text = s.draft.text()
 	provider := w.agents[idx]
 	send := func() {
+		if !w.currentQuestionSource(comparisonForm{source: request.source, include: request.source != nil, reviewOrigin: request.reviewOrigin}) {
+			return
+		}
 		s.fileStamps = nil
 		s.retry = nil
 		s.draft.set("")
@@ -303,6 +311,10 @@ type comparisonSnapshot struct {
 }
 
 type sideRequest struct {
+	reviewOrigin *libraryRef
+	batch        *comparisonBatch
+	// Local provenance for interrupted comparisons. Never serialize it into prompts.
+	source *questionSnapshot
 	comparisonSnapshot
 	files    []chatFile
 	text     string
@@ -327,6 +339,7 @@ func (s *agentThread) detach() bool {
 	s.shared.context = contextItem{}
 	if s.retry != nil {
 		s.retry.comparisonSnapshot = comparisonSnapshot{}
+		s.retry.source = nil
 	}
 	return true
 }
@@ -359,6 +372,8 @@ func (w *workspace) launchSide(provider agent.Provider, request sideRequest) {
 	req := agent.Request{Provider: provider, Dir: w.dir, Prompt: request.prompt(s.history[s.start:]), Model: w.prefs.Models[id]}
 	req.Effort = w.prefs.requestEffort(id)
 	s.requested = w.requestSettings(id)
+	s.batch = request.batch
+	request.batch = nil // A later retry is a separate send.
 	s.request = request
 	s.stopped = false
 	ctx, cancel := context.WithCancel(context.Background())
@@ -383,42 +398,4 @@ func (w *workspace) launchSide(provider agent.Provider, request sideRequest) {
 		})
 		events <- agentEvent{id: id, done: true, err: err}
 	}()
-}
-func (w *workspace) drawAgent(p painter, r rect, n *node, focused bool) {
-	s := w.parallel.session(n.Agent)
-	if finder := n.local().finder; finder != nil {
-		defer finder.draw(p, r, focused)
-		r.h--
-	} else {
-		r.h -= p.composer(r, &s.draft, "Ask "+agentLabel(n.Agent)+"…", focused)
-	}
-	if n.local().finder == nil {
-		r = w.composerInfo(p, r, n.Agent)
-	}
-	r = w.rateHint(p, r, n.Agent)
-	if item := s.nextRequest().context; s.cancel == nil && item.body != "" && r.h > 0 {
-		p.line(r, r.h-1, snapshotLabel(item.label, r.w-4), p.Warning, p.Canvas, false)
-		r.h--
-	}
-	choices := w.drawCompletions(p, r, focused)
-	r.h -= choices
-	if r.h <= 0 || choices > 0 && len(s.history) == 0 && s.cancel == nil {
-		return
-	}
-	if len(s.history) == 0 && s.cancel == nil && s.failed == nil {
-		p.line(r, 0, "Ask "+agentLabel(n.Agent)+" for another perspective.", p.Text, p.Canvas, true)
-		p.line(r, 2, "Only this agent receives your message.", p.Muted, p.Canvas, false)
-		p.line(r, 3, "Use Chat for tools and edits.", p.Muted, p.Canvas, false)
-		return
-	}
-	var pending []turn
-	if s.cancel != nil {
-		pending = append(pending, turn{who: "You", body: s.request.text})
-	}
-	if s.live.Len() > 0 {
-		pending = append(pending, turn{who: agentLabel(n.Agent), body: s.live.String()})
-	}
-	r = p.historyHint(r, s.contextBudget, s.history[s.start:], s.cancel != nil)
-	n.local().reading.rebase(s.contextBudget.removed)
-	p.transcript(r, n.local(), s.history, pending, nil)
 }

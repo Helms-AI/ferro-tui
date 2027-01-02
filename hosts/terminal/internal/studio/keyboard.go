@@ -1,10 +1,13 @@
 package studio
 
 import (
+	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
 	"github.com/gdamore/tcell/v2"
 	"slices"
 	"strings"
 )
+
+const pasteTruncated = "Paste truncated · 16,384 limit"
 
 func (e *editor) edit(k *tcell.EventKey) {
 	e.goal = 0
@@ -35,14 +38,75 @@ func (e *editor) edit(k *tcell.EventKey) {
 	e.alignCaret()
 }
 func (w *workspace) key(k *tcell.EventKey) {
+	if w.menu == builderMenu && w.confirm == nil {
+		w.builderKey(k)
+		return
+	}
+	if (w.menu == workflowDetailMenu || w.menu == stepDetailMenu) && w.confirm == nil && !w.pasting {
+		switch k.Key() {
+		case tcell.KeyEscape, tcell.KeyCtrlC:
+			parent := workflowStepMenu
+			if w.menu == workflowDetailMenu {
+				parent = workflowLibrary
+			}
+			w.menu, w.scroll, w.notice = parent, 0, ""
+			w.mods.workflowDetail = nil
+			return
+		case tcell.KeyEnter, tcell.KeyCtrlR:
+			d := w.mods.workflowDetail
+			if w.menu == workflowDetailMenu {
+				if d != nil && k.Key() == tcell.KeyEnter {
+					w.openSavedWorkflow(d.ref)
+				}
+				return
+			}
+			if d != nil && w.mods.libraryChoice != nil && ((k.Key() == tcell.KeyEnter && d.problem == "") || (k.Key() == tcell.KeyCtrlR && d.reuse)) {
+				w.mods.libraryChoice(d.ref)
+				if w.menu == stepDetailMenu && w.notice != "" {
+					d.reuse = false
+					d.problem = "Reopen the picker to refresh"
+					w.scroll = 0
+				}
+			}
+			return
+		}
+	}
+	if (w.menu == workflowStepMenu || w.menu == workflowLibrary) && w.confirm == nil && !w.pasting && k.Key() == tcell.KeyTab {
+		w.inspectWorkflowDetails()
+		return
+	}
+	if w.menu == workflowStepMenu && w.confirm == nil && !w.pasting && (k.Key() == tcell.KeyEscape || k.Key() == tcell.KeyCtrlC) {
+		w.menuAt(builderMenu)
+		w.notice = ""
+		return
+	}
+	if w.menu == packInsertMenu && w.confirm == nil && !w.pasting {
+		w.packInsertKey(k)
+		return
+	}
 	if w.dockKey(k) {
 		return
 	}
-	if w.menu == "" && w.confirm == nil && w.transcriptKey(k) {
+	bound := w.menu == "" && w.confirm == nil && w.binding(w.active()).active()
+	if bound && !w.pasting {
+		if w.boundKey(k) {
+			return
+		}
+		switch k.Key() {
+		case tcell.KeyCtrlQ, tcell.KeyCtrlC, tcell.KeyCtrlP, tcell.KeyTab, tcell.KeyBacktab:
+		case tcell.KeyEscape:
+			w.zoom = false
+			return
+		default:
+			if k.Key() < tcell.KeyF1 || k.Key() > tcell.KeyF12 {
+				return
+			}
+		}
+	} else if !bound && w.menu == "" && w.confirm == nil && w.transcriptKey(k) {
 		return
 	}
 	key := k.Key()
-	if !recallMotion(k) {
+	if !bound && !recallMotion(k) {
 		w.chat.recall = promptRecall{}
 	}
 	if w.pointer.drag != nil {
@@ -57,7 +121,12 @@ func (w *workspace) key(k *tcell.EventKey) {
 			return
 		}
 		var e *editor
-		if w.reviewingMod() {
+		if bound {
+			e = w.statusTextField()
+			if e == nil {
+				return
+			}
+		} else if w.reviewingMod() {
 			e = w.chat.action.textField()
 			if e == nil {
 				return
@@ -92,7 +161,7 @@ func (w *workspace) key(k *tcell.EventKey) {
 		default:
 			return
 		}
-		if r == '\n' && (w.reviewingMod() || w.menu == wizardMenu || w.menu == "" && w.active().Pane == "mod") {
+		if r == '\n' && (bound || w.reviewingMod() || w.menu == wizardMenu || w.menu == "" && w.active().Pane == "mod") {
 			r = ' '
 		}
 		if w.pasteTarget != e && e == w.activeComposer() && len(e.runes) < inputLimit {
@@ -100,7 +169,9 @@ func (w *workspace) key(k *tcell.EventKey) {
 			w.pasteTarget = e
 		}
 		if !e.insert(r) {
-			w.notice = "Paste truncated · 16,384 limit"
+			w.notice = pasteTruncated
+		} else if d := w.mods.edit; d != nil && e == &d.buffer {
+			d.issue = nil
 		}
 		return
 	}
@@ -128,6 +199,15 @@ func (w *workspace) key(k *tcell.EventKey) {
 		}
 		return
 	}
+	if w.menu == "Ask agents" && w.parallel.form.draftReview != nil {
+		if key == tcell.KeyEscape || key == tcell.KeyCtrlC {
+			w.parallel.form = comparisonForm{}
+			w.menuAt(builderMenu)
+		} else {
+			w.questionKey(k)
+		}
+		return
+	}
 	if e := w.activeComposer(); e != nil && e.draftKey(k) {
 		return
 	}
@@ -136,7 +216,7 @@ func (w *workspace) key(k *tcell.EventKey) {
 		return
 	}
 	if w.menu == wizardMenu {
-		if key == tcell.KeyCtrlC {
+		if key == tcell.KeyCtrlC && !w.mods.wizard.fromBuilder {
 			w.mods.wizard.design.stop()
 			w.menuAt("")
 			return
@@ -144,11 +224,15 @@ func (w *workspace) key(k *tcell.EventKey) {
 		w.wizardKey(k)
 		return
 	}
-	if w.menu == modSetup {
+	if w.menu == diagnosisMenu {
+		w.diagnosisKey(k)
+		return
+	}
+	if w.menu == modSetup || w.menu == modProblem || w.menu == dashboardInspector {
 		w.modActivityKey(k)
 		return
 	}
-	if w.menu == "" && w.active().Pane == "agent" && w.active().local().finder == nil && w.completeKey(k) {
+	if !bound && w.menu == "" && w.active().Pane == "agent" && w.active().local().finder == nil && w.completeKey(k) {
 		return
 	}
 	if w.menu == "" && w.active().Pane == "agent" && (key == tcell.KeyEscape || key == tcell.KeyCtrlC) {
@@ -193,21 +277,56 @@ func (w *workspace) key(k *tcell.EventKey) {
 		}
 		return
 	}
+	if w.menu == tableRecordMenu {
+		w.tableRecordKey(key)
+		return
+	}
+	if w.menu == workflowMenu && w.workflowReaderKey(k) {
+		return
+	}
 	if key == tcell.KeyEscape && w.menu == "" && w.active().Pane == "chat" && w.cancelFollowupAction() {
 		return
 	}
-	if w.menu == "" && w.active().Pane == "chat" && w.active().local().finder == nil && w.completeKey(k) {
+	if !bound && w.menu == "" && w.active().Pane == "chat" && w.active().local().finder == nil && w.completeKey(k) {
+		return
+	}
+	if w.markOrderKey(key) {
 		return
 	}
 	if key == tcell.KeyEscape {
 		switch {
-		case w.menu != "":
-			resume := w.chat.waiting && readingMenu(w.menu)
-			w.chat.waiting = false
-			w.menuAt("")
-			if resume {
-				w.advanceQueue(true)
+		case w.menu == dependenciesMenu && w.mods.dependencies != nil && w.mods.dependencies.parent != nil:
+			w.restoreDependencies(w.mods.dependencies.parent)
+		case (w.menu == dashboardUsageMenu || w.menu == replacementMenu || w.menu == starterMenu || w.menu == dashboardStarterMenu) && w.mods.dependencies != nil:
+			w.restoreDependencies(w.mods.dependencies)
+		case w.menu == handoffMenu:
+			w.leaveHandoffPicker()
+		case w.menu == boardChoiceMenu && w.mods.plans != nil:
+			w.returnToPlans(w.mods.plans)
+		case w.menu == shortcutSlots:
+			w.backToShortcuts()
+		case w.mods.bindingParent != "" && len(w.mods.bindingRows) > 0:
+			w.returnToPaneBindings(w.mods.bindingParent)
+		case w.menu == tableValueMenu && w.mods.tables != nil:
+			w.filterColumns(w.mods.tables)
+		case w.menu == tableColumnMenu && w.mods.tables != nil:
+			w.restoreTableSearch(w.mods.tables, false, nil)
+		case w.menu == taskListMenu && w.mods.taskTarget.priorSearch != nil:
+			w.toggleMarkedReview()
+		case w.menu == taskListMenu && w.mods.taskTarget.boardQuery != nil:
+			w.returnToProjectBoards(w.mods.taskTarget)
+		case w.menu == "Ask agents" && w.parallel.form.taskBack != nil:
+			back := w.parallel.form.taskBack
+			w.parallel.form = comparisonForm{}
+			if !w.restoreTaskList(back) {
+				w.dismissMenuTo("")
 			}
+		case w.menu == templateDetailMenu && w.mods.templateDetail != nil:
+			w.restoreTemplateList()
+		case w.menu == layoutMapMenu && w.layoutMap.fromPicker:
+			w.restoreLayoutPicker()
+		case w.menu != "":
+			w.dismissMenuTo("")
 		case w.cancel != nil:
 			w.cancel()
 		case w.attachment != "" || w.active().Pane == "chat" && w.chat.handoff.body != "":
@@ -230,7 +349,13 @@ func (w *workspace) key(k *tcell.EventKey) {
 		w.menuAt("Shortcuts")
 		return
 	case tcell.KeyF2, tcell.KeyF3, tcell.KeyF4:
-		w.open(spec.Views[key-tcell.KeyF2])
+		for _, v := range viewCatalog {
+			if v.key == key && slices.Contains(spec.Views, v.name) {
+				w.openLayoutShortcut(v.name)
+				return
+			}
+		}
+		w.notice = "View unavailable"
 		return
 	case tcell.KeyF5:
 		w.menuAt("Settings")
@@ -257,6 +382,14 @@ func (w *workspace) key(k *tcell.EventKey) {
 		w.menuAt("Commands")
 		return
 	case tcell.KeyCtrlK:
+		if w.menu == taskListMenu {
+			w.askAboutTaskView("")
+			return
+		}
+		if !w.canAskAgents() {
+			w.notice = "Restore the original pane and Comparison in F5"
+			return
+		}
 		if w.menu != "Ask agents" {
 			w.askAgents()
 		}
@@ -270,7 +403,11 @@ func (w *workspace) key(k *tcell.EventKey) {
 		w.jumpToLatest()
 		return
 	}
-	if w.diagnosticKey(k) {
+	if key == tcell.KeyCtrlG && w.prefs.Panes["chat"].active() {
+		w.notice = "Restore Chat in F5 before attaching"
+		return
+	}
+	if w.boundKey(k) || w.diagnosticKey(k) {
 		return
 	}
 	if k.Modifiers()&tcell.ModAlt != 0 && key == tcell.KeyRune {
@@ -312,6 +449,8 @@ func (w *workspace) key(k *tcell.EventKey) {
 	case tcell.KeyCtrlY:
 		if w.active().Pane == "agent" {
 			w.retrySide()
+		} else if w.prefs.Panes["chat"].active() {
+			w.notice = "Restore Chat in F5"
 		} else if w.active().Pane == "chat" && len(w.chat.queue) > 0 && !w.chatRetryAvailable() {
 			w.editFollowup(0)
 		} else {
@@ -334,6 +473,10 @@ func (w *workspace) page(key tcell.Key) {
 	if key == tcell.KeyPgUp {
 		d = -d
 	}
+	if w.menu == "" && w.dashboardEntry(w.active()) != nil {
+		w.modKey(tcell.NewEventKey(key, 0, 0))
+		return
+	}
 	if w.menu == "" && (w.active().Pane == "chat" || w.active().Pane == "agent") {
 		d = -d
 	}
@@ -345,12 +488,107 @@ func (w *workspace) page(key tcell.Key) {
 	}
 }
 func (w *workspace) menuKey(k *tcell.EventKey) {
+	if w.menu == "Mods" && k.Key() == tcell.KeyRune && k.Modifiers() == tcell.ModAlt && !w.pasting {
+		key := mod.OpenKey(string(k.Rune()))
+		if key.Valid() {
+			w.openModKey(key)
+			return
+		}
+	}
+	if w.menu == "Pane bindings" && k.Key() == tcell.KeyTab {
+		w.revealBinding()
+		return
+	}
+	if w.menu == layoutMapMenu {
+		w.mapKey(k.Key())
+		return
+	}
+	if w.menu == tableSearchMenu && k.Key() == tcell.KeyTab {
+		w.tableFilterKey()
+		return
+	}
+	if w.menu == dependenciesMenu && k.Key() == tcell.KeyCtrlN {
+		w.createDependency()
+		return
+	}
+	if w.menu == dependenciesMenu && k.Key() == tcell.KeyCtrlR {
+		w.repairDependency()
+		return
+	}
+	if w.menu == dependenciesMenu && k.Key() == tcell.KeyTab {
+		w.followDependency()
+		return
+	}
+	if w.menu == taskListMenu && k.Key() == tcell.KeyCtrlL {
+		w.askAboutTaskView(missionBrief + taskMissionObjective)
+		return
+	}
+	if w.menu == taskListMenu && k.Key() == tcell.KeyCtrlG {
+		w.toggleMarkedReview()
+		return
+	}
+	if w.menu == taskListMenu && k.Key() == tcell.KeyCtrlT {
+		w.markTask()
+		return
+	}
+	if w.menu == taskListMenu && (k.Key() == tcell.KeyCtrlR || k.Key() == tcell.KeyCtrlO) {
+		w.openTaskHandoff(k.Key() == tcell.KeyCtrlO)
+		return
+	}
+	if w.menu == taskListMenu && k.Key() == tcell.KeyTab {
+		w.enterTask(w.mods.taskTarget, "")
+		return
+	}
+	if (w.menu == templatePackMenu || w.menu == dashboardTemplatesMenu) && k.Key() == tcell.KeyTab {
+		w.inspectTemplate()
+		return
+	}
+	if w.menu == savedLayoutsMenu && k.Key() == tcell.KeyTab {
+		w.previewLayoutChoice()
+		return
+	}
+	if w.menu == planPickerMenu && w.mods.plans != nil {
+		switch k.Key() {
+		case tcell.KeyTab:
+			w.choosePlanDestination(w.mods.plans)
+			return
+		case tcell.KeyCtrlT:
+			rows := w.options()
+			if w.choice < len(rows) {
+				rows[w.choice].choose()
+			}
+			return
+		case tcell.KeyEnter:
+			w.previewPlans(w.mods.plans, w.mods.plans.marked)
+			return
+		}
+	}
+	if w.menu == dashboardGuide && k.Key() == tcell.KeyCtrlT {
+		w.toggleMetricMark()
+		return
+	}
+	if w.menu == starterGuideMenu && k.Key() == tcell.KeyTab {
+		w.previewGuideStarter()
+		return
+	}
+	if w.menu == dashboardGuide && k.Key() == tcell.KeyTab {
+		w.previewGuideExample()
+		return
+	}
+	if w.markingLibrary() && k.Key() == tcell.KeyTab {
+		w.toggleLauncher()
+		return
+	}
 	if w.menu == citationView {
 		w.citedKey(k.Key())
 		return
 	}
 	if w.menu == detailsMenu {
 		w.providerKey(k)
+		return
+	}
+	if w.menu == workflowMenu && k.Key() == tcell.KeyRune && k.Rune() == ' ' {
+		w.toggleWorkflowStep(w.choice)
 		return
 	}
 	if w.menu == queueMenu && w.queueKey(k) {
@@ -388,7 +626,13 @@ func (w *workspace) menuKey(k *tcell.EventKey) {
 	if w.layoutReview() && w.previewKey(k) {
 		return
 	}
-	if w.menu == "Review" || w.menu == "Shortcuts" {
+	if w.menu == templateDetailMenu && k.Key() == tcell.KeyCtrlT {
+		if d := w.mods.templateDetail; d != nil && d.combined != nil {
+			w.previewPackTabs(d.combined)
+		}
+		return
+	}
+	if w.menu == workflowDetailMenu || w.menu == stepDetailMenu || w.menu == templateDetailMenu || w.menu == layoutCheckMenu || w.menu == agentStatusMenu || w.menu == "Review" || w.menu == "Shortcuts" {
 		switch k.Key() {
 		case tcell.KeyUp:
 			w.scroll = max(0, w.scroll-1)
@@ -421,7 +665,9 @@ func (w *workspace) menuKey(k *tcell.EventKey) {
 	case tcell.KeyDown:
 		w.choice = min(max(0, len(rows)-1), w.choice+1)
 	case tcell.KeyEnter:
-		if w.choice < len(rows) {
+		if w.menu == dashboardGuide && len(w.mods.metricMarks) > 0 {
+			w.stageDashboardExample("")
+		} else if w.choice < len(rows) {
 			rows[w.choice].choose()
 		}
 	default:
@@ -432,6 +678,9 @@ func (w *workspace) menuKey(k *tcell.EventKey) {
 	}
 }
 func (w *workspace) paneKey(k *tcell.EventKey) {
+	if w.boundKey(k) {
+		return
+	}
 	if w.diagnosticKey(k) {
 		return
 	}

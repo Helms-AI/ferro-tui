@@ -24,7 +24,42 @@ type modEvent struct {
 	err       error
 }
 type modWorkspace struct {
+	plans                             *planPicker
+	shortcutBack                      shortcutSearch
+	metricMarks                       metricMarks
+	taskDiagnosis                     taskDiagnosis
+	diagnosisBack                     *diagnosisReturn
+	dependencies                      *dependencyBrowser
+	usageTarget                       mod.DestinationID
+	designPageRows                    int
+	repair                            linkRepair
+	contextActions                    *contextActions
+	tables                            *tableSearch
+	handoff                           *handoffPicker
+	taskTarget                        taskSelection
+	taskTitle                         string
+	diagnosis                         libraryRef
+	libraryChoice                     func(libraryRef)
+	librarySearch                     librarySearch
+	formTarget                        stagedForm
+	workflow                          *workflowSelection
+	bindingParent                     string
+	bindingRows                       []option
+	formChoices                       []option
+	starters                          starterGuideState
+	pack                              []mod.Manifest
+	templateDetail                    *templateInspection
+	workflowDetail                    *workflowInspection
+	launcher                          modLauncher
+	library                           []libraryRef
+	pausedRefs                        []pausedModRef
+	inspection                        dashboardInspection
+	templates                         []mod.Manifest
+	index                             modIndex
+	builder                           modBuilder
 	openTarget                        *savedMod
+	reviewPane                        string
+	reloadOrigin                      *paneState
 	running                           *modRequest
 	registry                          *mod.Catalog
 	events                            chan modEvent
@@ -40,9 +75,11 @@ type modWorkspace struct {
 	edit                              *modDocument
 }
 type modDocument struct {
-	height int
-	entry  mod.Entry
-	buffer editor
+	recovery bool
+	issue    *mod.JSONLocationError
+	height   int
+	entry    mod.Entry
+	buffer   editor
 }
 type modForm struct {
 	provenance       *modResult
@@ -62,19 +99,6 @@ func (w *workspace) modCatalog() *mod.Catalog {
 	}
 	return w.mods.registry
 }
-func (w *workspace) modNamed(id string) *mod.Entry {
-	for i, e := range w.mods.entries {
-		if e.ID != "" && e.ID == id && !e.Disabled && e.Problem == "" {
-			return &w.mods.entries[i]
-		}
-	}
-	for i, e := range w.mods.entries {
-		if e.ID != "" && e.ID == id {
-			return &w.mods.entries[i]
-		}
-	}
-	return nil
-}
 func (w *workspace) modByName(name string) *mod.Entry {
 	if e := w.modNamed(name); e != nil {
 		return e
@@ -87,14 +111,13 @@ func (w *workspace) modByName(name string) *mod.Entry {
 	return nil
 }
 func (w *workspace) selectedMod() *mod.Entry {
-	for i, e := range w.mods.entries {
-		if e.Path == w.mods.path {
-			return &w.mods.entries[i]
-		}
+	if i, ok := w.mods.catalogIndex().byPath[w.mods.path]; ok && w.mods.entries[i].Path == w.mods.path {
+		return &w.mods.entries[i]
 	}
 	return nil
 }
 func (m *modWorkspace) stop() {
+	m.reloadOrigin = nil
 	if m.cancel != nil {
 		m.cancel()
 		m.cancel = nil
@@ -110,6 +133,7 @@ func (w *workspace) beginModScan(openID string, manual bool) {
 	m.paused = false
 	m.stop()
 	m.openTarget = nil
+	m.reviewPane = ""
 	catalog := w.modCatalog()
 	ctx, cancel := context.WithCancel(context.Background())
 	updates := make(chan modEvent, 32)
@@ -142,6 +166,30 @@ func (w *workspace) beginModScan(openID string, manual bool) {
 		}
 	}()
 }
+
+// A hidden Status pane may miss every frame between removal and a later
+// reinstall. Reconcile each accepted catalog before input can resume.
+func (w *workspace) reconcileStatusForms() {
+	w.checkSavedForms(false)
+	for _, n := range w.layout.leaves() {
+		if n.state == nil || n.state.statusForm == nil {
+			continue
+		}
+		view := n.state.statusForm
+		e := w.boundForm(n)
+		if e == nil || e.ID != view.id || e.Path != view.path || w.provider().ID != view.provider {
+			n.state.statusForm = nil
+			continue
+		}
+		if view.digest != e.Digest {
+			// Keep only compatible fields. Even a return to the old digest
+			// must wait for a fresh paint and explicit preview selection.
+			view.form = reconcileModInputs(*e, view.form)
+			view.digest = ""
+		}
+	}
+}
+
 func (w *workspace) receiveMods(event modEvent) {
 	m := &w.mods
 	if !event.done {
@@ -157,6 +205,7 @@ func (w *workspace) receiveMods(event modEvent) {
 		m.progress = append(m.progress, event.progress)
 		return
 	}
+	origin := m.reloadOrigin
 	m.stop()
 	manual := m.manual
 	m.manual = false
@@ -174,18 +223,24 @@ func (w *workspace) receiveMods(event modEvent) {
 		w.agents = event.providers
 	}
 	changed := !slices.EqualFunc(m.entries, event.entries, func(a, b mod.Entry) bool {
-		return a.Path == b.Path && a.Digest == b.Digest && a.Problem == b.Problem && a.Disabled == b.Disabled && a.ChatEnabled == b.ChatEnabled &&
+		return a.CLI == b.CLI && a.SchemaVersion == b.SchemaVersion &&
+			a.ID == b.ID && a.Menu == b.Menu && a.Path == b.Path && a.Digest == b.Digest && a.Problem == b.Problem && a.Disabled == b.Disabled && a.ChatEnabled == b.ChatEnabled &&
 			slices.EqualFunc(a.Bindings, b.Bindings, func(x, y mod.Binding) bool {
 				return x.Provider == y.Provider && x.Digest == y.Digest && x.Problem == y.Problem && x.ObservedDigest == y.ObservedDigest
 			})
 	})
 	if !changed && !manual && slices.Equal(event.roots, m.roots) {
+		w.reconcileStatusForms()
 		return
 	}
 	restoreChoice := w.keepModChoice()
+	previous := m.catalogIndex().byPath
 	for _, e := range event.entries {
-		idx := slices.IndexFunc(m.entries, func(v mod.Entry) bool { return v.Path == e.Path })
-		if idx == -1 || m.entries[idx].Digest != e.Digest || m.entries[idx].Disabled != e.Disabled || m.entries[idx].Problem != e.Problem {
+		idx, found := previous[e.Path]
+		if !found {
+			idx = -1
+		}
+		if idx == -1 || m.entries[idx].ID != e.ID || m.entries[idx].Digest != e.Digest || m.entries[idx].Disabled != e.Disabled || m.entries[idx].Problem != e.Problem {
 			if e.Problem != "" {
 				w.notice = "Mod paused · " + e.Problem
 			} else if !e.Disabled {
@@ -212,6 +267,8 @@ func (w *workspace) receiveMods(event modEvent) {
 		}
 	}
 	m.entries = event.entries
+	m.index = modIndex{}
+	w.reconcileStatusForms()
 	for id, f := range m.forms {
 		if entry := w.modNamed(id); entry == nil || entry.Path != f.path || entry.Disabled {
 			delete(m.forms, id)
@@ -223,6 +280,22 @@ func (w *workspace) receiveMods(event modEvent) {
 	restoreChoice()
 	if manual && w.menu == modSetup && m.openID != "" {
 		if e := w.modNamed(m.openID); e != nil && !e.Disabled && e.Problem == "" && m.openTarget.matches(e) {
+			if origin != nil {
+				if !w.revisionCurrent(origin, e) {
+					w.notice = "Saved dashboard or pane changed · F9 for details"
+					return
+				}
+				w.menuAt("")
+				w.notice = "Updated · " + e.Name
+				return
+			}
+			if m.reviewPane != "" {
+				slot, ok := contribution(m.reviewPane)
+				if !ok || !slot.Accepts(e.SchemaVersion) || !e.Current() || !w.openPaneChoices(slot, slot.bindingFor(e)) {
+					w.notice = "Mod saved · Reopen pane choices in Settings"
+				}
+				return
+			}
 			w.openMod(e.ID)
 			if w.active().Mod == e.ID {
 				w.notice = "Ready · " + e.Menu + " → " + e.Name + " · Ctrl+E to edit"
@@ -248,6 +321,47 @@ func (w *workspace) showNewPlugin(p mod.Progress) bool {
 	return p.Writing || !slices.ContainsFunc(w.mods.entries, func(e mod.Entry) bool { return e.Path == p.Path })
 }
 func (w *workspace) modActivityKey(k *tcell.EventKey) {
+	if w.menu == dashboardInspector {
+		info := &w.mods.inspection
+		last := max(0, len(info.parts)-1)
+		switch k.Key() {
+		case tcell.KeyHome:
+			info.selected = 0
+		case tcell.KeyEnd:
+			info.selected = last
+		case tcell.KeyDown:
+			info.selected = min(last, info.selected+1)
+		case tcell.KeyUp:
+			info.selected = max(0, info.selected-1)
+		case tcell.KeyPgDn:
+			info.selected = min(last, info.selected+max(1, info.page))
+		case tcell.KeyPgUp:
+			info.selected = max(0, info.selected-max(1, info.page))
+		case tcell.KeyCtrlC:
+			w.menuAt(w.mods.inspection.back)
+			return
+		case tcell.KeyEscape, tcell.KeyEnter:
+			w.dismissMenuTo(w.mods.inspection.back)
+			return
+		case tcell.KeyRune:
+			switch k.Rune() {
+			case 'a':
+				w.askOutline()
+			case '/':
+				w.stageOutlineRemoval()
+			}
+		}
+		return
+	}
+	if w.menu == modProblem {
+		switch k.Key() {
+		case tcell.KeyEnter, tcell.KeyEscape, tcell.KeyCtrlC:
+			w.menuAt(modDetailMenu)
+			return
+		case tcell.KeyRune:
+			return
+		}
+	}
 	switch k.Key() {
 	case tcell.KeyEnter, tcell.KeyEscape:
 		w.menuAt("")

@@ -1,0 +1,35 @@
+[
+  {
+    "title": "Start",
+    "pages": [
+      "install",
+      "first-check",
+      "views",
+      "keys"
+    ]
+  },
+  {
+    "title": "Work",
+    "pages": [
+      "review",
+      "chat",
+      "agents",
+      "layouts"
+    ]
+  },
+  {
+    "title": "Make it yours",
+    "pages": [
+      "mods",
+      "themes"
+    ]
+  },
+  {
+    "title": "Look up",
+    "pages": [
+      "tools",
+      "privacy",
+      "limits"
+    ]
+  }
+]

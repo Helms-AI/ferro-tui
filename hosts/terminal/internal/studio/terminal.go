@@ -2,7 +2,9 @@
 package studio
 
 import (
+	"context"
 	"fmt"
+	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/identity"
 	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/runner"
 	"github.com/gdamore/tcell/v2"
 	"os"
@@ -12,7 +14,8 @@ import (
 	"time"
 )
 
-func Version() string { return spec.Version }
+// Version names this exact build. A preview includes its branch and commit.
+func Version() string { return identity.Version }
 func Catalog() []runner.Command {
 	out := slices.Clone(spec.Actions)
 	for i := range out {
@@ -25,7 +28,16 @@ func Run(dir, configDir, binDir string, extra []runner.Command) error {
 	if e != nil {
 		return fmt.Errorf("open settings in %s: %w", configDir, e)
 	}
-	w := newWorkspace(dir, configDir, binDir, p, extra)
+	runtime, err := openThemeRuntime()
+	if err != nil {
+		return fmt.Errorf("load Ferro theme engine: %w", err)
+	}
+	defer runtime.close()
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	engine := themeEngine{resolve: runtime.resolve, system: systemPreferences(ctx)}
+	appearanceChanges := observeAppearance(ctx, engine.system)
+	w := newWorkspaceWithCatalog(dir, configDir, binDir, p, extra, engine.sources())
 	s, e := tcell.NewScreen()
 	if e != nil {
 		return e
@@ -37,6 +49,7 @@ func Run(dir, configDir, binDir string, extra []runner.Command) error {
 	w.clipboard = systemClipboard(s)
 	defer w.parallel.stop()
 	defer w.mods.stop()
+	defer w.mods.builder.stop()
 	defer func() { w.mods.wizard.design.stop() }()
 	w.beginModScan("", false)
 	modTick := time.NewTicker(time.Second)
@@ -71,10 +84,18 @@ func Run(dir, configDir, binDir string, extra []runner.Command) error {
 			progress = dashboardTick.C
 		}
 		select {
+		case state := <-appearanceChanges:
+			engine.system = state
+			w.refreshAppearance()
 		case <-modTick.C:
+			w.refreshAppearance()
 			w.beginModScan("", false)
 		case e := <-w.mods.events:
 			w.receiveMods(e)
+		case partial := <-w.mods.builder.progress:
+			w.previewDashboard(partial)
+		case reply := <-w.mods.builder.replies:
+			w.receiveBuilder(reply)
 		case reply := <-w.mods.wizard.design.replies:
 			w.receiveModDesign(reply)
 		case <-signals:

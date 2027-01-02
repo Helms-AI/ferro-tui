@@ -19,6 +19,7 @@ import (
 	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/addon"
 	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/agent"
 	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/bundle"
+	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/identity"
 	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/runner"
 	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/studio"
 )
@@ -29,6 +30,34 @@ const help = `Ferro TUI
   ferro-tui setup             Install or verify public tools
   ferro-tui doctor [--json]   Locate tools, providers and prerequisites
   ferro-tui actions [--json]  List built-in actions
+  ferro-tui mod contracts [--json]
+                              Inspect declarative Mod contracts offline
+  ferro-tui mod starters [--json]
+  ferro-tui mod dashboard-starters [--json]
+  ferro-tui mod starter-guide [ID] [--json]
+                              List workflow starters and their Chat prompts
+  ferro-tui mod contributions [--json]
+                              List menu placement and shortcut options
+  ferro-tui mod capabilities [--json]
+                              List dashboard components, metrics and actions
+  ferro-tui mod task-capabilities [--json]
+                              List task table limits, views and statuses
+  ferro-tui mod theme-capabilities [--json]
+                              List built-in theme names and IDs
+  ferro-tui mod form-capabilities [--json]
+                              List render-only form fields and limits
+  ferro-tui mod pane-capabilities [--json]
+                              List panes and supported Mod schemas
+  ferro-tui mod pack-capabilities [--json]
+                              List dashboard pack formats and limits
+  ferro-tui mod workflow-capabilities [--json]
+                              List workflow template format and limits
+  ferro-tui mod check-workflow FILE [--json]
+                              Check a workflow template without importing it
+  ferro-tui mod check-pack FILE [--json]
+                              Validate a local template pack without importing it
+  ferro-tui mod check FILE [--json]
+                              Validate a local manifest without installing it
   ferro-tui addon list        List private tools
   ferro-tui addon install OWNER/REPO@COMMIT ID
                               Install a reviewed tool at a full Git commit
@@ -47,7 +76,9 @@ type cli struct {
 func main() {
 	app := cli{out: os.Stdout, open: studio.Run, install: bundle.Install}
 	if err := app.run(os.Args[1:]); err != nil {
-		fmt.Fprintln(os.Stderr, "ferro-tui:", display(err.Error()))
+		if !errors.Is(err, errInvalidManifest) && !errors.Is(err, errInvalidPack) && !errors.Is(err, errInvalidWorkflow) {
+			fmt.Fprintln(os.Stderr, "ferro-tui:", display(err.Error()))
+		}
 		os.Exit(1)
 	}
 }
@@ -64,6 +95,9 @@ func display(text string) string {
 func (app cli) run(args []string) error {
 	if len(args) == 0 {
 		return app.launch(".")
+	}
+	if len(args) > 1 && args[0] == "mod" {
+		return app.modCommand(args[1:])
 	}
 	if args[0] == "addon" {
 		return app.addons(args[1:])
@@ -102,7 +136,8 @@ func configDir() (string, error) {
 		}
 		base = filepath.Join(home, ".config")
 	}
-	return filepath.Join(base, "ferro-tui"), nil
+	// A preview has its own folder, so it never changes the normal settings.
+	return filepath.Join(base, identity.DataFolder), nil
 }
 
 func (app cli) launch(path string) error {

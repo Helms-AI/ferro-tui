@@ -7,7 +7,8 @@ test "catalog has all nine public executables and no duplicate action names" {
     while i < actions.len() {
         let a: Action = actions[i]
         assert a.id.len() > 0u64 && a.label.len() > 0u64
-        assert a.program.starts_with("ferro")
+        // Ferro Architect is an app. Its command is architect, and it answers over MCP.
+        assert a.program.starts_with("ferro") || (a.program == "architect" && a.args.len() == 1u64 && a.args[0] == "mcp")
         let j: u64 = 0u64
         let first: bool = true
         while j < i {

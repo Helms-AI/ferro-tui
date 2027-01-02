@@ -117,12 +117,25 @@ func TestFollowupCancelAfterFinishAndUndo(t *testing.T) {
 }
 
 func TestFollowupWaitForBrowser(t *testing.T) {
-	for _, view := range []string{"help", "details", "change", "other", "failure"} {
+	for _, view := range []string{"help", "details", "change", "other", "failure", "outline", "outline change", "outline cancel", "manage"} {
 		t.Run(view, func(t *testing.T) {
 			w := queueTwo(t)
-			if view == "help" {
+			switch view {
+			case "help":
 				keyboard(w, tcell.KeyF1)
-			} else {
+			case "outline", "outline change", "outline cancel", "manage":
+				source, e := editDashboardFixture(t, "tools")
+				w.mods.entries = source.mods.entries
+				if view == "manage" {
+					w.menuAt(modDetailMenu)
+					w.inspectDashboard(e)
+				} else {
+					sendFollowupText(w, "Inspect dashboard pulse")
+				}
+				if w.menu != dashboardInspector {
+					t.Fatal("outline did not open", w.notice)
+				}
+			default:
 				sendFollowupText(w, "/details")
 			}
 			if view == "failure" {
@@ -132,14 +145,21 @@ func TestFollowupWaitForBrowser(t *testing.T) {
 			if len(w.history) != 2 {
 				t.Fatal("sent while reading")
 			}
-			if view == "change" {
+			if view == "change" || view == "outline change" {
 				w.prefs.Models["codex"] = "other"
 			}
 			if view == "other" {
 				keyboard(w, tcell.KeyF5)
 			}
-			keyboard(w, tcell.KeyEscape)
-			if view == "help" || view == "details" {
+			if view == "outline cancel" {
+				keyboard(w, tcell.KeyCtrlC)
+			} else {
+				keyboard(w, tcell.KeyEscape)
+			}
+			if view == "outline change" && w.chat.cause != "model changed" {
+				t.Fatal("expected model recheck", w.queuedHint())
+			}
+			if view == "help" || view == "details" || view == "outline" {
 				if w.busy == "" {
 					t.Fatal("queue stuck after closing", w.queuedHint())
 				}

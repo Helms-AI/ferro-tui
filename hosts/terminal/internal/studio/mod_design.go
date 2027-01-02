@@ -2,13 +2,10 @@ package studio
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
-	"io"
 	"os"
 	"strings"
 	"time"
-	"unicode/utf8"
 
 	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/agent"
 	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
@@ -16,12 +13,8 @@ import (
 )
 
 const designTemplate = 3
-const designPrompt = `Design a declarative form for Ferro TUI. Only use the description below. Do not access files, tools, programs, or the network. Return one JSON object without fences or commentary. Use exactly these properties:
-{"title":"Summary","fields":[{"id":"name","label":"Name","kind":"text"}],"template":"## Hello {name}","button":"Show result"}
-Use 1 to 12 fields. IDs begin with a lowercase letter and use lowercase letters, digits and underscores. Each kind is text, toggle or select. For select add an options array of nonempty strings. Reference field IDs in a Markdown template using {id}. The host only renders the result. Never specify actions, paths, permissions or programs.
 
-Description
-`
+var designPrompt = formDesignInstructions(mod.FormCapabilities())
 
 type designStage uint8
 
@@ -43,12 +36,6 @@ type designReply struct {
 	proposal mod.Manifest
 	err      error
 }
-type formDesign struct {
-	Title    string      `json:"title"`
-	Fields   []mod.Field `json:"fields"`
-	Template string      `json:"template"`
-	Button   string      `json:"button"`
-}
 
 func (d *modDesign) stop() {
 	if d.cancel != nil {
@@ -58,56 +45,8 @@ func (d *modDesign) stop() {
 	d.stage = designIdle
 }
 
-// A valid form has only three levels of containers below the root. Reject
-// duplicate JSON keys instead of merging an ambiguous proposal.
-func uniqueDesign(d *json.Decoder, depth int) bool {
-	if depth > 4 {
-		return false
-	}
-	t, err := d.Token()
-	if err != nil || t == nil {
-		return false
-	}
-	switch t {
-	case json.Delim('{'):
-		keys := make(map[string]bool)
-		for d.More() {
-			k, err := d.Token()
-			key, ok := k.(string)
-			if err != nil || !ok || key != strings.ToLower(key) || keys[key] || !uniqueDesign(d, depth+1) {
-				return false
-			}
-			keys[key] = true
-		}
-	case json.Delim('['):
-		for d.More() {
-			if !uniqueDesign(d, depth+1) {
-				return false
-			}
-		}
-	default:
-		return true
-	}
-	_, err = d.Token()
-	return err == nil
-}
-
 func decodeModDesign(source string) (mod.Manifest, error) {
-	invalid := errors.New("Invalid form · Revise and retry")
-	if len(source) > 16<<10 || !utf8.ValidString(source) || !uniqueDesign(json.NewDecoder(strings.NewReader(source)), 0) {
-		return mod.Manifest{}, invalid
-	}
-	var f formDesign
-	dec := json.NewDecoder(strings.NewReader(source))
-	dec.DisallowUnknownFields()
-	if dec.Decode(&f) != nil || dec.Decode(new(json.RawMessage)) != io.EOF || strings.TrimSpace(f.Title) == "" || len(f.Fields) == 0 {
-		return mod.Manifest{}, invalid
-	}
-	m := mod.Manifest{SchemaVersion: 1, ID: "preview", Name: "Preview", Menu: "Mods", Title: f.Title, Fields: f.Fields, Template: f.Template, Commands: []mod.Command{{ID: "show", Label: f.Button, Action: "render"}}}
-	if err := mod.Validate(m); err != nil {
-		return mod.Manifest{}, err
-	}
-	return m, nil
+	return mod.DecodeFormDesign(source)
 }
 
 func (w *workspace) sendModDesign() {
@@ -139,13 +78,19 @@ func generateDesign(ctx context.Context, req agent.Request, stream agentStream) 
 	defer os.RemoveAll(dir)
 	req.Dir = dir
 	var out strings.Builder
+	oversized := false
 	err = stream(ctx, req, func(chunk string) {
-		if out.Len() <= 16<<10 {
-			out.WriteString(chunk)
+		if oversized || len(chunk) > (16<<10)-out.Len() {
+			oversized = true
+			return
 		}
+		out.WriteString(chunk)
 	})
 	if err != nil || ctx.Err() != nil {
 		return mod.Manifest{}, errors.New("No design · Check agent and retry")
+	}
+	if oversized {
+		return mod.Manifest{}, errors.New("Form exceeds 16 KiB · Try a smaller design")
 	}
 	return decodeModDesign(out.String())
 }
@@ -165,6 +110,19 @@ func (w *workspace) receiveModDesign(reply designReply) {
 }
 
 func (w *workspace) designFooter() string {
+	if z := w.mods.wizard; z.step == 5 && z.design.stage == designIdle {
+		toggle := "Tab JSON"
+		if z.showJSON {
+			toggle = "Tab Back"
+		}
+		if z.fromBuilder {
+			if w.dependencyWarning() != "" {
+				return toggle + "  ^E Edit  Esc Preview"
+			}
+			return "Enter Keep  " + toggle + "  ^E Edit  Esc"
+		}
+		return "Enter Create  " + toggle + "  ↑↓  Esc Back"
+	}
 	switch w.mods.wizard.design.stage {
 	case designEditing:
 		return "Enter Preview  Ctrl+U Clear  Esc Back"
@@ -173,9 +131,7 @@ func (w *workspace) designFooter() string {
 	case designWorking:
 		return "Esc Cancel"
 	}
-	if w.mods.wizard.step == 5 && w.mods.wizard.kind == designTemplate {
-		return "Enter Create   PgDn More   Esc Back"
-	}
+
 	return ""
 }
 func (w *workspace) designKey(k *tcell.EventKey) {
@@ -216,7 +172,7 @@ func (w *workspace) designKey(k *tcell.EventKey) {
 		case tcell.KeyEnter:
 			w.sendModDesign()
 		case tcell.KeyPgDn, tcell.KeyPgUp:
-			w.page(key)
+			w.pageDesign(key)
 		case tcell.KeyUp:
 			w.scroll = max(0, w.scroll-1)
 		case tcell.KeyDown:
@@ -244,9 +200,19 @@ func (w *workspace) drawDesign(p painter, r rect) {
 }
 
 func (w *workspace) designLines(p painter, r rect, source string) {
+	// Three header rows precede the body. Repeat its last line on the next page.
+	w.mods.designPageRows = max(1, r.h-4)
 	var rows []line
 	for _, part := range wrap(source, r.w-4) {
 		rows = append(rows, line{part, p.Text, false})
 	}
 	w.scroll = p.lines(rect{r.x, r.y + 3, r.w, r.h - 3}, rows, w.scroll, false)
+}
+
+func (w *workspace) pageDesign(key tcell.Key) {
+	delta := max(1, w.mods.designPageRows)
+	if key == tcell.KeyPgUp {
+		delta = -delta
+	}
+	w.scroll = max(0, w.scroll+delta)
 }

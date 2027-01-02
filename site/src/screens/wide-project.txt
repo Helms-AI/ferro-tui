@@ -1,0 +1,31 @@
+#0b0d12
+ <span style="color:#f1f5f9;font-weight:600;">› Ferro</span>    <span style="color:#a1adbf;">F2 Chat</span>   <span style="color:#f1f5f9;font-weight:600;">F3 Project</span>   <span style="color:#a1adbf;">F4 Tools</span>   <span style="color:#a1adbf;">F5 Settings</span>   <span style="color:#a1adbf;">F6 Review</span>   <span style="color:#a1adbf;">F7 Runs</span>   <span style="color:#a1adbf;">F8 Agents</span>                    <span style="color:#a1adbf;">Offline</span>
+                      <span style="color:#dc2626;font-weight:600;">━━━━━━━━━━</span>
+<span style="color:#dc2626;background:#101319;font-weight:600;">▌</span><span style="background:#101319;"> </span><span style="color:#f1f5f9;background:#101319;font-weight:600;">Ferro files</span><span style="background:#101319;">              </span><span style="color:#3e4860;">│</span><span style="background:#101319;">  </span><span style="color:#a1adbf;background:#101319;font-weight:600;">src/cart.ferro</span><span style="background:#101319;">                                                                            </span>
+                           <span style="color:#3e4860;">│</span>
+<span style="color:#dc2626;background:#131720;font-weight:600;">▌</span><span style="background:#131720;"> </span><span style="color:#f1f5f9;background:#131720;font-weight:600;">src/cart.ferro</span><span style="background:#131720;">           </span><span style="color:#3e4860;">│</span><span style="color:#f1f5f9;">      1  namespace shop;                                                                   </span><span style="color:#a1adbf;">┃</span>
+<span style="color:#f1f5f9;">  src/main.ferro           </span><span style="color:#3e4860;">│</span><span style="color:#f1f5f9;">      2                                                                                     </span>
+                           <span style="color:#3e4860;">│</span><span style="color:#f1f5f9;">      3  pub struct Line {                                                                  </span>
+                           <span style="color:#3e4860;">│</span><span style="color:#f1f5f9;">      4      pub name: str,                                                                 </span>
+                           <span style="color:#3e4860;">│</span><span style="color:#f1f5f9;">      5      pub price_cents: u64,                                                          </span>
+                           <span style="color:#3e4860;">│</span><span style="color:#f1f5f9;">      6      pub count: u64,                                                                </span>
+                           <span style="color:#3e4860;">│</span><span style="color:#f1f5f9;">      7  }                                                                                  </span>
+                           <span style="color:#3e4860;">│</span><span style="color:#f1f5f9;">      8                                                                                     </span>
+                           <span style="color:#3e4860;">│</span><span style="color:#f1f5f9;">      9  pub fn line_total(line: Line) -&gt; u64 {                                             </span>
+                           <span style="color:#3e4860;">│</span><span style="color:#f1f5f9;">     10      line.price_cents * line.count                                                  </span>
+                           <span style="color:#3e4860;">│</span><span style="color:#f1f5f9;">     11  }                                                                                  </span>
+                           <span style="color:#a1adbf;">┊</span><span style="color:#f1f5f9;">     12                                                                                     </span>
+                           <span style="color:#3e4860;">│</span><span style="color:#f1f5f9;">     13  pub fn shipping(total_cents: u64) -&gt; u64 {                                         </span>
+                           <span style="color:#3e4860;">│─────────────────────────────────────────────</span><span style="color:#a1adbf;">┄┄┄</span><span style="color:#3e4860;">────────────────────────────────────────────</span>
+                           <span style="color:#3e4860;">│</span><span style="background:#101319;">  </span><span style="color:#a1adbf;background:#101319;font-weight:600;">Conversation</span><span style="background:#101319;">                                                                              </span>
+                           <span style="color:#3e4860;">│</span>
+                           <span style="color:#3e4860;">│</span>  <span style="color:#f1f5f9;font-weight:600;">What are you working on?</span>
+                           <span style="color:#3e4860;">│</span>  <span style="color:#a1adbf;">F5   Connect an agent in Settings</span>
+                           <span style="color:#3e4860;">│</span>
+                           <span style="color:#3e4860;">│</span><span style="color:#f1f5f9;">  /check    Find compiler errors                                                            </span>
+                           <span style="color:#3e4860;">│</span><span style="color:#f1f5f9;">  /source   Attach the selected file                                                        </span>
+                           <span style="color:#3e4860;">│</span><span style="color:#f1f5f9;">  /layout   Arrange your workspace                                                          </span>
+                           <span style="color:#3e4860;">│</span>
+                           <span style="color:#3e4860;">│</span><span style="background:#131720;">  </span><span style="color:#f1f5f9;background:#131720;font-weight:600;">Message</span><span style="background:#131720;"> </span><span style="color:#a1adbf;background:#131720;">Offline · Try /check</span><span style="background:#131720;">                                                              </span>
+
+<span style="background:#101319;"> </span><span style="color:#a1adbf;background:#101319;">↑ ↓ Select    Enter Open    Tab Next    Ctrl+P Actions    F1 Help    Ctrl+C Quit</span><span style="background:#101319;">                                       </span>

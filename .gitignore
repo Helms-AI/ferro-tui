@@ -2,3 +2,5 @@ target/
 .DS_Store
 hosts/terminal/ferro-tui
 .deps/
+dist/
+.build/

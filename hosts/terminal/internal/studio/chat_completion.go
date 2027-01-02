@@ -19,6 +19,7 @@ var chatCommands = []option{
 	{label: "/history", detail: "Search past prompts"},
 	{label: "/find", detail: "Find in conversation"},
 	{label: "/prev", detail: "Previous exchange"},
+	{label: "/mod build", detail: "Design a live form with Chat"},
 	{label: "/mod new", detail: "Create a Mod"},
 	{label: "/mods", detail: "Browse installed Mods"},
 	{label: "/tools", detail: "Open tools"},
@@ -64,6 +65,25 @@ func (w *workspace) commandChoices(query string) []option {
 			continue
 		}
 		add(row)
+	}
+	if strings.HasPrefix(modGuideCommand, query) && w.modGuideRequest(modGuideCommand) {
+		add(option{label: modGuideCommand, detail: "Browse Mod commands"})
+	}
+	if strings.HasPrefix(contractCommand, query) && w.contractRequest(contractCommand) {
+		add(option{label: contractCommand, detail: "Browse Mod contracts"})
+	}
+	const workflowsCommand = "/mod workflows"
+	if strings.HasPrefix(workflowsCommand, query) && w.workflowLibraryRequest(workflowsCommand) {
+		add(option{label: workflowsCommand, detail: "Browse saved workflows"})
+	}
+	if strings.HasPrefix(dashboardTemplatesCommand, query) && w.modByName("templates") == nil {
+		add(option{label: dashboardTemplatesCommand, detail: "Preview dashboard templates"})
+	}
+	if strings.HasPrefix(formGuideCommand, query) && w.modByName("forms") == nil {
+		add(option{label: formGuideCommand, detail: "Browse local forms"})
+	}
+	if strings.HasPrefix(dashboardCommand, query) && w.modByName("capabilities") == nil {
+		add(option{label: dashboardCommand, detail: "Browse dashboard examples"})
 	}
 	for _, c := range w.commands {
 		if c.Risk != "private" && c.Risk != "mod" {

@@ -5,26 +5,44 @@ import "github.com/gdamore/tcell/v2"
 // A pane move is a preview until the pointer is released or Enter is pressed.
 // Source and target refer to the painted tree, even when some leaves are hidden.
 type dockIntent struct {
+	selector        *paneModRef
+	stack           []dockTarget
+	target          dockTarget
 	source          *node
 	from, to        int
 	side            string
 	keyboard, moved bool
 	blocked         string
+	request         string
 }
 
 type dockPlan struct {
-	root    node
-	focus   int
-	blocked string
+	temporary bool
+	restore   []int
+	root      node
+	focus     int
+	blocked   string
 }
 
 func (d dockIntent) plan(w *workspace) dockPlan {
+	if d.stack != nil {
+		if d.selector != nil {
+			return d.openBesidePlan(w)
+		}
+		return d.stackPlan(w)
+	}
 	leaves := w.layout.leaves()
 	if d.from < 0 || d.to < 0 || d.from >= len(leaves) || d.to >= len(leaves) || d.from == d.to ||
 		leaves[d.from] != d.source || w.menu != "" || w.confirm != nil || w.zoom {
 		return dockPlan{blocked: "Target unavailable"}
 	}
-	root := w.layout.clone()
+	if d.target.node != nil {
+		target, index, problem := w.visibleDockTarget(d.target.kind, d.selector)
+		if problem != "" || target != d.target || index != d.to || d.source.Pane != "chat" || w.focus != d.from {
+			return dockPlan{blocked: "Pane changed · Review the move again"}
+		}
+	}
+	root := w.layout.dockingTree()
 	parts := root.leaves()
 	dest, focus := d.to, d.to
 	switch d.side {
@@ -53,6 +71,12 @@ func (d dockIntent) plan(w *workspace) dockPlan {
 		} else {
 			dest++
 		}
+		if d.request != "" && len(leaves) == 2 && w.layout.Split == axis {
+			anchor.Ratio = w.layout.Ratio
+			if focus != d.from {
+				anchor.Ratio = 100 - anchor.Ratio
+			}
+		}
 	default:
 		return dockPlan{blocked: "Target unavailable"}
 	}
@@ -74,7 +98,29 @@ func (w *workspace) applyDock(d *dockIntent) {
 		w.notice = plan.blocked
 		return
 	}
+	if d.request != "" && w.draft.text() != d.request {
+		w.notice = "Draft changed · Review the move again"
+		return
+	}
+	if d.stack == nil && d.request != "" && plan.focus == d.from && w.layout.Split == plan.root.Split && len(w.layout.leaves()) == 2 {
+		w.draft.set("")
+		w.notice = "Chat is already on this side"
+		return
+	}
+	w.lastChatMove = nil
+	if d.request != "" {
+		w.lastChatMove = recordChatMove(w, &plan)
+	}
+	if plan.temporary {
+		w.name = ""
+		if e := w.modNamed(d.selector.ref.id); e != nil && w.mods.forms[e.ID] == nil {
+			w.reconcileForm(*e)
+		}
+	}
 	w.layout, w.focus = plan.root, plan.focus
+	if d.request != "" {
+		w.draft.set("")
+	}
 	w.notice = ""
 	w.remember()
 }
@@ -149,6 +195,9 @@ func (w *workspace) dockFocused(direction string) {
 }
 
 func (d *dockIntent) cycle(w *workspace, step int) {
+	if d.target.node != nil || d.stack != nil {
+		return
+	}
 	tiles := w.frame.panes
 	for i, t := range tiles {
 		if t.index != d.to {
@@ -196,6 +245,12 @@ func (w *workspace) dockKey(k *tcell.EventKey) bool {
 }
 
 func (d *dockIntent) hint() string {
+	if d.stack != nil {
+		return "Enter Place   Esc Cancel"
+	}
+	if d.target.node != nil {
+		return "Enter Place   Esc Cancel"
+	}
 	if d.keyboard {
 		if d.blocked != "" {
 			return "Tab Target   Esc Cancel"
@@ -224,6 +279,13 @@ func (d *dockIntent) draw(p painter, t tile) {
 	switch t.index {
 	case d.from:
 		label = "Moving pane"
+		if d.stack != nil {
+			if d.selector != nil {
+				label = "Open " + d.side + " · " + d.selector.ref.name
+			} else {
+				label = "Chat " + d.side + " · Output below"
+			}
+		}
 	case d.to:
 		fg = p.Text
 		if d.blocked != "" {

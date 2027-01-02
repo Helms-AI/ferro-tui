@@ -59,8 +59,9 @@ func (e editor) layout(columns int) draftLayout {
 	}
 	var result draftLayout
 	start, pos, cells := 0, 0, 0
-	endRow := func(next int) {
-		result.rows = append(result.rows, draftRow{start, pos})
+	word, prefixCells := 0, 0
+	endRow := func(end, next int) {
+		result.rows = append(result.rows, draftRow{start, end})
 		if next <= e.pos {
 			result.caret = len(result.rows)
 		}
@@ -70,12 +71,25 @@ func (e editor) layout(columns int) draftLayout {
 	for g.Next() {
 		count := utf8.RuneCountInString(g.Str())
 		if g.Str() == "\n" {
-			endRow(pos + count)
+			endRow(pos, pos+count)
 		} else {
-			if cells > 0 && cells+draftCells(g) > columns {
-				endRow(pos)
+			size := draftCells(g)
+			space := g.Str() == " " || g.Str() == "\t"
+			if cells > 0 && cells+size > columns {
+				// Carry a partial word to the next row without rescanning it.
+				// A token longer than the viewport still splits between graphemes.
+				if !e.literal && !space && word > start && cells-prefixCells+size <= columns {
+					tail := cells - prefixCells
+					endRow(word, word)
+					cells = tail
+				} else {
+					endRow(pos, pos)
+				}
 			}
-			cells += draftCells(g)
+			cells += size
+			if space {
+				word, prefixCells = pos+count, cells
+			}
 		}
 		pos += count
 	}
@@ -109,7 +123,30 @@ func (e *editor) vertical(delta int) {
 }
 
 func (p painter) composer(r rect, e *editor, hint string, focused bool) int {
-	const label = "Message"
+	return p.chatComposer(false, r, e, hint, focused)
+}
+func (p painter) chatComposer(compact bool, r rect, e *editor, hint string, focused bool) int {
+	label := "Message"
+	if compact {
+		label = "Ask"
+	}
+	// Keep compact panes usable. Tall panes lend up to half their rows
+	// to the message without pushing the entire conversation off screen.
+	limit := 4
+	if r.h >= 18 && !compact {
+		limit = r.h / 2
+	}
+	return p.paintInput(r, e, label, hint, focused, limit, anchorBottom)
+}
+
+type inputAnchor uint8
+
+const (
+	anchorBottom inputAnchor = iota
+	anchorTop
+)
+
+func (p painter) paintInput(r rect, e *editor, label, hint string, focused bool, limit int, anchor inputAnchor) int {
 	if r.h <= 0 {
 		return 0
 	}
@@ -118,16 +155,12 @@ func (p painter) composer(r rect, e *editor, hint string, focused bool) int {
 	}
 	columns := r.w - len(label) - 6
 	layout := e.layout(columns)
-	// Keep compact panes usable. Tall panes lend up to half their rows
-	// to the message without pushing the entire conversation off screen.
-	limit := 4
-	if r.h >= 18 {
-		limit = r.h / 2
-	}
 	height := min(limit, len(layout.rows), r.h)
 	first := min(e.firstRow, layout.caret, len(layout.rows)-height)
 	first = max(first, layout.caret-height+1)
-	r.y += r.h - height
+	if anchor == anchorBottom {
+		r.y += r.h - height
+	}
 	r.h = height
 	p.fill(r, p.Surface)
 	p.line(r, 0, label, p.Text, p.Surface, true)

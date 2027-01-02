@@ -3,6 +3,7 @@ package studio
 import (
 	"crypto/sha256"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"strconv"
 	"strings"
@@ -43,19 +44,52 @@ func (w *workspace) reloadSavedMod(id, path, source string) {
 }
 
 func (w *workspace) editMod(e mod.Entry) {
+	w.openManifest(e, e.JSONLocation())
+}
+
+func (w *workspace) openManifest(e mod.Entry, issue *mod.JSONLocationError) bool {
 	if e.Digest == "" || !utf8.ValidString(e.Source) {
 		w.notice = "Open a readable UTF-8 Mod manifest to edit it"
-		return
+		return false
 	}
-	w.mods.edit = &modDocument{entry: e}
+	w.mods.edit = &modDocument{entry: e, issue: issue}
 	w.mods.edit.buffer.set(e.Source)
 	w.mods.edit.buffer.pos = 0
+	w.mods.edit.jumpToIssue()
 	w.menuAt(modEditor)
+	return true
+}
+
+func (d *modDocument) jumpToIssue() {
+	if d.issue == nil {
+		return
+	}
+	e := &d.buffer
+	source := e.text()
+	if d.issue.Exact() && d.issue.Offset >= 0 && d.issue.Offset <= len(source) {
+		e.pos = utf8.RuneCountInString(source[:d.issue.Offset])
+		e.goal = 0
+		e.alignCaret()
+		d.beforeNewline()
+	}
 }
 
 func (w *workspace) saveMod(d *modDocument) {
+	d.issue = nil
 	source := d.buffer.text()
 	if err := w.modCatalog().Save(d.entry.Path, d.entry.Digest, source); err != nil {
+		// Only the submitted manifest returns a direct decoder error.
+		// Wrapped locations belong to another file, such as mods.json.
+		if issue, ok := err.(*mod.JSONLocationError); ok {
+			d.issue = issue
+			w.notice = "Mod not saved · Check the editor"
+			return
+		}
+		var external *mod.JSONLocationError
+		if errors.As(err, &external) {
+			w.notice = "Mod not saved · Check mods.json"
+			return
+		}
 		w.notice = err.Error()
 		return
 	}
@@ -73,6 +107,7 @@ func (w *workspace) saveMod(d *modDocument) {
 // original buffer, so untouched whitespace survives a round trip.
 func (d *modDocument) view() editor {
 	view := d.buffer
+	view.literal = true
 	view.runes = []rune(strings.Map(func(r rune) rune {
 		if r != '\n' && (unicode.IsControl(r) || unicode.Is(unicode.Bidi_Control, r)) {
 			return ' '
@@ -113,7 +148,17 @@ func (w *workspace) modEditorKey(k *tcell.EventKey) {
 		return
 	}
 	e := &d.buffer
+	if d.issue != nil {
+		before := e.text()
+		defer func() {
+			if before != e.text() {
+				d.issue = nil
+			}
+		}()
+	}
 	switch k.Key() {
+	case tcell.KeyCtrlG:
+		d.jumpToIssue()
 	case tcell.KeyEscape, tcell.KeyCtrlC:
 		closeEditor := func() { w.mods.edit = nil; w.menuAt("") }
 		if e.text() != d.entry.Source {
@@ -160,7 +205,7 @@ func (w *workspace) modEditorKey(k *tcell.EventKey) {
 
 func (w *workspace) drawModEditor(p painter, r rect) {
 	d := w.mods.edit
-	// Save errors use the message area below the menu.
+	// Reserve the message area below the editor for save feedback.
 	if area := w.frame.area; area.h > 0 {
 		r.h = min(r.h, area.y+area.h-r.y)
 	}
@@ -170,11 +215,24 @@ func (w *workspace) drawModEditor(p painter, r rect) {
 	d.buffer.alignCaret()
 	e := d.view()
 	heading := modEditor
+	if d.recovery {
+		heading = "Recovery draft"
+	}
 	if d.buffer.text() != d.entry.Source {
 		heading += " · Unsaved"
 	}
 	p.line(r, 0, heading, p.Text, p.Canvas, true)
 	p.line(r, 1, d.entry.Path, p.Muted, p.Canvas, false)
+	if issue := d.issue; issue != nil {
+		hint := issue.Hint()
+		if issue.Exact() {
+			hint = fmt.Sprintf("Line %d · %s · Ctrl+G", issue.Line, hint)
+			if width(hint) > r.w-4 {
+				hint = fmt.Sprintf("Line %d · Ctrl+G", issue.Line)
+			}
+		}
+		p.line(r, 2, hint, p.Warning, p.Canvas, false)
+	}
 	r.y += 3
 	r.h -= 3
 	d.height = r.h

@@ -36,18 +36,6 @@ type node struct {
 	Items []item `json:"items,omitempty"`
 }
 
-var panes = []string{"chat", "files", "source", "tools", "output", "status", "review"}
-
-func preset(name string) node {
-	switch name {
-	case "Tools":
-		return node{Split: "row", Ratio: 34, A: &node{Pane: "tools"}, B: &node{Split: "column", Ratio: 40, A: &node{Pane: "status"}, B: &node{Pane: "output"}}}
-	case "Project":
-		return node{Split: "row", Ratio: 23, A: &node{Pane: "files"}, B: &node{Split: "column", Ratio: 60, A: &node{Pane: "source"}, B: &node{Pane: "chat"}}}
-	default:
-		return node{Split: "row", Ratio: 73, A: &node{Pane: "chat"}, B: &node{Pane: "status"}}
-	}
-}
 func decodeLayout(s string) (node, error) {
 	var n node
 	d := json.NewDecoder(strings.NewReader(s))
@@ -213,10 +201,23 @@ func (n *node) minHeight() int {
 	}
 }
 
+// dockingTree copies the split structure so a proposed move can be validated
+// without moving the live panes. Leaf state follows each pane on acceptance.
+// Use clone instead when saving or duplicating a layout.
+func (n node) dockingTree() node {
+	if n.Split != "" {
+		a, b := n.A.dockingTree(), n.B.dockingTree()
+		n.A, n.B = &a, &b
+	}
+	return n
+}
+
 // clone keeps each named layout independent, including nested panels.
 func (n node) clone() node {
 	if n.state != nil {
 		s := *n.state
+		s.dashboard = nil
+		s.statusForm = nil
 		n.state = &s
 	}
 	n.Items = slices.Clone(n.Items)

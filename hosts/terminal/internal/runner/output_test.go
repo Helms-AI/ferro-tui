@@ -20,7 +20,6 @@ func TestReadableResults(t *testing.T) {
 		{"ferro-harness-detect", `{"acp_ready":[]}`, false, []string{"No "}, "acp_ready"},
 		{"ferro-memories", `{"ok":true,"cards":[{"id":"opaque_id","title":"Ferro syntax","summary":"Use pub fn"}]}`, false, []string{"Ferro syntax", "Use pub fn"}, "opaque_id"},
 		{"ferro-memories", `{"ok":true,"cards":[]}`, false, []string{"No "}, "cards"},
-		{"ferro-architect", `{"ok":true,"ferro_files":12,"total_loc":1234}`, false, []string{"12", "1", "lines"}, "total_loc"},
 		{"ferro-acp", `{"combined_text":"ok","receipt":{"raw_frame":"debug value"}}`, false, []string{"ok"}, "debug value"},
 		{"ferro-capture", `{"ok":false,"error":{"code":"ERR","message":"Denied","hint":"Grant permission"}}`, true, []string{"Denied", "Grant permission"}, "ERR"},
 		{"ferro", `{"ok":false,"diagnostics":[]}`, true, []string{"false"}, "passed"},

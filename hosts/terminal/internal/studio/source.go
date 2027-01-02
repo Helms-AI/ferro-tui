@@ -12,6 +12,8 @@ import (
 
 // State follows the leaf through moves and stays out of saved settings.
 type paneState struct {
+	statusForm                                     *statusFormView
+	dashboard                                      *dashboardPane
 	citations                                      []citationHit
 	finder                                         *transcriptFinder
 	jump                                           exchangeJump
@@ -112,15 +114,17 @@ func (w *workspace) openFile(file string, beside bool) {
 	}
 	n := w.active()
 	if beside {
-		old := n.clone()
+		old := *n
 		n.divide("row", "source")
 		if w.layout.validate(0) != nil {
 			*n = old
 			w.notice = "Layout limit reached"
 			return
 		}
-		s := n.A.local()
-		s.pinned, _ = w.sourceFor(s)
+		if old.Pane == "source" && !w.binding(n.A).active() {
+			s := n.A.local()
+			s.pinned, _ = w.sourceFor(s)
+		}
 		n = n.B
 		w.focus++
 		w.zoom = false
@@ -204,17 +208,30 @@ func sourceLines(p painter, r rect, text string, highlight int) ([]line, []int) 
 	}
 	return rows, starts
 }
+
+// A pinned source and a follow-selection pane share the renderer with
+// citations, but the host alone resolves the current file and its presence.
+type sourceSnapshot struct {
+	text           string
+	empty, missing bool
+}
+
 func (w *workspace) drawSource(p painter, r rect, s *paneState) {
 	path, text := w.sourceFor(s)
-	if path == "" {
+	view := sourceSnapshot{text: text, empty: path == "", missing: s.pinned != "" && !slices.Contains(w.files, path)}
+	view.draw(p, r, s)
+}
+
+func (view sourceSnapshot) draw(p painter, r rect, s *paneState) {
+	if view.empty {
 		p.line(r, 0, "Open a project containing .ferro files.", p.Muted, p.Canvas, false)
 		return
 	}
-	if s.pinned != "" && !slices.Contains(w.files, path) {
+	if view.missing {
 		p.line(r, 0, "File is missing · Ctrl+L to refresh", p.Warning, p.Canvas, false)
 		return
 	}
-	rows, starts := sourceLines(p, r, text, s.line)
+	rows, starts := sourceLines(p, r, view.text, s.line)
 	if s.reveal && s.line > 0 && s.line <= len(starts) {
 		s.scroll = max(0, starts[s.line-1]-r.h/3)
 		s.reveal = false

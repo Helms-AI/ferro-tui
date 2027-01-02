@@ -2,35 +2,27 @@ package studio
 
 import (
 	"fmt"
+	"strconv"
 	"strings"
 	"time"
+
+	"github.com/Helms-AI/ferro-tui/hosts/terminal/internal/mod"
 )
 
 type panelBinding string
 
 const (
-	fileCount  panelBinding = "workspace.files"
-	toolCount  panelBinding = "tools.ready"
-	lastCheck  panelBinding = "run.check"
-	lastBuild  panelBinding = "run.build"
-	lastTest   panelBinding = "run.test"
+	fileCount  panelBinding = panelBinding(mod.MetricFiles)
+	toolCount  panelBinding = panelBinding(mod.MetricTools)
+	lastCheck  panelBinding = panelBinding(mod.MetricCheck)
+	lastBuild  panelBinding = panelBinding(mod.MetricBuild)
+	lastTest   panelBinding = panelBinding(mod.MetricTest)
 	staleAfter              = 5 * time.Minute
 )
 
 func (b panelBinding) title() string {
-	switch b {
-	case fileCount:
-		return "Ferro files"
-	case toolCount:
-		return "Tools"
-	case lastCheck:
-		return "Check"
-	case lastBuild:
-		return "Build"
-	case lastTest:
-		return "Tests"
-	}
-	return ""
+	metric, _ := mod.LookupMetric(mod.MetricID(b))
+	return metric.Title
 }
 
 type observation struct {
@@ -39,10 +31,31 @@ type observation struct {
 	at    time.Time
 }
 
-// Read only the last local scan or a public run's outcome. No paths, logs,
+// Read only local aggregates, the last scan or a public run outcome. No paths, logs,
 // prompts or private tools are available through a binding.
 func (w *workspace) observe(b panelBinding) observation {
 	switch b {
+	case panelBinding(mod.MetricModsReady), panelBinding(mod.MetricModsPaused), panelBinding(mod.MetricModsDisabled):
+		if !w.mods.scanned {
+			return observation{}
+		}
+		index := w.mods.catalogIndex()
+		count := index.readyCount
+		switch b {
+		case panelBinding(mod.MetricModsPaused):
+			count = index.pausedCount
+		case panelBinding(mod.MetricModsDisabled):
+			count = index.disabledCount
+		}
+		return observation{value: strconv.Itoa(count), at: time.Now(), stale: w.mods.issue != ""}
+	case panelBinding(mod.MetricAgentActivity):
+		return observation{value: w.requestCounts().activityLabel(), at: time.Now()}
+	case panelBinding(mod.MetricAgents):
+		return observation{value: w.requestCounts().label(), at: time.Now()}
+	case panelBinding(mod.MetricOperation):
+		return observation{value: w.gitOperation, at: w.scanned}
+	case panelBinding(mod.MetricBranch):
+		return observation{value: w.branchName, at: w.scanned}
 	case fileCount:
 		count := fmt.Sprintf("%d files", len(w.files))
 		if len(w.files) == 1 {
@@ -71,6 +84,9 @@ func (w *workspace) observe(b panelBinding) observation {
 }
 
 func (w *workspace) hasDashboard() bool {
+	if w.menu == builderMenu {
+		return w.mods.builder.preview.entry.SchemaVersion == 2
+	}
 	if w.layoutReview() {
 		return true
 	}
@@ -78,6 +94,9 @@ func (w *workspace) hasDashboard() bool {
 		return false
 	}
 	for _, t := range w.frame.panes {
+		if w.boundDashboard(t.pane) != nil || w.dashboardEntry(t.pane) != nil {
+			return true
+		}
 		for _, it := range t.pane.Items {
 			if it.Binding != "" {
 				return true

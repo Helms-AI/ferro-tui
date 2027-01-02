@@ -1,0 +1,12 @@
+{
+  "pack_version": 1,
+  "form_schema": 1,
+  "template": {
+    "title": "Regression review",
+    "fields": [
+      {"id": "branch", "kind": "text", "label": "Branch"}
+    ],
+    "template": "Inspect {branch} for regressions",
+    "button": "Review"
+  }
+}

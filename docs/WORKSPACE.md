@@ -2,6 +2,16 @@
 
 **Chat** combines an assistant and a summary of the open folder. **Project** docks a file list beside the source and conversation. **Tools** puts the action list beside project status and command output. The views share the same file selection, conversation and most recent result.
 
+## Preview a theme
+
+The terminal reads `~/.config/ferro/ui/theme/appearance.json` on startup, once a second and on **Ctrl+L**. Set `FERRO_THEME_HOME` to use a different directory. Installed themes live under `themes/` in that directory. For example, select `ferro.midnight` to use `themes/ferro.midnight.ferro-theme.json`. Replacing a package refreshes the colors even when the theme ID and preference revision stay the same. The terminal makes no catalog requests.
+
+Type **Show themes** or **Preview theme Cobalt** in Chat. You can also choose **Ctrl+P → Preview theme** while keeping another draft. Use ↑ and ↓ to compare palettes and their sample status colors. Enter saves a terminal override. Esc returns to the active theme, including any changes received during the preview.
+
+A saved terminal choice takes priority, including Ferro saved by earlier versions. Choose **Use shared theme** in the preview or cycle **F5 → Theme** past High Contrast to **Shared**. Both controls leave the shared file untouched. If you remove a local override’s package, the terminal keeps its ID and follows the shared choice until you reinstall it.
+
+The shared engine chooses variants and supplies a built-in fallback when a package lacks the requested mode. The terminal passes appearance, contrast and reduced-motion preferences from macOS or GNOME to the engine. Headless sessions default to dark. Explicit built-in selections keep their own light or dark mode. System high contrast still takes priority. Set `NO_COLOR=1` for monochrome output.
+
 ## Layouts
 
 Drag a pane title to the edge of another pane to dock it there. Drop in the center to exchange positions. The destination indicates the result before release. Press Esc to cancel. In Ctrl+P, choose a docking direction or **Swap with a pane**, cycle targets with Tab and press Enter. If the panes cannot fit, enlarge the terminal or pick another target.
@@ -13,6 +23,14 @@ Drag anywhere along a divider with a dashed grip. In **Project**, drag the verti
 If your terminal intercepts mouse gestures, focus a pane and use Alt + or Alt − to move its nearest divider in five percentage point steps. These actions are also in Ctrl+P.
 
 Every split has two children and a ratio from 15 to 85 percent. A layout may contain 12 leaves, nested up to six splits deep. A main pane needs 60 columns, a tool list 28 and other rails 24. Stacked panes need eight rows each. These minimums can limit movement or prevent an even split. Smaller terminals show the focused branch and a pane index. Switch branches with Tab. Widening or lengthening the terminal restores the layout.
+
+Try **Open dashboard Desk beside Chat** or **Open workflow Daily below Chat**. Choose above, below, to the left of or to the right of Chat. Beside defaults to the right. Press Enter to place or Esc to cancel. Chat keeps focus. The new layout stays unsaved until you save it. **Undo the last Chat move** removes the added view and returns to your previous layout.
+
+Use **Move Chat below workflow Daily** or **Move Chat to the right of dashboard Desk** to target a visible Mod by name or exact ID. The Mod can occupy its own pane or replace a built-in pane. Ferro checks the registration, file and placement again on Enter. Duplicate or unavailable targets leave your draft intact.
+
+Ask **Move Chat below Status** or **Move Chat to the right of Output**. Choose a single visible Project, Source, Tools, Review, Output or Status pane. Diagnostics refers to Output. The preview highlights the requested pane. Enter places Chat, Esc keeps your draft and **Undo the last Chat move** restores the previous split if the layout is unchanged.
+
+Try **Move Chat to the right and put diagnostics underneath it**. Enter places Chat above the built-in Output pane, reusing it if present. Ferro keeps the other panes together on the left. You can also request the left side. The layout needs at least one other pane, enough space to display everything and at most one Output pane. A replacement for Output stays in place and blocks this move. Undo restores the original panes and their positions.
 
 Preferences live in `$XDG_CONFIG_HOME/ferro-tui/settings.json` or `~/.config/ferro-tui/settings.json`. They include saved layout definitions, agent selection, model preferences, edit policy and theme. A saved generated panel can include text from a model response. Review that text before saving. The settings file excludes prompts and chat history.
 
@@ -125,3 +143,35 @@ Choose **F5 → Edit policy** to change permissions. **Auto edit** applies eligi
 Use `/undo` in Chat or Ctrl+P → **Undo last source edit** and confirm to restore the last edit. The restore point lives in memory until used, replaced or the app exits. Applying or undoing rechecks the file, including metadata. If it changed since review or application, Ferro TUI stops to protect intervening work.
 
 One [`ferro-mod` block](CHAT-MODS.md) can request a command from a Mod you enabled for Chat. One fenced `ferro-action` block can suggest one public action. A fenced `diff` block can propose one file edit using `--- a/path`, `+++ b/path` and numbered unified hunks. Ambiguous responses with multiple operation blocks stay in chat. The patcher rejects path traversal, links, hidden paths, new files, deletions, metadata changes, stale context and non-UTF-8 sources. Only LF-terminated source files up to 1 MiB and diffs up to 256 KiB are supported.
+
+Try **Create a workflow called Brief using template mission-planning** in Chat. Use a built-in ID or the full title, such as **Mission planning**. Edit the local preview before pressing Ctrl+S for review.
+
+## Plan a mission with agents
+
+From **Project tasks**, press **Ctrl+L** to plan from search results. If you marked tasks with **Ctrl+T**, the plan uses those tasks across searches instead. Edit the objective or change recipients before review. Press Esc twice from review to return to your selection.
+
+Try **Plan a mission from open tasks on Desk** or **Plan a mission with Codex and Claude Code from active tasks on Desk: Prioritize verification**. Choose open, active, pending or completed tasks. Quote a board name containing a colon. Review the attached titles and statuses separately from the editable planning instructions. Reopen the request if the board changes.
+
+Type **Create a mission planning workflow called Release plan** in Chat. Fill in the objective, scope, verification and stop condition to preview a brief locally. Use ↑ and ↓ to move between fields. Ctrl+S opens a separate review of the blank workflow. Preview answers stay out of the saved Mod.
+
+Ask **Create a workflow called Weekly from a template** to search built-in designs and saved render-only workflows together. Enter previews a fresh copy without saved defaults or current answers. Esc cancels the picker. If the source changes, reopen the picker to review the new version.
+
+Run `ferro-tui mod starters` for the bundled workflow examples. Add `--json` for version 1 of the catalog with the form schema, stable IDs, titles, descriptions and Chat prompts. The command works offline and excludes installed Mods and answers. In Chat, type **/mod forms** to stage a prompt, customize it and preview the workflow.
+
+From a standalone workflow pane, render the brief and choose **Ctrl+P → Plan a mission from workflow**. Adjust the instructions and recipients, then press Enter to review. Esc from the review returns to the editor. Esc again returns to the workflow. Your Chat draft stays in place.
+
+After saving, open **Release plan**, enter the brief and render it. Return to Chat with F2 and type **Plan a mission using workflow Release plan**. To choose agents and add direction, try **Plan a mission with Codex and Claude Code using workflow Release plan: Include rollback**. Review the recipients, instructions and attached brief before sending. Render again if the workflow or its answers change.
+
+Ask **Plan a mission: Ship offline search** to select idle agents, or **Plan a mission with Codex and Claude Code: Ship offline search**. Edit the objective and planning instructions, choose recipients, then press Enter to review before sending. The request asks for a dependency-ordered checklist with verification and a stopping condition. Existing conversation and attachments are excluded by default. Explicit file mentions use normal file review.
+
+Focus a completed checklist reply and use **Ctrl+P → Create board from checklist**. Inspect the proposed tasks before saving a dashboard. Only that reply supplies tasks. Planning and preview do not start an execution loop.
+
+The **Ask agents** editor grows beneath the recipient list as your question wraps. It uses the available rows before scrolling. Resize the terminal or use Tab to adjust recipients without losing your draft.
+
+Chat and comparison prompts wrap at word boundaries where possible. Long uninterrupted text wraps between graphemes. Visual line breaks do not alter sent text. Up and Down follow the displayed rows.
+
+When every recipient from one approved comparison has a completed checklist visible, focus a reply and use **Ctrl+P → Combine agent checklists**. The local board preview follows recipient order and keeps exact duplicates once. Different statuses for the same title or more than 32 unique tasks require choosing a smaller or consistent plan. A separate retry or follow-up is excluded. No additional agent receives the combined content.
+
+To pick individual rows, use **Ctrl+P → Choose tasks from agents**. Search by title, status or agent. Click a row or press **Ctrl+T** to mark or unmark it. **Ctrl+U** clears the search and retains your marks. Choose one status per task and press **Enter** to preview the board in marking order. Agent names remain in the picker. Only the selected titles and statuses enter the board.
+
+To extend an existing dashboard, mark tasks in **Agent tasks** and press **Tab**. Search for a dashboard and press **Enter** to preview the addition. **Esc** returns to your marked tasks and search. Ferro checks the agent replies and the saved dashboard again. **Ctrl+Z** removes the entire addition in the draft. Saving requires a separate review.
