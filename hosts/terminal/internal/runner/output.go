@@ -263,14 +263,15 @@ func formatArchitect(cmd Command, raw []byte) Result {
 		return Result{Text: noArchitectReport, Failed: true}
 	}
 	text := reply.Result.Content[0].Text
-	if reply.Result.IsError {
-		return Result{Text: text, Failed: true}
-	}
 	var state status
 	if json.Unmarshal([]byte(text), &state) != nil {
+		// A refusal is a sentence. A report with problems is JSON, and also marked as an error.
+		if reply.Result.IsError {
+			return Result{Text: text, Failed: true}
+		}
 		return Result{Text: noArchitectReport, Failed: true}
 	}
-	return inspectResult(cmd, []byte(text), state.OK == nil || !*state.OK)
+	return inspectResult(cmd, []byte(text), reply.Result.IsError || state.OK == nil || !*state.OK)
 }
 
 // Bound nesting before adding indentation, which otherwise magnifies deeply nested input.

@@ -204,7 +204,7 @@ func TestArchitectAnswers(t *testing.T) {
 	}{
 		{"analyze", "plugger_analyze", `{"ok":true,"ferro_files":12,"total_loc":1234}`, "false", false, "12 Ferro files · 1234 lines"},
 		{"audit", "plugger_audit_atomic", `{"ok":true,"schema_version":1,"violations":[]}`, "false", false, "Checks passed."},
-		{"governance", "plugger_governance", `{"ok":false,"violations":[{"file":"a.lock","line":1,"col":2,"message":"missing hash"}]}`, "false", true, "a.lock:1:2  missing hash"},
+		{"governance", "plugger_governance", `{"ok":false,"violations":[{"file":"a.lock","line":1,"col":2,"message":"missing hash"}]}`, "true", true, "a.lock:1:2  missing hash"},
 		{"analyze", "plugger_analyze", "Open Ferro Architect and allow this folder.", "true", true, "Open Ferro Architect and allow this folder."},
 		{"audit", "plugger_audit_atomic", "no report", "false", true, "Ferro Architect did not return a valid report."},
 	} {
