@@ -4,6 +4,9 @@
   "name": "Ferro TUI",
   "slug": "ferro-tui",
   "data_folder": "ferro-tui",
+  "data_paths": [
+    { "normal": "~/.config/ferro-tui", "preview": "~/.config/{data_folder}" }
+  ],
   "platforms": { "macos-arm64": "ready", "linux-x86_64": "ready", "linux-aarch64": "ready" },
   "programs": [
     { "name": "ferro-tui", "kind": "command", "build": ["make", "program", "PLATFORM={platform}", "OUT={out}"], "smoke": ["actions", "--json"] }
