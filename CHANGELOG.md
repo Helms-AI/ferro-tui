@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+- Previews: a preview of Ferro TUI has its own settings folder, and its version names the branch and commit.
+- Releases hold one archive per platform. The installer checks and unpacks the right one.
+
 ## [0.11.0]
 
 - Canceled replies stop at the last visible text. Chat keeps the reason a reply ended and a recovery hint for recognized failures.
