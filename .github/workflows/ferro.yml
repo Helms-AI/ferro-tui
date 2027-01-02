@@ -1,3 +1,4 @@
+# The same file in every Ferro repository. Do not edit it: ferro-ctl update changes the version.
 name: ferro
 
 on:
@@ -20,12 +21,5 @@ permissions:
 
 jobs:
   ferro:
-    uses: Helms-AI/ferro-workflows/.github/workflows/ferro-pipeline.yml@f20502514d876ea704f274849933a23e6e818920
-    with:
-      workflows-ref: f20502514d876ea704f274849933a23e6e818920
-    secrets: inherit
-  backmerge:
-    needs: [ferro]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    uses: Helms-AI/ferro-workflows/.github/workflows/ferro-backmerge-develop.yml@f20502514d876ea704f274849933a23e6e818920
+    uses: Helms-AI/ferro-workflows/.github/workflows/ferro-pipeline.yml@ed152b5e41c3ea80241bdb88d1451e5c2e91e974
     secrets: inherit
